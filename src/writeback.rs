@@ -18,6 +18,8 @@ pub enum Kind {
     Status,
     Silence,
     Error,
+    /// `rust.llm_triage` audit trail.
+    Llm,
 }
 
 #[derive(Clone)]
@@ -60,6 +62,7 @@ impl Writeback {
             Kind::Status => "_status",
             Kind::Silence => "_silence",
             Kind::Error => "_error",
+            Kind::Llm => "_llm",
         };
         format!("{}{suffix}", self.index)
     }

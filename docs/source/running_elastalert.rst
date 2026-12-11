@@ -47,7 +47,7 @@ ElastAlert 3 saves information and metadata about its queries and its alerts bac
 to Elasticsearch. This is useful for auditing, debugging, and it allows
 ElastAlert 3 to restart and resume exactly where it left off.
 
-Create the five writeback indices once, with the mappings of ElastAlert 2::
+Create the six writeback indices once, with the mappings of ElastAlert 2::
 
     $ elastalert --config config.yaml create-index
 

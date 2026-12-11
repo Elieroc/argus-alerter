@@ -92,3 +92,18 @@ the alert completely. See the :doc:`Running ElastAlert 3 <flags>` section for in
    lift, ``until`` in the future so that it is read) is a marker, not a silence: at its next maintenance tick the daemon
    forgets the silence of that ``rule_name`` unless it was set or raised after the marker. The
    `REST API <https://github.com/Elieroc/elastalert3/tree/main/api>`_ writes it with ``DELETE /silences/{id}``.
+
+elastalert_llm
+~~~~~~~~~~~~~~
+
+.. admonition:: ElastAlert 3
+   :class: ea3
+
+   Not in ElastAlert 2. Written to ``<writeback_index>_llm`` by the :ref:`rust.llm_triage <match_enhancements>` match enhancement,
+   one document per triage.
+
+- ``@timestamp``, ``match_time``: when the triage ran, and the time of the match.
+- ``rule_name``, ``entity``: the rule and the value of its ``query_key``.
+- ``status``, ``verdict``, ``confidence``, ``severity``, ``action``: the outcome, and what was done with the match (``kept``, ``dropped``, ``would_drop``).
+- ``summary``, ``who``, ``what``, ``when``, ``where``, ``how``, ``analysis``, ``evidence``, ``iocs``, ``mitre``, ``recommended_actions``: the analysis.
+- ``model``, ``tokens_in``, ``tokens_out``, ``tool_calls``, ``duration_ms``, ``cached``, ``error``: cost and failures.

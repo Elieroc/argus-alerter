@@ -131,6 +131,172 @@ Replaces a value through a table.
      - no
      - written when the value is not in the table (or missing); without it nothing is written
 
+rust.llm_triage
+---------------
+
+Has an LLM qualify the match (real threat or false positive) and write the **who, what, when, where, how**, using
+read-only tools: searches in your logs, and lookups on VirusTotal, AbuseIPDB, MISP, Shodan and RDAP (whois). The
+analysis is written to the match as ``llm.analysis``, formatted as Markdown (bold verdict, quoted summary, bullet list of who / what / when / where / how, evidence, IOCs, MITRE, actions), and can be used in the alert text; a match the model judges a
+false positive can be dropped.
+
+Requires an ``llm:`` block in ``config.yaml`` (:ref:`below <llm_config>`).
+
+.. code-block:: yaml
+
+    match_enhancements:
+    - rust.llm_triage:
+        mode: shadow                  # shadow (annotate only, default) | enforce (may drop the match)
+        drop_confidence: 0.9
+        never_drop_if: {field: rule.level, equals: [critical]}
+        context: "svc_backup logs on at night; Nessus scans from 10.1.2.3"
+        language: fr
+    alert_text_type: alert_text_only
+    alert_text: |
+      {0}
+      Analysis:
+      {1}
+    alert_text_args: [message, llm.analysis]
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 25 55
+
+   * - Option
+     - Default
+     - Meaning
+   * - ``mode``
+     - ``shadow``
+     - ``shadow`` only annotates: a match that ``enforce`` would drop is marked ``llm.action: would_drop`` and kept, so
+       you can measure the verdicts before trusting them. ``enforce`` drops it
+   * - ``drop_confidence``
+     - ``0.9``
+     - a match is dropped only when the verdict is ``false_positive``, its confidence is at least this, **and** the
+       model cited evidence. Anything else keeps the match
+   * - ``drop_verdicts``
+     - ``[false_positive]``
+     - verdicts a match may be dropped on: ``false_positive``, ``benign_true_positive`` or both. Models call a recurring,
+       legitimate job that the rule rightly detected ``benign_true_positive`` rather than ``false_positive``, so
+       with the default almost nothing is dropped: add ``benign_true_positive`` once you trust the verdicts
+   * - ``never_drop_if``
+     - none
+     - ``{field, equals}``: matches whose field has one of these values are never dropped (for example the rule's
+       criticality). Use it for what an attacker must not be able to talk the model out of
+   * - ``tools``
+     - all available
+     - tools the model may call, see below. A tool that is not configured in ``llm.tools`` is rejected at load
+   * - ``context``
+     - none
+     - what the model cannot know: expected accounts, scanners, maintenance windows. Written by you, so it is trusted
+   * - ``max_turns``
+     - ``8``
+     - rounds of tool calls before the model must conclude (1 to 20)
+   * - ``timeout``
+     - ``{seconds: 120}``
+     - the whole triage, also the wait for a free slot. On expiry the match is kept without analysis
+   * - ``language``
+     - ``en``
+     - language of the text fields. The labels of ``llm.analysis`` are French for ``fr``, English otherwise
+   * - ``analysis_format``
+     - ``markdown``
+     - format of ``llm.analysis``: ``markdown``, or ``text`` for alerters that show it as is (email, Slack)
+   * - ``cache_key``, ``cache_ttl``
+     - the rule's ``query_key``, ``{hours: 1}``
+     - matches with the same values for these fields share one analysis for ``cache_ttl``, so a recurring false
+       positive costs one call. ``{seconds: 0}`` turns the cache off. Without a ``query_key`` there is no cache
+   * - ``model``
+     - ``llm.model``
+     - another model for this rule (for example a cheaper one for a noisy rule)
+
+**What is added to the match** (``llm.*``): ``status`` (``ok``, or ``error``, ``timeout``, ``invalid``, ``skipped``: the
+match is kept as it is), ``verdict`` (``true_positive``, ``false_positive``, ``benign_true_positive``,
+``needs_review``), ``confidence`` (0 to 1), ``severity``, ``summary``, ``who``, ``what``, ``when``, ``where``,
+``how``, ``evidence`` (what the model checked), ``iocs``, ``mitre``, ``recommended_actions``, ``action`` (``kept``,
+``dropped``, ``would_drop``), ``analysis`` (all of this as text, ready for an alert), ``model``, ``cached``,
+``tokens_in``, ``tokens_out``, ``tool_calls``, ``duration_ms``. ``llm.analysis`` is always set: when the model could not
+answer it says why. Use it as ``alert_text_args: [llm.analysis]`` or ``{{ llm.analysis }}`` in a Jinja template.
+
+**Tools** the model can call (all read-only):
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 80
+
+   * - Tool
+     - Does
+   * - ``search_logs``
+     - Lucene search over a time range (at most ``max_range_days``, default 7), newest first, at most ``max_hits``
+       documents. Reads the indices of ``llm.tools.search_logs.indices``, by default the rule's own ``index``.
+       The time bounds follow the rule's ``timestamp_field``, ``timestamp_type`` and ``query_timezone`` (so epoch and
+       custom formats work) and name their own format (ISO or ``epoch_millis``), so a date field may be mapped with any
+       format, such as ``uuuu-MM-dd HH:mm:ss.SSS``. The model may give ``from`` / ``to`` as it
+       reads them in the logs: ISO 8601 and variants, epoch (s, ms, µs, ns), RFC 2822, Apache, syslog, ``dd/mm/yyyy``,
+       12-hour clocks; without an offset the time is UTC
+   * - ``aggregate_logs``
+     - count, top values of a field, volume per interval, distinct count: what is normal for this host or user
+   * - ``alert_history``
+     - earlier verdicts of this daemon on the same entity or indicator (from the ``_llm`` index), and how many alerts the
+       rule raised
+   * - ``virustotal``
+     - reputation of an IP, domain, URL or hash. Never uploads a file
+   * - ``abuseipdb``, ``shodan``
+     - reputation, open ports and vulnerabilities of a public IP
+   * - ``misp``
+     - attributes and events matching an indicator in your MISP
+   * - ``rdap``
+     - registration data (the modern whois) of a public IP or a domain
+
+**Safety.** The alert and every tool result are log data an attacker can write to, so they are given to the model
+inside random delimiters that the system prompt declares untrusted, and the model is told that "this is a test"
+written in a log is not evidence. The decision to drop is made in code, not by the model: see ``drop_confidence``
+and ``never_drop_if``. Private and reserved IP addresses and internal host names are never sent to an external
+service, and only indicators are, never log documents. Matches of the same entity that are triaged at the same time share
+one conversation (the others wait for its verdict). Start with ``mode: shadow`` and read ``llm.action: would_drop``
+and the ``_llm`` index before switching a rule to ``enforce``.
+
+**Audit.** Every triage, kept or dropped, writes a document to ``<writeback_index>_llm`` (verdict, evidence, tools
+used, tokens, duration, error). The index is created by ``create-index``, or on first use when it is missing.
+
+**Metrics**: ``elastalert_llm_triage_total{rule_name,verdict,action,status}``,
+``elastalert_llm_triage_seconds_total``, ``elastalert_llm_tokens_total{direction}``,
+``elastalert_llm_tool_calls_total{tool,result}`` and ``elastalert_llm_cache_hits_total``.
+
+**Cost and delay.** Each match that is not answered from the cache is one conversation with the model (several
+requests with the tools). The matches of a run are triaged together, at most ``llm.max_concurrent`` at a time, and the
+rule waits for them. Use ``llm.max_triages_per_hour`` as a ceiling, and a ``query_key`` so that the cache works.
+
+.. _llm_config:
+
+The ``llm`` block of ``config.yaml``:
+
+.. code-block:: yaml
+
+    llm:
+      provider: anthropic             # anthropic | openai | deepseek | openai_compatible
+      api_key: $ANTHROPIC_API_KEY     # environment variables are expanded; an unset one is refused
+      model: claude-sonnet-5-5
+      max_concurrent: 4               # triages at the same time, all rules together
+      max_triages_per_hour: 500       # 0 (default): no limit; beyond it matches are kept, status: skipped
+      timeout: {seconds: 60}          # one request to the provider
+      tools:
+        search_logs: {indices: ["logs-*"], max_range_days: 7, max_hits: 50}
+        virustotal: {api_key: $VT_API_KEY, rate_per_minute: 4}    # 4 is the free tier, the default
+        abuseipdb: {api_key: $ABUSEIPDB_API_KEY, max_age_days: 90}
+        shodan: {api_key: $SHODAN_API_KEY}
+        misp: {url: https://misp.example.org, api_key: $MISP_API_KEY, verify_ssl: true}
+        rdap: {}                      # no key; always available
+
+Other options: ``url`` (another endpoint; required for ``openai_compatible``, e.g. vLLM or Ollama), ``max_tokens``
+(per answer, default 4096), ``proxy``, ``ca_certs``, ``max_result_chars`` (size of a tool result given to the model,
+default 6000), ``cache_ttl_hours`` under ``tools`` (cache of the lookups, default 6). Every tool also takes
+``rate_per_minute`` and ``url`` (to reach it through a gateway). ``deepseek-chat`` is supported; reasoning models that
+require ``reasoning_content`` to be sent back are not.
+
+.. admonition:: Data leaves your network
+   :class: warning
+
+   The matched document and the log lines the model reads are sent to the provider. With a cloud provider, check that
+   this is allowed for the data of the rule, or use an ``openai_compatible`` server of your own.
+
 Writing a module
 ================
 

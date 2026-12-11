@@ -48,7 +48,7 @@ New in ElastAlert 3
 - :ref:`search_timeout, terminate_after, preference and routing <search_options>`.
 - :ref:`fetch_full_source <fetch_full_source>` and ``use_pit`` (see :ref:`ea3_config`).
 - Prometheus: :doc:`rule lag, last success time, CPU and memory per rule, and Elasticsearch request durations <recipes/exposing_rule_metrics>`.
-- The ``rust.add_field``, ``rust.drop_if`` and ``rust.lookup`` :doc:`match enhancements <enhancements>`.
+- The ``rust.add_field``, ``rust.drop_if`` and ``rust.lookup`` :doc:`match enhancements <enhancements>`, and ``rust.llm_triage``: an LLM (Anthropic, OpenAI, DeepSeek or a compatible server) qualifies the match, writes who / what / when / where / how to ``llm.analysis`` and can drop false positives, with tools to search your logs and query VirusTotal, AbuseIPDB, MISP, Shodan and RDAP.
 - The ``validate`` subcommand (``validate --es`` checks the filters and fields against the mappings), and ``--es_debug_trace`` with responses.
 - A :doc:`REST API <api>` with Swagger, in the separate ``api/`` project and container: rules (validated by the daemon's own loader), alerts, runs, errors, silences, per-rule CPU, memory and run time, test runs, Sigma conversion, ATT&CK layer. Silences it lifts are marked with ``lifted: true`` documents in the ``_silence`` index (see :doc:`elastalert_status`).
 - The ``rule-types`` subcommand (``rule-types [TYPE]`` prints the options specific to a rule type, required and optional, as JSON), also served by the API as ``GET /rule-types``.

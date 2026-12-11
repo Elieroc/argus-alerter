@@ -493,7 +493,7 @@ pub(crate) mod testutil {
         }
     }
 
-    async fn read_request(sock: &mut tokio::net::TcpStream) -> Captured {
+    pub async fn read_request(sock: &mut tokio::net::TcpStream) -> Captured {
         let mut buf = vec![];
         let (head_end, len) = loop {
             let mut chunk = [0u8; 4096];
@@ -519,7 +519,7 @@ pub(crate) mod testutil {
         Captured { method, path, headers, body: String::from_utf8_lossy(&buf[head_end..head_end + len]).into_owned() }
     }
 
-    async fn respond(sock: &mut tokio::net::TcpStream, status: u16, body: &str) {
+    pub async fn respond(sock: &mut tokio::net::TcpStream, status: u16, body: &str) {
         let resp = format!("HTTP/1.1 {status} X\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
         sock.write_all(resp.as_bytes()).await.unwrap();
     }

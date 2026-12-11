@@ -1,0 +1,13 @@
+rules_folder: rules
+run_every: {minutes: 1}
+buffer_time: {minutes: 15}
+es_host: 127.0.0.1
+es_port: 19200
+writeback_index: WRITEBACK
+llm:
+  provider: deepseek
+  api_key: $DEEPSEEK_API_KEY
+  model: deepseek-chat
+  max_concurrent: 4
+  tools:
+    search_logs: {indices: ["logs-*"], max_range_days: 35}

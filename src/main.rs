@@ -11,6 +11,7 @@ mod field;
 mod hours;
 mod index;
 mod lint;
+mod llm;
 mod logger;
 mod metrics;
 mod mitre;

@@ -1090,6 +1090,10 @@ impl RuleState {
 
         let num_matches = matches.len();
         let mut silenced = 0u64;
+        // With enhancements, the matches that will alert are finished together after the loop: an enhancement that waits
+        // on the network (`rust.llm_triage`) would otherwise make them queue up one after the other.
+        let together = !self.rule.enhancements.is_empty() && !self.rule.run_enhancements_first && self.rule.aggregation.is_none();
+        let mut to_alert: Vec<Doc> = vec![];
         for mut m in matches {
             m.insert("num_hits".into(), json!(self.hits));
             m.insert("num_matches".into(), json!(num_matches));
@@ -1125,8 +1129,16 @@ impl RuleState {
             if self.rule.aggregation.is_some() {
                 self.write_risk_only(ctx, &m).await;
                 self.add_aggregated(ctx, m).await;
+            } else if together {
+                to_alert.push(m);
             } else {
                 self.alert(ctx, vec![m]).await;
+            }
+        }
+        if !to_alert.is_empty() {
+            let finished = futures_util::future::join_all(to_alert.into_iter().map(|m| self.finish(ctx, vec![m]))).await;
+            for matches in finished {
+                self.dispatch(ctx, matches).await;
             }
         }
 
@@ -1450,7 +1462,7 @@ impl RuleState {
     async fn enhance_one(&self, ctx: &Ctx, m: &mut Doc) -> Enhanced {
         let mut result = Enhanced::Kept;
         for e in &self.rule.enhancements {
-            match e.process(m) {
+            match e.process_async(ctx, m).await {
                 Ok(Outcome::Keep) => {}
                 Ok(Outcome::Drop) => return Enhanced::Dropped,
                 Err(err) => {
@@ -1482,19 +1494,20 @@ impl RuleState {
             }
         }
         if !self.rule.run_enhancements_first && !self.rule.enhancements.is_empty() {
-            let mut kept = Vec::with_capacity(matches.len());
-            for mut m in matches {
-                if self.enhance_one(ctx, &mut m).await == Enhanced::Kept {
-                    kept.push(m);
-                }
-            }
-            matches = kept;
+            // Together: a module that waits on the network (`rust.llm_triage`) must not make the matches queue up.
+            let outcomes = futures_util::future::join_all(matches.iter_mut().map(|m| self.enhance_one(ctx, m))).await;
+            matches = matches.into_iter().zip(outcomes).filter(|(_, o)| *o == Enhanced::Kept).map(|(m, _)| m).collect();
         }
         matches
     }
 
     async fn alert(&mut self, ctx: &Ctx, matches: Vec<Doc>) {
         let matches = self.finish(ctx, matches).await;
+        self.dispatch(ctx, matches).await;
+    }
+
+    /// Sends matches that went through `finish` (or logs them with `--debug`).
+    async fn dispatch(&mut self, ctx: &Ctx, matches: Vec<Doc>) {
         if matches.is_empty() {
             return;
         }

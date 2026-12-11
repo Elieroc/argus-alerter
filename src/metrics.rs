@@ -211,12 +211,19 @@ pub fn request_kind(method: &str, path: &str) -> &'static str {
     }
 }
 
+/// A label value in Prometheus text format.
+pub fn label(s: &str) -> String {
+    s.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', " ")
+}
+
 #[derive(Default)]
 pub struct Metrics {
     rules: Mutex<BTreeMap<String, RuleCounters>>,
     usages: Mutex<BTreeMap<String, &'static Usage>>,
     errors: AtomicU64,
     es: Mutex<BTreeMap<&'static str, Histogram>>,
+    /// `rust.llm_triage` counters: (metric name, label text) -> value.
+    llm: Mutex<BTreeMap<(&'static str, String), f64>>,
 }
 
 impl Metrics {
@@ -240,6 +247,11 @@ impl Metrics {
         h.count += 1;
         h.sum += secs;
         h.errors += u64::from(!ok);
+    }
+
+    /// Adds `by` to the counter `name` with the labels `labels` (already `key="value",...`, values through [`label`]).
+    pub fn llm(&self, name: &'static str, labels: &str, by: f64) {
+        *self.llm.lock().unwrap().entry((name, labels.to_string())).or_default() += by;
     }
 
     pub fn error(&self) {
@@ -293,6 +305,22 @@ impl Metrics {
         let _ = writeln!(out, "# HELP elastalert_es_request_errors_total Elasticsearch requests that failed, by kind\n# TYPE elastalert_es_request_errors_total counter");
         for (kind, h) in es.iter() {
             let _ = writeln!(out, "elastalert_es_request_errors_total{{kind=\"{kind}\"}} {}", h.errors);
+        }
+        let mut last = "";
+        let llm = self.llm.lock().unwrap();
+        for ((name, labels), v) in llm.iter() {
+            if *name != last {
+                let help = match *name {
+                    "elastalert_llm_triage_total" => "LLM triages by rule, verdict, action (kept, dropped, would_drop) and status",
+                    "elastalert_llm_triage_seconds_total" => "Time spent in LLM triages",
+                    "elastalert_llm_tokens_total" => "Tokens sent to (in) and received from (out) the LLM",
+                    "elastalert_llm_tool_calls_total" => "Tool calls made by the LLM, by tool and result",
+                    _ => "Triages answered from the verdict cache",
+                };
+                let _ = writeln!(out, "# HELP {name} {help}\n# TYPE {name} counter");
+                last = name;
+            }
+            let _ = writeln!(out, "{name}{{{labels}}} {v}");
         }
         let _ = writeln!(out, "# HELP elastalert_errors_total Number of errors for rule\n# TYPE elastalert_errors_total counter\nelastalert_errors_total {}", self.errors.load(Ordering::Relaxed));
         out

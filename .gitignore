@@ -2,3 +2,5 @@
 *.log
 *.jsonl
 /docs/build
+.env
+tests/llm/results*.json
