@@ -143,6 +143,11 @@ impl Attack {
         out
     }
 
+    /// The techniques of the release that are neither deprecated nor revoked (web API coverage matrix).
+    pub fn active(&self) -> impl Iterator<Item = (&str, &Entry)> {
+        self.techniques.iter().filter(|(_, e)| e.status == Status::Active).map(|(k, e)| (k.as_str(), e))
+    }
+
     pub fn get(&self, id: &str) -> Option<&Entry> {
         self.techniques.get(id)
     }

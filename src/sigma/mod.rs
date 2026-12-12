@@ -351,6 +351,31 @@ fn convert(a: &ConvertArgs, attack: &Attack) -> Result<Map<String, Value>> {
     Ok(keys.iter().filter_map(|k| raw.remove(*k).map(|v| (k.to_string(), v))).collect())
 }
 
+/// Web API: what a Sigma rule given as text compiles to (the options of `sigma-convert`), plus its search body when
+/// it is one search. Correlations that refer to other rules are looked up in the `sigma_folders` corpus.
+pub fn convert_text(text: &str, pipelines: &[String], attack: &Attack, global: &Corpus) -> Result<Map<String, Value>> {
+    let dir = std::env::temp_dir().join(format!("ea3-sigma-api-{}", uuid::Uuid::now_v7()));
+    std::fs::create_dir_all(&dir)?;
+    let file = dir.join("rule.yml");
+    std::fs::write(&file, text)?;
+    let mut raw = Map::new();
+    raw.insert("rule_file".into(), dir.join("sigma-convert").to_string_lossy().into_owned().into());
+    raw.insert("sigma".into(), file.to_string_lossy().into_owned().into());
+    raw.insert("sigma_pipeline".into(), pipelines.to_vec().into());
+    let res = apply(&mut raw, attack, global);
+    let _ = std::fs::remove_dir_all(&dir);
+    res?;
+    let keys = [
+        "type", "index", "filter", "alert_subject", "description", "priority", "mitre_attack", "include", "num_events", "timeframe", "query_key", "cardinality_field",
+        "max_cardinality", "correlation_leaves", "correlation_query", "tags",
+    ];
+    let mut out: Map<String, Value> = keys.iter().filter_map(|k| raw.remove(*k).map(|v| (k.to_string(), v))).collect();
+    if let Some(Value::Array(filter)) = out.get("filter") {
+        out.insert("dsl".into(), serde_json::json!({"query": dsl::and(filter.clone())}));
+    }
+    Ok(out)
+}
+
 pub fn convert_cmd(a: &ConvertArgs) -> Result<()> {
     let mut out = convert(a, &Attack::embedded())?;
     if a.dsl {

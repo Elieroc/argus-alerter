@@ -1,14 +1,18 @@
-//! `elastalert create-index`: creates the five writeback indices with their mappings.
+//! `elastalert create-index`: creates the six writeback indices with their mappings.
 
 use crate::es::Es;
 use anyhow::Result;
 use serde_json::Value;
 
-const MAPPINGS: [(&str, &str, &str); 5] = [
+/// Mapping of the `_llm` audit index (`rust.llm_triage`); also created on first use, see `llm::ensure_index`.
+pub const LLM_MAPPING: &str = include_str!("../mappings/elastalert_llm.json");
+
+const MAPPINGS: [(&str, &str, &str); 6] = [
     ("", "elastalert", include_str!("../mappings/elastalert.json")),
     ("_status", "elastalert_status", include_str!("../mappings/elastalert_status.json")),
     ("_silence", "silence", include_str!("../mappings/silence.json")),
     ("_error", "elastalert_error", include_str!("../mappings/elastalert_error.json")),
+    ("_llm", "elastalert_llm", LLM_MAPPING),
     ("_past", "past_elastalert", include_str!("../mappings/past_elastalert.json")),
 ];
 

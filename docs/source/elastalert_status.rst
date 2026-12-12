@@ -84,3 +84,17 @@ an alert with ``realert`` is triggered, a ``silence`` record will be written wit
 
 Whenever an alert is triggered, ElastAlert 3 will check for a matching ``silence`` document, and if the ``until`` timestamp is in the future, it will ignore
 the alert completely. See the :doc:`Running ElastAlert 3 <flags>` section for information on how to silence an alert.
+elastalert_llm
+~~~~~~~~~~~~~~
+
+.. admonition:: ElastAlert 3
+   :class: ea3
+
+   Not in ElastAlert 2. Written to ``<writeback_index>_llm`` by the :ref:`rust.llm_triage <match_enhancements>` match enhancement,
+   one document per triage.
+
+- ``@timestamp``, ``match_time``: when the triage ran, and the time of the match.
+- ``rule_name``, ``entity``: the rule and the value of its ``query_key``.
+- ``status``, ``verdict``, ``confidence``, ``severity``, ``action``: the outcome, and what was done with the match (``kept``, ``dropped``, ``would_drop``).
+- ``summary``, ``who``, ``what``, ``when``, ``where``, ``how``, ``analysis``, ``evidence``, ``iocs``, ``mitre``, ``recommended_actions``: the analysis.
+- ``model``, ``requests`` (HTTP requests to the provider), ``tokens_in``, ``tokens_out``, ``tool_calls``, ``duration_ms``, ``cached``, ``error``: cost and failures.

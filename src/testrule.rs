@@ -297,6 +297,75 @@ async fn query_es(args: &TestRuleArgs, rule: &rule::Rule, es: &Es, start: Ts, en
     None
 }
 
+/// Web API `test-rule`: runs `rule` over `[start, end]` without alerting and returns what it found and what it would
+/// have written, as one JSON document. Nothing is printed and the process never exits.
+pub async fn dry_run(conf: &Config, es: &Es, mut rule: rule::Rule, start: Ts, end: Ts) -> Result<Value> {
+    let mut out = Map::new();
+    if rule.query_lang.is_none() {
+        let st = RuleState::new_for_query(&rule);
+        let index = st.index_for(start, end)?;
+        let body = st.query(start, end);
+        match es.count(&index, &json!({"query": body["query"]})).await {
+            Ok(c) => {
+                out.insert("hits".into(), json!(c));
+            }
+            Err(e) => {
+                out.insert("query_error".into(), json!(format!("{e:#}")));
+            }
+        }
+        if let Ok(r) = es.search(&index, &json!({"query": body["query"], "sort": body["sort"], "size": 5})).await {
+            let sample: Vec<Value> = r["hits"]["hits"].as_array().into_iter().flatten().map(|h| h["_source"].clone()).collect();
+            out.insert("sample".into(), Value::Array(sample));
+        }
+        out.insert("index".into(), json!(index));
+    }
+    if !(rule.use_count_query || rule.use_terms_query) {
+        rule.buffer_time = (end - start).max(SECOND);
+    }
+    let mut st = RuleState::new(rule)?;
+    let (wb, captured) = Writeback::capturing(conf.writeback_index.clone());
+    let ctx = Ctx {
+        es: es.clone(),
+        writeback: wb,
+        silences: Arc::new(Silences::default()),
+        metrics: Arc::new(Metrics::default()),
+        notifier: None,
+        debug: true,
+        replay: true,
+        disabled: Default::default(),
+        disable_rules_on_error: false,
+        run_every: conf.run_every,
+        use_pit: conf.raw.get("use_pit").and_then(Value::as_bool).unwrap_or(true),
+        old_query_limit: conf.old_query_limit,
+        alert_time_limit: conf.alert_time_limit,
+        scroll_keepalive: conf.scroll_keepalive.clone(),
+        ts_fmt: conf.custom_pretty_ts_format.clone(),
+    };
+    // The alerters must not run: their title and text are kept instead.
+    st.previews = Some(Vec::new());
+    let result = st.run(&ctx, end, Some(start)).await;
+    st.flush_due(&ctx, true).await;
+    match result {
+        Ok(n) => {
+            out.insert("matches".into(), json!(n));
+            out.insert("silenced".into(), json!(st.silenced));
+        }
+        Err(e) => {
+            out.insert("error".into(), json!(format!("{e:#}")));
+        }
+    }
+    let docs = captured.lock().unwrap().clone();
+    let pick = |suffix: &str| -> Vec<Value> {
+        docs.iter().filter(|(i, _)| i.strip_prefix(conf.writeback_index.as_str()) == Some(suffix)).map(|(_, d)| d.clone()).collect()
+    };
+    out.insert("alerts".into(), Value::Array(st.previews.take().unwrap_or_default()));
+    out.insert("errors".into(), Value::Array(pick("_error")));
+    out.insert("status".into(), Value::Array(pick("_status")));
+    out.insert("start".into(), json!(crate::time::to_iso(start)));
+    out.insert("end".into(), json!(crate::time::to_iso(end)));
+    Ok(Value::Object(out))
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn run_rule(
     args: &TestRuleArgs,

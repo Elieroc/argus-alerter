@@ -4,9 +4,11 @@
 //! binary: upstream's built-in `TimeEnhancement`, or a native module `rust.<name>` (see https://elastalert3.neopipe.fr/enhancements.html).
 //! A new module is a type implementing [`Enhancement`] plus one line in [`REGISTRY`].
 
+use crate::engine::Ctx;
 use crate::field::{self, py_str};
 use crate::time::{parse_iso, pretty};
 use anyhow::{Context, Result, bail};
+use futures_util::future::BoxFuture;
 use serde_json::{Map, Value};
 use std::sync::Arc;
 
@@ -24,6 +26,11 @@ pub trait Enhancement: Send + Sync {
     /// Changes the match in place. An error is logged; the match is then dropped, or kept with
     /// `run_enhancements_first`, as upstream does.
     fn process(&self, m: &mut Doc) -> Result<Outcome>;
+
+    /// What the engine calls. Modules that need Elasticsearch or the network override it; the others run `process`.
+    fn process_async<'a>(&'a self, _ctx: &'a Ctx, m: &'a mut Doc) -> BoxFuture<'a, Result<Outcome>> {
+        Box::pin(async move { self.process(m) })
+    }
 }
 
 /// Builds a module from its options (`Value::Null` when the entry is a plain name) and the rule document.
@@ -36,6 +43,7 @@ const REGISTRY: &[(&str, Constructor)] = &[
     ("rust.add_field", AddField::build),
     ("rust.drop_if", DropIf::build),
     ("rust.lookup", Lookup::build),
+    ("rust.llm_triage", crate::llm::build),
 ];
 
 /// Reads `match_enhancements`: a list of names (`TimeEnhancement`) or one-key maps (`rust.add_field: {...}`).

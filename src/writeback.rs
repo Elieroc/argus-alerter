@@ -18,6 +18,8 @@ pub enum Kind {
     Status,
     Silence,
     Error,
+    /// `rust.llm_triage` audit trail.
+    Llm,
 }
 
 #[derive(Clone)]
@@ -28,6 +30,8 @@ pub struct Writeback {
     capture: Option<std::sync::Arc<std::sync::Mutex<Vec<(String, Value)>>>>,
     /// `notify_email` + `notify_all_errors`: every logged error is also mailed.
     notifier: Option<(std::sync::Arc<crate::notify::Notifier>, bool)>,
+    /// Web API (`web_api_listen`): every doc written is also published here, for the live feed.
+    events: Option<tokio::sync::broadcast::Sender<Value>>,
 }
 
 pub type Captured = std::sync::Arc<std::sync::Mutex<Vec<(String, Value)>>>;
@@ -35,16 +39,16 @@ pub type Captured = std::sync::Arc<std::sync::Mutex<Vec<(String, Value)>>>;
 impl Writeback {
     /// `es = None` (debug mode) logs the docs instead of writing them.
     pub fn start(es: Option<Es>, index: String) -> (Writeback, Option<JoinHandle<()>>) {
-        let Some(es) = es else { return (Writeback { tx: None, index, capture: None, notifier: None }, None) };
+        let Some(es) = es else { return (Writeback { tx: None, index, capture: None, notifier: None, events: None }, None) };
         let (tx, rx) = mpsc::channel(10_000);
         let handle = tokio::spawn(run(es, rx));
-        (Writeback { tx: Some(tx), index, capture: None, notifier: None }, Some(handle))
+        (Writeback { tx: Some(tx), index, capture: None, notifier: None, events: None }, Some(handle))
     }
 
     /// Writeback that records docs in memory (`(index, doc)`), for `test-rule`.
     pub fn capturing(index: String) -> (Writeback, Captured) {
         let c: Captured = Default::default();
-        (Writeback { tx: None, index, capture: Some(c.clone()), notifier: None }, c)
+        (Writeback { tx: None, index, capture: Some(c.clone()), notifier: None, events: None }, c)
     }
 
     /// Deletes the doc with this `_id` (used for the children of a sent aggregated alert).
@@ -60,6 +64,7 @@ impl Writeback {
             Kind::Status => "_status",
             Kind::Silence => "_silence",
             Kind::Error => "_error",
+            Kind::Llm => "_llm",
         };
         format!("{}{suffix}", self.index)
     }
@@ -80,6 +85,16 @@ impl Writeback {
 
     async fn send(&self, kind: Kind, id: Option<String>, mut doc: Map<String, Value>) {
         doc.entry("@timestamp").or_insert_with(|| json!(to_iso(now())));
+        if let Some(ev) = &self.events {
+            let kind = match kind {
+                Kind::Alert => "alert",
+                Kind::Status => "status",
+                Kind::Silence => "silence",
+                Kind::Error => "error",
+                Kind::Llm => "llm",
+            };
+            let _ = ev.send(json!({"kind": kind, "id": id, "doc": doc}));
+        }
         if let Some(c) = &self.capture {
             c.lock().unwrap().push((self.index_for(kind), Value::Object(doc)));
             return;
@@ -90,6 +105,11 @@ impl Writeback {
                 let _ = tx.send((self.index_for(kind), id, Value::Object(doc))).await;
             }
         }
+    }
+
+    pub fn with_events(mut self, events: tokio::sync::broadcast::Sender<Value>) -> Self {
+        self.events = Some(events);
+        self
     }
 
     pub fn with_notifier(mut self, notifier: Option<std::sync::Arc<crate::notify::Notifier>>, notify_all_errors: bool) -> Self {

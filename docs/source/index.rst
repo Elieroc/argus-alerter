@@ -30,6 +30,7 @@ Contents:
    alerts
    enhancements
    differences
+   web_ui
    logging
    advanced
    recipes/faq

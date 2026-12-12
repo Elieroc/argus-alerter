@@ -64,7 +64,7 @@ Subcommands
 ElastAlert 3 is a single binary. The tools that ElastAlert 2 ships as separate programs are subcommands; ``--config``
 applies to them too.
 
-``create-index [--index NAME] [--old-index NAME] [--recreate]`` creates the five writeback indices with the
+``create-index [--index NAME] [--old-index NAME] [--recreate]`` creates the six writeback indices with the
 mappings of ElastAlert 2 (replaces ``elastalert-create-index``).
 
 ``validate`` loads the config and every rule, builds the alerters, reports each error and exits with status 1 if

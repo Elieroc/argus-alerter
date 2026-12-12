@@ -329,7 +329,7 @@ pub fn discover(conf: &Config, only: Option<&str>) -> Result<Vec<PathBuf>> {
 }
 
 /// The Sigma documents of the `sigma_folders`.
-fn sigma_corpus(conf: &Config) -> Arc<crate::sigma::Corpus> {
+pub(crate) fn sigma_corpus(conf: &Config) -> Arc<crate::sigma::Corpus> {
     let mut slot = conf.sigma_cache.lock().unwrap_or_else(|e| e.into_inner());
     slot.get_or_insert_with(|| Arc::new(crate::sigma::Corpus::from_paths(&conf.sigma_folders, true).unwrap_or_default())).clone()
 }

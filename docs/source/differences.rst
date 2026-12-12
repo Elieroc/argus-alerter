@@ -48,12 +48,13 @@ New in ElastAlert 3
 - :ref:`search_timeout, terminate_after, preference and routing <search_options>`.
 - :ref:`fetch_full_source <fetch_full_source>` and ``use_pit`` (see :ref:`ea3_config`).
 - Prometheus: :doc:`rule lag, last success time, CPU and memory per rule, and Elasticsearch request durations <recipes/exposing_rule_metrics>`.
-- The ``rust.add_field``, ``rust.drop_if`` and ``rust.lookup`` :doc:`match enhancements <enhancements>`.
+- The ``rust.add_field``, ``rust.drop_if`` and ``rust.lookup`` :doc:`match enhancements <enhancements>`, and ``rust.llm_triage``: an LLM (Anthropic, OpenAI, DeepSeek or a compatible server) qualifies the match, writes who / what / when / where / how to ``llm.analysis`` and can drop false positives, with tools to search your logs and query VirusTotal, AbuseIPDB, MISP, Shodan and RDAP.
 - The ``validate`` subcommand (``validate --es`` checks the filters and fields against the mappings), and ``--es_debug_trace`` with responses.
+- A :ref:`web API and web interface <web_ui>` (``web_api_listen``, ``web_api_token``, ``web_api_history``): dashboard, alerts, rule editing with dry run and history, silences, ATT&CK coverage, Sigma workbench, configuration.
 - Hot reload keeps the state of a changed rule; pending alerts and aggregation groups survive restarts.
 
 A rule using ``correlation``, ``geo_velocity``, ``beacon``, ``baseline``, ``log_loss``, ``outlier``, ``risk``, ``risk_score``, ``max_occurrences`` on ``new_term`` or a ``rust.*`` enhancement does not load in ElastAlert 2. ElastAlert 2 ignores
-``active_hours``, ``mitre_attack``, ``sigma``, ``sigma_folders``, ``ingest_timestamp_field``, ``fetch_full_source``, ``search_timeout``, ``terminate_after``, ``preference``, ``routing``, ``split_on_limit``, ``read_doc_values``, ``filter_terms_file`` and ``exceptions``.
+``active_hours``, ``mitre_attack``, ``sigma``, ``sigma_folders``, ``ingest_timestamp_field``, ``fetch_full_source``, ``search_timeout``, ``terminate_after``, ``preference``, ``routing``, ``split_on_limit``, ``read_doc_values``, ``filter_terms_file``, ``exceptions`` and the ``web_api_*`` options.
 
 Behaviour differences
 =====================

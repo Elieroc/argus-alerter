@@ -1,6 +1,6 @@
 [package]
 name = "elastalert"
-version = "3.5.0"
+version = "3.6.0"
 edition = "2024"
 license = "Apache-2.0"
 description = "elastalert3: alerting daemon for Elasticsearch and OpenSearch, compatible with ElastAlert 2 rules"
@@ -28,6 +28,7 @@ sha2 = "0.11.1"
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "time", "signal", "sync", "process", "net", "io-util"] }
 url = "2.5.8"
 uuid = { version = "1.29.0", features = ["v4", "v7"] }
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "query", "tokio"] }
 
 [profile.release]
 lto = "fat"
