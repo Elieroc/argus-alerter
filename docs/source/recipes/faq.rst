@@ -237,6 +237,11 @@ field. May not be compatible with all rule types.
 If the same documents are read again and again because of a large ``buffer_time``, and your ingest
 pipeline sets an ingest timestamp, see :ref:`ingest_timestamp_field <ingest_timestamp_field>`.
 
+The ``<writeback_index>_status`` index gets one document per rule per run and never shrinks by itself (hundreds of
+millions of documents on a large install). It is only read for debugging, so give it a retention policy (ISM on
+OpenSearch, ILM on Elasticsearch), for example delete after 7 to 30 days. Keep ``es_conn_timeout`` at 30 to 60 seconds:
+a larger value lets one hung request block a rule for hours.
+
 Can I perform aggregations?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -404,7 +409,7 @@ There are two options:
 Is there any plan to implement a REST API into this project?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-No plan.
+ElastAlert 3 has one, off by default: see :doc:`REST API <../api>`.
 
 An error occurred when trying to create a blacklist rule that parses a file with more than 1024 lines.
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -420,7 +425,7 @@ See the following issues on the original yelp/elastalert for more information.
 ElastAlert 3 doesn't have a listening port?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-ElastAlert 3 does not have a network API. There is no listening port, unless activating optional modules like Prometheus. You can monitor its activity by viewing the console output or Docker logs.
+ElastAlert 3 has no listening port by default. The optional :doc:`REST API <../api>` (``web_api_listen``) and Prometheus metrics open one. You can monitor its activity by viewing the console output or Docker logs.
 
 I've set `ssl_show_warn` but it doesn't seem to work.
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

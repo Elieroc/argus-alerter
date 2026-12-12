@@ -31,6 +31,7 @@ Contents:
    enhancements
    differences
    web_ui
+   api
    logging
    advanced
    recipes/faq

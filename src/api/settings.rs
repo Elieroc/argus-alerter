@@ -1,11 +1,11 @@
 //! Daemon health, metrics, `config.yaml`, ATT&CK coverage and the Sigma converter.
 
-use super::{ApiResult, Shared, conflict};
+use super::{ApiResult, ReadOnly, Shared, conflict};
 use crate::config::Config;
 use crate::rule;
 use crate::time::{SECOND, now, to_iso};
-use axum::Json;
 use axum::extract::State;
+use axum::{Extension, Json};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
@@ -42,12 +42,43 @@ pub async fn health(State(s): S) -> ApiResult {
 pub async fn metrics(State(s): S) -> ApiResult {
     let mut v = s.ctx.metrics.snapshot();
     v["rules"] = json!(s.ctx.metrics.rules_snapshot());
+    for (rule, bytes) in s.ctx.metrics.memory_snapshot() {
+        if v["rules"][&rule].is_object() {
+            v["rules"][&rule]["memory_bytes"] = json!(bytes);
+        }
+    }
     Ok(Json(v))
 }
 
 // ---- config.yaml ----
 
-pub async fn config(State(s): S) -> ApiResult {
+/// Keys whose value is not shown to the read token.
+const SECRET_KEYS: [&str; 11] = ["password", "passwd", "secret", "token", "api_key", "apikey", "private_key", "bearer", "webhook", "credential", "authorization"];
+
+fn mask(v: &mut Value) {
+    match v {
+        Value::Object(m) => {
+            for (k, v) in m.iter_mut() {
+                let k = k.to_lowercase();
+                if SECRET_KEYS.iter().any(|s| k.contains(s)) {
+                    *v = json!("***");
+                } else {
+                    mask(v);
+                }
+            }
+        }
+        Value::Array(a) => a.iter_mut().for_each(mask),
+        _ => {}
+    }
+}
+
+pub async fn config(State(s): S, Extension(ReadOnly(read_only)): Extension<ReadOnly>) -> ApiResult {
+    if read_only {
+        // No raw text: comments and values would carry the secrets.
+        let mut loaded = Value::Object(s.conf.raw.clone());
+        mask(&mut loaded);
+        return Ok(Json(json!({"path": s.conf_path.display().to_string(), "loaded": loaded})));
+    }
     let content = std::fs::read_to_string(&s.conf_path).map_err(|e| super::not_found(format!("{}: {e}", s.conf_path.display())))?;
     Ok(Json(json!({"path": s.conf_path.display().to_string(), "content": content, "loaded": s.conf.raw})))
 }
@@ -196,4 +227,16 @@ pub async fn sigma_convert(State(s): S, Json(b): Json<SigmaText>) -> ApiResult {
         }
         Err(e) => json!({"ok": false, "error": format!("{e:#}")}),
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn masks_secrets_only() {
+        let mut v = json!({"es_host": "h", "es_password": "p", "llm": {"api_key": "k", "tools": [{"token": "t"}], "model": "m"}});
+        mask(&mut v);
+        assert_eq!(v, json!({"es_host": "h", "es_password": "***", "llm": {"api_key": "***", "tools": [{"token": "***"}], "model": "m"}}));
+    }
 }

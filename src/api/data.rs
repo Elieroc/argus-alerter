@@ -271,7 +271,8 @@ pub async fn stats(State(s): S, Query(q): Query<StatsQuery>) -> ApiResult {
 // ---- silences ----
 
 pub async fn silences(State(s): S) -> ApiResult {
-    let body = json!({"size": 500, "sort": [{"@timestamp": "desc"}], "query": {"range": {"until": {"gte": "now-7d"}}}});
+    // Lift markers (`lifted: true`) are not silences.
+    let body = json!({"size": 500, "sort": [{"@timestamp": "desc"}], "query": {"bool": {"filter": [{"range": {"until": {"gte": "now-7d"}}}], "must_not": [{"term": {"lifted": true}}]}}});
     let r = empty_if_missing(search(&s, &index(&s, "_silence"), &body).await)?;
     let t = now();
     // One line per key: its newest silence.
@@ -334,7 +335,32 @@ pub async fn lift(State(s): S, Json(b): Json<Lift>) -> ApiResult {
     use_keywords(&mut body, &keyword_fields(&s, &index(&s, "_silence")).await);
     let r = s.ctx.es.post(&format!("{}/_update_by_query?refresh=true&conflicts=proceed", index(&s, "_silence")), &body).await.map_err(upstream)?;
     s.ctx.silences.set(&b.rule_name, now(), 0);
+    // A marker for the other daemons that share the index: they forget the key at their next maintenance tick.
+    let marker = json!({"rule_name": b.rule_name, "lifted": true, "exponent": 0, "@timestamp": to_iso(now()), "until": to_iso(now() + 86_400 * SECOND)});
+    s.ctx.es.post(&format!("{}/_doc?refresh=true", index(&s, "_silence")), &marker).await.map_err(upstream)?;
     Ok(Json(json!({"ok": true, "updated": r["updated"]})))
+}
+
+// ---- runs ----
+
+#[derive(Deserialize)]
+pub struct RunQuery {
+    rule: Option<String>,
+    from: Option<String>,
+    size: Option<u64>,
+    offset: Option<u64>,
+}
+
+/// One document per rule run (`_status`), newest first.
+pub async fn runs(State(s): S, Query(q): Query<RunQuery>) -> ApiResult {
+    let mut filter = vec![json!({"range": {"@timestamp": {"gte": q.from.as_deref().unwrap_or("now-24h")}}})];
+    if let Some(r) = q.rule.as_deref().filter(|r| !r.is_empty()) {
+        filter.push(json!({"term": {"rule_name": r}}));
+    }
+    let size = q.size.unwrap_or(50).min(500);
+    let body = json!({"query": {"bool": {"filter": filter}}, "sort": [{"@timestamp": "desc"}], "size": size, "from": q.offset.unwrap_or(0).min(10_000 - size), "track_total_hits": true});
+    let r = empty_if_missing(search(&s, &index(&s, "_status"), &body).await)?;
+    Ok(Json(json!({"total": total(&r), "runs": hits(&r)})))
 }
 
 // ---- errors ----

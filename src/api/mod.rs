@@ -4,6 +4,7 @@
 //! `Authorization: Bearer <web_api_token>`.
 
 mod data;
+mod explore;
 mod llm;
 mod rules;
 mod settings;
@@ -13,7 +14,7 @@ use crate::engine::Ctx;
 use crate::time::{Ts, now};
 use anyhow::{Context, Result, bail};
 use axum::extract::{DefaultBodyLimit, Request, State};
-use axum::http::{StatusCode, header};
+use axum::http::{Method, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
@@ -48,6 +49,8 @@ pub struct Shared {
     pub started: Ts,
     pub events: broadcast::Sender<Value>,
     token: String,
+    /// Second token that reads and tests but changes nothing.
+    read_token: Option<String>,
     history: PathBuf,
     /// Rule summaries by file, with the `file_hash` they were built from.
     summaries: Mutex<BTreeMap<PathBuf, (u64, Value)>>,
@@ -57,6 +60,7 @@ pub struct Shared {
 pub struct Options {
     pub listen: String,
     pub token: String,
+    pub read_token: Option<String>,
     pub history: PathBuf,
 }
 
@@ -76,11 +80,20 @@ impl Options {
         if token.len() < 16 {
             bail!("web_api_token must be at least 16 characters long");
         }
+        let read_token = std::env::var("ELASTALERT_WEB_API_READ_TOKEN")
+            .ok()
+            .filter(|t| !t.is_empty())
+            .or_else(|| conf.raw.get("web_api_read_token").and_then(Value::as_str).map(String::from));
+        if let Some(r) = &read_token
+            && (r.len() < 16 || *r == token)
+        {
+            bail!("web_api_read_token must be at least 16 characters long and differ from web_api_token");
+        }
         let history = match conf.raw.get("web_api_history").and_then(Value::as_str) {
             Some(p) => PathBuf::from(p),
             None => conf_path.parent().unwrap_or(Path::new(".")).join(".elastalert3-history"),
         };
-        Ok(Some(Options { listen, token, history }))
+        Ok(Some(Options { listen, token, read_token, history }))
     }
 }
 
@@ -150,13 +163,32 @@ fn clean_user(v: &str) -> Option<String> {
     (!v.is_empty() && v.len() <= 64 && v.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '@'))).then(|| v.to_string())
 }
 
-async fn auth(State(s): State<Arc<Shared>>, req: Request, next: Next) -> Response {
+/// Whether the call came with the read token.
+#[derive(Clone, Copy)]
+pub struct ReadOnly(pub bool);
+
+/// What the read token may call: every GET, and the checks that change nothing.
+fn read_allows(method: &Method, path: &str) -> bool {
+    let path = path.strip_prefix("/api/v1").unwrap_or(path);
+    method == Method::GET
+        || method == Method::HEAD
+        || (method == Method::POST
+            && (matches!(path, "/rule/validate" | "/rule/test" | "/sigma/convert") || (path.starts_with("/indices/") && path.ends_with("/search"))))
+}
+
+async fn auth(State(s): State<Arc<Shared>>, mut req: Request, next: Next) -> Response {
     let given = req.headers().get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer ")).unwrap_or("");
-    if !same(given.as_bytes(), s.token.as_bytes()) {
+    let admin = same(given.as_bytes(), s.token.as_bytes());
+    let read = !admin && s.read_token.as_ref().is_some_and(|r| same(given.as_bytes(), r.as_bytes()));
+    if !admin && !read {
         return ApiError(StatusCode::UNAUTHORIZED, "missing or wrong API token".into()).into_response();
     }
+    if read && !read_allows(req.method(), req.uri().path()) {
+        return ApiError(StatusCode::FORBIDDEN, "the read token cannot change anything".into()).into_response();
+    }
+    req.extensions_mut().insert(ReadOnly(read));
     let user = req.headers().get("x-ea3-user").and_then(|v| v.to_str().ok()).and_then(clean_user);
-    if req.method() != axum::http::Method::GET {
+    if req.method() != Method::GET {
         log::info!("Web API: {} {} by {}", req.method(), req.uri().path(), user.as_deref().unwrap_or("API token"));
     }
     USER.scope(user, next.run(req)).await
@@ -188,6 +220,12 @@ pub fn router(shared: Arc<Shared>) -> Router {
         .route("/errors", get(data::errors))
         .route("/config", get(settings::config).put(settings::save_config))
         .route("/config/validate", post(settings::validate_config))
+        .route("/runs", get(data::runs))
+        .route("/rule-types", get(explore::rule_types))
+        .route("/rule-types/{type}", get(explore::rule_type))
+        .route("/indices", get(explore::indices))
+        .route("/indices/{pattern}/fields", get(explore::fields))
+        .route("/indices/{pattern}/search", post(explore::search))
         .route("/llm", get(llm::info))
         .route("/llm/stats", get(llm::stats))
         .route("/llm/triages", get(llm::triages))
@@ -213,6 +251,7 @@ pub async fn serve(opts: Options, init: Init) -> Result<()> {
         started: now(),
         events: init.events,
         token: opts.token,
+        read_token: opts.read_token,
         history: opts.history,
         summaries: Mutex::default(),
     });
@@ -238,6 +277,16 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn read_token_changes_nothing() {
+        for (m, p) in [(Method::GET, "/api/v1/rules"), (Method::POST, "/api/v1/rule/test"), (Method::POST, "/indices/logs-*/search")] {
+            assert!(read_allows(&m, p), "{p}");
+        }
+        for (m, p) in [(Method::PUT, "/api/v1/config"), (Method::POST, "/api/v1/rule"), (Method::POST, "/api/v1/rule/test-alert"), (Method::DELETE, "/api/v1/rule"), (Method::POST, "/api/v1/llm/test"), (Method::POST, "/api/v1/silences")] {
+            assert!(!read_allows(&m, p), "{p}");
+        }
+    }
 
     #[test]
     fn token_compare() {

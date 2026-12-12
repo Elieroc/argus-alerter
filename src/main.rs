@@ -19,6 +19,7 @@ mod mitre;
 mod notify;
 mod querylang;
 mod rule;
+mod rule_types;
 mod setup;
 mod sigma;
 mod testrule;
@@ -128,6 +129,11 @@ enum Cmd {
     MitreLayer(mitre::LayerArgs),
     /// Print the ElastAlert options a Sigma rule compiles to; no Elasticsearch and no config needed
     SigmaConvert(sigma::ConvertArgs),
+    /// Print the options specific to a rule type (required and optional, with descriptions) as JSON, or the list of types; no Elasticsearch and no config needed
+    RuleTypes {
+        /// Rule type, e.g. spike_aggregation (default: list them all)
+        name: Option<String>,
+    },
 }
 
 fn parse_time_arg(s: &str) -> Result<Ts> {
@@ -167,14 +173,24 @@ async fn silence(args: &Args, rule: &rule::Rule, es: &Es, index: &str) -> Result
 /// Loads every active silence from ES into memory (startup, then every maintenance tick so that
 /// `--silence` from another process takes effect).
 async fn refresh_silences(ctx: &Ctx, index: &str) {
-    let body = json!({"query": {"range": {"until": {"gt": "now"}}}, "size": 10000});
-    match ctx.es.search(&format!("{index}_silence"), &body).await {
-        Ok(r) => {
-            for h in r["hits"]["hits"].as_array().into_iter().flatten() {
+    let body = json!({"query": {"range": {"until": {"gt": "now"}}}});
+    match ctx.es.scan(&format!("{index}_silence"), &body, "1m").await {
+        Ok(hits) => {
+            ctx.silences.purge(now());
+            let mut lifts = Vec::new();
+            for h in &hits {
                 let s = &h["_source"];
                 if let (Some(name), Some(until)) = (s["rule_name"].as_str(), s["until"].as_str().and_then(parse_iso)) {
-                    ctx.silences.raise(name, until, s["exponent"].as_i64().unwrap_or(0) as i32);
+                    // `lifted: true` docs are markers written by the API when it lifts a silence early.
+                    match (s["lifted"].as_bool() == Some(true), s["@timestamp"].as_str().and_then(parse_iso)) {
+                        (true, Some(at)) => lifts.push((name, at)),
+                        (true, None) => {}
+                        _ => ctx.silences.raise(name, until, s["exponent"].as_i64().unwrap_or(0) as i32),
+                    }
                 }
+            }
+            for (name, at) in lifts {
+                ctx.silences.lift(name, at);
             }
         }
         Err(e) => log::warn!("Error reading silences from Elasticsearch: {e:#}"),
@@ -248,7 +264,7 @@ async fn rule_task(
         _ = tokio::time::sleep(first_delay) => {}
         _ = stop.changed() => return st,
     }
-    let usage = metrics::Usage::default();
+    let usage = ctx.metrics.usage(&st.rule.name);
     loop {
         let started = tokio::time::Instant::now();
         let mut next = started + Duration::from_micros(st.rule.run_every.max(time::SECOND) as u64) + Duration::from_millis(pseudo_random(5_000));
@@ -260,14 +276,10 @@ async fn rule_task(
             st.has_run_once = true;
             let _permit = sem.acquire().await;
             let end = now() - st.rule.query_delay;
-            let run = metrics::measure(&usage, logger::RULE.scope(st.rule.name.clone(), st.run(&ctx, end, initial.take())));
+            let run = metrics::measure(usage, logger::RULE.scope(st.rule.name.clone(), st.run(&ctx, end, initial.take())));
             let outcome = std::panic::AssertUnwindSafe(run).catch_unwind().await;
-            let (cpu, allocated, peak) = usage.take();
-            ctx.metrics.rule(&st.rule.name, |c| {
-                c.cpu_seconds += cpu;
-                c.allocated_bytes += allocated;
-                c.memory_peak = Some(peak as f64);
-            });
+            let cpu = usage.take_cpu();
+            ctx.metrics.rule(&st.rule.name, |c| c.cpu_seconds += cpu);
             match outcome {
                 Ok(Ok(_)) => {}
                 Ok(Err(e)) => {
@@ -505,6 +517,9 @@ async fn main() -> Result<()> {
     }
     if let Some(Cmd::SigmaConvert(c)) = &args.cmd {
         return sigma::convert_cmd(c);
+    }
+    if let Some(Cmd::RuleTypes { name }) = &args.cmd {
+        return rule_types::cmd(name.as_deref());
     }
     let conf = Arc::new(Config::load(&args.config)?);
     if let Some(Cmd::Validate { es }) = &args.cmd {

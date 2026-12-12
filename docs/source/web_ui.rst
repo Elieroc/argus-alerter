@@ -42,25 +42,8 @@ French and English, light and dark mode, and a command palette (``Ctrl K``).
 Enabling the API
 ================
 
-``web_api_listen``: Address the API listens on, for example ``127.0.0.1:3030``. A bare number is a port on
-``127.0.0.1``. Without this option the API is off. (Optional, string or number, no default)
-
-``web_api_token``: The bearer token every API request must carry, at least 16 characters. The
-``ELASTALERT_WEB_API_TOKEN`` environment variable overrides it; prefer the variable, so the token is not in
-``config.yaml``. Required when ``web_api_listen`` is set.
-
-``web_api_history``: Folder where the API keeps the previous versions of the rules it writes, the trash and the
-backups of ``config.yaml``. (Optional, string, default ``.elastalert3-history`` next to ``config.yaml``)
-
-The API is not started with ``--end`` (a run over a fixed range). With ``--pin_rules`` the rules are read-only through
-the API. Every rule written through the API is first loaded and checked like at startup, then written atomically;
-the daemon reloads it at once and keeps its state. The API only writes files inside ``rules_folder`` and
-``sigma_folders``.
-
-.. warning::
-
-   The API can change the rules and the configuration of the daemon. Keep it on ``127.0.0.1`` or on a private
-   network, and use a long random token, for example ``openssl rand -hex 32``.
+The interface needs the :doc:`REST API <api>` of the daemon: set ``web_api_listen`` and ``web_api_token`` in
+``config.yaml``.
 
 Running the interface
 =====================
