@@ -21,7 +21,7 @@ COPY --from=build /src/app/dist /srv/ea3/dist
 ENV EA3_LISTEN=0.0.0.0:8080 \
     EA3_STATIC=/srv/ea3/dist \
     EA3_DATA=/var/lib/ea3 \
-    EA3_API_URL=http://elastalert:3030
+    EA3_API_URL=http://elastalert-api:3030
 VOLUME /var/lib/ea3
 USER ea3
 EXPOSE 8080

@@ -5,3 +5,4 @@ bench
 tests
 *.log
 web-ui
+api/target

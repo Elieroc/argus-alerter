@@ -367,8 +367,6 @@ const TEXTS: &[(&str, &str, &str)] = &[
     ("cfg.rules_sub", "Où trouver les règles et que faire des erreurs", "Where the rules are and what to do on errors"),
     ("cfg.notify", "Notifications", "Notifications"),
     ("cfg.notify_sub", "Mails aux opérateurs", "Mails to operators"),
-    ("cfg.web", "API web", "Web API"),
-    ("cfg.web_sub", "Pour cette interface", "For this interface"),
     ("cfgh.es_host", "Hôte du cluster", "Cluster host"),
     ("cfgh.es_port", "Port, souvent 9200", "Port, often 9200"),
     ("cfgh.use_ssl", "HTTPS vers le cluster", "HTTPS to the cluster"),
@@ -397,8 +395,6 @@ const TEXTS: &[(&str, &str, &str)] = &[
     ("cfgh.from_addr", "Expéditeur", "Sender"),
     ("cfgh.smtp_host", "Serveur SMTP", "SMTP server"),
     ("cfgh.notify_all_errors", "Envoyer toutes les erreurs, pas seulement les plantages", "Send every error, not only crashes"),
-    ("cfgh.web_api_listen", "Adresse de l'API, ex. 127.0.0.1:3030", "API address, e.g. 127.0.0.1:3030"),
-    ("cfgh.web_api_history", "Dossier de l'historique des règles", "Rule history folder"),
     // ATT&CK
     ("attack.coverage", "Couverture", "Coverage"),
     ("attack.techniques", "techniques", "techniques"),
@@ -512,6 +508,7 @@ const TEXTS: &[(&str, &str, &str)] = &[
     ("cfgh.llm.tools.misp.api_key", "Clé MISP", "MISP key"),
     ("cfgh.llm.tools.misp.verify_ssl", "Vérifier le certificat de MISP (true)", "Check the MISP certificate (true)"),
     ("cfgh.llm.tools.cache_ttl_hours", "Cache des réponses de threat intel (6 h)", "Cache of threat intel answers (6 h)"),
+    ("health.no_daemon", "Métriques du daemon injoignables", "Daemon metrics unreachable"),
 ];
 
 #[cfg(test)]

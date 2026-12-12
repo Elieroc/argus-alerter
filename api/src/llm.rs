@@ -3,13 +3,14 @@
 
 use super::data::{empty_if_missing, hits, index, search, total};
 use super::{ApiResult, Shared, bad};
-use crate::config::Config;
-use crate::rule;
+use elastalert::config::Config;
+use elastalert::rule;
 use axum::Json;
 use axum::extract::{Query, State};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::sync::Arc;
+use utoipa::{IntoParams, ToSchema};
 
 type S = State<Arc<Shared>>;
 
@@ -23,6 +24,7 @@ fn triage_options(list: Option<&Value>) -> Option<Value> {
 }
 
 /// What the daemon runs with. Never a secret: the keys are left out.
+#[utoipa::path(get, path = "/llm", tag = "llm", description = "Provider, model, tools and the rules that use the triage (no key)", responses((status = 200, body = serde_json::Value)))]
 pub async fn info(State(s): S) -> ApiResult {
     let llm = s.conf.raw.get("llm").filter(|v| v.is_object());
     let mut rules = vec![];
@@ -54,12 +56,14 @@ pub async fn info(State(s): S) -> ApiResult {
     })))
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub struct StatsQuery {
     range: Option<String>,
     tz: Option<String>,
 }
 
+#[utoipa::path(get, path = "/llm/stats", tag = "llm", description = "Verdicts, provider requests, tokens, estimated cost, failures", params(StatsQuery), responses((status = 200, body = serde_json::Value)))]
 pub async fn stats(State(s): S, Query(q): Query<StatsQuery>) -> ApiResult {
     let (interval, secs) = match q.range.as_deref().unwrap_or("24h") {
         "1h" => ("1m", 3600),
@@ -126,7 +130,8 @@ pub async fn stats(State(s): S, Query(q): Query<StatsQuery>) -> ApiResult {
     Ok(Json(out))
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub struct ListQuery {
     from: Option<String>,
     rule: Option<String>,
@@ -138,6 +143,7 @@ pub struct ListQuery {
 }
 
 /// The audit documents, newest first.
+#[utoipa::path(get, path = "/llm/triages", tag = "llm", description = "The audit documents of the triages, newest first", params(ListQuery), responses((status = 200, body = serde_json::Value)))]
 pub async fn triages(State(s): S, Query(q): Query<ListQuery>) -> ApiResult {
     let mut filter = vec![json!({"range": {"@timestamp": {"gte": q.from.as_deref().unwrap_or("now-24h")}}})];
     for (field, v) in [("rule_name", &q.rule), ("verdict", &q.verdict), ("status", &q.status), ("action", &q.action)] {
@@ -152,12 +158,14 @@ pub async fn triages(State(s): S, Query(q): Query<ListQuery>) -> ApiResult {
     Ok(Json(json!({"total": total(&r), "triages": hits(&r)})))
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
+#[schema(as = LlmTest)]
 pub struct Test {
     /// A `config.yaml` not saved yet; without it the running configuration is tested.
     content: Option<String>,
 }
 
+#[utoipa::path(post, path = "/llm/test", tag = "llm", description = "One request to the provider of the running or given config.yaml", request_body = Test, responses((status = 200, body = serde_json::Value)))]
 pub async fn test(State(s): S, Json(b): Json<Test>) -> ApiResult {
     let llm = match &b.content {
         Some(text) => {
@@ -172,7 +180,7 @@ pub async fn test(State(s): S, Json(b): Json<Test>) -> ApiResult {
     };
     let llm = llm.ok_or_else(|| bad("no `llm:` block in the configuration"))?;
     let t0 = std::time::Instant::now();
-    Ok(Json(match crate::llm::ping(&llm).await {
+    Ok(Json(match elastalert::llm::ping(&llm).await {
         Ok(model) => json!({"ok": true, "model": model, "ms": t0.elapsed().as_millis() as u64}),
         Err(e) => json!({"ok": false, "error": format!("{e:#}")}),
     }))

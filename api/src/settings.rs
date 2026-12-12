@@ -1,32 +1,45 @@
 //! Daemon health, metrics, `config.yaml`, ATT&CK coverage and the Sigma converter.
 
 use super::{ApiResult, ReadOnly, Shared, conflict};
-use crate::config::Config;
-use crate::rule;
-use crate::time::{SECOND, now, to_iso};
-use axum::extract::State;
+use elastalert::config::Config;
+use elastalert::rule;
+use elastalert::time::{SECOND, now, to_iso};
+use axum::extract::{Query, State};
 use axum::{Extension, Json};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use std::collections::BTreeMap;
 use std::sync::Arc;
+use utoipa::{IntoParams, ToSchema};
 
 type S = State<Arc<Shared>>;
 
+#[utoipa::path(get, path = "/health", tag = "daemon", description = "Versions, cluster, writeback index, daemon reachability, rules by state", responses((status = 200, body = serde_json::Value)))]
 pub async fn health(State(s): S) -> ApiResult {
-    let es = &s.ctx.es;
-    let (info, wb) = tokio::join!(es.get(""), es.exists(&s.conf.writeback_index));
+    let (info, wb, daemon) = tokio::join!(s.es.get(""), s.es.exists(&s.conf.writeback_index), crate::daemon::scrape(&s));
     let cluster = match info {
         Ok(v) => json!({"ok": true, "name": v["cluster_name"], "version": v["version"]["number"], "distribution": v["version"]["distribution"].as_str().unwrap_or("elasticsearch")}),
         Err(e) => json!({"ok": false, "error": format!("{e:#}")}),
     };
-    let status = s.status.lock().unwrap().clone();
-    let count = |st: &str| status.values().filter(|r| r.state == st).count();
+    let (mut running, mut disabled, mut invalid) = (0, 0, 0);
+    let parked = daemon["rules"].as_object().map_or(0, |o| o.values().filter(|c| c["parked"] == json!(1.0)).count());
+    for f in rule::discover(&s.conf, s.only.as_deref())? {
+        let v = crate::rules::summary(&s, &f);
+        if v.get("load_error").is_some() {
+            invalid += 1;
+        } else if v["enabled"] == json!(false) {
+            disabled += 1;
+        } else if v["name"].as_str().is_none_or(|n| daemon["rules"][n]["parked"] != json!(1.0)) {
+            running += 1;
+        }
+    }
+    let started = daemon["start"].as_f64().map(|t| (t * SECOND as f64) as i64);
     Ok(Json(json!({
         "version": env!("CARGO_PKG_VERSION"),
-        "started": to_iso(s.started),
-        "uptime": (now() - s.started) as f64 / SECOND as f64,
-        "debug": s.ctx.debug,
+        "daemon": daemon["reachable"],
+        "started": started.map(to_iso),
+        "uptime": started.map(|t| (now() - t) as f64 / SECOND as f64),
+        "api_started": to_iso(s.started),
         "pinned": s.pinned,
         "config": s.conf_path.display().to_string(),
         "writeback_index": s.conf.writeback_index,
@@ -35,19 +48,13 @@ pub async fn health(State(s): S) -> ApiResult {
         "sigma_folders": s.conf.sigma_folders,
         "run_every": s.conf.run_every as f64 / SECOND as f64,
         "es": cluster,
-        "rules": {"running": count("running"), "disabled": count("disabled"), "invalid": count("invalid"), "parked": s.ctx.disabled.lock().unwrap().len()},
+        "rules": {"running": running, "disabled": disabled, "invalid": invalid, "parked": parked},
     })))
 }
 
+#[utoipa::path(get, path = "/metrics", tag = "daemon", description = "Per rule counters and Elasticsearch latencies, from the Prometheus metrics of the daemon", responses((status = 200, body = serde_json::Value)))]
 pub async fn metrics(State(s): S) -> ApiResult {
-    let mut v = s.ctx.metrics.snapshot();
-    v["rules"] = json!(s.ctx.metrics.rules_snapshot());
-    for (rule, bytes) in s.ctx.metrics.memory_snapshot() {
-        if v["rules"][&rule].is_object() {
-            v["rules"][&rule]["memory_bytes"] = json!(bytes);
-        }
-    }
-    Ok(Json(v))
+    Ok(Json(crate::daemon::scrape(&s).await))
 }
 
 // ---- config.yaml ----
@@ -72,6 +79,7 @@ fn mask(v: &mut Value) {
     }
 }
 
+#[utoipa::path(get, path = "/config", tag = "config", description = "config.yaml. With the read token, only the loaded values, secrets masked", responses((status = 200, body = serde_json::Value)))]
 pub async fn config(State(s): S, Extension(ReadOnly(read_only)): Extension<ReadOnly>) -> ApiResult {
     if read_only {
         // No raw text: comments and values would carry the secrets.
@@ -83,7 +91,7 @@ pub async fn config(State(s): S, Extension(ReadOnly(read_only)): Extension<ReadO
     Ok(Json(json!({"path": s.conf_path.display().to_string(), "content": content, "loaded": s.conf.raw})))
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct ConfigText {
     content: String,
 }
@@ -96,7 +104,6 @@ fn check(s: &Shared, content: &str) -> anyhow::Result<Config> {
     let c = Config::load(&tmp);
     let _ = std::fs::remove_file(&tmp);
     let c = c?;
-    super::Options::from_conf(&c, &s.conf_path)?;
     for d in &c.rules_folders {
         if !d.exists() && c.sigma_folders.is_empty() {
             anyhow::bail!("rules folder does not exist: {}", d.display());
@@ -105,6 +112,7 @@ fn check(s: &Shared, content: &str) -> anyhow::Result<Config> {
     Ok(c)
 }
 
+#[utoipa::path(post, path = "/config/validate", tag = "config", description = "Would this config.yaml load?", request_body = ConfigText, responses((status = 200, body = serde_json::Value)))]
 pub async fn validate_config(State(s): S, Json(b): Json<ConfigText>) -> ApiResult {
     Ok(Json(match check(&s, &b.content) {
         Ok(c) => json!({"ok": true, "changed": changed(&s.conf.raw, &c.raw)}),
@@ -120,6 +128,7 @@ fn changed(old: &Map<String, Value>, new: &Map<String, Value>) -> Vec<String> {
     keys
 }
 
+#[utoipa::path(put, path = "/config", tag = "config", description = "Write config.yaml; the daemon and the API apply it at their next restart", request_body = ConfigText, responses((status = 200, body = serde_json::Value)))]
 pub async fn save_config(State(s): S, Json(b): Json<ConfigText>) -> ApiResult {
     let c = check(&s, &b.content)?;
     let old = std::fs::read_to_string(&s.conf_path).unwrap_or_default();
@@ -159,6 +168,7 @@ const TACTICS: [(&str, &str); 14] = [
 
 /// Per tactic: every active top-level technique of the ATT&CK release, with the rules that cover it or one of its
 /// sub-techniques.
+#[utoipa::path(get, path = "/mitre", tag = "detection", description = "ATT&CK techniques covered by the rules", responses((status = 200, body = serde_json::Value)))]
 pub async fn mitre(State(s): S) -> ApiResult {
     let mut cover: BTreeMap<(String, String), Vec<Value>> = BTreeMap::new();
     let mut rules = 0;
@@ -208,18 +218,39 @@ pub async fn mitre(State(s): S) -> ApiResult {
     Ok(Json(json!({"version": attack.version, "rules_with_mitre": rules, "tactics": tactics})))
 }
 
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct LayerQuery {
+    name: Option<String>,
+    /// Count the rules with `is_enabled: false` too.
+    include_disabled: Option<bool>,
+}
+
+#[utoipa::path(get, path = "/mitre/layer", tag = "detection", description = "ATT&CK Navigator layer of the techniques the rules cover", params(LayerQuery), responses((status = 200, body = serde_json::Value)))]
+pub async fn mitre_layer(State(s): S, Query(q): Query<LayerQuery>) -> ApiResult {
+    let mut rules = vec![];
+    for f in rule::discover(&s.conf, s.only.as_deref())? {
+        let Ok(r) = rule::load(&f, &s.conf) else { continue };
+        if q.include_disabled == Some(true) || r.raw.get("is_enabled").and_then(Value::as_bool) != Some(false) {
+            rules.push(r);
+        }
+    }
+    Ok(Json(elastalert::mitre::layer(&rules, q.name.as_deref().unwrap_or("elastalert3"), &s.conf.attack)))
+}
+
 // ---- Sigma ----
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct SigmaText {
     content: String,
     #[serde(default)]
     pipelines: Vec<String>,
 }
 
+#[utoipa::path(post, path = "/sigma/convert", tag = "detection", description = "Options and Query DSL of a Sigma rule", request_body = SigmaText, responses((status = 200, body = serde_json::Value)))]
 pub async fn sigma_convert(State(s): S, Json(b): Json<SigmaText>) -> ApiResult {
-    let corpus = if s.conf.sigma_folders.is_empty() { Arc::new(crate::sigma::Corpus::default()) } else { rule::sigma_corpus(&s.conf) };
-    Ok(Json(match crate::sigma::convert_text(&b.content, &b.pipelines, &s.conf.attack, &corpus) {
+    let corpus = if s.conf.sigma_folders.is_empty() { Arc::new(elastalert::sigma::Corpus::default()) } else { rule::sigma_corpus(&s.conf) };
+    Ok(Json(match elastalert::sigma::convert_text(&b.content, &b.pipelines, &s.conf.attack, &corpus) {
         Ok(m) => {
             let mut plain = m.clone();
             plain.remove("dsl");

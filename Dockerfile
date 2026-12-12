@@ -9,14 +9,14 @@ WORKDIR /src
 
 # Dependencies first, so source changes don't rebuild them.
 COPY Cargo.toml Cargo.lock ./
-RUN mkdir src && echo 'fn main() {}' > src/main.rs \
+RUN mkdir src && echo 'fn main() {}' > src/main.rs && touch src/lib.rs \
  && cargo build --release --locked \
  && rm -rf src target/release/elastalert target/release/deps/elastalert* target/release/.fingerprint/elastalert*
 
 COPY src ./src
 COPY mappings ./mappings
 COPY attack ./attack
-RUN cargo build --release --locked \
+RUN touch src/main.rs src/lib.rs && cargo build --release --locked \
  && strip target/release/elastalert target/release/elastalert-test-rule
 
 # ---- runtime ----

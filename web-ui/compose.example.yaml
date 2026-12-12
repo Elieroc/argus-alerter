@@ -1,28 +1,36 @@
-# Example: the daemon and the web UI side by side. Both read the API token from the environment: put it in a .env
-# file (ELASTALERT_WEB_API_TOKEN=..., e.g. `openssl rand -hex 24`), never in this file. Users sign in with their own
-# account; the first admin's temporary password is printed once in the web-ui log (docker compose logs web-ui).
+# Example: the daemon, its API and the web interface side by side. Put the API token in a .env file
+# (API_WRITE_TOKEN=..., e.g. `openssl rand -hex 32`), never in this file. ./data holds config.yaml and rules/ and must
+# be writable by uid 10001. Users sign in with their own account; the first admin's temporary password is printed once
+# in the web-ui log (docker compose logs web-ui).
 services:
   elastalert:
     build: ..                          # the daemon image, built from the repository root
-    command: ["--config", "/opt/elastalert/config.yaml"]
+    command: ["--config", "/opt/elastalert/config.yaml", "--prometheus_port", "9100"]
     volumes:
-      - ./config.yaml:/opt/elastalert/config.yaml
-      - ./rules:/opt/elastalert/rules
+      - ./data:/opt/elastalert
+
+  elastalert-api:
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
     environment:
-      ELASTALERT_WEB_API_TOKEN: ${ELASTALERT_WEB_API_TOKEN}
-    # config.yaml needs: web_api_listen: 0.0.0.0:3030 (the port is only reachable inside this network)
+      API_WRITE_TOKEN: ${API_WRITE_TOKEN}
+      ELASTALERT_METRICS_URL: http://elastalert:9100/metrics
+    volumes:
+      - ./data:/opt/elastalert
+    # ports: ["127.0.0.1:3030:3030"]   # to reach the Swagger UI from the host
 
   web-ui:
     build: .
     ports:
       - "127.0.0.1:8080:8080"          # put a TLS reverse proxy in front before exposing it
     environment:
-      EA3_API_URL: http://elastalert:3030
-      EA3_API_TOKEN: ${ELASTALERT_WEB_API_TOKEN}
+      EA3_API_URL: http://elastalert-api:3030
+      EA3_API_TOKEN: ${API_WRITE_TOKEN}
       # EA3_COOKIE_SECURE: "1"         # behind HTTPS
     volumes:
       - ea3-web-data:/var/lib/ea3        # users.json: the accounts
-    depends_on: [elastalert]
+    depends_on: [elastalert-api]
 
 volumes:
   ea3-web-data:

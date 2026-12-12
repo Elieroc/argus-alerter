@@ -8,31 +8,61 @@ REST API
 
    The REST API is new in ElastAlert 3. ElastAlert 2 has no equivalent.
 
-The daemon serves a JSON API under ``/api/v1``. It manages the rule files, reads what the daemon writes (alerts, runs,
-errors, silences, LLM triages) and reports the state of the daemon. The :ref:`web interface <web_ui>` is built on it.
+The API serves JSON under ``/api/v1``, with a Swagger UI at ``/swagger-ui/`` and the OpenAPI specification at
+``/api-docs/openapi.json``. It manages the rule files, reads what the daemon writes (alerts, runs, errors, silences, LLM
+triages) and reports the state of the daemon. The :ref:`web interface <web_ui>` is built on it.
 
-Enabling it
------------
+It is a program of its own, ``elastalert-api`` (``api/`` in the repository), run next to the daemon, which listens on
+no port for it. The two share:
 
-``web_api_listen``: Address the API listens on, for example ``127.0.0.1:3030``. A bare number is a port on
-``127.0.0.1``. Without this option the API is off. (Optional, string or number, no default)
+- ``config.yaml`` and the rule folders: the API writes the rules, the daemon reloads changed files at its next
+  ``run_every`` and keeps their state. Every rule is first loaded and checked with the daemon's own code, then written
+  atomically. The API only writes inside ``rules_folder``, ``sigma_folders`` and ``config.yaml``.
+- the writeback indices: alerts, runs, errors, silences and triages are read from them. A silence created or lifted
+  through the API is picked up by the daemon at its next ``run_every``.
+- the daemon's Prometheus metrics (``--prometheus_port``): counters, CPU, memory, lag, parked rules, Elasticsearch
+  latencies and the start time of the daemon.
 
-``web_api_token``: The token that may do everything, at least 16 characters. The ``ELASTALERT_WEB_API_TOKEN``
-environment variable overrides it; prefer the variable. Required when ``web_api_listen`` is set.
+Running the API
+---------------
 
-``web_api_read_token``: A second token that reads and tests but changes nothing, at least 16 characters, different
-from ``web_api_token``. The ``ELASTALERT_WEB_API_READ_TOKEN`` environment variable overrides it. (Optional)
+``api/compose.yaml`` starts the daemon and the API. The shared folder must be writable by the container user
+(uid 10001).
 
-``web_api_history``: Folder of the previous versions of the rules the API writes, of the trash and of the backups of
-``config.yaml``. (Optional, string, default ``.elastalert3-history`` next to ``config.yaml``)
+.. code-block:: sh
 
-The API is not started with ``--end``. With ``--pin_rules`` the rules are read-only through the API. Every rule written
-through it is first loaded and checked like at startup, then written atomically; the daemon reloads it at once and
-keeps its state. It only writes inside ``rules_folder`` and ``sigma_folders``.
+   cd api && mkdir -p data/rules                   # put config.yaml in data/
+   export API_WRITE_TOKEN=$(openssl rand -hex 32)
+   docker compose up --build                       # http://127.0.0.1:3030/swagger-ui/
+
+The image is built from the repository root: ``docker build -f api/Dockerfile -t elastalert3-api .``. Without Docker,
+``cargo run --release`` in ``api/`` with the variables below.
+
+=========================== =============================================== ==================================================================
+Variable                    Default                                         Meaning
+=========================== =============================================== ==================================================================
+``API_WRITE_TOKEN``         required                                        The token that may do everything, at least 16 characters
+``API_READ_TOKEN``          none                                            A second token that reads and tests but changes nothing, different
+``API_LISTEN``              ``127.0.0.1:3030`` (``0.0.0.0:3030`` in image)  Listen address
+``ELASTALERT_CONFIG``       ``config.yaml``                                 The daemon's ``config.yaml``; Elasticsearch is read from it
+``ELASTALERT_WORKDIR``      folder of ``ELASTALERT_CONFIG``                 Where the relative folders of the config are read from
+``ELASTALERT_METRICS_URL``  unset                                           The daemon's metrics, e.g. ``http://elastalert:9100/metrics``
+``ELASTALERT_PIN_RULES``    unset                                           ``1`` when the daemon runs with ``--pin_rules``: rules read-only
+``API_HISTORY``             ``web_api_history`` of the config, else         Previous versions of the rules, trash, backups of ``config.yaml``
+                            ``.elastalert3-history`` next to it
+``API_LOG_LEVEL``           ``info``                                        ``error``, ``warn``, ``info``, ``debug`` or ``trace``
+=========================== =============================================== ==================================================================
+
+``POST /rule/test/jobs``              yes  The same dry run in the background, for long periods (4 at once)
+``GET /jobs`` / ``GET /jobs/{id}``    yes  Background tests; ``DELETE /jobs/{id}`` cancels one
+``POST /rule/test-alert`` and ``POST /llm/test`` run in the API: give its container the same secret environment
+variables as the daemon (alerter keys, LLM keys). Without ``ELASTALERT_METRICS_URL`` the counters are empty and
+``/health`` answers ``"daemon": false``. ``web_api_listen``, ``web_api_token`` and ``web_api_read_token``, the options
+of the API when it was part of the daemon (3.6 development versions), are ignored.
 
 .. warning::
 
-   A rule can run a command (``command`` alerter), so ``web_api_token`` is shell access to the daemon. Keep the API on
+   A rule can run a command (``command`` alerter), so the write token is shell access to the daemon. Keep the API on
    ``127.0.0.1`` or on a private network, use long random tokens (``openssl rand -hex 32``) and put TLS in front of it
    before exposing it.
 
@@ -40,8 +70,8 @@ Conventions
 -----------
 
 Every request carries ``Authorization: Bearer <token>``; a missing or unknown token answers ``401``, a change with the
-read token ``403``. Errors are ``{"error": "<message>"}``. Every request that is not a ``GET`` is logged, with the
-account named by the ``X-EA3-User`` header when there is one. A rule is designated by the path of its file, as
+read token ``403``. Errors are ``{"error": "<message>"}``. Every request that is not a ``GET``, and every refusal, is logged as a JSON
+line, with the account named by the ``X-EA3-User`` header when there is one. A rule is designated by the path of its file, as
 ``GET /rules`` gives it, in the ``path`` query parameter or body field.
 
 .. code-block:: sh
@@ -60,10 +90,12 @@ Endpoint                              read
 ``GET /health``                       yes  Version, uptime, cluster, writeback index, rules by state
 ``GET /metrics``                      yes  Per rule counters, CPU time and ``memory_bytes``; Elasticsearch latencies
 ``GET /stats?range=&tz=``             yes  Alerts, runs and errors over ``1h``, ``24h``, ``7d`` or ``30d``
-``GET /events``                       yes  Server-sent events: every document the daemon writes back
+``GET /events``                       yes  Server-sent events: the documents the daemon writes back (polled every 2 s)
+``GET /status``                       yes  Rules loaded, errors, maximum lag, last run, pending alerts
+``GET /rules/stats?sort=&limit=``     yes  Rules by cost: ``cpu_seconds``, ``memory_bytes``, ``time_taken``, ``lag``
 ``GET /config``                       yes  ``config.yaml``. With the read token, only the loaded values, secrets masked
 ``POST /config/validate``             no   ``{"content"}``: would this file load?
-``PUT /config``                       no   ``{"content"}``: write it (applies at the next restart)
+``PUT /config``                       no   ``{"content"}``: write it (applies at the next restart of both)
 ===================================== ==== ==========================================================================
 
 Rules
@@ -87,7 +119,7 @@ Endpoint                              read
 ``POST /rules/enable``                no   ``{"paths", "enabled"}``
 ``POST /rules/delete``                no   ``{"paths"}``
 ``POST /rules/import``                no   ``{"files": [{"name", "content"}], "folder"?, "overwrite"?, "alert"?, "index"?}``
-``POST /reload``                      no   Reload the rule files now
+``POST /reload``                      no   Nothing to do: the daemon reloads changed files by itself
 ``GET /rule-types``                   yes  The rule types with their summary
 ``GET /rule-types/{type}``            yes  The options of a type, as ``elastalert rule-types`` prints them
 ===================================== ==== ==========================================================================
@@ -114,6 +146,7 @@ Detection engineering
 Endpoint                              read
 ===================================== ==== ==========================================================================
 ``GET /mitre``                        yes  ATT&CK techniques covered by the rules
+``GET /mitre/layer``                  yes  The ATT&CK Navigator layer: ``name``, ``include_disabled``
 ``POST /sigma/convert``               yes  ``{"content", "pipelines"?}``: options and Query DSL of a Sigma rule
 ``GET /indices?pattern=``             yes  Indices, document count and size
 ``GET /indices/{pattern}/fields``     yes  Fields and types: ``q``, ``limit``

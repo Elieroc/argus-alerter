@@ -8,7 +8,7 @@ use std::fmt::Write;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
 
-#[derive(Default, Clone, serde::Serialize)]
+#[derive(Default, Clone)]
 pub struct RuleCounters {
     pub scrapes: u64,
     pub hits: u64,
@@ -23,6 +23,8 @@ pub struct RuleCounters {
     pub last_success: Option<f64>,
     /// CPU time of the rule's runs, see [`Usage`].
     pub cpu_seconds: f64,
+    /// Disabled after an uncaught error (`disable_rules_on_error`), until its file changes.
+    pub parked: bool,
 }
 
 /// What one rule costs, measured on its own task while a run is polled ([`measure`]): thread CPU time, and the
@@ -216,8 +218,18 @@ pub fn label(s: &str) -> String {
     s.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', " ")
 }
 
+/// When the process started, seconds since the epoch.
+struct Started(f64);
+
+impl Default for Started {
+    fn default() -> Self {
+        Started(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_secs_f64()))
+    }
+}
+
 #[derive(Default)]
 pub struct Metrics {
+    started: Started,
     rules: Mutex<BTreeMap<String, RuleCounters>>,
     usages: Mutex<BTreeMap<String, &'static Usage>>,
     errors: AtomicU64,
@@ -227,26 +239,6 @@ pub struct Metrics {
 }
 
 impl Metrics {
-    /// Web API: a copy of every rule's counters.
-    pub fn rules_snapshot(&self) -> BTreeMap<String, RuleCounters> {
-        self.rules.lock().unwrap().clone()
-    }
-
-    /// Web API: the memory each rule holds now, in bytes.
-    pub fn memory_snapshot(&self) -> BTreeMap<String, i64> {
-        self.usages.lock().unwrap().iter().map(|(rule, u)| (rule.clone(), u.held().max(0))).collect()
-    }
-
-    /// Web API: the Elasticsearch request histograms (non-cumulative buckets, upper bounds in `le`) and the error total.
-    pub fn snapshot(&self) -> serde_json::Value {
-        let es = self.es.lock().unwrap();
-        let kinds: serde_json::Map<String, serde_json::Value> = es
-            .iter()
-            .map(|(k, h)| (k.to_string(), serde_json::json!({"count": h.count, "sum": h.sum, "errors": h.errors, "buckets": h.buckets})))
-            .collect();
-        serde_json::json!({"le": BUCKETS, "es": kinds, "errors_total": self.errors.load(Ordering::Relaxed)})
-    }
-
     pub fn rule(&self, name: &str, f: impl FnOnce(&mut RuleCounters)) {
         f(self.rules.lock().unwrap().entry(name.to_string()).or_default());
     }
@@ -305,12 +297,14 @@ impl Metrics {
                 }
             }
         };
+        gauge("elastalert_rule_parked", "1 when the rule is disabled after an uncaught error", &|c| c.parked.then_some(1.0));
         gauge("elastalert_rule_lag_seconds", "Seconds between now and the end of the last query range of the rule", &|c| c.last_end.map(|e| (now - e).max(0.0)));
         gauge("elastalert_rule_last_success_timestamp_seconds", "Unix time the rule last ran without error", &|c| c.last_success);
         let _ = writeln!(out, "# HELP elastalert_rule_memory_bytes Memory held by the rule now: what its runs allocated and have not freed, state kept between runs included\n# TYPE elastalert_rule_memory_bytes gauge");
         for (rule, u) in self.usages.lock().unwrap().iter() {
             let _ = writeln!(out, "elastalert_rule_memory_bytes{{rule_name=\"{}\"}} {}", rule.replace('\\', "\\\\").replace('"', "\\\""), u.held().max(0));
         }
+        let _ = writeln!(out, "# HELP elastalert_start_time_seconds Unix time the daemon started\n# TYPE elastalert_start_time_seconds gauge\nelastalert_start_time_seconds {}", self.started.0);
         let es = self.es.lock().unwrap();
         let _ = writeln!(out, "# HELP elastalert_es_request_duration_seconds Duration of Elasticsearch requests by kind\n# TYPE elastalert_es_request_duration_seconds histogram");
         for (kind, h) in es.iter() {

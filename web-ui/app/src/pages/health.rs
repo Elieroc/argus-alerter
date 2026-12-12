@@ -45,9 +45,9 @@ pub fn Health() -> impl IntoView {
                                 <dt>"run_every"</dt><dd>{dur(f(&h, "run_every"))}</dd>
                                 <dt>"rules_folder"</dt><dd class="mono">{arr(&h, "rules_folders").iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(", ")}</dd>
                                 <dt>{t("health.mode")}</dt><dd class="hstack gap-1 wrap">
-                                    {(h["debug"] == Value::Bool(true)).then(|| view! { <Badge label="--debug".to_string() variant="warning".to_string()/> })}
                                     {(h["pinned"] == Value::Bool(true)).then(|| view! { <Badge label="--pin_rules".to_string() variant="info".to_string()/> })}
-                                    {(h["debug"] != Value::Bool(true) && h["pinned"] != Value::Bool(true)).then(|| view! { <Badge label=t("health.normal").to_string() variant="success".to_string()/> })}
+                                    {(h["daemon"] != Value::Bool(true)).then(|| view! { <Badge label=t("health.no_daemon").to_string() variant="error".to_string()/> })}
+                                    {(h["daemon"] == Value::Bool(true) && h["pinned"] != Value::Bool(true)).then(|| view! { <Badge label=t("health.normal").to_string() variant="success".to_string()/> })}
                                 </dd>
                             </dl>
                         </Card>

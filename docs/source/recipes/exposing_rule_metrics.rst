@@ -91,6 +91,9 @@ Find below all available metrics:
      that rule until it is freed. Memory allocated by a rule and freed by another part of the daemon (a document handed to the
      writeback) leaves the rule's count when it is freed. A rule that is removed goes back to about zero when its
      task stops, and keeps a sample at that value.
+   - ``elastalert_rule_parked{rule_name}`` (gauge): ``1`` while the rule is disabled after an uncaught error
+     (``disable_rules_on_error``).
+   - ``elastalert_start_time_seconds`` (gauge): Unix time the daemon started.
    - ``elastalert_es_request_duration_seconds{kind}`` (histogram) and ``elastalert_es_request_errors_total{kind}``
      (counter): every request to Elasticsearch, by ``kind`` (``search``, ``scroll``, ``pit``, ``count``, ``mget``,
      ``bulk``, ``eql``, ``esql``, ``validate``, ``field_caps``, ``get``, ``other``). They are not per rule, to keep the

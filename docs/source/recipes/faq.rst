@@ -425,7 +425,7 @@ See the following issues on the original yelp/elastalert for more information.
 ElastAlert 3 doesn't have a listening port?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-ElastAlert 3 has no listening port by default. The optional :doc:`REST API <../api>` (``web_api_listen``) and Prometheus metrics open one. You can monitor its activity by viewing the console output or Docker logs.
+ElastAlert 3 has no listening port by default. Prometheus metrics (``--prometheus_port``) open one; the :doc:`REST API <../api>` is a separate program. You can monitor its activity by viewing the console output or Docker logs.
 
 I've set `ssl_show_warn` but it doesn't seem to work.
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

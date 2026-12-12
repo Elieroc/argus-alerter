@@ -6,15 +6,18 @@ use axum::extract::{Path, Query, State};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::sync::Arc;
+use utoipa::IntoParams;
 
 type S = State<Arc<Shared>>;
 
+#[utoipa::path(get, path = "/rule-types", tag = "detection", description = "The rule types with their summary", responses((status = 200, body = serde_json::Value)))]
 pub async fn rule_types() -> ApiResult {
-    Ok(Json(crate::rule_types::list()))
+    Ok(Json(elastalert::rule_types::list()))
 }
 
+#[utoipa::path(get, path = "/rule-types/{type}", tag = "detection", description = "The options of a rule type", params(("type" = String, Path, description = "Rule type")), responses((status = 200, body = serde_json::Value)))]
 pub async fn rule_type(Path(name): Path<String>) -> ApiResult {
-    crate::rule_types::get(&name).map(Json).map_err(|e| not_found(e.to_string()))
+    elastalert::rule_types::get(&name).map(Json).map_err(|e| not_found(e.to_string()))
 }
 
 /// An index pattern as the Elasticsearch URL takes it: letters, digits, `. _ - * , :`, not starting with `_`.
@@ -23,19 +26,22 @@ fn pattern(p: &str) -> ApiResult<&str> {
     if ok { Ok(p) } else { Err(bad("invalid index pattern")) }
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub struct IndicesQuery {
     pattern: Option<String>,
 }
 
 /// Indices matching a pattern (hidden ones excluded).
+#[utoipa::path(get, path = "/indices", tag = "detection", description = "Indices, document count and size", params(IndicesQuery), responses((status = 200, body = serde_json::Value)))]
 pub async fn indices(State(s): S, Query(q): Query<IndicesQuery>) -> ApiResult {
     let p = q.pattern.unwrap_or_else(|| "*".into());
     let path = format!("_cat/indices/{}?format=json&h=index,health,status,docs.count,store.size&s=index", pattern(&p)?);
-    Ok(Json(s.ctx.es.get(&path).await?))
+    Ok(Json(s.es.get(&path).await?))
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub struct FieldsQuery {
     /// Substring of the field name.
     q: Option<String>,
@@ -43,9 +49,10 @@ pub struct FieldsQuery {
 }
 
 /// Fields and types of the matching indices; more than one type is a mapping conflict.
+#[utoipa::path(get, path = "/indices/{pattern}/fields", tag = "detection", description = "Fields and types of the matching indices", params(("pattern" = String, Path, description = "Index pattern"), FieldsQuery), responses((status = 200, body = serde_json::Value)))]
 pub async fn fields(State(s): S, Path(p): Path<String>, Query(q): Query<FieldsQuery>) -> ApiResult {
     let path = format!("{}/_field_caps?fields=*&ignore_unavailable=true&allow_no_indices=false", pattern(&p)?);
-    let body = s.ctx.es.get(&path).await?;
+    let body = s.es.get(&path).await?;
     let needle = q.q.map(|n| n.to_lowercase());
     let mut out: Vec<(String, Value)> = body["fields"]
         .as_object()
@@ -88,10 +95,11 @@ fn checked_body(body: Value) -> Result<Value, String> {
 }
 
 /// A read-only search, to try a filter before putting it in a rule.
+#[utoipa::path(post, path = "/indices/{pattern}/search", tag = "detection", description = "Read-only Query DSL search: no scripts, 100 hits at most", params(("pattern" = String, Path, description = "Index pattern")), request_body = serde_json::Value, responses((status = 200, body = serde_json::Value)))]
 pub async fn search(State(s): S, Path(p): Path<String>, Json(body): Json<Value>) -> ApiResult {
     let body = checked_body(body).map_err(bad)?;
     let path = format!("{}/_search?ignore_unavailable=true&allow_no_indices=false", pattern(&p)?);
-    Ok(Json(s.ctx.es.post(&path, &body).await?))
+    Ok(Json(s.es.post(&path, &body).await?))
 }
 
 #[cfg(test)]

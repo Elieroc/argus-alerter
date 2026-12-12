@@ -8,13 +8,14 @@ Web interface for the elastalert3 daemon, all in Rust:
   `viewer` role, Argon2id hashes in `users.json`, sessions behind an `HttpOnly` cookie) and forwards `/api` to the
   daemon with the API token, which never reaches the browser.
 
-The daemon must run with `web_api_listen` and `web_api_token` (or `ELASTALERT_WEB_API_TOKEN`) in `config.yaml`.
+It talks to the elastalert3 API ([`../api/`](../api/README.md)), which runs next to the daemon. `EA3_API_TOKEN` is its
+`API_WRITE_TOKEN`.
 Documentation: https://elastalert3.neopipe.fr/web_ui.html
 
 ```sh
 docker build -t elastalert3-web-ui .
 docker run -d -p 127.0.0.1:8080:8080 -v ea3-web-data:/var/lib/ea3 \
-  -e EA3_API_URL=http://elastalert:3030 -e EA3_API_TOKEN=... elastalert3-web-ui
+  -e EA3_API_URL=http://elastalert-api:3030 -e EA3_API_TOKEN=... elastalert3-web-ui
 docker logs <container>     # first start: the temporary password of the account `admin`
 ```
 

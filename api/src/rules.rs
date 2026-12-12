@@ -1,36 +1,39 @@
 //! Rule files: list, read, validate, write, enable/disable, import, dry run, version history and trash.
 
 use super::{ApiResult, Shared, bad, conflict, not_found};
-use crate::engine::RuleState;
-use crate::rule::{self, Rule};
-use crate::time::{SECOND, Ts, now, parse_iso, to_iso};
+use elastalert::engine::RuleState;
+use elastalert::rule::{self, Rule};
+use elastalert::time::{SECOND, Ts, now, parse_iso, to_iso};
 use axum::Json;
 use axum::extract::{Query, State};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
+use utoipa::{IntoParams, ToSchema};
 
 type S = State<Arc<Shared>>;
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub struct PathQuery {
     path: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub struct VersionQuery {
     path: String,
     id: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct Content {
     path: Option<String>,
     content: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct Paths {
     paths: Vec<String>,
     #[serde(default)]
@@ -83,14 +86,15 @@ fn secs(d: i64) -> Value {
 }
 
 /// What the rules table shows about a file, cached until the file (or what it imports) changes.
-fn summary(s: &Shared, path: &Path) -> Value {
+pub(crate) fn summary(s: &Shared, path: &Path) -> Value {
     let hash = rule::file_hash(path, &s.conf);
     if let Some((h, v)) = s.summaries.lock().unwrap().get(path)
         && *h == hash
     {
         return v.clone();
     }
-    let v = match rule::load(path, &s.conf) {
+    // `RuleState::new` checks what the daemon checks before running the rule (alerter options).
+    let v = match rule::load(path, &s.conf).and_then(|r| RuleState::new(r.clone()).map(|_| r)) {
         Ok(r) => describe(&r),
         Err(e) => {
             let raw = rule::load_yaml(path).map(|(r, _)| r).unwrap_or_default();
@@ -129,35 +133,35 @@ fn describe(r: &Rule) -> Value {
     })
 }
 
+#[utoipa::path(get, path = "/rules", tag = "rules", description = "Every rule file with its summary, state, error and counters", responses((status = 200, body = serde_json::Value)))]
 pub async fn list(State(s): S) -> ApiResult {
-    let files = files(&s)?;
-    let status = s.status.lock().unwrap().clone();
-    let counters = s.ctx.metrics.rules_snapshot();
-    let parked = s.ctx.disabled.lock().unwrap().clone();
-    let t = now() as f64 / SECOND as f64;
-    let rules: Vec<Value> = files
+    s.changed();
+    let daemon = crate::daemon::scrape(&s).await;
+    let reachable = daemon["reachable"] == json!(true);
+    let rules: Vec<Value> = files(&s)?
         .iter()
         .map(|f| {
             let mut v = summary(&s, f);
-            let name = v["name"].as_str().unwrap_or_default().to_string();
-            let st = status.get(f);
-            let state = match (st, v.get("load_error").is_some()) {
-                _ if parked.contains(&name) => "parked",
-                (Some(st), _) => st.state,
-                (None, true) => "invalid",
-                (None, false) if v["enabled"] == json!(false) => "disabled",
-                (None, false) => "pending",
+            let counters = v["name"].as_str().and_then(|n| daemon["rules"].get(n));
+            let state = match v.get("load_error") {
+                _ if counters.is_some_and(|c| c["parked"] == json!(1.0)) => "parked",
+                Some(_) => "invalid",
+                None if v["enabled"] == json!(false) => "disabled",
+                // A rule the daemon has not run yet has no metrics.
+                None if reachable && counters.is_none() => "pending",
+                None => "running",
             };
+            let error = v.get("load_error").cloned();
             let o = v.as_object_mut().expect("summary is an object");
             o.insert("path".into(), json!(f.display().to_string()));
             o.insert("state".into(), json!(state));
-            if let Some(e) = st.and_then(|st| st.error.clone()) {
-                o.insert("error".into(), json!(e));
+            if let Some(e) = error {
+                o.insert("error".into(), e);
             }
-            if let Some(c) = counters.get(&name) {
-                o.insert("counters".into(), json!(c));
-                if let Some(end) = c.last_end {
-                    o.insert("lag".into(), json!(t - end));
+            if let Some(c) = counters {
+                o.insert("counters".into(), c.clone());
+                if let Some(lag) = c.get("lag") {
+                    o.insert("lag".into(), lag.clone());
                 }
             }
             v
@@ -166,6 +170,7 @@ pub async fn list(State(s): S) -> ApiResult {
     Ok(Json(json!({"rules": rules, "folders": folders(&s), "sigma_folders": s.conf.sigma_folders, "pinned": s.pinned})))
 }
 
+#[utoipa::path(get, path = "/rule", tag = "rules", description = "The YAML of one rule, its summary and imports", params(PathQuery), responses((status = 200, body = serde_json::Value)))]
 pub async fn read(State(s): S, Query(q): Query<PathQuery>) -> ApiResult {
     let p = existing(&s, &q.path)?;
     let content = std::fs::read_to_string(&p).map_err(|e| not_found(format!("{}: {e}", p.display())))?;
@@ -191,13 +196,14 @@ fn check(s: &Shared, path: &Path, content: &str) -> anyhow::Result<Rule> {
     let _ = std::fs::remove_file(&tmp);
     // Errors name the file being written, not the temporary copy.
     let r = loaded.map_err(|e| anyhow::anyhow!("{}", format!("{e:#}").replace(&tmp.display().to_string(), &path.display().to_string())))?;
-    let taken = s.status.lock().unwrap().iter().any(|(p, st)| p != path && st.name == r.name);
+    let taken = files(s)?.iter().any(|p| p != path && summary(s, p)["name"] == json!(r.name));
     if taken {
         anyhow::bail!("A rule with the name {} already exists", r.name);
     }
     Ok(r)
 }
 
+#[utoipa::path(post, path = "/rule/validate", tag = "rules", description = "Would this YAML load? With the line of a YAML error", request_body = Content, responses((status = 200, body = serde_json::Value)))]
 pub async fn validate(State(s): S, Json(b): Json<Content>) -> ApiResult {
     let path = match &b.path {
         Some(p) => PathBuf::from(p),
@@ -235,10 +241,11 @@ fn save(s: &Shared, path: &Path, content: &str, action: &str) -> anyhow::Result<
     }
     write_atomic(path, content)?;
     store_version(s, path, content, action)?;
-    s.reload.notify_one();
+    s.changed();
     Ok(())
 }
 
+#[utoipa::path(post, path = "/rule", tag = "rules", description = "Create a rule file", request_body = Content, responses((status = 200, body = serde_json::Value)))]
 pub async fn create(State(s): S, Json(b): Json<Content>) -> ApiResult {
     no_pin(&s)?;
     let path_s = b.path.ok_or_else(|| bad("path is required"))?;
@@ -251,6 +258,7 @@ pub async fn create(State(s): S, Json(b): Json<Content>) -> ApiResult {
     Ok(Json(json!({"ok": true, "path": path_s})))
 }
 
+#[utoipa::path(put, path = "/rule", tag = "rules", description = "Replace a rule file", request_body = Content, responses((status = 200, body = serde_json::Value)))]
 pub async fn update(State(s): S, Json(b): Json<Content>) -> ApiResult {
     no_pin(&s)?;
     let path_s = b.path.ok_or_else(|| bad("path is required"))?;
@@ -270,17 +278,19 @@ fn remove(s: &Shared, path_s: &str) -> ApiResult<()> {
     Ok(())
 }
 
+#[utoipa::path(delete, path = "/rule", tag = "rules", description = "Move a rule file to the trash", params(PathQuery), responses((status = 200, body = serde_json::Value)))]
 pub async fn delete(State(s): S, Query(q): Query<PathQuery>) -> ApiResult {
     no_pin(&s)?;
     remove(&s, &q.path)?;
-    s.reload.notify_one();
+    s.changed();
     Ok(Json(json!({"ok": true})))
 }
 
+#[utoipa::path(post, path = "/rules/delete", tag = "rules", description = "Move rule files to the trash", request_body = Paths, responses((status = 200, body = serde_json::Value)))]
 pub async fn delete_many(State(s): S, Json(b): Json<Paths>) -> ApiResult {
     no_pin(&s)?;
     let results: Vec<Value> = b.paths.iter().map(|p| result(p, remove(&s, p))).collect();
-    s.reload.notify_one();
+    s.changed();
     Ok(Json(json!({"results": results})))
 }
 
@@ -309,6 +319,7 @@ pub fn set_enabled(text: &str, enabled: bool) -> String {
     out
 }
 
+#[utoipa::path(post, path = "/rules/enable", tag = "rules", description = "Enable or disable rule files", request_body = Paths, responses((status = 200, body = serde_json::Value)))]
 pub async fn enable(State(s): S, Json(b): Json<Paths>) -> ApiResult {
     no_pin(&s)?;
     let results: Vec<Value> = b
@@ -331,21 +342,22 @@ pub async fn enable(State(s): S, Json(b): Json<Paths>) -> ApiResult {
     Ok(Json(json!({"results": results})))
 }
 
+#[utoipa::path(post, path = "/reload", tag = "rules", description = "The daemon reloads changed files at its next run_every; this only answers ok", responses((status = 200, body = serde_json::Value)))]
 pub async fn reload(State(s): S) -> ApiResult {
     no_pin(&s)?;
-    s.reload.notify_one();
+    s.changed();
     Ok(Json(json!({"ok": true})))
 }
 
 // ---- import ----
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct ImportFile {
     name: String,
     content: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct Import {
     files: Vec<ImportFile>,
     folder: Option<String>,
@@ -409,6 +421,7 @@ fn import_one(s: &Shared, b: &Import, f: &ImportFile) -> ApiResult<Vec<String>> 
     Ok(vec![wrapper.display().to_string(), sigma_file.display().to_string()])
 }
 
+#[utoipa::path(post, path = "/rules/import", tag = "rules", description = "Import ElastAlert or Sigma files", request_body = Import, responses((status = 200, body = serde_json::Value)))]
 pub async fn import(State(s): S, Json(b): Json<Import>) -> ApiResult {
     no_pin(&s)?;
     let results: Vec<Value> = b
@@ -419,13 +432,13 @@ pub async fn import(State(s): S, Json(b): Json<Import>) -> ApiResult {
             Err(e) => json!({"name": f.name, "ok": false, "error": e.1}),
         })
         .collect();
-    s.reload.notify_one();
+    s.changed();
     Ok(Json(json!({"results": results})))
 }
 
 // ---- dry run and test alert ----
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct TestReq {
     path: Option<String>,
     content: Option<String>,
@@ -438,13 +451,20 @@ fn ts(s: &Option<String>, what: &str) -> ApiResult<Option<Ts>> {
     s.as_deref().map(|v| parse_iso(v).ok_or_else(|| bad(format!("{what} is not an ISO8601 timestamp: {v}")))).transpose()
 }
 
-pub async fn test(State(s): S, Json(b): Json<TestReq>) -> ApiResult {
+impl TestReq {
+    pub(crate) fn path(&self) -> Option<&str> {
+        self.path.as_deref()
+    }
+}
+
+/// The rule and the period of a dry run.
+pub(crate) fn prepare(s: &Shared, b: TestReq) -> ApiResult<(Rule, Ts, Ts)> {
     let rule = match (&b.content, &b.path) {
         (Some(c), p) => {
             let path = p.as_ref().map(PathBuf::from).unwrap_or_else(|| s.conf.rules_folders.first().cloned().unwrap_or_default().join("new-rule.yaml"));
-            check(&s, &path, c)?
+            check(s, &path, c)?
         }
-        (None, Some(p)) => rule::load(&existing(&s, p)?, &s.conf)?,
+        (None, Some(p)) => rule::load(&existing(s, p)?, &s.conf)?,
         (None, None) => return Err(bad("path or content is required")),
     };
     let end = ts(&b.end, "end")?.unwrap_or_else(now);
@@ -457,21 +477,27 @@ pub async fn test(State(s): S, Json(b): Json<TestReq>) -> ApiResult {
     if start >= end {
         return Err(bad("start must be before end"));
     }
-    let out = crate::testrule::dry_run(&s.conf, &s.ctx.es, rule, start, end).await?;
-    Ok(Json(out))
+    Ok((rule, start, end))
 }
 
-#[derive(Deserialize)]
+#[utoipa::path(post, path = "/rule/test", tag = "rules", description = "Dry run over past data: nothing is sent or written", request_body = TestReq, responses((status = 200, body = serde_json::Value)))]
+pub async fn test(State(s): S, Json(b): Json<TestReq>) -> ApiResult {
+    let (rule, start, end) = prepare(&s, b)?;
+    Ok(Json(elastalert::testrule::dry_run(&s.conf, &s.es, rule, start, end).await?))
+}
+
+#[derive(Deserialize, ToSchema)]
 pub struct TestAlert {
     path: String,
     doc: Option<Map<String, Value>>,
 }
 
+#[utoipa::path(post, path = "/rule/test-alert", tag = "rules", description = "Send one sample alert through the alerters of the rule, from the API process", request_body = TestAlert, responses((status = 200, body = serde_json::Value)))]
 pub async fn test_alert(State(s): S, Json(b): Json<TestAlert>) -> ApiResult {
     let r = rule::load(&existing(&s, &b.path)?, &s.conf)?;
     let mut doc = b.doc.unwrap_or_default();
     doc.entry(r.timestamp_field.clone()).or_insert_with(|| json!(to_iso(now())));
-    doc.entry("message").or_insert_with(|| json!("elastalert3 test alert, sent from the web UI"));
+    doc.entry("message").or_insert_with(|| json!("elastalert3 test alert, sent from the API"));
     let st = RuleState::new(r)?;
     let results = st.test_alerters(s.conf.custom_pretty_ts_format.as_deref(), doc).await;
     Ok(Json(json!({"results": results.into_iter().map(|(a, e)| json!({"alerter": a, "ok": e.is_none(), "error": e})).collect::<Vec<_>>()})))
@@ -522,6 +548,7 @@ fn versions(s: &Shared, path: &Path) -> Vec<(String, Ts, String, Option<String>)
     out
 }
 
+#[utoipa::path(get, path = "/rule/history", tag = "rules", description = "Versions of a rule file", params(PathQuery), responses((status = 200, body = serde_json::Value)))]
 pub async fn history(State(s): S, Query(q): Query<PathQuery>) -> ApiResult {
     let v: Vec<Value> = versions(&s, Path::new(&q.path)).into_iter().map(|(id, t, action, user)| json!({"id": id, "time": to_iso(t), "action": action, "user": user})).collect();
     Ok(Json(json!({"path": q.path, "versions": v})))
@@ -534,16 +561,18 @@ fn version_text(s: &Shared, path: &str, id: &str) -> ApiResult<String> {
     std::fs::read_to_string(hist_dir(s, Path::new(path)).join(format!("{id}.yaml"))).map_err(|_| not_found(format!("no version {id} of {path}")))
 }
 
+#[utoipa::path(get, path = "/rule/version", tag = "rules", description = "One version of a rule file", params(VersionQuery), responses((status = 200, body = serde_json::Value)))]
 pub async fn version(State(s): S, Query(q): Query<VersionQuery>) -> ApiResult {
     Ok(Json(json!({"path": q.path, "id": q.id, "content": version_text(&s, &q.path, &q.id)?})))
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct Restore {
     path: String,
     id: String,
 }
 
+#[utoipa::path(post, path = "/rule/restore", tag = "rules", description = "Put a version back", request_body = Restore, responses((status = 200, body = serde_json::Value)))]
 pub async fn restore(State(s): S, Json(b): Json<Restore>) -> ApiResult {
     no_pin(&s)?;
     let p = writable(&s, &b.path)?;
@@ -553,6 +582,7 @@ pub async fn restore(State(s): S, Json(b): Json<Restore>) -> ApiResult {
     Ok(Json(json!({"ok": true})))
 }
 
+#[utoipa::path(get, path = "/trash", tag = "rules", description = "Deleted rule files", responses((status = 200, body = serde_json::Value)))]
 pub async fn trash(State(s): S) -> ApiResult {
     let mut out = Vec::new();
     for e in std::fs::read_dir(s.history.join("rules")).into_iter().flatten().flatten() {

@@ -1,8 +1,8 @@
 //! What the daemon wrote: alerts, statistics, silences and errors from the writeback indices, and the live feed.
 
 use super::{ApiResult, Shared, bad, not_found, upstream};
-use crate::rule;
-use crate::time::{SECOND, now, parse_iso, to_iso};
+use elastalert::rule;
+use elastalert::time::{SECOND, now, parse_iso, to_iso};
 use axum::Json;
 use axum::extract::{Query, State};
 use axum::response::sse::{Event, KeepAlive, Sse};
@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 use std::convert::Infallible;
 use std::path::PathBuf;
 use std::sync::Arc;
+use utoipa::{IntoParams, ToSchema};
 
 type S = State<Arc<Shared>>;
 
@@ -58,7 +59,7 @@ async fn keyword_fields(s: &Shared, idx: &str) -> Vec<(String, String)> {
     if let Some(m) = KEYWORDS.lock().unwrap_or_else(|e| e.into_inner()).as_ref().and_then(|m| m.get(idx)) {
         return m.clone();
     }
-    let Ok(r) = s.ctx.es.get(&format!("{idx}/_mapping/field/{}", EXACT.join(","))).await else { return vec![] };
+    let Ok(r) = s.es.get(&format!("{idx}/_mapping/field/{}", EXACT.join(","))).await else { return vec![] };
     let mut out = vec![];
     for f in EXACT {
         let leaf = f.rsplit('.').next().unwrap_or(f);
@@ -115,12 +116,13 @@ pub(super) async fn search(s: &Shared, idx: &str, body: &Value) -> anyhow::Resul
     let map = keyword_fields(s, idx).await;
     let mut body = body.clone();
     use_keywords(&mut body, &map);
-    s.ctx.es.search(idx, &body).await
+    s.es.search(idx, &body).await
 }
 
 // ---- alerts ----
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub struct AlertQuery {
     from: Option<String>,
     to: Option<String>,
@@ -133,6 +135,7 @@ pub struct AlertQuery {
     offset: Option<u64>,
 }
 
+#[utoipa::path(get, path = "/alerts", tag = "alerts", description = "Alerts of the writeback index, newest first", params(AlertQuery), responses((status = 200, body = serde_json::Value)))]
 pub async fn alerts(State(s): S, Query(q): Query<AlertQuery>) -> ApiResult {
     let mut filter = vec![json!({"range": {"alert_time": {"gte": q.from.as_deref().unwrap_or("now-24h"), "lte": q.to.as_deref().unwrap_or("now")}}})];
     if let Some(r) = q.rule.as_deref().filter(|r| !r.is_empty()) {
@@ -164,11 +167,13 @@ pub async fn alerts(State(s): S, Query(q): Query<AlertQuery>) -> ApiResult {
     Ok(Json(json!({"total": total(&r), "alerts": hits(&r), "rules": rules})))
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub struct IdQuery {
     id: String,
 }
 
+#[utoipa::path(get, path = "/alert", tag = "alerts", description = "One alert and the alerts aggregated with it", params(IdQuery), responses((status = 200, body = serde_json::Value)))]
 pub async fn alert(State(s): S, Query(q): Query<IdQuery>) -> ApiResult {
     let body = json!({"query": {"ids": {"values": [q.id]}}, "size": 1});
     let r = empty_if_missing(search(&s, &index(&s, ""), &body).await)?;
@@ -181,7 +186,8 @@ pub async fn alert(State(s): S, Query(q): Query<IdQuery>) -> ApiResult {
 
 // ---- statistics ----
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub struct StatsQuery {
     /// `1h`, `24h`, `7d` or `30d`.
     range: Option<String>,
@@ -189,6 +195,7 @@ pub struct StatsQuery {
     tz: Option<String>,
 }
 
+#[utoipa::path(get, path = "/stats", tag = "daemon", description = "Alerts, runs and errors over a period", params(StatsQuery), responses((status = 200, body = serde_json::Value)))]
 pub async fn stats(State(s): S, Query(q): Query<StatsQuery>) -> ApiResult {
     let range = q.range.as_deref().unwrap_or("24h");
     let (interval, secs) = match range {
@@ -270,6 +277,7 @@ pub async fn stats(State(s): S, Query(q): Query<StatsQuery>) -> ApiResult {
 
 // ---- silences ----
 
+#[utoipa::path(get, path = "/silences", tag = "silences", description = "Active and recently expired silences", responses((status = 200, body = serde_json::Value)))]
 pub async fn silences(State(s): S) -> ApiResult {
     // Lift markers (`lifted: true`) are not silences.
     let body = json!({"size": 500, "sort": [{"@timestamp": "desc"}], "query": {"bool": {"filter": [{"range": {"until": {"gte": "now-7d"}}}], "must_not": [{"term": {"lifted": true}}]}}});
@@ -290,7 +298,7 @@ pub async fn silences(State(s): S) -> ApiResult {
     Ok(Json(json!({"silences": list})))
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct NewSilence {
     /// Rule file.
     path: String,
@@ -299,6 +307,7 @@ pub struct NewSilence {
     minutes: f64,
 }
 
+#[utoipa::path(post, path = "/silences", tag = "silences", description = "Silence a rule, or one query_key value of it", request_body = NewSilence, responses((status = 200, body = serde_json::Value)))]
 pub async fn silence(State(s): S, Json(b): Json<NewSilence>) -> ApiResult {
     if b.minutes.is_nan() || b.minutes <= 0.0 {
         return Err(bad("minutes must be positive"));
@@ -314,17 +323,17 @@ pub async fn silence(State(s): S, Json(b): Json<NewSilence>) -> ApiResult {
     };
     let until = now() + (b.minutes * 60.0 * SECOND as f64) as i64;
     let doc = json!({"exponent": 0, "rule_name": key, "@timestamp": to_iso(now()), "until": to_iso(until)});
-    s.ctx.es.post(&format!("{}/_doc?refresh=true", index(&s, "_silence")), &doc).await.map_err(upstream)?;
-    s.ctx.silences.raise(&key, until, 0);
+    s.es.post(&format!("{}/_doc?refresh=true", index(&s, "_silence")), &doc).await.map_err(upstream)?;
     Ok(Json(json!({"ok": true, "key": key, "until": to_iso(until)})))
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct Lift {
     rule_name: String,
 }
 
 /// Ends a silence now: the docs that still silence the key get `until` = now, and the in-memory entry goes.
+#[utoipa::path(post, path = "/silences/lift", tag = "silences", description = "End a silence now", request_body = Lift, responses((status = 200, body = serde_json::Value)))]
 pub async fn lift(State(s): S, Json(b): Json<Lift>) -> ApiResult {
     let t = to_iso(now());
     let body = json!({
@@ -333,17 +342,17 @@ pub async fn lift(State(s): S, Json(b): Json<Lift>) -> ApiResult {
     });
     let mut body = body;
     use_keywords(&mut body, &keyword_fields(&s, &index(&s, "_silence")).await);
-    let r = s.ctx.es.post(&format!("{}/_update_by_query?refresh=true&conflicts=proceed", index(&s, "_silence")), &body).await.map_err(upstream)?;
-    s.ctx.silences.set(&b.rule_name, now(), 0);
-    // A marker for the other daemons that share the index: they forget the key at their next maintenance tick.
+    let r = s.es.post(&format!("{}/_update_by_query?refresh=true&conflicts=proceed", index(&s, "_silence")), &body).await.map_err(upstream)?;
+    // The daemon keeps silences in memory: this marker makes it forget the key at its next maintenance tick.
     let marker = json!({"rule_name": b.rule_name, "lifted": true, "exponent": 0, "@timestamp": to_iso(now()), "until": to_iso(now() + 86_400 * SECOND)});
-    s.ctx.es.post(&format!("{}/_doc?refresh=true", index(&s, "_silence")), &marker).await.map_err(upstream)?;
+    s.es.post(&format!("{}/_doc?refresh=true", index(&s, "_silence")), &marker).await.map_err(upstream)?;
     Ok(Json(json!({"ok": true, "updated": r["updated"]})))
 }
 
 // ---- runs ----
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub struct RunQuery {
     rule: Option<String>,
     from: Option<String>,
@@ -352,6 +361,7 @@ pub struct RunQuery {
 }
 
 /// One document per rule run (`_status`), newest first.
+#[utoipa::path(get, path = "/runs", tag = "alerts", description = "One document per rule run", params(RunQuery), responses((status = 200, body = serde_json::Value)))]
 pub async fn runs(State(s): S, Query(q): Query<RunQuery>) -> ApiResult {
     let mut filter = vec![json!({"range": {"@timestamp": {"gte": q.from.as_deref().unwrap_or("now-24h")}}})];
     if let Some(r) = q.rule.as_deref().filter(|r| !r.is_empty()) {
@@ -365,13 +375,15 @@ pub async fn runs(State(s): S, Query(q): Query<RunQuery>) -> ApiResult {
 
 // ---- errors ----
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 pub struct ErrorQuery {
     size: Option<u64>,
     offset: Option<u64>,
     q: Option<String>,
 }
 
+#[utoipa::path(get, path = "/errors", tag = "alerts", description = "The _error index", params(ErrorQuery), responses((status = 200, body = serde_json::Value)))]
 pub async fn errors(State(s): S, Query(q): Query<ErrorQuery>) -> ApiResult {
     let size = q.size.unwrap_or(50).min(500);
     let query = match q.q.as_deref().filter(|t| !t.is_empty()) {
@@ -386,6 +398,7 @@ pub async fn errors(State(s): S, Query(q): Query<ErrorQuery>) -> ApiResult {
 // ---- live feed ----
 
 /// Server-sent events: every doc the daemon writes back (`{"kind": "alert" | "status" | "silence" | "error", ...}`).
+#[utoipa::path(get, path = "/events", tag = "daemon", description = "Server-sent events: the documents the daemon writes back", responses((status = 200, body = serde_json::Value)))]
 pub async fn events(State(s): S) -> Sse<impl futures_util::Stream<Item = Result<Event, Infallible>>> {
     let rx = s.events.subscribe();
     let stream = futures_util::stream::unfold(rx, |mut rx| async move {

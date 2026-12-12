@@ -1,7 +1,7 @@
 //! elastalert3 web UI server.
 //!
 //! Serves the WebAssembly front end, signs users in, and forwards `/api/*` to the daemon's web API
-//! (`web_api_listen`) with the API token. The token never reaches the browser: users sign in with their own account
+//! (`elastalert-api`) with the API token. The token never reaches the browser: users sign in with their own account
 //! (`users.json`, Argon2id hashes) and get a server-side session kept in an `HttpOnly`, `SameSite=Strict` cookie.
 //! Calls that change something must also carry `X-EA3: 1`, which a cross-site form cannot send.
 //!
@@ -9,8 +9,8 @@
 //! may validate, test and convert rules, never change them.
 //!
 //! Environment:
-//! - `EA3_API_URL`: the daemon web API, default `http://127.0.0.1:3030`
-//! - `EA3_API_TOKEN` (or `ELASTALERT_WEB_API_TOKEN`): the daemon's `web_api_token`, required
+//! - `EA3_API_URL`: the elastalert3 API (`elastalert-api`, `api/`), default `http://127.0.0.1:3030`
+//! - `EA3_API_TOKEN` (or `API_WRITE_TOKEN`): the write token of the API, required
 //! - `EA3_DATA`: folder of `users.json`, default `data`
 //! - `EA3_ADMIN_USER` / `EA3_ADMIN_PASSWORD`: the first admin, created when there is no account yet (without a
 //!   password, a random one is printed once and must be changed at first sign-in)
@@ -352,7 +352,7 @@ async fn proxy(State(app): State<Arc<App>>, req: Request) -> Response {
         Ok(r) => {
             let status = r.status();
             if status == StatusCode::UNAUTHORIZED {
-                return error(StatusCode::BAD_GATEWAY, "the daemon refused the API token: check EA3_API_TOKEN against web_api_token");
+                return error(StatusCode::BAD_GATEWAY, "the daemon refused the API token: check EA3_API_TOKEN against its API_WRITE_TOKEN");
             }
             let mut res = Response::builder().status(status);
             for h in [header::CONTENT_TYPE, header::CACHE_CONTROL] {
@@ -487,9 +487,9 @@ async fn main() -> anyhow::Result<()> {
     }
     let token = std::env::var("EA3_API_TOKEN")
         .ok()
-        .or_else(|| std::env::var("ELASTALERT_WEB_API_TOKEN").ok())
+        .or_else(|| std::env::var("API_WRITE_TOKEN").ok())
         .filter(|t| !t.is_empty())
-        .ok_or_else(|| anyhow::anyhow!("set EA3_API_TOKEN to the daemon's web_api_token"))?;
+        .ok_or_else(|| anyhow::anyhow!("set EA3_API_TOKEN to the API_WRITE_TOKEN of elastalert-api"))?;
     let api = env("EA3_API_URL", "http://127.0.0.1:3030").trim_end_matches('/').to_string();
     let listen = env("EA3_LISTEN", "0.0.0.0:8080");
     let dir = env("EA3_STATIC", "app/dist");

@@ -311,8 +311,6 @@ of its own, with the options of ``sigma_defaults``. See :ref:`Sigma folders <sig
 ``sigma_defaults``: The rule options (``alert``, ``index``, ``sigma_pipeline``, ``realert``, ...) given to every rule of
 ``sigma_folders``. It needs an ``alert``. (Optional, map, no default)
 
-``web_api_listen``, ``web_api_token``, ``web_api_history``: the HTTP API used by the web interface. See :ref:`web_ui`.
-
 ``statsd_host``, ``statsd_instance_tag``: not supported, ignored. Use the Prometheus endpoint, see
 :doc:`recipes/exposing_rule_metrics`.
 

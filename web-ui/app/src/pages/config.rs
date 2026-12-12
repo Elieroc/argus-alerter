@@ -30,7 +30,7 @@ const fn fd(key: &'static str, kind: Kind) -> Field {
     Field { key, kind }
 }
 
-const SECTIONS: [(&str, &str, &[Field]); 9] = [
+const SECTIONS: [(&str, &str, &[Field]); 8] = [
     ("cfg.llm", "cfg.llm_sub", &[fd("llm.provider", Kind::Choice(&["anthropic", "openai", "deepseek", "openai_compatible"])), fd("llm.model", Kind::Text), fd("llm.api_key", Kind::Secret), fd("llm.url", Kind::Text), fd("llm.max_tokens", Kind::Number), fd("llm.timeout", Kind::Duration), fd("llm.max_concurrent", Kind::Number), fd("llm.max_triages_per_hour", Kind::Number), fd("llm.max_result_chars", Kind::Number), fd("llm.price_input", Kind::Number), fd("llm.price_output", Kind::Number), fd("llm.proxy", Kind::Text), fd("llm.ca_certs", Kind::Text)]),
     ("cfg.llm_logs", "cfg.llm_logs_sub", &[fd("llm.tools.search_logs.indices", Kind::List), fd("llm.tools.search_logs.max_range_days", Kind::Number), fd("llm.tools.search_logs.max_hits", Kind::Number)]),
     ("cfg.llm_ti", "cfg.llm_ti_sub", &[fd("llm.tools.virustotal.api_key", Kind::Secret), fd("llm.tools.virustotal.rate_per_minute", Kind::Number), fd("llm.tools.abuseipdb.api_key", Kind::Secret), fd("llm.tools.shodan.api_key", Kind::Secret), fd("llm.tools.misp.url", Kind::Text), fd("llm.tools.misp.api_key", Kind::Secret), fd("llm.tools.misp.verify_ssl", Kind::Bool), fd("llm.tools.cache_ttl_hours", Kind::Number)]),
@@ -39,7 +39,6 @@ const SECTIONS: [(&str, &str, &[Field]); 9] = [
     ("cfg.sched", "cfg.sched_sub", &[fd("run_every", Kind::Duration), fd("buffer_time", Kind::Duration), fd("max_threads", Kind::Number), fd("max_query_size", Kind::Number), fd("scroll_keepalive", Kind::Text), fd("use_pit", Kind::Bool)]),
     ("cfg.rules", "cfg.rules_sub", &[fd("rules_folder", Kind::Text), fd("scan_subdirectories", Kind::Bool), fd("sigma_folders", Kind::List), fd("skip_invalid", Kind::Bool), fd("disable_rules_on_error", Kind::Bool), fd("show_disabled_rules", Kind::Bool)]),
     ("cfg.notify", "cfg.notify_sub", &[fd("notify_email", Kind::List), fd("from_addr", Kind::Text), fd("smtp_host", Kind::Text), fd("notify_all_errors", Kind::Bool)]),
-    ("cfg.web", "cfg.web_sub", &[fd("web_api_listen", Kind::Text), fd("web_api_history", Kind::Text)]),
 ];
 
 /// Sets the top-level `key` of a YAML text to `value` (flow style), or removes it when `value` is `None`; the other

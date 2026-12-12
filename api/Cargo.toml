@@ -1,0 +1,30 @@
+[package]
+name = "elastalert-api"
+version = "3.6.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "REST API + Swagger of elastalert3, run next to the daemon. The web interface uses it."
+
+[dependencies]
+elastalert = { path = ".." }
+anyhow = "1"
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
+chrono = "0.4"
+chrono-tz = "0.10"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
+log = "0.4"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+serde_yaml_ng = "0.10"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "signal", "sync"] }
+utoipa = "5"
+utoipa-axum = "0.2"
+utoipa-swagger-ui = { version = "9", features = ["axum", "vendored"] }
+uuid = { version = "1", features = ["v4", "v7"] }
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+
+[workspace]

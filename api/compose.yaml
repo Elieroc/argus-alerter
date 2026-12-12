@@ -1,0 +1,22 @@
+# The daemon and its API. The API shares config.yaml and the rules with the daemon (same uid, 10001).
+# export API_WRITE_TOKEN=$(openssl rand -hex 32) API_READ_TOKEN=$(openssl rand -hex 32); docker compose up --build
+# Swagger: http://127.0.0.1:3030/swagger-ui/
+services:
+  elastalert:
+    build: ..
+    command: ["--config", "/opt/elastalert/config.yaml", "--prometheus_port", "9100"]
+    volumes:
+      - ./data:/opt/elastalert          # config.yaml and rules/
+
+  elastalert-api:
+    build:
+      context: ..
+      dockerfile: api/Dockerfile
+    ports:
+      - "127.0.0.1:3030:3030"           # put a TLS reverse proxy in front before exposing it
+    environment:
+      API_WRITE_TOKEN: ${API_WRITE_TOKEN}
+      API_READ_TOKEN: ${API_READ_TOKEN:-}
+      ELASTALERT_METRICS_URL: http://elastalert:9100/metrics
+    volumes:
+      - ./data:/opt/elastalert

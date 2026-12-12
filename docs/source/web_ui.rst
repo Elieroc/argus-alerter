@@ -39,11 +39,10 @@ What it does
 
 French and English, light and dark mode, and a command palette (``Ctrl K``).
 
-Enabling the API
-================
+The API
+=======
 
-The interface needs the :doc:`REST API <api>` of the daemon: set ``web_api_listen`` and ``web_api_token`` in
-``config.yaml``.
+The interface needs the :doc:`REST API <api>`, the ``elastalert-api`` program that runs next to the daemon.
 
 Running the interface
 =====================
@@ -55,16 +54,16 @@ Build and run the image from the ``web-ui`` folder:
    cd web-ui
    docker build -t elastalert3-web-ui .
    docker run -d -p 127.0.0.1:8080:8080 -v ea3-web-data:/var/lib/ea3 \
-     -e EA3_API_URL=http://elastalert:3030 -e EA3_API_TOKEN=<web_api_token> elastalert3-web-ui
+     -e EA3_API_URL=http://elastalert-api:3030 -e EA3_API_TOKEN=<API_WRITE_TOKEN> elastalert3-web-ui
    docker logs <container>     # the temporary password of the first account, admin
 
 Then open ``http://127.0.0.1:8080`` and sign in as ``admin`` with that password; you choose your own at once.
-``web-ui/compose.example.yaml`` runs the daemon and the interface together.
+``web-ui/compose.example.yaml`` runs the daemon, the API and the interface together.
 
 The interface server reads these variables:
 
-- ``EA3_API_URL``: the daemon API, default ``http://127.0.0.1:3030``.
-- ``EA3_API_TOKEN`` (or ``ELASTALERT_WEB_API_TOKEN``): the daemon's ``web_api_token``. Required.
+- ``EA3_API_URL``: the API, default ``http://127.0.0.1:3030``.
+- ``EA3_API_TOKEN`` (or ``API_WRITE_TOKEN``): the write token of the API. Required.
 - ``EA3_DATA``: the folder of ``users.json``, the accounts, default ``data`` (``/var/lib/ea3`` in the image).
 - ``EA3_ADMIN_USER``, ``EA3_ADMIN_PASSWORD``: the first account, created when there is none. Without a password, a
   random one is printed once in the log and must be changed at first sign-in.
@@ -96,8 +95,8 @@ for example to recover a lost admin password (restart the server afterwards):
    docker exec -it <container> ea3-web user passwd admin
    ea3-web user list | add NAME admin|viewer | passwd NAME | role NAME admin|viewer | del NAME
 
-The browser never sees the API token: the server keeps it and adds it to the calls it forwards to the daemon, with
-the name of the account (``X-EA3-User``). The daemon writes that name in the rule history (who created, edited,
+The browser never sees the API token: the server keeps it and adds it to the calls it forwards to the API, with
+the name of the account (``X-EA3-User``). The API writes that name in the rule history (who created, edited,
 enabled, disabled, restored or deleted a rule) and in its log. Sessions live on the server behind an ``HttpOnly``,
 ``SameSite=Strict`` cookie, and writes without the ``X-EA3`` header the interface sends are refused. Put a TLS
 reverse proxy in front of the server before you expose it beyond the local machine.
@@ -108,4 +107,4 @@ To build without Docker you need the ``wasm32-unknown-unknown`` target and `Trun
 
    cd web-ui/app && trunk build --release        # app/dist
    cd .. && cargo build --release -p ea3-web
-   EA3_API_TOKEN=<web_api_token> target/release/ea3-web
+   EA3_API_TOKEN=<API_WRITE_TOKEN> target/release/ea3-web

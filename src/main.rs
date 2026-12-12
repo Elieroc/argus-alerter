@@ -1,31 +1,4 @@
-mod alert;
-mod alerters;
-mod api;
-mod config;
-mod correlation;
-mod discover;
-mod engine;
-mod enhancements;
-mod exceptions;
-mod es;
-mod field;
-mod hours;
-mod index;
-mod lint;
-mod llm;
-mod logger;
-mod metrics;
-mod mitre;
-mod notify;
-mod querylang;
-mod rule;
-mod rule_types;
-mod setup;
-mod sigma;
-mod testrule;
-mod time;
-mod types;
-mod writeback;
+use elastalert::{config, engine, es, logger, metrics, mitre, notify, rule, rule_types, setup, sigma, testrule, time, writeback};
 
 use anyhow::{Context, Result, bail};
 use futures_util::FutureExt;
@@ -298,10 +271,12 @@ async fn rule_task(
                     if ctx.disable_rules_on_error {
                         drop(_permit);
                         ctx.disabled.lock().unwrap().push(st.rule.name.clone());
+                        ctx.metrics.rule(&st.rule.name, |c| c.parked = true);
                         log::info!("Rule {} disabled", st.rule.name);
                         // Parked until the rule file changes (reload stops this task) or the daemon restarts.
                         let _ = stop.changed().await;
                         ctx.disabled.lock().unwrap().retain(|n| *n != st.rule.name);
+                        ctx.metrics.rule(&st.rule.name, |c| c.parked = false);
                         return st;
                     }
                 }
@@ -335,11 +310,6 @@ async fn rule_task(
     }
 }
 
-/// `--end`: a bounded replay, which runs no web API.
-fn end_given(args: &Args) -> bool {
-    args.end.is_some()
-}
-
 fn pseudo_random(max_ms: u64) -> u64 {
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().subsec_nanos();
     (nanos as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) % max_ms.max(1)
@@ -361,8 +331,6 @@ struct Running {
     hash: u64,
     name: String,
     task: Option<(watch::Sender<bool>, JoinHandle<RuleState>)>,
-    /// Why the file, or its last change, could not be loaded (shown by the web API).
-    error: Option<String>,
 }
 
 impl Running {
@@ -377,8 +345,6 @@ struct Runtime {
     ctx: Arc<Ctx>,
     sem: Arc<Semaphore>,
     running: FxHashMap<PathBuf, Running>,
-    /// What the web API shows of each rule file.
-    status: api::StatusMap,
 }
 
 impl Runtime {
@@ -418,12 +384,9 @@ impl Runtime {
                 Err(e) => {
                     self.load_failed(&path, &e).await;
                     match self.running.get_mut(&path) {
-                        Some(r) => {
-                            r.hash = hash; // keep the old version running; don't complain every cycle
-                            r.error = Some(format!("{e:#}"));
-                        }
+                        Some(r) => r.hash = hash, // keep the old version running; don't complain every cycle
                         None => {
-                            self.running.insert(path, Running { hash, name: String::new(), task: None, error: Some(format!("{e:#}")) });
+                            self.running.insert(path, Running { hash, name: String::new(), task: None });
                         }
                     }
                     continue;
@@ -435,22 +398,13 @@ impl Runtime {
                 if let Some(mut r) = self.running.remove(&path) {
                     r.stop().await;
                 }
-                self.running.insert(path, Running { hash, name, task: None, error: None });
+                self.running.insert(path, Running { hash, name, task: None });
                 continue;
             }
             let mut st = match RuleState::new(rule) {
                 Ok(s) => s,
                 Err(e) => {
                     self.load_failed(&path, &e).await;
-                    match self.running.get_mut(&path) {
-                        Some(r) => {
-                            r.hash = hash;
-                            r.error = Some(format!("{e:#}"));
-                        }
-                        None => {
-                            self.running.insert(path, Running { hash, name: String::new(), task: None, error: Some(format!("{e:#}")) });
-                        }
-                    }
                     continue;
                 }
             };
@@ -464,26 +418,8 @@ impl Runtime {
             }
             let delay = if is_new { Duration::from_millis(pseudo_random(15_000)) } else { Duration::ZERO };
             let task = self.spawn(st, None, delay);
-            self.running.insert(path, Running { hash, name, task: Some(task), error: None });
+            self.running.insert(path, Running { hash, name, task: Some(task) });
         }
-        self.publish();
-    }
-
-    /// Copies the state of every rule file to the web API's view.
-    fn publish(&self) {
-        let map = self
-            .running
-            .iter()
-            .map(|(p, r)| {
-                let state = match (&r.task, &r.error) {
-                    (Some(_), _) => "running",
-                    (None, Some(_)) => "invalid",
-                    (None, None) => "disabled",
-                };
-                (p.clone(), api::RuleStatus { name: r.name.clone(), state, error: r.error.clone() })
-            })
-            .collect();
-        *self.status.lock().unwrap() = map;
     }
 
     /// Logs, records and mails a rule file that could not be loaded.
@@ -521,7 +457,10 @@ async fn main() -> Result<()> {
     if let Some(Cmd::RuleTypes { name }) = &args.cmd {
         return rule_types::cmd(name.as_deref());
     }
-    let conf = Arc::new(Config::load(&args.config)?);
+    let conf = Config::load(&args.config)?;
+    if conf.raw.contains_key("web_api_listen") {
+        log::warn!("web_api_listen is ignored: the REST API is now the elastalert-api program (api/ folder)");
+    }
     if let Some(Cmd::Validate { es }) = &args.cmd {
         return testrule::validate(&conf, *es).await;
     }
@@ -547,12 +486,7 @@ async fn main() -> Result<()> {
     let notifier = notify::Notifier::from_conf(&conf, &args.config, args.pin_rules)?;
     let notify_all = conf.raw.get("notify_all_errors").and_then(Value::as_bool).unwrap_or(false);
     let (wb, wb_handle) = Writeback::start((!args.debug).then(|| es.clone()), conf.writeback_index.clone());
-    let mut wb = wb.with_notifier(notifier.clone(), notify_all);
-    let web = if end_given(&args) { None } else { api::Options::from_conf(&conf, &args.config)? };
-    let (events, _) = tokio::sync::broadcast::channel(1024);
-    if web.is_some() {
-        wb = wb.with_events(events.clone());
-    }
+    let wb = wb.with_notifier(notifier.clone(), notify_all);
     let ctx = Arc::new(Ctx {
         replay: false,
         es: es.clone(),
@@ -614,28 +548,13 @@ async fn main() -> Result<()> {
         }
         while tasks.join_next().await.is_some() {}
     } else {
-        let mut rt = Runtime { ctx: ctx.clone(), sem, running: FxHashMap::default(), status: Default::default() };
+        let mut rt = Runtime { ctx: ctx.clone(), sem, running: FxHashMap::default() };
         for st in states {
             let path = st.rule.file.clone();
             let hash = hashes.iter().find(|(p, _)| *p == path).map_or(0, |(_, h)| *h);
             let name = st.rule.name.clone();
             let task = rt.spawn(st, start, Duration::from_millis(pseudo_random(15_000)));
-            rt.running.insert(path, Running { hash, name, task: Some(task), error: None });
-        }
-        rt.publish();
-        let reload = Arc::new(tokio::sync::Notify::new());
-        if let Some(opts) = web {
-            let init = api::Init {
-                conf_path: args.config.clone(),
-                conf: conf.clone(),
-                ctx: ctx.clone(),
-                status: rt.status.clone(),
-                reload: reload.clone(),
-                pinned: args.pin_rules,
-                only: args.rule.clone(),
-                events,
-            };
-            api::serve(opts, init).await?;
+            rt.running.insert(path, Running { hash, name, task: Some(task) });
         }
         let period = Duration::from_micros(conf.run_every.max(time::SECOND) as u64);
         let mut tick = tokio::time::interval_at(tokio::time::Instant::now() + period, period);
@@ -644,7 +563,6 @@ async fn main() -> Result<()> {
         loop {
             tokio::select! {
                 _ = &mut stop => break,
-                _ = reload.notified(), if !args.pin_rules => rt.reload(&conf, args.rule.as_deref()).await,
                 _ = tick.tick() => {
                     if !args.debug {
                         refresh_silences(&ctx, &conf.writeback_index).await;

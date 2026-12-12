@@ -118,7 +118,7 @@ Listing the options of a rule type: ``rule-types``
 ``rule-types`` prints as JSON the options specific to a rule type: ``required``, ``one_of`` (groups of which at least one
 is needed) and ``optional``, each with its type, default and a description. Without a type it lists them all. Neither
 Elasticsearch nor a config file is needed. The options every rule has (``index``, ``filter``, ``alert``...) are not
-listed. The API serves the same data as ``GET /rule-types/{type}``.
+listed. The :doc:`REST API <api>` serves the same data as ``GET /rule-types/{type}``.
 
 .. _docker-instructions:
 
