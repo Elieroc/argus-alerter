@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">"elastalert3"</string>
+    <string name="main_activity_title">"elastalert3"</string>
+    <string name="channel_alerts">Alerts</string>
+    <string name="channel_alerts_desc">A notification for every alert of elastalert3</string>
+    <string name="channel_failed">Undelivered alerts</string>
+    <string name="channel_failed_desc">Alerts the daemon could not deliver to their alerters</string>
+    <string name="channel_service">Connection</string>
+    <string name="channel_service_desc">The permanent notification of the connection to the server</string>
+</resources>

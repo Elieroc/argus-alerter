@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>elastalert3</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: light-dark(#F1F4F7, #111112);
+    --card: light-dark(#FFFFFF, #1F1F22);
+    --text: light-dark(#0A1317, #DFE2E5);
+    --muted: light-dark(#445564, #B0B5BB);
+    --line: light-dark(rgba(5, 54, 89, 0.12), rgba(223, 226, 229, 0.14));
+    --accent: light-dark(#0064E0, #0171E3);
+    --ok: #0D8626;
+    --warn: #F59E0B;
+    --err: light-dark(#E3193B, #F5394F);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px); }
+  header { display: flex; align-items: center; gap: 12px; margin: 8px 4px 20px; }
+  header img { width: 44px; height: 44px; }
+  header h1 { font-size: 22px; margin: 0; font-weight: 650; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; font-weight: 600; }
+  .state { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.connected { background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent); }
+  .dot.connecting { background: var(--warn); }
+  .dot.error, .dot.auth_failed { background: var(--err); }
+  .detail { color: var(--muted); font-size: 13px; margin-top: 6px; word-break: break-word; }
+  .last { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+  .last b { display: block; margin-bottom: 4px; }
+  .last pre { margin: 0; font: inherit; color: var(--muted); white-space: pre-wrap; word-break: break-word; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; }
+  input { width: 100%; font: inherit; font-size: 16px; padding: 12px; border-radius: 10px; border: 1px solid var(--line);
+          background: var(--bg); color: var(--text); }
+  input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  button { width: 100%; font: inherit; font-size: 16px; font-weight: 600; padding: 14px; border-radius: 12px; border: 0;
+           background: var(--accent); color: #fff; margin-top: 14px; }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  button:disabled { opacity: .5; }
+  .msg { font-size: 14px; margin-top: 10px; min-height: 1em; }
+  .msg.err { color: var(--err); }
+  .msg.ok { color: var(--ok); }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.svg" alt="">
+  <div><h1>elastalert3</h1><p id="who">Alerts on your phone</p></div>
+</header>
+
+<section class="card" id="status-card">
+  <h2>Notifications</h2>
+  <div class="state"><span class="dot" id="dot"></span><span id="state">…</span></div>
+  <div class="detail" id="detail"></div>
+  <div class="last hidden" id="last"><b id="last-rule"></b><pre id="last-text"></pre></div>
+  <button id="open">Open the console</button>
+  <button class="secondary" id="test">Send a test notification</button>
+  <div class="msg" id="open-msg"></div>
+</section>
+
+<section class="card">
+  <h2>Account</h2>
+  <form id="form">
+    <label for="url">Server</label>
+    <input id="url" type="url" inputmode="url" autocapitalize="off" autocomplete="url" placeholder="https://ea3.example.org" required>
+    <label for="username">User name</label>
+    <input id="username" autocapitalize="off" autocomplete="username" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button type="submit" id="save">Sign in</button>
+    <div class="msg" id="msg"></div>
+  </form>
+</section>
+
+<script>
+  const invoke = window.__TAURI__.core.invoke;
+  const $ = (id) => document.getElementById(id);
+  const LABELS = {
+    connected: "Listening for alerts",
+    connecting: "Connecting…",
+    idle: "No account",
+    auth_failed: "Sign-in refused",
+    error: "Connection lost",
+    stopped: "Stopped",
+    "": "Starting…",
+  };
+
+  function ago(t) {
+    const s = Math.max(0, Math.floor(Date.now() / 1000) - t);
+    if (s < 60) return "just now";
+    if (s < 3600) return Math.floor(s / 60) + " min ago";
+    if (s < 86400) return Math.floor(s / 3600) + " h ago";
+    return new Date(t * 1000).toLocaleString();
+  }
+
+  async function refresh() {
+    try {
+      const s = await invoke("get_status");
+      $("dot").className = "dot " + (s.state || "");
+      $("state").textContent = LABELS[s.state] ?? s.state;
+      let d = s.detail || "";
+      if (s.notified) d += (d ? " · " : "") + s.notified + " notified";
+      $("detail").textContent = d;
+      if (s.last_alert) {
+        $("last").classList.remove("hidden");
+        $("last-rule").textContent = s.last_alert.rule + " · " + ago(s.last_alert.at);
+        $("last-text").textContent = s.last_alert.text;
+      }
+    } catch (e) { console.error(e); }
+  }
+
+  async function loadSettings() {
+    const s = await invoke("get_settings");
+    $("url").value = s.url || "";
+    $("username").value = s.username || "";
+    $("password").placeholder = s.has_password ? "saved (leave empty to keep it)" : "";
+    $("who").textContent = s.username ? s.username + " @ " + s.url.replace(/^https?:\/\//, "") : "Alerts on your phone";
+    $("open").disabled = !s.username;
+    $("test").disabled = !s.username;
+    return s;
+  }
+
+  async function openConsole(url) {
+    $("open-msg").className = "msg";
+    $("open-msg").textContent = "Signing in…";
+    try {
+      await invoke("open_console", { url: url || null });
+    } catch (e) {
+      $("open-msg").className = "msg err";
+      $("open-msg").textContent = String(e);
+    }
+  }
+
+  $("form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    $("save").disabled = true;
+    $("msg").className = "msg";
+    $("msg").textContent = "Checking the account…";
+    try {
+      const me = await invoke("save_settings", { url: $("url").value, username: $("username").value, password: $("password").value });
+      $("password").value = "";
+      $("msg").className = "msg ok";
+      $("msg").textContent = "Signed in as " + me.name + " (" + me.role + ")";
+      await loadSettings();
+    } catch (e) {
+      $("msg").className = "msg err";
+      $("msg").textContent = String(e);
+    } finally {
+      $("save").disabled = false;
+    }
+  });
+  $("open").addEventListener("click", () => openConsole(null));
+  $("test").addEventListener("click", async () => {
+    try { await invoke("test_notification"); $("open-msg").className = "msg ok"; $("open-msg").textContent = "Sent."; }
+    catch (e) { $("open-msg").className = "msg err"; $("open-msg").textContent = String(e); }
+  });
+
+  (async () => {
+    const s = await loadSettings();
+    refresh();
+    setInterval(refresh, 2000);
+    const pending = await invoke("take_pending");
+    if (pending && s.username) openConsole(pending);
+  })();
+</script>
+</body>
+</html>
