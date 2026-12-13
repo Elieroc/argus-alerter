@@ -16,7 +16,9 @@ RUN mkdir src && echo 'fn main() {}' > src/main.rs \
 COPY src ./src
 COPY mappings ./mappings
 COPY attack ./attack
-RUN cargo build --release --locked \
+# COPY keeps the files' old timestamps: touch them, or cargo may keep the empty placeholder binary.
+RUN find src -type f -exec touch {} + \
+ && cargo build --release --locked \
  && strip target/release/elastalert target/release/elastalert-test-rule
 
 # ---- runtime ----

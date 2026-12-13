@@ -15,7 +15,7 @@ What it does
 ============
 
 - **Dashboard**: alerts over time per rule, the noisiest and the slowest rules, delivery per alerter, documents read
-  and matches, a day × hour heatmap, Elasticsearch latency, and a live feed of runs, alerts and errors.
+  and matches, a day × hour heatmap and Elasticsearch latency.
 - **Alerts**: search and filter the writeback alerts (rule, status, period), open the matched document, export CSV or
   JSON, silence the rule or one ``query_key`` value.
 - **Rules**: enable, disable, delete and import rules (ElastAlert or Sigma files), edit them with validation by the

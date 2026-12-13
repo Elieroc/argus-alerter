@@ -42,17 +42,16 @@ pub fn storage_set(k: &str, v: &str) {
     }
 }
 
-/// The live feed: the last docs the daemon wrote back, newest first, and whether the stream is open.
+/// The live feed of the docs the daemon writes back: whether the stream is open and the alerts not seen yet.
 #[derive(Clone, Copy)]
 pub struct Live {
-    pub events: RwSignal<Vec<Value>>,
     pub connected: RwSignal<bool>,
     pub unseen: RwSignal<u32>,
 }
 
 pub fn live() -> Live {
     static S: OnceLock<Live> = OnceLock::new();
-    *S.get_or_init(|| Live { events: RwSignal::new(vec![]), connected: RwSignal::new(false), unseen: RwSignal::new(0) })
+    *S.get_or_init(|| Live { connected: RwSignal::new(false), unseen: RwSignal::new(0) })
 }
 
 /// A rule text handed to the editor of a new rule (from the Sigma converter or a template).
@@ -80,10 +79,6 @@ fn connect_live() {
         if v["kind"] == "error" {
             ui::err_toast(v["doc"]["message"].as_str().unwrap_or("error").chars().take(160).collect::<String>());
         }
-        l.events.update(|ev| {
-            ev.insert(0, v);
-            ev.truncate(100);
-        });
     });
     es.set_onmessage(Some(on_msg.as_ref().unchecked_ref()));
     on_msg.forget();
@@ -283,7 +278,7 @@ fn Shell() -> impl IntoView {
                         <button class="btn ghost icon" title=move || t("logout") on:click=logout><Icon name="logout"/></button>
                     </div>
                 </header>
-                <main class="content" class:is-flush=move || path() == "/">
+                <main class="content">
                     <Routes fallback=|| view! { <ui::Empty icon="search" title=Signal::derive(|| t("notfound").to_string())/> }>
                         <Route path=path!("/") view=pages::dashboard::Dashboard/>
                         <Route path=path!("/alerts") view=pages::alerts::Alerts/>
