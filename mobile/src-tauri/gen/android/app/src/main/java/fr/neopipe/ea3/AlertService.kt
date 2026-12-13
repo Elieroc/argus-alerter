@@ -51,6 +51,7 @@ class AlertService : Service() {
         fun postAlert(id: String, rule: String, text: String, url: String, failed: Boolean) {
             val s = instance ?: return
             s.post(id, rule, text, url, failed)
+            MainActivity.alertNotified()
         }
 
         /** Called by Rust when the connection state changes. */

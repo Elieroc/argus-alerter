@@ -86,6 +86,14 @@ pub fn set_cookie(url: &str, cookie: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// `MainActivity.nativeBaseUrl()`: the web UI's address of the account, empty without one.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_fr_neopipe_ea3_MainActivity_nativeBaseUrl<'a>(env: JNIEnv<'a>, _class: JClass<'a>) -> JString<'a> {
+    let s = Files::new(crate::data_dir()).settings();
+    let base = if s.is_complete() { s.base() } else { String::new() };
+    env.new_string(base).unwrap_or_default()
+}
+
 /// `MainActivity.nativeSetPending(url)`: a tapped notification's page, opened by the home screen.
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_fr_neopipe_ea3_MainActivity_nativeSetPending(mut env: JNIEnv, _class: JClass, url: JString) {

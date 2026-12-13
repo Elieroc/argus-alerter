@@ -11,4 +11,16 @@
     <string name="state_idle">Aucun compte : ouvre l\'app pour te connecter</string>
     <string name="state_auth_failed">Connexion refusée : ouvre l\'app</string>
     <string name="state_error">Connexion perdue, nouvel essai</string>
+    <string name="nav_home">Accueil</string>
+    <string name="nav_alerts">Alertes</string>
+    <string name="nav_rules">Règles</string>
+    <string name="nav_silences">Silences</string>
+    <string name="nav_more">Plus</string>
+    <string name="nav_dashboard">Tableau de bord</string>
+    <string name="nav_llm">Triage IA</string>
+    <string name="nav_attack">Couverture ATT&amp;CK</string>
+    <string name="nav_sigma">Atelier Sigma</string>
+    <string name="nav_health">Santé &amp; erreurs</string>
+    <string name="nav_config">Configuration</string>
+    <string name="nav_users">Utilisateurs</string>
 </resources>

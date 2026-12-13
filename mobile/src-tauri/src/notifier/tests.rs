@@ -43,6 +43,11 @@ fn alert_text() {
     assert_eq!(a.text, "message: Failed password for root\nsource.ip: 10.0.0.1\nzz: last\n42 hits");
     assert!(!a.failed);
 
+    let noisy = json!({"rule_name": "r", "alert_sent": true, "match_body": {
+        "message": "-", "agent": {"name": "a", "version": "8"}, "agent_type": "auditbeat", "ecs": {"version": "8"},
+        "host": {"name": "pve01"}, "process": {"name": ""}}});
+    assert_eq!(alert_of("", "x", &noisy).unwrap().text, "host.name: pve01");
+
     let failed = json!({"rule_name": "r", "alert_sent": false, "alert_exception": "smtp down", "match_body": {}});
     let a = alert_of("", "x", &failed).unwrap();
     assert!(a.failed);

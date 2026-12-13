@@ -26,7 +26,9 @@ What it does
   (``/api/v1/alerts``, at most the last 24 hours) and notifies the ones it missed. The ids already notified are kept,
   so an alert document rewritten by the daemon is notified once. The first connection of a new account notifies
   nothing from before. When the network comes back or changes (Wi-Fi to mobile data) the app reconnects at once.
-- **The web interface.** *Open the console* signs in and opens the web interface, already signed in. On a phone its
+- **Every page of the web interface.** A tab bar at the bottom: Home, Alerts (with the number of new alerts), Rules,
+  Silences, and More for the other pages (dashboard, LLM triage, ATT&CK, Sigma, health, configuration, users). The app
+  signs in by itself; a tab changes the page in place, without reloading. On a phone the web interface's
   side menu is a drawer opened from the top bar.
 
 The home screen shows the state of the connection, the last alert and the account, and sends a test notification. It

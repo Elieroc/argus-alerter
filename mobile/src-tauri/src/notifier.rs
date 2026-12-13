@@ -229,6 +229,16 @@ const PREFERRED: &[&str] = &[
 ];
 /// Fields never shown.
 const SKIPPED: &[&str] = &["@timestamp", "_id", "_index", "_type", "num_hits", "num_matches"];
+/// Prefixes of fields never shown: the collector's own metadata, not the event.
+const SKIPPED_PREFIXES: &[&str] = &["agent.", "agent_", "ecs.", "ecs_", "log.offset", "input.", "fields.", "event.ingested", "event.created"];
+
+fn shown(key: &str, value: &str) -> bool {
+    !SKIPPED.contains(&key)
+        && !key.starts_with('_')
+        && !key.starts_with("llm")
+        && !SKIPPED_PREFIXES.iter().any(|p| key.starts_with(p))
+        && !matches!(value.trim(), "" | "-" | "null" | "N/A")
+}
 
 fn flatten(prefix: &str, v: &Value, out: &mut Vec<(String, String)>) {
     match v {
@@ -264,7 +274,7 @@ pub fn alert_of(base: &str, id: &str, doc: &Value) -> Option<Alert> {
     let rule = doc["rule_name"].as_str()?.to_string();
     let mut fields = vec![];
     flatten("", &doc["match_body"], &mut fields);
-    fields.retain(|(k, _)| !SKIPPED.contains(&k.as_str()) && !k.starts_with('_') && !k.starts_with("llm"));
+    fields.retain(|(k, v)| shown(k, v));
     fields.sort_by_key(|(k, _)| PREFERRED.iter().position(|p| p == k).unwrap_or(PREFERRED.len()));
     let mut lines: Vec<String> = fields.iter().take(4).map(|(k, v)| format!("{k}: {}", clip(v, 120))).collect();
     if failed {

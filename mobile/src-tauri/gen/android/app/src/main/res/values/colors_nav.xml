@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom bar, after the web UI tokens (web-ui/app/style/tokens.css), light mode. -->
+<resources>
+    <color name="nav_background">#FFFFFF</color>
+    <color name="nav_border">#1F053659</color>
+    <color name="nav_active">#0064E0</color>
+    <color name="nav_inactive">#445564</color>
+    <color name="nav_indicator">#330082FB</color>
+    <color name="page_background">#F1F4F7</color>
+</resources>

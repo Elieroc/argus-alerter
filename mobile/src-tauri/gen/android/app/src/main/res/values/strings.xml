@@ -13,4 +13,16 @@
     <string name="state_idle">No account: open the app to sign in</string>
     <string name="state_auth_failed">Sign-in refused: open the app</string>
     <string name="state_error">Connection lost, retrying</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_alerts">Alerts</string>
+    <string name="nav_rules">Rules</string>
+    <string name="nav_silences">Silences</string>
+    <string name="nav_more">More</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_llm">LLM triage</string>
+    <string name="nav_attack">ATT&amp;CK coverage</string>
+    <string name="nav_sigma">Sigma workbench</string>
+    <string name="nav_health">Health &amp; errors</string>
+    <string name="nav_config">Configuration</string>
+    <string name="nav_users">Users</string>
 </resources>
