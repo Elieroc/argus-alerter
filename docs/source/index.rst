@@ -31,6 +31,7 @@ Contents:
    enhancements
    differences
    web_ui
+   mobile
    api
    logging
    advanced

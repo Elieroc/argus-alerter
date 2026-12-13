@@ -52,6 +52,7 @@ New in ElastAlert 3
 - The ``validate`` subcommand (``validate --es`` checks the filters and fields against the mappings), and ``--es_debug_trace`` with responses.
 - A :doc:`REST API <api>` in the daemon (``web_api_listen``, ``web_api_token``, ``web_api_read_token``): rules with history and dry run, alerts, runs, errors, silences, statistics, Sigma conversion, ATT&CK coverage, read-only views of the indices, a live feed. Silences it lifts are marked with ``lifted: true`` documents in the ``_silence`` index (see :doc:`elastalert_status`).
 - A :ref:`web interface <web_ui>` (``web-ui/``, its own container) over that API: dashboard, alerts, rule editing, silences, ATT&CK coverage, Sigma workbench, LLM triage, configuration and accounts.
+- An :ref:`Android app <mobile>` (``mobile/``): a notification for every alert, from the live feed of the web interface server, and the web interface in the app.
 - The ``rule-types`` subcommand (``rule-types [TYPE]`` prints the options specific to a rule type, required and optional, as JSON), also served by the API as ``GET /rule-types``.
 - Hot reload keeps the state of a changed rule; pending alerts and aggregation groups survive restarts.
 

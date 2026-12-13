@@ -1,0 +1,69 @@
+.. _mobile:
+
+Android app
+***********
+
+.. admonition:: ElastAlert 3
+   :class: ea3
+
+   New in ElastAlert 3. ElastAlert 2 has no mobile app.
+
+The ``mobile/`` folder of the repository holds an Android app: a notification on the phone for every alert, and the
+:ref:`web interface <web_ui>` in the app. It signs in to the web interface server with a personal account, like a
+browser: the daemon's API token never reaches the phone.
+
+What it does
+============
+
+- **A notification for every alert.** A foreground service keeps the live feed of the server open (``/api/v1/events``,
+  see :doc:`api`), the app open or not, and starts again after a reboot. The title is the rule name, the text the
+  main fields of the match (``message``, ``host.name``, ``user.name``, ``source.ip``…) and the number of hits. Tapping it
+  opens the alert in the web interface.
+- **The same alerts as the alerters.** An alert is notified once it is sent, like an email or a Slack message, or once
+  its delivery failed (``alert_exception``), in a separate *Undelivered alerts* channel. An aggregated alert is one
+  notification when the group is sent, not one per match. Risk-only documents are not alerts.
+- **Nothing lost, nothing twice.** After every reconnection the app reads the alerts written since the feed was last up
+  (``/api/v1/alerts``, at most the last 24 hours) and notifies the ones it missed. The ids already notified are kept,
+  so an alert document rewritten by the daemon is notified once. The first connection of a new account notifies
+  nothing from before. When the network comes back or changes (Wi-Fi to mobile data) the app reconnects at once.
+- **The web interface.** *Open the console* signs in and opens the web interface, already signed in. On a phone its
+  side menu is a drawer opened from the top bar.
+
+The home screen shows the state of the connection, the last alert and the account, and sends a test notification. It
+is in French or English, after the phone's language.
+
+Setting it up
+=============
+
+The app needs the :ref:`web interface <web_ui>` server, reachable from the phone over HTTPS (the app refuses plain
+HTTP, except ``localhost`` for tests), and an account on it: a ``viewer`` account is enough to receive the alerts.
+
+1. Install the APK, open the app, enter the server address (``https://ea3.example.org``), the user name and the
+   password, and tap *Sign in*. The account is checked against the server before it is saved.
+2. Allow notifications, and allow the app to ignore battery optimisation: without it, Android cuts the network of
+   apps in the background (Doze) and the alerts arrive only when the phone wakes up.
+
+The permanent *Connection* notification (lowest importance, it can be hidden in the system settings) is what Android
+requires of an app that keeps a connection open.
+
+The password is kept in the app's private files, excluded from backups and device transfers: the server's sessions
+last 12 hours (``EA3_SESSION_HOURS``) and are lost when it restarts, so the app signs in again by itself. A refused
+password is not tried again until the account is changed, since the server locks an account after failed sign-ins.
+
+Building
+========
+
+Rust (the notifier, the commands of the home screen) and a little Kotlin (the service, the notifications), with
+`Tauri <https://tauri.app>`_ 2. Needs the Android SDK and NDK, a JDK 21, ``cargo install tauri-cli`` and the Rust
+Android targets (``rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+i686-linux-android``).
+
+.. code-block:: sh
+
+    cd mobile/src-tauri
+    export ANDROID_HOME=~/Android/Sdk NDK_HOME=~/Android/Sdk/ndk/<version> JAVA_HOME=/usr/lib/jvm/java-21-openjdk
+    cargo test                                                  # the notifier, against a fake server
+    cargo tauri android build --debug --apk --target aarch64    # gen/android/app/build/outputs/apk/
+    adb install -r gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
+
+``cargo tauri dev`` runs the app on the desktop, the notifier printing the alerts it would notify.

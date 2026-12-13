@@ -56,6 +56,7 @@ See [Getting Started](https://elastalert3.neopipe.fr/running_elastalert.html).
 
 - [REST API](https://elastalert3.neopipe.fr/api.html) in the daemon (`web_api_listen`): rules, alerts, silences, statistics, dry runs, LLM triage.
 - [Web interface](https://elastalert3.neopipe.fr/web_ui.html) (`web-ui/`, its own container): dashboard, alerts, rule editing with dry run and history, silences, ATT&CK coverage, Sigma workbench, configuration.
+- [Android app](https://elastalert3.neopipe.fr/mobile.html) (`mobile/`): a notification for every alert, and the web interface.
 - [`correlation`](https://elastalert3.neopipe.fr/ruletypes.html#correlation) rule type: events of several searches on the same machine, IP or user within a window, including a missing step.
 - [`geo_velocity`](https://elastalert3.neopipe.fr/ruletypes.html#geo-velocity) rule type: impossible travel, an event too far from the previous one of the same user for the time between them.
 - [`beacon`](https://elastalert3.neopipe.fr/ruletypes.html#beacon) rule type: events of the same key at regular intervals, like malware calling home.

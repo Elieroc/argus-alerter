@@ -37,7 +37,8 @@ What it does
 
 - **Users**: personal accounts with an ``admin`` or read-only ``viewer`` role (see :ref:`below <web_ui_accounts>`).
 
-French and English, light and dark mode, and a command palette (``Ctrl K``).
+French and English, light and dark mode, and a command palette (``Ctrl K``). On a narrow screen (a phone, the
+:ref:`Android app <mobile>`) the side menu is a drawer opened from the top bar.
 
 Enabling the API
 ================
