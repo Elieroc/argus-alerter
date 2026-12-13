@@ -85,25 +85,7 @@
   .topbar-title { display: flex; flex-direction: column; min-width: 0; }
   .topbar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--spacing-2); }
   .content { flex: 1; overflow-y: auto; padding: var(--spacing-6); }
-  .content.is-flush { padding: 0; overflow: hidden; display: flex; }
   .page { display: flex; flex-direction: column; gap: var(--spacing-6); max-width: calc(var(--spacing-12) * 32); margin: 0 auto; width: 100%; }
-  .with-rail { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--spacing-12) * 8); height: 100%; width: 100%; }
-  .with-rail > .rail-main { overflow-y: auto; padding: var(--spacing-6); }
-  .rail { overflow-y: auto; background: var(--color-background-surface); border-inline-start: var(--border-width) solid var(--color-border); }
-  .with-rail.rail-closed { grid-template-columns: minmax(0, 1fr) auto; }
-  .rail-strip { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-3); padding: var(--spacing-3) var(--spacing-2); background: var(--color-background-surface); border-inline-start: var(--border-width) solid var(--color-border); }
-  .rail-strip-label { writing-mode: vertical-rl; border: 0; background: none; padding: var(--spacing-2) 0; cursor: pointer; color: var(--color-text-secondary); font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); letter-spacing: 0.04em; }
-  .rail-strip-label:hover { color: var(--color-text-primary); }
-  .rail-head { position: sticky; top: 0; z-index: 1; background: var(--color-background-surface); }
-  .rail-head-inner { padding: var(--spacing-4); background: var(--color-background-muted); border-block-end: var(--border-width) solid var(--color-border); display: flex; flex-direction: column; gap: var(--spacing-1); }
-  @media (max-width: 1100px) {
-    .with-rail { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
-    .with-rail > .rail-main { overflow: visible; }
-    .rail { border-inline-start: 0; border-block-start: var(--border-width) solid var(--color-border); }
-    .with-rail.rail-closed { grid-template-columns: minmax(0, 1fr); }
-    .rail-strip { flex-direction: row; border-inline-start: 0; border-block-start: var(--border-width) solid var(--color-border); }
-    .rail-strip-label { writing-mode: horizontal-tb; }
-  }
   @media (max-width: 760px) {
     .shell { grid-template-columns: minmax(0, 1fr); }
     .sidenav { display: none; }
@@ -268,11 +250,9 @@
   .th-sort { cursor: pointer; user-select: none; }
   .th-sort:hover { color: var(--color-text-primary); }
 
-  /* ---------- List (rail feed) ---------- */
+  /* ---------- List ---------- */
   .list-item { display: flex; gap: var(--spacing-3); padding: var(--spacing-3) var(--spacing-4); border-block-end: var(--border-width) solid var(--color-border); cursor: pointer; }
   .list-item:hover { background: var(--color-overlay-hover); }
-  .list-item.is-new { animation: flash var(--duration-slow-max) var(--ease-standard); }
-  @keyframes flash { from { background: var(--color-accent-muted); } to { background: transparent; } }
 
   /* ---------- Empty state, spinner, skeleton ---------- */
   .empty { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-2); padding: var(--spacing-12) var(--spacing-6); text-align: center; color: var(--color-text-secondary); }
@@ -324,6 +304,13 @@
   .diff { font-family: var(--font-family-code); font-size: var(--font-size-sm); border-radius: var(--radius-element); border: var(--border-width) solid var(--color-border); overflow: auto; max-height: 60vh; }
   .diff div { padding: 0 var(--spacing-3); white-space: pre; }
   .diff .add { background: var(--color-success-muted); } .diff .del { background: var(--color-error-muted); }
+
+  /* ---------- Rule editor: two columns of tiles ---------- */
+  .rule-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--spacing-4); align-items: start; }
+  .rule-col { display: flex; flex-direction: column; gap: var(--spacing-4); min-width: 0; }
+  .rule-editor .editor { max-height: 65vh; }
+  .rule-history .card-body { max-height: 60vh; overflow-y: auto; }
+  @media (max-width: 1100px) { .rule-grid { grid-template-columns: minmax(0, 1fr); } }
 
   /* ---------- Charts ---------- */
   .chart { width: 100%; height: auto; overflow: visible; }

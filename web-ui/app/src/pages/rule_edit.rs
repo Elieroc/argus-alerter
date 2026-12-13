@@ -1,9 +1,10 @@
-//! Rule editor (Astryx `IDE`): YAML editor with live validation, and a side panel with the compiled summary, a dry
-//! run over past data, the version history and the unsaved diff.
+//! Rule editor: tiles on one page. YAML editor with live validation and a dry run over past data on the left; the
+//! compiled summary, the unsaved diff and the version history on the right.
 
 use crate::api::{self, enc};
 use crate::editor::Editor;
 use crate::i18n::t;
+use crate::pages::dashboard::Card;
 use crate::pages::rules::state_label;
 use crate::pages::silences::SilenceDialog;
 use crate::ui::{Badge, Banner, Dialog, Dot, Icon, Spinner, Switch, ago, arr, dur, err_toast, f, num, ok_toast, s, when};
@@ -61,7 +62,6 @@ pub fn RuleEdit() -> impl IntoView {
     let load_error = RwSignal::new(None::<String>);
     let validation: RwSignal<Option<Value>> = RwSignal::new(None);
     let validating = RwSignal::new(false);
-    let tab = RwSignal::new("preview".to_string());
     let save_open = RwSignal::new(false);
     let delete_open = RwSignal::new(false);
     let silence_open = RwSignal::new(false);
@@ -233,7 +233,7 @@ pub fn RuleEdit() -> impl IntoView {
                     }.into_any()
                 } else {
                     view! {
-                        <div class="vstack fill">
+                        <div class="vstack fill" style="min-width: calc(var(--spacing-12) * 6)">
                             <div class="hstack gap-2">
                                 <span class="h3 truncate">{move || summary().map(|s| crate::ui::s(&s, "name")).unwrap_or_default()}</span>
                                 {move || info.get().map(|i| {
@@ -253,37 +253,38 @@ pub fn RuleEdit() -> impl IntoView {
                     <Icon name="check" size=16/>{move || t("save")}
                 </button>
             </div>
-            <div class="grid" style="grid-template-columns: minmax(0, 3fr) minmax(calc(var(--spacing-12) * 8), 2fr); align-items: start">
-                <div class="vstack gap-2">
-                    <div class="hstack gap-2 supporting">
-                        {move || match validation.get() {
-                            _ if validating.get() => view! { <span class="hstack gap-2 secondary"><Spinner/>{t("edit.validating")}</span> }.into_any(),
-                            Some(v) if v["ok"] == Value::Bool(true) => view! { <span class="hstack gap-2 t-success"><Icon name="check" size=16/>{t("edit.valid")}</span> }.into_any(),
-                            Some(_) => view! { <span class="hstack gap-2 t-error"><Icon name="alert" size=16/>{t("edit.invalid")}</span> }.into_any(),
-                            None => view! { <span></span> }.into_any(),
-                        }}
-                        <span class="fill"></span>
-                        {move || dirty().then(|| view! { <Badge label=t("edit.unsaved").to_string() variant="warning".to_string()/> })}
-                    </div>
-                    <Editor value=content error_line=error_line label=t("edit.editor").to_string() min_lines=28/>
-                    {move || validation.get().filter(|v| v["ok"] != Value::Bool(true)).map(|v| view! { <Banner variant="error" text=s(&v, "error")/> })}
-                </div>
-                <div class="card" style="position: sticky; top: 0">
-                    <div class="card-head">
-                        <div class="tabs fill" role="tablist">
-                            {[("preview", "edit.tab_preview"), ("test", "edit.tab_test"), ("history", "edit.tab_history"), ("diff", "edit.tab_diff")].into_iter().map(|(k, l)| view! {
-                                <button role="tab" aria-selected=move || (tab.get() == k).to_string() on:click=move |_| tab.set(k.into())>{move || t(l)}</button>
-                            }).collect_view()}
+            <div class="rule-grid">
+                <div class="rule-col is-main">
+                    <Card class="rule-editor" title=Signal::derive(|| t("edit.rule").to_string())>
+                        <div class="hstack gap-2 supporting">
+                            {move || match validation.get() {
+                                _ if validating.get() => view! { <span class="hstack gap-2 secondary"><Spinner/>{t("edit.validating")}</span> }.into_any(),
+                                Some(v) if v["ok"] == Value::Bool(true) => view! { <span class="hstack gap-2 t-success"><Icon name="check" size=16/>{t("edit.valid")}</span> }.into_any(),
+                                Some(_) => view! { <span class="hstack gap-2 t-error"><Icon name="alert" size=16/>{t("edit.invalid")}</span> }.into_any(),
+                                None => view! { <span></span> }.into_any(),
+                            }}
+                            <span class="fill"></span>
+                            {move || dirty().then(|| view! { <Badge label=t("edit.unsaved").to_string() variant="warning".to_string()/> })}
                         </div>
-                    </div>
-                    <div class="card-body vstack gap-4">
-                        {move || match tab.get().as_str() {
-                            "test" => view! { <TestPanel path=path content=content/> }.into_any(),
-                            "history" => view! { <HistoryPanel path=path content=content is_new=is_new on_restore=move |c: String| { content.set(c.clone()); saved.set(c); }/> }.into_any(),
-                            "diff" => view! { <Diff old=saved new=content/> }.into_any(),
-                            _ => view! { <Preview summary=Signal::derive(summary)/> }.into_any(),
-                        }}
-                    </div>
+                        <Editor value=content error_line=error_line label=t("edit.editor").to_string() min_lines=20/>
+                        {move || validation.get().filter(|v| v["ok"] != Value::Bool(true)).map(|v| view! { <Banner variant="error" text=s(&v, "error")/> })}
+                    </Card>
+                    <Card class="rule-test" title=Signal::derive(|| t("edit.tab_test").to_string()) sub=Signal::derive(|| t("edit.test_help").to_string())>
+                        <TestPanel path=path content=content/>
+                    </Card>
+                </div>
+                <div class="rule-col">
+                    <Card class="rule-preview" title=Signal::derive(|| t("edit.tab_preview").to_string())>
+                        <Preview summary=Signal::derive(summary)/>
+                    </Card>
+                    <Card class="rule-diff" title=Signal::derive(|| t("edit.tab_diff").to_string())>
+                        <Diff old=saved new=content/>
+                    </Card>
+                    <Show when=move || !is_new.get()>
+                        <Card class="rule-history" title=Signal::derive(|| t("edit.tab_history").to_string()) sub=Signal::derive(|| t("edit.history_help").to_string())>
+                            <HistoryPanel path=path content=content saved=saved on_restore=move |c: String| { content.set(c.clone()); saved.set(c); }/>
+                        </Card>
+                    </Show>
                 </div>
             </div>
         </div>
@@ -373,8 +374,15 @@ fn TestPanel(path: RwSignal<String>, content: RwSignal<String>) -> impl IntoView
             busy.set(false);
         });
     };
+    // Another rule opened in the same page: its predecessor's result goes.
+    Effect::new(move |prev: Option<String>| {
+        let p = path.get();
+        if prev.is_some_and(|x| x != p) {
+            result.set(None);
+        }
+        p
+    });
     view! {
-        <p class="supporting secondary">{move || t("edit.test_help")}</p>
         <div class="hstack gap-2">
             <select class="select fill" on:change=move |e| hours.set(event_target_value(&e))>
                 <option value="1">{move || t("range.1h")}</option>
@@ -421,20 +429,24 @@ fn TestPanel(path: RwSignal<String>, content: RwSignal<String>) -> impl IntoView
 }
 
 #[component]
-fn HistoryPanel(path: RwSignal<String>, content: RwSignal<String>, is_new: Memo<bool>, on_restore: impl Fn(String) + Clone + Send + Sync + 'static) -> impl IntoView {
+fn HistoryPanel(path: RwSignal<String>, content: RwSignal<String>, saved: RwSignal<String>, on_restore: impl Fn(String) + Clone + Send + Sync + 'static) -> impl IntoView {
     let versions: RwSignal<Option<Vec<Value>>> = RwSignal::new(None);
     let picked: RwSignal<Option<(String, String)>> = RwSignal::new(None);
-    let refresh = move || {
-        if is_new.get_untracked() {
-            versions.set(Some(vec![]));
+    // The tile is always shown: read again when another rule is opened and after each save.
+    Effect::new(move |_| {
+        saved.track();
+        let p = path.get();
+        picked.set(None);
+        if p.is_empty() {
             return;
         }
         spawn_local(async move {
-            let v = api::get(&format!("/rule/history?path={}", enc(&path.get_untracked()))).await.map(|v| arr(&v, "versions")).unwrap_or_default();
-            versions.set(Some(v));
+            let v = api::get(&format!("/rule/history?path={}", enc(&p))).await.map(|v| arr(&v, "versions")).unwrap_or_default();
+            if path.try_get_untracked() == Some(p) {
+                versions.try_set(Some(v));
+            }
         });
-    };
-    refresh();
+    });
     let pick = move |id: String| {
         spawn_local(async move {
             if let Ok(v) = api::get(&format!("/rule/version?path={}&id={}", enc(&path.get_untracked()), enc(&id))).await {
@@ -452,14 +464,12 @@ fn HistoryPanel(path: RwSignal<String>, content: RwSignal<String>, is_new: Memo<
                         on_restore.with_value(|f| f(c));
                     }
                     picked.set(None);
-                    refresh();
                 }
                 Err(e) => err_toast(e),
             }
         })
     };
     view! {
-        <p class="supporting secondary">{move || t("edit.history_help")}</p>
         {move || match versions.get() {
             None => view! { <Spinner/> }.into_any(),
             Some(v) if v.is_empty() => view! { <div class="supporting secondary">{t("edit.no_history")}</div> }.into_any(),
