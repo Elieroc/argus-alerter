@@ -190,6 +190,12 @@ fn Shell() -> impl IntoView {
         }
     });
     let account = RwSignal::new(false);
+    // Small screens: the side nav is a drawer, closed again by any navigation.
+    let menu = RwSignal::new(false);
+    Effect::new(move |_| {
+        path();
+        menu.set(false);
+    });
     let logout = move |_| {
         spawn_local(async {
             let _ = api::ui("logout", Some(&serde_json::json!({}))).await;
@@ -198,7 +204,7 @@ fn Shell() -> impl IntoView {
     };
     view! {
         <div class="shell" class:is-collapsed=move || collapsed.get()>
-            <nav class="sidenav" aria-label=move || t("nav.main")>
+            <nav class="sidenav" class:is-open=move || menu.get() aria-label=move || t("nav.main")>
                 <div class="brand">
                     <img class="brand-logo" src="/logo.svg" alt=""/>
                     <div class="brand-text vstack">
@@ -232,7 +238,7 @@ fn Shell() -> impl IntoView {
                     })
                     .collect_view()}
                 <div class="nav-spacer"></div>
-                <button class="nav-item btn ghost" style="justify-content: flex-start" on:click=move |_| {
+                <button class="nav-item btn ghost nav-collapse" style="justify-content: flex-start" on:click=move |_| {
                     collapsed.update(|c| *c = !*c);
                     storage_set("ea3-nav", if collapsed.get_untracked() { "collapsed" } else { "open" });
                 }>
@@ -240,8 +246,12 @@ fn Shell() -> impl IntoView {
                     <span class="nav-label">{move || t("nav.collapse")}</span>
                 </button>
             </nav>
+            <div class="nav-backdrop" class:is-open=move || menu.get() on:click=move |_| menu.set(false)></div>
             <div class="main">
                 <header class="topbar">
+                    <button class="btn ghost icon nav-toggle" aria-label=move || t("nav.open") on:click=move |_| menu.update(|m| *m = !*m)>
+                        <Icon name="menu"/>
+                    </button>
                     <div class="topbar-title">
                         <h1 class="h2 truncate">{move || t(page_title(&path()).0)}</h1>
                         <span class="supporting secondary truncate">{move || t(page_title(&path()).1)}</span>
@@ -253,7 +263,7 @@ fn Shell() -> impl IntoView {
                         </span>
                         <button class="btn outline sm" on:click=move |_| palette.set(true)>
                             <Icon name="search" size=16/>
-                            <span>{move || t("palette.open")}</span>
+                            <span class="palette-label">{move || t("palette.open")}</span>
                             <span class="kbd">"Ctrl K"</span>
                         </button>
                         <button class="btn ghost icon" title=move || t("lang.switch") on:click=move |_| i18n::toggle()>

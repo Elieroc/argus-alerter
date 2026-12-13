@@ -150,7 +150,7 @@ pub fn Alerts() -> impl IntoView {
                         <span class="supporting secondary">{move || format!("{} – {} / {}", page.get() * size + 1, (page.get() * size + alerts().len() as u64), num(total() as f64))}</span>
                         <div class="hstack gap-2">
                             <button class="btn outline sm" disabled=move || page.get() == 0 on:click=move |_| page.update(|p| *p -= 1)><Icon name="chevron-left" size=16/>{move || t("prev")}</button>
-                            <button class="btn outline sm" disabled=move || (page.get() + 1) * size >= total() on:click=move |_| page.update(|p| *p += 1)>{move || t("next")}<Icon name="chevron-right" size=16/></button>
+                            <button class="btn outline sm" disabled=move || { (page.get() + 1) * size >= total() } on:click=move |_| page.update(|p| *p += 1)>{move || t("next")}<Icon name="chevron-right" size=16/></button>
                         </div>
                     </div>
                 </Show>

@@ -80,6 +80,7 @@ const TEXTS: &[(&str, &str, &str)] = &[
     ("nav.config", "Configuration", "Configuration"),
     ("nav.users", "Utilisateurs", "Users"),
     ("nav.collapse", "Réduire le menu", "Collapse menu"),
+    ("nav.open", "Ouvrir le menu", "Open menu"),
     ("sub.dashboard", "Activité des règles et des alertes", "Rule and alert activity"),
     ("sub.alerts", "Toutes les alertes écrites dans l'index writeback", "Every alert written to the writeback index"),
     ("sub.silences", "Règles et clés réduites au silence", "Rules and keys being silenced"),

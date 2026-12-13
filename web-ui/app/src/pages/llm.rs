@@ -327,7 +327,7 @@ pub fn LlmPage() -> impl IntoView {
                     <span class="supporting secondary">{move || num(list.ok().map(|l| f(&l, "total")).unwrap_or(0.0))}</span>
                     <div class="hstack gap-2">
                         <button class="btn outline sm" disabled=move || page.get() == 0 on:click=move |_| page.update(|p| *p -= 1)><Icon name="chevron-left" size=16/>{move || t("prev")}</button>
-                        <button class="btn outline sm" disabled=move || ((page.get() + 1) * size) as f64 >= list.ok().map(|l| f(&l, "total")).unwrap_or(0.0) on:click=move |_| page.update(|p| *p += 1)>{move || t("next")}<Icon name="chevron-right" size=16/></button>
+                        <button class="btn outline sm" disabled=move || { ((page.get() + 1) * size) as f64 >= list.ok().map(|l| f(&l, "total")).unwrap_or(0.0) } on:click=move |_| page.update(|p| *p += 1)>{move || t("next")}<Icon name="chevron-right" size=16/></button>
                     </div>
                 </div>
             </div>

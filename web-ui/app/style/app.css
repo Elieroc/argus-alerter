@@ -86,9 +86,30 @@
   .topbar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--spacing-2); }
   .content { flex: 1; overflow-y: auto; padding: var(--spacing-6); }
   .page { display: flex; flex-direction: column; gap: var(--spacing-6); max-width: calc(var(--spacing-12) * 32); margin: 0 auto; width: 100%; }
+  .nav-toggle, .nav-backdrop { display: none; }
+  /* Small screens (phones, the Android app): the side nav becomes a drawer opened from the top bar. */
   @media (max-width: 760px) {
-    .shell { grid-template-columns: minmax(0, 1fr); }
-    .sidenav { display: none; }
+    .shell, .shell.is-collapsed { grid-template-columns: minmax(0, 1fr); }
+    .sidenav {
+      position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 50;
+      width: min(85vw, calc(var(--spacing-12) * 6));
+      transform: translateX(-100%); visibility: hidden;
+      transition: transform var(--duration-fast) var(--ease-standard), visibility var(--duration-fast);
+    }
+    [dir="rtl"] .sidenav { transform: translateX(100%); }
+    .sidenav.is-open { transform: none; visibility: visible; box-shadow: 0 8px 32px rgb(0 0 0 / 0.35); }
+    .is-collapsed .sidenav .nav-label, .is-collapsed .sidenav .nav-item .count { display: inline-flex; }
+    .is-collapsed .sidenav .brand-text { display: flex; }
+    .is-collapsed .sidenav .nav-section { display: block; }
+    .sidenav .nav-collapse { display: none; }
+    .nav-backdrop.is-open { display: block; position: fixed; inset: 0; z-index: 40; background: var(--color-overlay); }
+    .nav-toggle { display: inline-flex; flex: none; }
+    .shell, .main { height: 100dvh; }
+    .topbar { padding: var(--spacing-2) var(--spacing-3); gap: var(--spacing-2); }
+    .topbar-title { flex: 1; }
+    .topbar-title .supporting, .topbar .kbd, .topbar .palette-label, .topbar-actions .nav-label { display: none; }
+    .topbar-title .h2 { font-size: var(--text-heading-3-size); }
+    .topbar-actions { gap: 0; }
     .content { padding: var(--spacing-4); }
   }
 
