@@ -43,13 +43,15 @@ fn alert_text() {
     assert_eq!(a.text, "message: Failed password for root\nsource.ip: 10.0.0.1\nzz: last\n42 hits");
     assert!(!a.failed);
 
-    let failed = json!({"rule_name": "r", "alert_exception": "smtp down", "match_body": {}});
+    let failed = json!({"rule_name": "r", "alert_sent": false, "alert_exception": "smtp down", "match_body": {}});
     let a = alert_of("", "x", &failed).unwrap();
     assert!(a.failed);
     assert_eq!(a.text, "⚠ not delivered: smtp down");
 
-    assert!(alert_of("", "x", &json!({"rule_name": "r", "risk_only": true})).is_none());
-    assert!(alert_of("", "x", &json!({"match_body": {}})).is_none());
+    assert!(alert_of("", "x", &json!({"rule_name": "r", "alert_sent": true, "risk_only": true})).is_none());
+    assert!(alert_of("", "x", &json!({"alert_sent": true, "match_body": {}})).is_none());
+    // Pending (aggregated, not sent yet): not an alert yet.
+    assert!(alert_of("", "x", &json!({"rule_name": "r", "alert_sent": false, "aggregate_id": "h", "match_body": {}})).is_none());
 }
 
 #[test]
@@ -122,7 +124,7 @@ async fn serve(server: Arc<Mutex<Server>>) -> String {
                 if line.starts_with("POST /ui/login") {
                     server.lock().unwrap().logins += 1;
                     let r = if t.contains("\"password\":\"pw\"") {
-                        reply("200 OK", "set-cookie: ea3_session=good; Path=/; HttpOnly\r\n", r#"{"name":"u","role":"viewer"}"#)
+                        reply("200 OK", "set-cookie: ea3_session=good; Path=/; HttpOnly\r\n", r#"{"authenticated":true,"user":"u","role":"viewer"}"#)
                     } else {
                         reply("401 Unauthorized", "", r#"{"error":"wrong user name or password"}"#)
                     };
@@ -153,7 +155,7 @@ async fn serve(server: Arc<Mutex<Server>>) -> String {
 }
 
 fn alert_doc(id: &str, extra: Value) -> Value {
-    let mut d = json!({"_id": id, "rule_name": format!("rule {id}"), "alert_time": iso(now()), "match_body": {"message": id}});
+    let mut d = json!({"_id": id, "rule_name": format!("rule {id}"), "alert_sent": true, "alert_time": iso(now()), "match_body": {"message": id}});
     if let (Value::Object(d), Value::Object(e)) = (&mut d, extra) {
         d.extend(e);
     }
@@ -199,6 +201,8 @@ async fn follows_the_feed_catches_up_and_deduplicates() {
     let a2 = alert_doc("A2", json!({"alert_sent": false}));
     feed.send(event("A2", &a2)).unwrap();
     feed.send(event("A1", &alert_doc("A1", json!({})))).unwrap();
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(*sink.0.lock().unwrap(), ["A1"], "a pending alert is not notified");
     feed.send(event("A2", &alert_doc("A2", json!({"alert_sent": true})))).unwrap();
     feed.send(json!({"kind": "status", "id": null, "doc": {"rule_name": "x"}}).to_string()).unwrap();
     until("live alert", || *sink.0.lock().unwrap() == ["A1", "A2"]).await;

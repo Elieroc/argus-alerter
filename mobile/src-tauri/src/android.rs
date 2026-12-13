@@ -8,6 +8,8 @@ use std::sync::{Arc, OnceLock};
 
 static RUNNING: AtomicBool = AtomicBool::new(false);
 static SINK: OnceLock<Arc<Notifications>> = OnceLock::new();
+/// `MainActivity` class, for the calls from the app's commands.
+static ACTIVITY: OnceLock<(JavaVM, GlobalRef)> = OnceLock::new();
 
 /// Posts notifications through the static methods of `AlertService`.
 struct Notifications {
@@ -56,8 +58,32 @@ fn string(env: &mut JNIEnv, s: &JString) -> String {
 
 /// `MainActivity.nativeInit(filesDir)`, before the web view starts.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_fr_neopipe_ea3_MainActivity_nativeInit(mut env: JNIEnv, _class: JClass, dir: JString) {
+pub extern "system" fn Java_fr_neopipe_ea3_MainActivity_nativeInit(mut env: JNIEnv, class: JClass, dir: JString) {
     crate::set_data_dir(string(&mut env, &dir).into());
+    if let (Ok(vm), Ok(class)) = (env.get_java_vm(), env.new_global_ref(class)) {
+        let _ = ACTIVITY.set((vm, class));
+    }
+}
+
+/// Sets a cookie in the web view's cookie store (`MainActivity.setCookie`).
+pub fn set_cookie(url: &str, cookie: &str) -> Result<(), String> {
+    let (vm, class) = ACTIVITY.get().ok_or("activity not ready")?;
+    let mut env = vm.attach_current_thread().map_err(|e| e.to_string())?;
+    let url = env.new_string(url).map_err(|e| e.to_string())?;
+    let cookie = env.new_string(cookie).map_err(|e| e.to_string())?;
+    let class: &JClass = class.as_obj().into();
+    let r = env.call_static_method(
+        class,
+        "setCookie",
+        "(Ljava/lang/String;Ljava/lang/String;)V",
+        &[JValue::Object(url.as_ref()), JValue::Object(cookie.as_ref())],
+    );
+    if r.is_err() {
+        let _ = env.exception_describe();
+        let _ = env.exception_clear();
+        return Err("cannot set the session cookie".into());
+    }
+    Ok(())
 }
 
 /// `MainActivity.nativeSetPending(url)`: a tapped notification's page, opened by the home screen.
@@ -67,9 +93,9 @@ pub extern "system" fn Java_fr_neopipe_ea3_MainActivity_nativeSetPending(mut env
     crate::set_pending(Some(url).filter(|u| !u.is_empty()));
 }
 
-/// `AlertService.nativeRun(filesDir)`: runs the notifier on the calling (dedicated) thread, forever.
+/// `AlertService.nativeRun(filesDir, language)`: runs the notifier on the calling (dedicated) thread, forever.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_fr_neopipe_ea3_AlertService_nativeRun(mut env: JNIEnv, class: JClass, dir: JString) {
+pub extern "system" fn Java_fr_neopipe_ea3_AlertService_nativeRun(mut env: JNIEnv, class: JClass, dir: JString, lang: JString) {
     if RUNNING.swap(true, Ordering::SeqCst) {
         return;
     }
@@ -77,6 +103,7 @@ pub extern "system" fn Java_fr_neopipe_ea3_AlertService_nativeRun(mut env: JNIEn
         android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("ea3"),
     );
     let dir = string(&mut env, &dir);
+    notifier::set_language(&string(&mut env, &lang));
     crate::set_data_dir(dir.clone().into());
     let (Ok(vm), Ok(class)) = (env.get_java_vm(), env.new_global_ref(class)) else {
         RUNNING.store(false, Ordering::SeqCst);
@@ -95,13 +122,19 @@ pub extern "system" fn Java_fr_neopipe_ea3_AlertService_nativeRun(mut env: JNIEn
     rt.block_on(notifier::Notifier::new(Files::new(dir), sink).run());
 }
 
+/// `AlertService.nativeNetworkChanged()`: the network came back or changed.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_fr_neopipe_ea3_AlertService_nativeNetworkChanged(_env: JNIEnv, _class: JClass) {
+    notifier::network_changed();
+}
+
 pub fn test_notification() -> Result<(), String> {
     let sink = SINK.get().ok_or("the notification service is not running")?;
     let base = Files::new(crate::data_dir()).settings().base();
     sink.alert(&Alert {
         id: format!("test-{}", notifier::now()),
-        rule: "Test notification".into(),
-        text: "elastalert3 can notify you.".into(),
+        rule: if notifier::french() { "Notification de test" } else { "Test notification" }.into(),
+        text: if notifier::french() { "elastalert3 peut te notifier." } else { "elastalert3 can notify you." }.into(),
         url: format!("{base}/alerts"),
         failed: false,
     });

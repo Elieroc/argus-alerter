@@ -8,6 +8,8 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
@@ -33,7 +35,8 @@ class AlertService : Service() {
         @Volatile private var instance: AlertService? = null
         @Volatile private var started = false
 
-        @JvmStatic external fun nativeRun(dir: String)
+        @JvmStatic external fun nativeRun(dir: String, language: String)
+        @JvmStatic external fun nativeNetworkChanged()
 
         fun start(context: Context) {
             try {
@@ -79,15 +82,32 @@ class AlertService : Service() {
         instance = this
         channels(this)
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
-        ServiceCompat.startForeground(this, ONGOING_ID, ongoing("Starting…", ""), type)
+        ServiceCompat.startForeground(this, ONGOING_ID, ongoing(getString(R.string.state_starting), ""), type)
         if (!started) {
             started = true
             val dir = filesDir.absolutePath
+            val language = java.util.Locale.getDefault().language
             Thread({
                 System.loadLibrary("ea3_mobile_lib")
-                nativeRun(dir)
+                nativeRun(dir, language)
                 started = false
             }, "ea3-notifier").start()
+        }
+        getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
+    }
+
+    /** Reconnects at once when the network comes back or changes (Wi-Fi to mobile data): the old connection is dead. */
+    private val network = object : ConnectivityManager.NetworkCallback() {
+        private var first = true
+
+        override fun onAvailable(n: Network) {
+            // The first call reports the network already there when registering.
+            if (first) {
+                first = false
+                return
+            }
+            if (!started) return
+            nativeNetworkChanged()
         }
     }
 
@@ -96,6 +116,10 @@ class AlertService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        try {
+            getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(network)
+        } catch (_: Exception) {
+        }
         instance = null
         super.onDestroy()
     }
@@ -122,11 +146,11 @@ class AlertService : Service() {
 
     private fun updateOngoing(state: String, detail: String) {
         val title = when (state) {
-            "connected" -> "Listening for alerts"
-            "connecting" -> "Connecting…"
-            "idle" -> "No account: open the app to sign in"
-            "auth_failed" -> "Sign-in refused: open the app"
-            "error" -> "Connection lost, retrying"
+            "connected" -> getString(R.string.state_connected)
+            "connecting" -> getString(R.string.state_connecting)
+            "idle" -> getString(R.string.state_idle)
+            "auth_failed" -> getString(R.string.state_auth_failed)
+            "error" -> getString(R.string.state_error)
             else -> state
         }
         notify(ONGOING_ID, ongoing(title, detail))

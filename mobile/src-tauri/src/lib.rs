@@ -103,22 +103,39 @@ async fn open_console(window: WebviewWindow, url: Option<String>, session: State
     let base = s.base();
     let target = url.filter(|u| u.starts_with(&format!("{base}/"))).unwrap_or_else(|| format!("{base}/"));
     let cached = session.0.lock().unwrap().clone().filter(|(b, _, at)| *b == base && at.elapsed() < SESSION_REUSE);
+    // The server forgets sessions when it restarts: check the cached one before reusing it.
     let cookie = match cached {
-        Some((_, c, _)) => c,
-        None => {
+        Some((_, c, _)) if session_valid(&base, &c).await => c,
+        _ => {
             let c = session_cookie(&s).await?;
             *session.0.lock().unwrap() = Some((base.clone(), c.clone(), Instant::now()));
             c
         }
     };
     let base_url = Url::parse(&base).map_err(|e| e.to_string())?;
-    let host = base_url.host_str().unwrap_or_default().to_string();
-    let mut ck = tauri::webview::Cookie::build(("ea3_session", cookie)).domain(host).path("/").http_only(true);
-    if base_url.scheme() == "https" {
-        ck = ck.secure(true);
+    let secure = base_url.scheme() == "https";
+    #[cfg(target_os = "android")]
+    {
+        // wry does not set cookies on Android (a no-op): Android's CookieManager does.
+        let attrs = if secure { "; Secure" } else { "" };
+        android::set_cookie(&format!("{base}/"), &format!("ea3_session={cookie}; Path=/; HttpOnly; SameSite=Strict{attrs}"))?;
     }
-    window.set_cookie(ck.build()).map_err(|e| e.to_string())?;
+    #[cfg(not(target_os = "android"))]
+    {
+        let host = base_url.host_str().unwrap_or_default().to_string();
+        let ck = tauri::webview::Cookie::build(("ea3_session", cookie)).domain(host).path("/").http_only(true).secure(secure);
+        window.set_cookie(ck.build()).map_err(|e| e.to_string())?;
+    }
     window.navigate(Url::parse(&target).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
+}
+
+async fn session_valid(base: &str, cookie: &str) -> bool {
+    let Ok(http) = reqwest::Client::builder().timeout(Duration::from_secs(10)).build() else { return false };
+    // `{"authenticated": false}` without a session, `{"authenticated": true, "user", "role", ...}` with one.
+    let Ok(r) = http.get(format!("{base}/ui/session")).header("cookie", format!("ea3_session={cookie}")).send().await else {
+        return false;
+    };
+    r.status().is_success() && r.json::<Value>().await.is_ok_and(|v| v["authenticated"] == true)
 }
 
 async fn session_cookie(s: &Settings) -> Result<String, String> {

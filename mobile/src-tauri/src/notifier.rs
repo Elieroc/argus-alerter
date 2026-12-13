@@ -153,12 +153,32 @@ impl Files {
 
 /// Bumped when the settings change: the running notifier signs in again.
 static GENERATION: AtomicU64 = AtomicU64::new(0);
+/// Bumped when the network comes back or changes: reconnect now, without waiting for the backoff or for the dead
+/// connection to time out. A refused account is not tried again for that (the server locks accounts).
+static NETWORK: AtomicU64 = AtomicU64::new(0);
 static WAKE: Notify = Notify::const_new();
 
 /// Tells a running notifier that the settings changed.
 pub fn reload() {
     GENERATION.fetch_add(1, Ordering::SeqCst);
     WAKE.notify_waiters();
+}
+
+/// Tells a running notifier that the network changed.
+pub fn network_changed() {
+    NETWORK.fetch_add(1, Ordering::SeqCst);
+    WAKE.notify_waiters();
+}
+
+/// Waits until the settings change, or with `network` until the network changes too.
+async fn wait_change(generation: u64, network: Option<u64>) {
+    loop {
+        let notified = WAKE.notified();
+        if GENERATION.load(Ordering::SeqCst) != generation || network.is_some_and(|n| NETWORK.load(Ordering::SeqCst) != n) {
+            return;
+        }
+        notified.await;
+    }
 }
 
 pub fn now() -> u64 {
@@ -183,6 +203,17 @@ pub fn iso(secs: u64) -> String {
 }
 
 // ---- alert text ----
+
+/// French texts (the phone's language), else English.
+static FRENCH: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_language(lang: &str) {
+    FRENCH.store(lang.to_ascii_lowercase().starts_with("fr"), Ordering::Relaxed);
+}
+
+pub fn french() -> bool {
+    FRENCH.load(Ordering::Relaxed)
+}
 
 /// Fields shown first when the match has them.
 const PREFERRED: &[&str] = &[
@@ -219,9 +250,15 @@ fn clip(s: &str, max: usize) -> String {
     if s.chars().count() <= max { s } else { format!("{}…", s.chars().take(max - 1).collect::<String>()) }
 }
 
-/// The alert of a writeback alert doc, or `None` for what is not one (risk-only docs).
+/// The alert of a writeback alert doc, or `None` for what is not one yet: risk-only docs, and pending docs (the
+/// matches of an aggregation waiting for their send time; they are deleted or rewritten as sent, same `_id`).
+/// An alert counts once sent, or once its delivery failed (`alert_exception`), like the daemon's own alerters.
 pub fn alert_of(base: &str, id: &str, doc: &Value) -> Option<Alert> {
     if doc["risk_only"].as_bool() == Some(true) {
+        return None;
+    }
+    let failed = doc["alert_exception"].as_str().is_some_and(|e| !e.is_empty());
+    if doc["alert_sent"].as_bool() != Some(true) && !failed {
         return None;
     }
     let rule = doc["rule_name"].as_str()?.to_string();
@@ -230,9 +267,9 @@ pub fn alert_of(base: &str, id: &str, doc: &Value) -> Option<Alert> {
     fields.retain(|(k, _)| !SKIPPED.contains(&k.as_str()) && !k.starts_with('_') && !k.starts_with("llm"));
     fields.sort_by_key(|(k, _)| PREFERRED.iter().position(|p| p == k).unwrap_or(PREFERRED.len()));
     let mut lines: Vec<String> = fields.iter().take(4).map(|(k, v)| format!("{k}: {}", clip(v, 120))).collect();
-    let failed = doc["alert_exception"].as_str().is_some_and(|e| !e.is_empty());
     if failed {
-        lines.insert(0, format!("⚠ not delivered: {}", clip(doc["alert_exception"].as_str().unwrap_or(""), 100)));
+        let label = if french() { "⚠ non livrée" } else { "⚠ not delivered" };
+        lines.insert(0, format!("{label}: {}", clip(doc["alert_exception"].as_str().unwrap_or(""), 100)));
     }
     if let Some(n) = doc["match_body"]["num_hits"].as_u64() {
         lines.push(format!("{n} hits"));
@@ -290,7 +327,7 @@ impl Client {
         Ok(Client { http, base: base.to_string() })
     }
 
-    /// Signs in; returns the account (`{"name", "role", ...}`).
+    /// Signs in; returns the account (`{"authenticated": true, "user", "role", ...}`).
     pub async fn login(&self, s: &Settings) -> Result<Value, Error> {
         let r = self
             .http
@@ -355,7 +392,8 @@ pub struct Notifier {
 
 impl Notifier {
     pub fn new(files: Files, sink: std::sync::Arc<dyn Sink>) -> Self {
-        let status = Status { notified: files.status().notified, ..Default::default() };
+        let old = files.status();
+        let status = Status { notified: old.notified, last_alert: old.last_alert, ..Default::default() };
         Notifier { files, sink, status }
     }
 
@@ -391,34 +429,33 @@ impl Notifier {
         let mut backoff = 2u64;
         loop {
             let generation = GENERATION.load(Ordering::SeqCst);
+            let network = NETWORK.load(Ordering::SeqCst);
             let settings = self.files.settings();
             if !settings.is_complete() {
                 self.set("idle", "no account");
                 WAKE.notified().await;
                 continue;
             }
-            match self.session(&settings, generation).await {
+            match self.session(&settings, generation, network).await {
                 Ok(()) => backoff = 2,
                 Err(Error::Auth(m)) => {
                     self.set("auth_failed", m);
                     // Wait for new settings.
-                    while GENERATION.load(Ordering::SeqCst) == generation {
-                        WAKE.notified().await;
-                    }
+                    wait_change(generation, None).await;
                     continue;
                 }
                 Err(Error::Session) => backoff = 2,
                 Err(Error::Other(m)) => {
                     self.set("error", format!("{m} (retry in {backoff} s)"));
-                    let _ = tokio::time::timeout(Duration::from_secs(backoff), wait_generation(generation)).await;
-                    backoff = (backoff * 2).min(60);
+                    let woken = tokio::time::timeout(Duration::from_secs(backoff), wait_change(generation, Some(network))).await;
+                    backoff = if woken.is_ok() { 2 } else { (backoff * 2).min(60) };
                 }
             }
         }
     }
 
     /// One session: sign in, catch up, follow the feed until it ends or the settings change.
-    async fn session(&mut self, settings: &Settings, generation: u64) -> Result<(), Error> {
+    async fn session(&mut self, settings: &Settings, generation: u64, network: u64) -> Result<(), Error> {
         let base = settings.base();
         self.set("connecting", base.clone());
         let client = Client::new(&base)?;
@@ -431,8 +468,10 @@ impl Notifier {
         for doc in client.alerts_since(from).await? {
             if let Some(id) = doc["_id"].as_str() {
                 if first {
-                    // First connection: what is already there is history, not news.
-                    state.mark(id);
+                    // First connection: what is already there is history, not news (pending docs stay news).
+                    if alert_of(&base, id, &doc).is_some() {
+                        state.mark(id);
+                    }
                 } else {
                     self.notify(&base, &mut state, id, &doc);
                 }
@@ -448,7 +487,7 @@ impl Notifier {
         loop {
             let chunk = tokio::select! {
                 c = tokio::time::timeout(IDLE, stream.next()) => c,
-                () = wait_generation(generation) => return Ok(()),
+                () = wait_change(generation, Some(network)) => return Ok(()),
             };
             let chunk = match chunk {
                 Err(_) => return Err(Error::Other("live feed silent".into())),
@@ -473,12 +512,6 @@ impl Notifier {
                 state.up_until = Some(now());
             }
         }
-    }
-}
-
-async fn wait_generation(generation: u64) {
-    while GENERATION.load(Ordering::SeqCst) == generation {
-        WAKE.notified().await;
     }
 }
 

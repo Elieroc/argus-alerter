@@ -53,29 +53,29 @@
 <body>
 <header>
   <img src="logo.svg" alt="">
-  <div><h1>elastalert3</h1><p id="who">Alerts on your phone</p></div>
+  <div><h1>elastalert3</h1><p id="who" data-t="tagline">Alerts on your phone</p></div>
 </header>
 
 <section class="card" id="status-card">
-  <h2>Notifications</h2>
+  <h2 data-t="notifications">Notifications</h2>
   <div class="state"><span class="dot" id="dot"></span><span id="state">…</span></div>
   <div class="detail" id="detail"></div>
   <div class="last hidden" id="last"><b id="last-rule"></b><pre id="last-text"></pre></div>
-  <button id="open">Open the console</button>
-  <button class="secondary" id="test">Send a test notification</button>
+  <button id="open" data-t="open">Open the console</button>
+  <button class="secondary" id="test" data-t="test">Send a test notification</button>
   <div class="msg" id="open-msg"></div>
 </section>
 
 <section class="card">
-  <h2>Account</h2>
+  <h2 data-t="account">Account</h2>
   <form id="form">
-    <label for="url">Server</label>
+    <label for="url" data-t="server">Server</label>
     <input id="url" type="url" inputmode="url" autocapitalize="off" autocomplete="url" placeholder="https://ea3.example.org" required>
-    <label for="username">User name</label>
+    <label for="username" data-t="username">User name</label>
     <input id="username" autocapitalize="off" autocomplete="username" required>
-    <label for="password">Password</label>
+    <label for="password" data-t="password">Password</label>
     <input id="password" type="password" autocomplete="current-password">
-    <button type="submit" id="save">Sign in</button>
+    <button type="submit" id="save" data-t="signin">Sign in</button>
     <div class="msg" id="msg"></div>
   </form>
 </section>
@@ -83,21 +83,37 @@
 <script>
   const invoke = window.__TAURI__.core.invoke;
   const $ = (id) => document.getElementById(id);
+  // The phone's language: French or English, like the web UI.
+  const FR = (navigator.language || "").toLowerCase().startsWith("fr");
+  const T = FR ? {
+    tagline: "Les alertes sur ton téléphone", notifications: "Notifications", open: "Ouvrir la console",
+    test: "Envoyer une notification de test", account: "Compte", server: "Serveur", username: "Utilisateur",
+    password: "Mot de passe", signin: "Se connecter", connected: "À l'écoute des alertes", connecting: "Connexion…",
+    idle: "Aucun compte", auth_failed: "Connexion refusée", error: "Connexion perdue", stopped: "Arrêté",
+    starting: "Démarrage…", notified: "notifiées", now: "à l'instant", min: "min", h: "h", ago: "il y a ",
+    saved: "enregistré (laisser vide pour le garder)", signing: "Connexion…", checking: "Vérification du compte…",
+    signed: "Connecté en tant que ", sent: "Envoyée.",
+  } : {
+    tagline: "Alerts on your phone", notifications: "Notifications", open: "Open the console",
+    test: "Send a test notification", account: "Account", server: "Server", username: "User name",
+    password: "Password", signin: "Sign in", connected: "Listening for alerts", connecting: "Connecting…",
+    idle: "No account", auth_failed: "Sign-in refused", error: "Connection lost", stopped: "Stopped",
+    starting: "Starting…", notified: "notified", now: "just now", min: "min", h: "h", ago: "",
+    saved: T.saved, signing: "Signing in…", checking: "Checking the account…",
+    signed: "Signed in as ", sent: "Sent.",
+  };
+  document.documentElement.lang = FR ? "fr" : "en";
+  document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = T[e.dataset.t]; });
   const LABELS = {
-    connected: "Listening for alerts",
-    connecting: "Connecting…",
-    idle: "No account",
-    auth_failed: "Sign-in refused",
-    error: "Connection lost",
-    stopped: "Stopped",
-    "": "Starting…",
+    connected: T.connected, connecting: T.connecting, idle: T.idle, auth_failed: T.auth_failed,
+    error: T.error, stopped: T.stopped, "": T.starting,
   };
 
   function ago(t) {
     const s = Math.max(0, Math.floor(Date.now() / 1000) - t);
-    if (s < 60) return "just now";
-    if (s < 3600) return Math.floor(s / 60) + " min ago";
-    if (s < 86400) return Math.floor(s / 3600) + " h ago";
+    if (s < 60) return T.now;
+    if (s < 3600) return T.ago + Math.floor(s / 60) + " " + T.min + (FR ? "" : " ago");
+    if (s < 86400) return T.ago + Math.floor(s / 3600) + " " + T.h + (FR ? "" : " ago");
     return new Date(t * 1000).toLocaleString();
   }
 
@@ -107,7 +123,7 @@
       $("dot").className = "dot " + (s.state || "");
       $("state").textContent = LABELS[s.state] ?? s.state;
       let d = s.detail || "";
-      if (s.notified) d += (d ? " · " : "") + s.notified + " notified";
+      if (s.notified) d += (d ? " · " : "") + s.notified + " " + T.notified;
       $("detail").textContent = d;
       if (s.last_alert) {
         $("last").classList.remove("hidden");
@@ -121,8 +137,8 @@
     const s = await invoke("get_settings");
     $("url").value = s.url || "";
     $("username").value = s.username || "";
-    $("password").placeholder = s.has_password ? "saved (leave empty to keep it)" : "";
-    $("who").textContent = s.username ? s.username + " @ " + s.url.replace(/^https?:\/\//, "") : "Alerts on your phone";
+    $("password").placeholder = s.has_password ? T.saved : "";
+    $("who").textContent = s.username ? s.username + " @ " + s.url.replace(/^https?:\/\//, "") : T.tagline;
     $("open").disabled = !s.username;
     $("test").disabled = !s.username;
     return s;
@@ -130,7 +146,7 @@
 
   async function openConsole(url) {
     $("open-msg").className = "msg";
-    $("open-msg").textContent = "Signing in…";
+    $("open-msg").textContent = T.signing;
     try {
       await invoke("open_console", { url: url || null });
     } catch (e) {
@@ -143,12 +159,12 @@
     ev.preventDefault();
     $("save").disabled = true;
     $("msg").className = "msg";
-    $("msg").textContent = "Checking the account…";
+    $("msg").textContent = T.checking;
     try {
       const me = await invoke("save_settings", { url: $("url").value, username: $("username").value, password: $("password").value });
       $("password").value = "";
       $("msg").className = "msg ok";
-      $("msg").textContent = "Signed in as " + me.name + " (" + me.role + ")";
+      $("msg").textContent = T.signed + me.user + " (" + me.role + ")";
       await loadSettings();
     } catch (e) {
       $("msg").className = "msg err";
@@ -159,7 +175,7 @@
   });
   $("open").addEventListener("click", () => openConsole(null));
   $("test").addEventListener("click", async () => {
-    try { await invoke("test_notification"); $("open-msg").className = "msg ok"; $("open-msg").textContent = "Sent."; }
+    try { await invoke("test_notification"); $("open-msg").className = "msg ok"; $("open-msg").textContent = T.sent; }
     catch (e) { $("open-msg").className = "msg err"; $("open-msg").textContent = String(e); }
   });
 
