@@ -17,6 +17,8 @@ max_speed_kmh: 900
 min_distance_km: 300
 geo_include: [source.ip, source.geo.city_name]
 alert: [debug]
+alert_subject: 'SSH impossible travel for {} from {}'
+alert_subject_args: [user.name, source.ip]
 omega:
   tier: T0
   description: The same account logs in over SSH from two places too far apart for the time between the logins (faster than

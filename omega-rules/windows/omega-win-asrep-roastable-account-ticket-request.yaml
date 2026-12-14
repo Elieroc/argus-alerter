@@ -19,6 +19,8 @@ filter:
             user.name: {value: '*$', case_insensitive: true}
         minimum_should_match: 1
 alert: []
+alert_subject: 'AS-REP roastable TGT for {} from {}'
+alert_subject_args: [user.name, source.ip]
 omega:
   tier: T1
   description: 'A Kerberos TGT issued without pre-authentication using RC4 (event 4768, PreAuthType 0, encryption 0x17):

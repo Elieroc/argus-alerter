@@ -42,6 +42,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip]
 alert: []
+alert_subject: 'Script upload request from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: A POST or PUT that names a script file as the upload (filename=shell.php, jsp, aspx), or a double extension or

@@ -48,6 +48,8 @@ active_hours:
 realert: {minutes: 30}
 query_key: [source.ip]
 alert: []
+alert_subject: 'Off-hours admin area write from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: A state-changing request (POST, PUT, DELETE, PATCH) in an administration area that succeeded outside working hours

@@ -33,6 +33,8 @@ terms_window_size: {days: 30}
 use_keyword_postfix: false
 realert: {minutes: 1}
 alert: []
+alert_subject: 'Machine account {} NTLM logon from new source {}'
+alert_subject_args: [user.name, source.ip]
 omega:
   tier: T1
   description: 'A computer account logs on over the network with NTLM from a source address it has not used in the last 30 days:

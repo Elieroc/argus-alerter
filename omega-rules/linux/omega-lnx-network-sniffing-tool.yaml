@@ -13,6 +13,8 @@ filter:
 - terms:
     process.name: [tcpdump, tshark, dumpcap, ngrep, tcpflow, tcpick]
 alert: []
+alert_subject: 'Packet capture tool {} run by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'Packet capture tool started: tcpdump, tshark, dumpcap, ngrep, tcpflow, tcpick.'

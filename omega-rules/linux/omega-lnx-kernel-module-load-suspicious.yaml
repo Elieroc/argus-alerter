@@ -36,6 +36,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Suspicious kernel module load by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: Kernel module inserted from outside /lib/modules (insmod /tmp/x.ko) or named after a public rootkit (diamorphine,

@@ -57,6 +57,8 @@ filter:
             process.command_line: {value: '*jexboss*', case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Offensive script executed by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: Interpreter running a well-known enumeration, privilege-escalation or credential-theft script (linPEAS, LinEnum,

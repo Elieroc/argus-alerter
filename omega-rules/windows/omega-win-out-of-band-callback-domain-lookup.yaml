@@ -41,6 +41,8 @@ filter:
         dns.question.name: {value: '*.requestbin.net', case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'OOB callback domain lookup on {}: {}'
+alert_subject_args: [host.name, dns.question.name]
 omega:
   tier: T0
   description: 'A host resolves an out-of-band interaction domain (interact.sh, oast.*, Burp Collaborator, dnslog.cn, ceye.io,

@@ -102,6 +102,8 @@ exceptions:
 realert: {minutes: 30}
 query_key: [source.ip]
 alert: []
+alert_subject: 'Scripting client on sensitive path from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: A scripting client (python-requests, curl, wget, Go, Java, perl, PowerShell...) that reached an administration,

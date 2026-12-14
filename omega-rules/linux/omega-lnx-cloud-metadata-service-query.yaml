@@ -23,6 +23,8 @@ filter:
         - wildcard: {process.command_line: '*metadata.azure.com*'}
         minimum_should_match: 1
 alert: []
+alert_subject: 'Cloud metadata service queried by {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
   description: 'A shell tool queries the cloud instance metadata service (169.254.169.254 and equivalents): credential theft

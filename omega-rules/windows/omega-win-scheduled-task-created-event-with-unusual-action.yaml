@@ -39,6 +39,8 @@ filter:
         winlog.event_data.TaskContent: {value: '*<Arguments>*-w hidden*', case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Scheduled task with unusual action on {}: {}'
+alert_subject_args: [host.name, winlog.event_data.TaskName]
 omega:
   tier: T1
   description: A scheduled task created (event 4698) whose definition runs a command interpreter, script host, encoded PowerShell

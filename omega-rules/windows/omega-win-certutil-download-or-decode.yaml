@@ -34,6 +34,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Certutil download or decode on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
   description: certutil used to download a file (-urlcache, -verifyctl with a URL) or to decode a payload (-decode, -decodehex).

@@ -26,6 +26,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Hosts file modified by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A command that appends to or edits /etc/hosts (redirect, tee, sed -i): redirecting names to block security updates

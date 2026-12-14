@@ -26,6 +26,8 @@ filter:
     - wildcard: {file.path: '*/.config/autostart/*'}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Boot script modified: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
   description: 'Boot or login hook created or changed: rc.local, init.d, rc*.d, update-motd.d, XDG autostart.'

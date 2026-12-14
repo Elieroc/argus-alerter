@@ -24,6 +24,8 @@ filter:
         - wildcard: {process.command_line: '* /run/user/*'}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Program run via dynamic loader by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'A program run through the dynamic loader (ld.so, ld-linux-*.so) from a temporary or home path: a way to

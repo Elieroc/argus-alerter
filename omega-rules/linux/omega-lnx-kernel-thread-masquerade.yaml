@@ -25,6 +25,8 @@ filter:
         minimum_should_match: 1
     - exists: {field: process.executable}
 alert: [debug]
+alert_subject: 'Kernel thread masquerade: {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'A real program started under the name of a kernel thread (kworker, kthreadd, ksoftirqd, migration...): kernel

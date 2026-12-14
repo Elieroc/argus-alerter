@@ -84,6 +84,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Coin miner {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'A cryptocurrency miner: known miner binaries (xmrig, nbminer, t-rex, lolMiner, PhoenixMiner, nanominer,

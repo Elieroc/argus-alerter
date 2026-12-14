@@ -70,6 +70,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'AppInstaller/winget remote package on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
   description: 'AppInstaller or winget fed a remote package: ms-appinstaller with an http source, winget install --manifest or configure with a URL, or a winget source added from a URL or UNC path.'

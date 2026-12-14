@@ -34,6 +34,8 @@ filter:
 realert: {minutes: 30}
 query_key: [host.name]
 alert: [debug]
+alert_subject: 'LM compatibility level lowered on {}'
+alert_subject_args: [host.name]
 omega:
   tier: T0
   description: 'The LmCompatibilityLevel value of the Lsa key is set to 0, 1 or 2: the host sends LM or NTLMv1 responses again,

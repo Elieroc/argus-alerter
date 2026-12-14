@@ -15,6 +15,8 @@ usual_hours:
     to: '19:00'
 off_hours_bonus: 15
 alert: [debug]
+alert_subject: 'High risk VPN user {} (score {})'
+alert_subject_args: [risk_object.value, risk_score_total]
 omega:
   tier: T2
   description: A VPN account whose alerts add up to 80 risk points within 12 hours, from at least two different rules (impossible

@@ -33,6 +33,8 @@ filter:
         - wildcard: {process.command_line: '*-f /var/tmp/*'}
         minimum_should_match: 1
 alert: []
+alert_subject: 'Sensitive data archived to temp with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'Archive of sensitive directories (/etc, /root, ~/.ssh, /home, /var/www, database files) written into /tmp,

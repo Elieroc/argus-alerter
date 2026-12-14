@@ -16,6 +16,8 @@ query_key: source.ip
 buffer_time: {minutes: 15}
 realert: {minutes: 30}
 alert: []
+alert_subject: 'Client getting mostly error responses: {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: 'At least 90 % of the requests of one source address, out of at least 100 requests in 15 minutes, got a 4xx answer:

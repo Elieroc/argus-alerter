@@ -13,6 +13,8 @@ filter:
 - regexp:
     process.command_line: {value: '.*(xxd +-r|base32 +(-d|--decode)|openssl +enc +[^|]*-d|uudecode)[^|]*\| *(sudo +)?(/usr/bin/|/bin/)?((ba|da|z|k|c)?sh|python[0-9.]*|perl|ruby|php)([^a-zA-Z0-9_.\-].*)?'}
 alert: [debug]
+alert_subject: 'Decoded payload piped to shell by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: A payload decoded with xxd -r, base32 -d, openssl enc -d or uudecode and piped straight into a shell or interpreter

@@ -17,6 +17,8 @@ filter:
 realert: {minutes: 30}
 query_key: [winlog.event_data.TargetUserName]
 alert: [debug]
+alert_subject: 'Kerberos preauth disabled for {} on {}'
+alert_subject_args: [winlog.event_data.TargetUserName, host.name]
 omega:
   tier: T0
   description: 'The "do not require Kerberos preauthentication" flag is turned on for an account (event 4738): its encrypted material

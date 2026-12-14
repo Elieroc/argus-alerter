@@ -66,6 +66,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Rundll32 script/user-path DLL by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'rundll32 running javascript:, vbscript:, a DLL by ordinal from a user path, a DLL from a UNC or URL path,

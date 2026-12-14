@@ -17,6 +17,8 @@ query_key: user.name
 timeframe: {minutes: 30}
 realert: {hours: 1}
 alert: []
+alert_subject: 'Session country change for {} to {}'
+alert_subject_args: [user.name, source.geo.country_iso_code]
 omega:
   tier: T1
   description: 'The same authenticated account makes requests from two different countries within 30 minutes: a stolen session

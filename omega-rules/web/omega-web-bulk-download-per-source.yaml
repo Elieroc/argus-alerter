@@ -16,6 +16,8 @@ query_key: source.ip
 buffer_time: {minutes: 15}
 realert: {hours: 1}
 alert: []
+alert_subject: 'Bulk download from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: 'One source address downloads more than 500 MB from the site within 15 minutes: scraping, a data dump through the

@@ -24,6 +24,8 @@ filter:
 realert: {minutes: 30}
 query_key: [user.name]
 alert: [debug]
+alert_subject: 'Computer account renamed without $ by {}: {}'
+alert_subject_args: [user.name, winlog.event_data.NewTargetUserName]
 omega:
   tier: T0
   description: 'A computer account is renamed to a name without the trailing $ (event 4781): the sAMAccountName spoofing step

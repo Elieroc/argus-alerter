@@ -31,6 +31,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Native API/DLL load in PowerShell by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A PowerShell script block declares a native library import (DllImport) and calls LoadLibrary, GetProcAddress,

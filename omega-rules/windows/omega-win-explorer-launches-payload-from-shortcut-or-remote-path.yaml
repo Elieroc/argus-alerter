@@ -76,6 +76,8 @@ filter:
         process.command_line: {value: '*/c start *', case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Explorer launched remote payload {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'explorer.exe starts a command interpreter or script host whose command line fetches from a URL or a network

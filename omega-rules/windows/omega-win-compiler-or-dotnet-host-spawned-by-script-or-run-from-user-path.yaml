@@ -79,6 +79,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Suspicious {} spawned by {} on {}'
+alert_subject_args: [process.name, process.parent.name, host.name]
 omega:
   tier: T1
   description: 'csc, vbc, jsc or ilasm started by a script host or an Office process (code compiled on the fly), or dotnet.exe running a library or project from a user-writable path.'

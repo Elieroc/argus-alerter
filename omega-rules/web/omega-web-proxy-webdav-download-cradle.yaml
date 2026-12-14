@@ -16,6 +16,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, url.domain]
 alert: []
+alert_subject: 'WebDAV download cradle from {} to {}'
+alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T1
   description: 'A proxied GET made by the Windows WebDAV mini-redirector (Microsoft-WebDAV-MiniRedir): a file fetched from a WebDAV

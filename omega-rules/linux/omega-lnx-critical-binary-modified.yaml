@@ -143,6 +143,8 @@ filter:
             minimum_should_match: 1
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Critical system binary modified: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T0
   description: 'A core system binary (sshd, sudo, su, login, ps, netstat, ss, lsof...) rewritten outside a package manager:

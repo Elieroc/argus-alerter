@@ -20,6 +20,8 @@ filter:
 realert: {minutes: 10}
 query_key: [user.name, source.ip]
 alert: []
+alert_subject: 'NTLMv1 logon by {} from {}'
+alert_subject_args: [user.name, source.ip]
 omega:
   tier: T1
   description: 'A network logon that uses NTLM version 1 (event 4624, package name NTLM V1): the weak protocol that can be cracked

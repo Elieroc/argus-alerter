@@ -59,6 +59,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name, process.parent.name]
 alert: []
+alert_subject: 'Deployment tool {} spawned {} on {}'
+alert_subject_args: [process.parent.name, process.name, host.name]
 omega:
   tier: T1
   description: A software deployment agent (PDQ Deploy runner, PAExec service, Tanium, BigFix, Ansible, Salt minion) starts a

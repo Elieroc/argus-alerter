@@ -45,6 +45,8 @@ filter:
 realert: {minutes: 10}
 query_key: [source.ip]
 alert: []
+alert_subject: 'RFI or SSRF URL parameter from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: 'A parameter value that is itself a URL (http, https, ftp, file, gopher, dict, ldap) in a request that reached

@@ -103,6 +103,8 @@ filter:
         file.name: {value: how_to_back_files.html, case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Known ransom note created: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T0
   description: 'A file with the name of a known ransom note is created: LockBit, Babuk, Cheerscrypt, Akira, Hive, Royal,

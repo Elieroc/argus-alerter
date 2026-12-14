@@ -28,6 +28,8 @@ filter:
     - terms:
         process.name: [sshd, ssh-copy-id, sshd-session]
 alert: []
+alert_subject: 'SSH access config modified: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
   description: SSH authorized_keys or sshd configuration changed by something other than sshd or ssh-copy-id.

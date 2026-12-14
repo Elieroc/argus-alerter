@@ -30,6 +30,8 @@ filter:
             process.name: {value: conhost.exe, case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'IKEEXT service spawned {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: The IKE and AuthIP key-management service (svchost -s IKEEXT) starts a child process. It does not do so normally,

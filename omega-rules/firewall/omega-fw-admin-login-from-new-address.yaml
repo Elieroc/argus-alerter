@@ -17,6 +17,8 @@ terms_window_size: {days: 90}
 use_keyword_postfix: false
 realert: {minutes: 1}
 alert: []
+alert_subject: 'Firewall admin login by {} from new address {}'
+alert_subject_args: [user.name, source.ip]
 omega:
   tier: T1
   description: An administrator logs in to the firewall from an address it did not use in 90 days.

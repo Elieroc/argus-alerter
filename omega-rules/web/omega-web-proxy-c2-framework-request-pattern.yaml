@@ -34,6 +34,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip]
 alert: [debug]
+alert_subject: 'C2 framework request pattern from {} to {}'
+alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T0
   description: 'A proxied request with the default pattern of a command-and-control or staging tool: Empire (its user agent with

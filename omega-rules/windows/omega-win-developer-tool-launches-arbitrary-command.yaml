@@ -167,6 +167,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Developer tool {} launched command on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
   description: 'Developer and SDK tools that run any program they are given: msdeploy RunCommand, vshadow -exec, VSDiagnostics /launch, vsjitdebugger or mpiexec on an exe, appvlp, Dxcap -c, devinit run, pixtool launch, bginfo with a .bgi script, Sqlps / SQLToolsPS -command, dotnet-trace and dotnet-counters -- command.'

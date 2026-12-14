@@ -28,6 +28,8 @@ filter:
     - wildcard: {file.path: /var/spool/cron/crontabs/*}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Cron job modified: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
   description: Cron job file created or changed (/etc/cron.*, /etc/crontab, /var/spool/cron).

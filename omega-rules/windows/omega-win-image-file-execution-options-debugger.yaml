@@ -36,6 +36,8 @@ filter:
             registry.data.strings: {value: '*ntsd.exe*', case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'IFEO debugger set on {}: {}'
+alert_subject_args: [host.name, registry.path]
 omega:
   tier: T0
   description: 'A Debugger, GlobalFlag or SilentProcessExit MonitorProcess value created under Image File Execution Options:

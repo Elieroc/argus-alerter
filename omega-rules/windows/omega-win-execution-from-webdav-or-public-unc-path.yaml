@@ -39,6 +39,8 @@ filter:
                   case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Execution from WebDAV/public UNC path on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
   description: 'A program or command that runs from a WebDAV path (DavWWWRoot, @SSL) or from a UNC path on a public IP address:

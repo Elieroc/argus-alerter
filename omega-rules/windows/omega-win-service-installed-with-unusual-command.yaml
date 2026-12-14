@@ -50,6 +50,8 @@ filter:
         winlog.event_data.ServiceFileName: {value: '* -enc *', case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Service with unusual command on {}: {}'
+alert_subject_args: [host.name, winlog.event_data.ServiceName]
 omega:
   tier: T0
   description: A service installed (event 7045 or 4697) whose binary is a command interpreter, a script host, an ADMIN$

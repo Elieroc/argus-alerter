@@ -46,6 +46,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Destructive disk or root wipe with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
   description: 'Command that destroys data: rm -rf /, dd or shred writing onto a block device, wipefs on a disk.'

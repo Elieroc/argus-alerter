@@ -79,6 +79,8 @@ filter:
 realert: {minutes: 5}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Policy/group discovery by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A command that reads the password policy, the group policy result, or the local and domain groups: net accounts,

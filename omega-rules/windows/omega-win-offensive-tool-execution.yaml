@@ -88,6 +88,8 @@ filter:
         process.name: {value: nimcrypt.exe, case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Offensive tool {} executed on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: A well-known offensive tool started by file name (Mimikatz, Rubeus, SharpHound, Seatbelt, LaZagne, CrackMapExec,

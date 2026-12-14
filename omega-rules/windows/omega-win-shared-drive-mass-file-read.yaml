@@ -31,6 +31,8 @@ timeframe: {minutes: 5}
 query_key: [user.name, source.ip]
 realert: {minutes: 30}
 alert: []
+alert_subject: 'Mass shared drive file read by {} from {}'
+alert_subject_args: [user.name, source.ip]
 omega:
   tier: T1
   description: 'One account reads 300 or more files on network shares within 5 minutes (share access audit 5145 on shares other

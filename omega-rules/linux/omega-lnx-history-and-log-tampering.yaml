@@ -50,6 +50,8 @@ exceptions:
   match:
     process.parent.name: [logrotate]
 alert: [debug]
+alert_subject: 'History or log tampering with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
   description: Shell history disabled or wiped, or system logs truncated, shredded or deleted (unset HISTFILE, history -c,

@@ -61,6 +61,8 @@ filter:
         process.command_line: {value: '*.scr*', case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Executable download via {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
   description: curl.exe or wget downloading an executable, DLL, script or archive to disk (-o/-O/--output), outside a developer

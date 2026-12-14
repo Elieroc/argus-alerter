@@ -71,6 +71,8 @@ filter:
             file.path: {value: '*\\cache\\*', case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Web server {} wrote script on {}: {}'
+alert_subject_args: [process.name, host.name, file.path]
 omega:
   tier: T0
   description: 'A web-server worker (IIS w3wp, httpd, nginx, tomcat, php-cgi) writes an ASPX, ASHX, ASMX, ASP, PHP, JSP

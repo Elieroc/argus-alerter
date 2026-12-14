@@ -18,6 +18,8 @@ max_threshold: {hours: 6}
 learn_every: {hours: 6}
 realert: {hours: 4}
 alert: [debug]
+alert_subject: 'Firewall stopped logging: {}'
+alert_subject_args: [observer.name]
 omega:
   tier: T2
   description: 'A firewall that normally logs every few minutes has been silent for longer than it ever is at that hour: the log

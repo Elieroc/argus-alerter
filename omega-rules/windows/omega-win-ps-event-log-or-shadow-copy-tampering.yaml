@@ -29,6 +29,8 @@ filter:
         powershell.file.script_block_text: {value: '*get-wmiobject*win32_shadowcopy*remove-wmiobject*', case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'PowerShell log/shadow copy tampering by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'PowerShell script block that clears event logs or deletes volume shadow copies: Clear-EventLog, wevtutil

@@ -24,6 +24,8 @@ filter:
 realert: {minutes: 30}
 query_key: [user.name]
 alert: [debug]
+alert_subject: 'Default domain policy modified by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'The Default Domain Policy or the Default Domain Controllers Policy is changed in the directory (event 5136 on

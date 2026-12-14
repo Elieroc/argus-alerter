@@ -29,6 +29,8 @@ timeframe: {hours: 1}
 query_key: user.name
 realert: {hours: 1}
 alert: []
+alert_subject: 'VPN account {} used from many addresses'
+alert_subject_args: [user.name]
 omega:
   tier: T1
   description: 'One VPN account logs in successfully from 4 or more different public addresses within an hour: a shared or stolen

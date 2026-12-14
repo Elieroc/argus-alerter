@@ -43,6 +43,8 @@ filter:
 realert: {minutes: 10}
 query_key: [source.ip]
 alert: []
+alert_subject: 'SSTI payload from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: Template injection syntax ({{7*7}}, ${7*7}, <%=, __class__, __globals__, freemarker) in the URL of a request that

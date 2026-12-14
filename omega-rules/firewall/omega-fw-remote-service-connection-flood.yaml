@@ -23,6 +23,8 @@ timeframe: {minutes: 5}
 query_key: [source.ip, destination.ip, destination.port]
 realert: {minutes: 30}
 alert: []
+alert_subject: 'Remote service connection flood from {} to {}:{}'
+alert_subject_args: [source.ip, destination.ip, destination.port]
 omega:
   tier: T1
   description: 'One public address opens 40 or more connections within 5 minutes to the same SSH, Telnet, FTP, SMB, RDP, VNC or

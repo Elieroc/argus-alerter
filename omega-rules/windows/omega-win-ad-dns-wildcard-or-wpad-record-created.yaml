@@ -24,6 +24,8 @@ filter:
 realert: {minutes: 30}
 query_key: [user.name]
 alert: [debug]
+alert_subject: 'AD DNS wildcard/WPAD record created by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'A DNS record named * or wpad is created in an Active Directory integrated zone (event 5137, class dnsNode): any

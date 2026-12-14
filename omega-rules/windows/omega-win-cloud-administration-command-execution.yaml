@@ -32,6 +32,8 @@ filter:
 realert: {minutes: 5}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Cloud CLI remote command execution on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
   description: 'A cloud command line that runs commands on virtual machines or containers through the cloud control plane: aws

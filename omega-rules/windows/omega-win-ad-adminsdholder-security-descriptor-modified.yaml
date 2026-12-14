@@ -22,6 +22,8 @@ filter:
 realert: {minutes: 30}
 query_key: [user.name]
 alert: [debug]
+alert_subject: 'AdminSDHolder ACL modified by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'The security descriptor of the AdminSDHolder object is changed: the permissions set there are copied to every

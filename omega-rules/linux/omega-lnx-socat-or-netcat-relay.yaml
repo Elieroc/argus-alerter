@@ -41,6 +41,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Socat or netcat relay with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: socat or netcat used as a listening relay or port redirector (TCP-LISTEN ... TCP:, nc -l ... | nc).

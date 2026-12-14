@@ -16,6 +16,8 @@ filter:
     - terms:
         source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, '::1', 'fe80::/10', 'fc00::/7']
 alert: []
+alert_subject: 'RDP logon as {} from public {} on {}'
+alert_subject_args: [user.name, source.ip, host.name]
 omega:
   tier: T1
   description: A successful remote-interactive (RDP) logon from a public IP address.

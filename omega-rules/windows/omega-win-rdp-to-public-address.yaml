@@ -17,6 +17,8 @@ filter:
     - terms:
         destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, '::1', 'fe80::/10', 'fc00::/7']
 alert: []
+alert_subject: 'RDP to public address {} from {}'
+alert_subject_args: [destination.ip, host.name]
 omega:
   tier: T1
   description: An outbound RDP connection (TCP 3389) to a public address by mstsc or another process.

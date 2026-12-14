@@ -15,6 +15,8 @@ timeframe: {minutes: 10}
 query_key: source.ip
 realert: {minutes: 30}
 alert: []
+alert_subject: 'Firewall admin login brute force from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: One address fails 5 or more administrator logins on the firewall within 10 minutes.

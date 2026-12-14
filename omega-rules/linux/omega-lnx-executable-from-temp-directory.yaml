@@ -22,6 +22,8 @@ filter:
         process.parent.name: [dpkg, rpm, yum, dnf, apt, apt-get, snapd, pip, pip3, npm, cargo, make, gcc, cc, ld, cmake,
           docker, containerd, runc, puppet, chef-client, ansible-playbook]
 alert: []
+alert_subject: 'Executable run from temp directory: {} on {}'
+alert_subject_args: [process.executable, host.name]
 omega:
   tier: T1
   description: A binary started straight out of /tmp, /var/tmp or /run/user (not through an interpreter).

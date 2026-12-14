@@ -32,6 +32,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'WMIC process create/remote XSL by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: wmic creating a process (process call create), running on another node with a command, or loading a remote

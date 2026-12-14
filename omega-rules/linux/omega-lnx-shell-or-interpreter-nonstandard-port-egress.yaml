@@ -21,6 +21,8 @@ filter:
         destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, '::1', 'fe80::/10', 'fc00::/7']
 - exists: {field: destination.ip}
 alert: []
+alert_subject: '{} egress on nonstandard port to {} from {}'
+alert_subject_args: [process.name, destination.ip, host.name]
 omega:
   tier: T1
   description: A shell, interpreter or download tool connects to a public address on a port that is not a common service

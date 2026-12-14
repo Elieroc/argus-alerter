@@ -33,6 +33,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'AMSI or ETW tampering on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
   description: 'Command line that blinds AMSI or ETW: amsiInitFailed, AmsiScanBuffer patching, COMPlus_ETWEnabled=0, Set-EtwTraceProvider,

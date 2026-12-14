@@ -34,6 +34,8 @@ filter:
     - wildcard: {process.command_line: '*zip *-T -TT*sh*'}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'GTFOBins shell escape via {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
   description: 'A common binary used to break out into a shell (find -exec sh -p, awk system(), vim -c !sh, nice/rsync/ssh

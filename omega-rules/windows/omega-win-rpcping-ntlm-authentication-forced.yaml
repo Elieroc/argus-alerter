@@ -28,6 +28,8 @@ filter:
         process.command_line: {value: '*ntlm*', case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Rpcping forced NTLM auth by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'rpcping -s host with NTLM: forces a Windows host to authenticate to a chosen server, the way to coerce and capture an NTLM hash.'

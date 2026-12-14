@@ -67,6 +67,8 @@ filter:
 realert: {minutes: 10}
 query_key: [source.ip]
 alert: []
+alert_subject: 'Cloud metadata SSRF request from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: 'A request that carries the address of a cloud metadata service (169.254.169.254 in any notation, metadata.google.internal,

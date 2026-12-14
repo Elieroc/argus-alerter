@@ -37,6 +37,8 @@ correlation_leaves:
         source.bytes: {gte: 104857600}
 correlation_query: staging THEN upload
 alert: [debug]
+alert_subject: 'Internal bulk transfer then large upload by {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T0
   description: 'One internal host moves 500 MB or more over a file-sharing or transfer protocol inside the network (SMB, NFS,

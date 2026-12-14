@@ -35,6 +35,8 @@ terms_window_size: {days: 10}
 use_keyword_postfix: false
 realert: {minutes: 1}
 alert: [debug]
+alert_subject: 'memfd_create from suspicious path {} on {}'
+alert_subject_args: [process.executable, host.name]
 omega:
   tier: T0
   description: 'A program running from a temporary, hidden or deleted path calls memfd_create for the first time (per host

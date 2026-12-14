@@ -20,6 +20,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, user.name]
 alert: [debug]
+alert_subject: 'Firewall admin login by {} from internet IP {}'
+alert_subject_args: [user.name, source.ip]
 omega:
   tier: T0
   description: 'A successful administrator login on the firewall itself from a public address: the management interface is exposed

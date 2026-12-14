@@ -38,6 +38,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Mshta remote/inline script by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'mshta running a URL, a vbscript:/javascript: string, or an HTA from a temp or download folder.'

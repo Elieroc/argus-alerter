@@ -20,6 +20,8 @@ active_hours:
     from: 07:00
     to: '19:00'
 alert: []
+alert_subject: 'Off-hours SSH login by {} from {} on {}'
+alert_subject_args: [user.name, source.ip, host.name]
 omega:
   tier: T1
   description: 'Successful SSH login outside working hours (nights and weekends, UTC by default: edit the time zone and

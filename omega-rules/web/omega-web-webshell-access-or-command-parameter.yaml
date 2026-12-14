@@ -90,6 +90,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, url.original]
 alert: [debug]
+alert_subject: 'Web shell access from {} on {}: {}'
+alert_subject_args: [source.ip, host.name, url.original]
 omega:
   tier: T0
   description: A request that succeeded (2xx) to a well-known web shell file name, or to a script with an operating system command

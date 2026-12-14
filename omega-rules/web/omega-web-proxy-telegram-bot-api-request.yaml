@@ -23,6 +23,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip]
 alert: []
+alert_subject: 'Telegram bot API request from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: 'A proxied request to the Telegram bot API (api.telegram.org/bot<token>/...) from a client that is not a Telegram

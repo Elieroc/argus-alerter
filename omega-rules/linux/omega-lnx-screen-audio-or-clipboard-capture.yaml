@@ -37,6 +37,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Screen, audio or clipboard capture with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'Screen, microphone or clipboard capture: scrot, xwd, grim, maim, gnome-screenshot, arecord/parecord, xclip/xsel/wl-paste,

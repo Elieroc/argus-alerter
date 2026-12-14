@@ -46,6 +46,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Regsvr32 scriptlet/remote DLL by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'regsvr32 loading a scriptlet (scrobj.dll, /i: with a URL or .sct) or a DLL from a URL: the Squiblydoo bypass.'

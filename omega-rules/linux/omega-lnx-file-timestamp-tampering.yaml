@@ -23,6 +23,8 @@ filter:
         - wildcard: {process.command_line: '*--reference*'}
         minimum_should_match: 1
 alert: []
+alert_subject: 'File timestamp tampering by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'touch copying or setting a file timestamp (-r, -t, -d, --date, --reference): timestomping to blend in.'

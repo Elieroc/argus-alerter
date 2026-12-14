@@ -24,6 +24,8 @@ filter:
         - wildcard: {process.command_line: '*cap_sys_module*'}
         minimum_should_match: 1
 alert: []
+alert_subject: 'Dangerous file capability set by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'setcap giving a dangerous capability (cap_setuid, cap_sys_admin, cap_dac_override, cap_sys_ptrace) to a

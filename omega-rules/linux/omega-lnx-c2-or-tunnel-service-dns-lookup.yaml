@@ -41,6 +41,8 @@ filter:
 - terms:
     process.name: [curl, wget, python, python3, perl, ruby, php, nc, ncat, bash, sh, node, lua]
 alert: []
+alert_subject: 'C2 or tunnel service lookup {} by {} on {}'
+alert_subject_args: [dns.question.name, process.name, host.name]
 omega:
   tier: T1
   description: A shell, interpreter or download tool resolves a chat, paste, tunnelling or IP-lookup service used for command

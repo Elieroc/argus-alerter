@@ -16,6 +16,8 @@ timeframe: {minutes: 10}
 query_key: [host.name, user.name]
 realert: {minutes: 30}
 alert: []
+alert_subject: 'Sudo/su authentication failures by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'Five failed sudo or su authentications by one account on one host within ten minutes: someone guessing the

@@ -71,6 +71,8 @@ filter:
             process.name: {value: OneDriveSetup.exe, case_insensitive: true}
         minimum_should_match: 1
 alert: []
+alert_subject: 'Screensaver/logon script persistence on {}: {}'
+alert_subject_args: [host.name, registry.path]
 omega:
   tier: T1
   description: 'A screensaver set to a user-writable executable, or a per-user logon script (UserInitMprLogonScript) added:

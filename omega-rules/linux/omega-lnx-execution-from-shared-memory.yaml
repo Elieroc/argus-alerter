@@ -31,6 +31,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Execution from shared memory: {} on {}'
+alert_subject_args: [process.executable, host.name]
 omega:
   tier: T0
   description: 'A program or script executed out of /dev/shm, /run/shm or an anonymous memfd: in-memory staging that survives

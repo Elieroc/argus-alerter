@@ -27,6 +27,8 @@ filter:
         process.command_line: {value: '.*\(\) *\{ *[^ ]+ *\| *[^ ]+ *\& *\} *; *[^ ]+.*'}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Fork bomb command line by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'Fork bomb in a command line: the classic :(){ :|:& };: or any function that pipes itself into itself in

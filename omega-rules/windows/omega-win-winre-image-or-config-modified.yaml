@@ -58,6 +58,8 @@ filter:
             process.name: {value: System, case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'WinRE image/config modified on {}: {}'
+alert_subject_args: [host.name, file.name]
 omega:
   tier: T0
   description: 'winre.wim or ReAgent.xml written by a process other than the servicing stack, reagentc or an OS installer:

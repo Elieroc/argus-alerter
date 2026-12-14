@@ -26,6 +26,8 @@ filter:
         - wildcard: {process.command_line: '* describe *'}
         minimum_should_match: 1
 alert: []
+alert_subject: 'Container discovery with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'Container and cluster inventory commands: docker ps/inspect/images, crictl ps, kubectl get pods/secrets/nodes,

@@ -65,6 +65,8 @@ filter:
             process.name: {value: printui.exe, case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Netsh/time provider/print monitor DLL set on {}: {}'
+alert_subject_args: [host.name, registry.path]
 omega:
   tier: T0
   description: 'A helper DLL registered for netsh, a Windows Time provider or a print monitor: DLLs loaded by trusted system

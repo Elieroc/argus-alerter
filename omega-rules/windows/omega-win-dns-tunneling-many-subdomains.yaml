@@ -33,6 +33,8 @@ timeframe: {minutes: 5}
 query_key: [host.name, process.name, dns.question.registered_domain]
 realert: {minutes: 30}
 alert: []
+alert_subject: 'DNS tunneling to {} by {} on {}'
+alert_subject_args: [dns.question.registered_domain, process.name, host.name]
 omega:
   tier: T1
   description: 'One process resolving 100 or more different subdomains of the same registered domain within 5 minutes: DNS

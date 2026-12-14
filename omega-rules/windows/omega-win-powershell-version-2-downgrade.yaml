@@ -31,6 +31,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'PowerShell v2 downgrade by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'PowerShell is started with -Version 2: the old engine has no script block logging, no AMSI and no constrained

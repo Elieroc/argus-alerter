@@ -311,6 +311,8 @@ correlation_leaves:
 correlation_query: (injection AND file_access AND execution) OR (injection AND file_access AND script) OR (injection AND execution
   AND script) OR (file_access AND execution AND script)
 alert: []
+alert_subject: 'Multi-class injection campaign from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: 'One source address sends payloads of at least three different classes (SQL or template injection, file inclusion

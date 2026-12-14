@@ -64,6 +64,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Scheduled task created by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: schtasks creating a task that runs as SYSTEM, every minute, or a script/interpreter from a user-writable

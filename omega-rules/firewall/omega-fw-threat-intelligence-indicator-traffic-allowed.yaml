@@ -14,6 +14,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, destination.ip]
 alert: [debug]
+alert_subject: 'Threat intel indicator traffic allowed from {} to {}'
+alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T0
   description: 'The firewall lets through traffic that its threat intelligence feed matched with medium or high confidence (a

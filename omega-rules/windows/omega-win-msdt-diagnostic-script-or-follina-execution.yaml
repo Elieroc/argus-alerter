@@ -56,6 +56,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'MSDT/Follina execution by {} on {}'
+alert_subject_args: [process.parent.name, host.name]
 omega:
   tier: T0
   description: 'msdt.exe started with IT_BrowseForFile, an ms-msdt: URL or -af to a diagnostic XML, or started by an Office process: the Follina (CVE-2022-30190) family and other MSDT diagnostic script execution.'

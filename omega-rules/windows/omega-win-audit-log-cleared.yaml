@@ -16,6 +16,8 @@ filter:
         - term: {event.provider: Microsoft-Windows-Eventlog}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Event log cleared on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
   description: The Security log (event 1102) or another event log (event 104) was cleared.

@@ -10,6 +10,8 @@ risk_history: {days: 14}
 risk_ratio: 3
 realert: {hours: 12}
 alert: [debug]
+alert_subject: 'Web server risk threshold exceeded: {} (score {})'
+alert_subject_args: [risk_object.value, risk_score_total]
 omega:
   tier: T2
   description: 'A web server whose alerts add up to 150 risk points within 12 hours, from at least two different rules, and at

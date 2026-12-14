@@ -26,6 +26,8 @@ max_occurrences: 1
 use_keyword_postfix: false
 realert: {minutes: 1}
 alert: []
+alert_subject: 'Non-browser client to rare domain {} from {}'
+alert_subject_args: [url.domain, source.ip]
 omega:
   tier: T1
   description: 'A program that is not a browser contacts a domain that was seen at most once in 30 days across the whole company:

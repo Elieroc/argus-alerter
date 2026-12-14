@@ -26,6 +26,8 @@ max_jitter: 0.2
 min_interval: {minutes: 5}
 realert: {hours: 12}
 alert: [debug]
+alert_subject: 'Periodic large upload (automated exfiltration) from {} to {}'
+alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T2
   description: 'An internal host sends 1 MB or more to the same public address at near-constant intervals (8 or more uploads in

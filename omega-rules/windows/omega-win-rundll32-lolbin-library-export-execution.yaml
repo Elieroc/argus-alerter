@@ -100,6 +100,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Rundll32 LOLBin export execution by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'rundll32 calling an export built to run files: advpack/ieadvpack/setupapi/syssetup INF installers on a file in a user-writable or remote path, or pcwutl LaunchApplication, zipfldr RouteTheCall, shell32 ShellExec_RunDLL, mshtml PrintHTML, url.dll / shdocvw / ieframe OpenURL and FileProtocolHandler, photoviewer / shimgvw ImageView_Fullscreen on an executable or script.'

@@ -13,6 +13,8 @@ filter:
 - regexp:
     process.command_line: {value: '.*(curl|wget|fetch) .*\| *(sudo +)?(/usr/bin/|/bin/)?(ba|da|z|k)?sh([^a-zA-Z0-9_.\-].*)?'}
 alert: []
+alert_subject: 'Download piped to shell by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A downloader piped straight into a shell (curl ... | bash): remote code run with no trace on disk.'

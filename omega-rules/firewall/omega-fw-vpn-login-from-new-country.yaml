@@ -30,6 +30,8 @@ terms_window_size: {days: 30}
 use_keyword_postfix: false
 realert: {minutes: 1}
 alert: []
+alert_subject: 'VPN login by {} from new country {}'
+alert_subject_args: [user.name, source.geo.country_iso_code]
 omega:
   tier: T1
   description: A VPN account logs in successfully from a country it has not used in 30 days.

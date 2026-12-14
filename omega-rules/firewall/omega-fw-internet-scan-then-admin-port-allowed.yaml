@@ -31,6 +31,8 @@ correlation_leaves:
         destination.port: [22, 23, 135, 139, 445, 1433, 3306, 3389, 5432, 5900, 6379, 9200, 27017]
 correlation_query: scan THEN door_open
 alert: [debug]
+alert_subject: 'Internet scan then admin port allowed from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T0
   description: 'One public address collects 30 denied connections (a scan), and within 30 minutes the firewall lets it open a

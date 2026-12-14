@@ -22,6 +22,8 @@ filter:
 realert: {hours: 1}
 query_key: [source.ip]
 alert: [debug]
+alert_subject: 'Miner or exfiltration tool user agent from {} to {}'
+alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T0
   description: A proxied request carries the user agent of a crypto miner (xmrig, ccminer, cpuminer, minerd, sgminer, cgminer,

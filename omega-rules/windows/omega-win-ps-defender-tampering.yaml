@@ -26,6 +26,8 @@ filter:
         powershell.file.script_block_text: {value: '*disable-windowsoptionalfeature*windows-defender*', case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'PowerShell Defender tampering by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'PowerShell script block that disables Defender, adds exclusions or removes definitions: Set-MpPreference

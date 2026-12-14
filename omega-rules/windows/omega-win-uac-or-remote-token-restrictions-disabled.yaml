@@ -88,6 +88,8 @@ filter:
             process.name: {value: OneDriveSetup.exe, case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'UAC/remote token restrictions disabled on {}: {}'
+alert_subject_args: [host.name, registry.path]
 omega:
   tier: T0
   description: 'UAC turned off (EnableLUA = 0) or the remote admin token restriction removed (LocalAccountTokenFilterPolicy

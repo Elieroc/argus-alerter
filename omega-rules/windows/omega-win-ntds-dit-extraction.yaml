@@ -35,6 +35,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'NTDS.dit extraction via {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'Active Directory database copied: ntdsutil ifm / "ac i ntds", vssadmin or diskshadow plus ntds.dit, esentutl

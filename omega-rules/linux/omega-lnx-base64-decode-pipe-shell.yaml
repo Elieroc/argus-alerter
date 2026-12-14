@@ -14,6 +14,8 @@ filter:
     process.command_line: {value: '.*base64 +(-d|-D|--decode).*\| *(sudo +)?(/usr/bin/|/bin/)?(ba|da|z|k|c)?sh([^a-zA-Z0-9_.\-].*)?|.*base64
         +(-d|-D|--decode).*\| *(/usr/bin/)?(python[0-9.]*|perl|ruby|php)([^a-zA-Z0-9_.\-].*)?'}
 alert: [debug]
+alert_subject: 'Base64 payload piped to shell by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: Base64-decoded payload piped into a shell or interpreter (echo ... | base64 -d | bash).

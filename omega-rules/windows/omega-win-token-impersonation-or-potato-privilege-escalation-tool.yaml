@@ -60,6 +60,8 @@ filter:
 realert: {minutes: 30}
 query_key: [host.name, user.name]
 alert: [debug]
+alert_subject: 'Token impersonation/Potato tool by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'A token theft or "potato" privilege escalation tool is run: JuicyPotato, RoguePotato, SweetPotato, GodPotato,

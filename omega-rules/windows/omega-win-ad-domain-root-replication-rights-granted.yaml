@@ -32,6 +32,8 @@ filter:
 realert: {minutes: 30}
 query_key: [user.name]
 alert: [debug]
+alert_subject: 'Replication rights granted on domain root by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'The security descriptor of the domain root object gets a directory replication right (DS-Replication-Get-Changes,

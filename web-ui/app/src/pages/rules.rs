@@ -242,6 +242,7 @@ pub fn Rules(#[prop(optional)] packs: bool) -> impl IntoView {
                                                 <td style="max-width: calc(var(--spacing-12) * 8)">
                                                     <a class="vstack" href=edit>
                                                         <span class="label truncate">{s(&r, "name")}</span>
+                                                        {(!s(&r, "alert_subject").is_empty()).then(|| { let st = crate::ui::subject_template(&r); let tip = st.clone(); view! { <span class="rule-subject truncate" title=tip><Icon name="mail" size=12/>{st}</span> } })}
                                                         <span class="supporting secondary truncate mono">{path.clone()}</span>
                                                     </a>
                                                 </td>

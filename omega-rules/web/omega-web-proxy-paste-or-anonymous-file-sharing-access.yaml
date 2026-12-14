@@ -38,6 +38,8 @@ blacklist:
 realert: {minutes: 30}
 query_key: [source.ip, url.domain]
 alert: []
+alert_subject: 'Paste or file sharing site {} accessed by {}'
+alert_subject_args: [url.domain, source.ip]
 omega:
   tier: T1
   description: 'A proxied request reaches a paste site or an anonymous file drop (pastebin, paste.ee, transfer.sh, file.io, 0x0.st,

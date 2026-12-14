@@ -36,6 +36,8 @@ filter:
         process.command_line: {value: '* /q*', case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'MSI install from URL by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'msiexec installing a package from a URL, quietly or with a transform: a remote payload through the installer.'

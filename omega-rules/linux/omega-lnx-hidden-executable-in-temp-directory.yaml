@@ -27,6 +27,8 @@ exceptions:
   match:
     process.executable|startswith: [/tmp/.X11-unix/, /tmp/.ICE-unix/]
 alert: [debug]
+alert_subject: 'Hidden executable in temp directory: {} on {}'
+alert_subject_args: [process.executable, host.name]
 omega:
   tier: T0
   description: 'A program started from a hidden file or a hidden directory inside /tmp, /var/tmp, /dev/shm or /run: a dropper

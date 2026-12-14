@@ -34,6 +34,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, url.domain]
 alert: []
+alert_subject: 'OAST callback domain {} from {}'
+alert_subject_args: [url.domain, source.ip]
 omega:
   tier: T1
   description: 'A proxied request goes to the callback domain of an out-of-band testing service (interact.sh, oast.*, burpcollaborator,

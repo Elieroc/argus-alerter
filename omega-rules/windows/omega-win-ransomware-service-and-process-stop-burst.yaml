@@ -74,6 +74,8 @@ timeframe: {minutes: 1}
 query_key: [host.name]
 realert: {minutes: 30}
 alert: [debug]
+alert_subject: 'Ransomware service/process stop burst on {}'
+alert_subject_args: [host.name]
 omega:
   tier: T0
   description: 'Six or more service-stop or process-kill commands (net stop, sc stop, taskkill, Stop-Service) on one host

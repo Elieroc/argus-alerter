@@ -36,6 +36,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, url.domain]
 alert: []
+alert_subject: 'Tunnel service {} accessed by {}'
+alert_subject_args: [url.domain, source.ip]
 omega:
   tier: T1
   description: 'A proxied request reaches a public tunnelling or reverse proxy service (ngrok, trycloudflare, localtunnel, serveo,

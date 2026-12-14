@@ -90,6 +90,8 @@ filter:
 realert: {minutes: 5}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'System time/language discovery by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A command that reads the system time zone, the time of a remote host or the system language: net time, w32tm /tz,

@@ -22,6 +22,8 @@ correlation_leaves:
     - term: {event.outcome: success}
 correlation_query: admin_fail THEN admin_success
 alert: [debug]
+alert_subject: 'Firewall admin brute force then successful login from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T0
   description: 'One address fails 5 administrator logins on the firewall and then logs in successfully within 15 minutes: the

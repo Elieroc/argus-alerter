@@ -23,6 +23,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip]
 alert: [debug]
+alert_subject: 'Reverse HTTP tunnel web shell request from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T0
   description: 'A POST with the reGeorg/Neo-reGeorg tunnel parameters (cmd=connect, cmd=forward, cmd=read, cmd=disconnect, target

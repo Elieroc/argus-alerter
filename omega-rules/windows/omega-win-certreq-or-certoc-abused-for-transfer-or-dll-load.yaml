@@ -68,6 +68,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: '{} abused for transfer or DLL load on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'certreq -Post to a URL (upload or download of a file) or certoc -GetCACAPS from a URL or -LoadDLL (proxy execution of a DLL).'

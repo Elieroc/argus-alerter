@@ -81,6 +81,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Root certificate installed by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A command that adds a certificate to the trusted root store: certutil -addstore root, Import-Certificate or Import-PfxCertificate

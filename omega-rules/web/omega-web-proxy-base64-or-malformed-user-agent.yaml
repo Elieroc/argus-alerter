@@ -36,6 +36,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip]
 alert: []
+alert_subject: 'Base64 or malformed user agent from {} to {}'
+alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T1
   description: 'A proxied request whose user agent is base64 text (Chrome, AppleWebKit, Dalvik, Mozilla encoded), ends with an

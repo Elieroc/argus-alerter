@@ -19,6 +19,8 @@ timeframe: {minutes: 10}
 query_key: [host.name, user.name]
 realert: {hours: 1}
 alert: [debug]
+alert_subject: 'Discovery command burst by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'Six or more different discovery commands (id, whoami, uname, ifconfig, netstat, last, env...) run by one

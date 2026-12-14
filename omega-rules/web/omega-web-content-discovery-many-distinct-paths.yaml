@@ -39,6 +39,8 @@ exceptions:
     - Prometheus
     - Elastic-Heartbeat
 alert: []
+alert_subject: 'Content discovery scan from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: 'One source address collects 404 or 403 answers for 100 or more different URLs within 5 minutes: directory and

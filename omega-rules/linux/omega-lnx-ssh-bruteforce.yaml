@@ -15,6 +15,8 @@ timeframe: {minutes: 5}
 query_key: source.ip
 realert: {minutes: 30}
 alert: []
+alert_subject: 'SSH brute force from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: Ten or more failed SSH logins from one source address within five minutes. Internet-facing hosts see this

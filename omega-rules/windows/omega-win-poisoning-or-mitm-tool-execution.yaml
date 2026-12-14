@@ -44,6 +44,8 @@ filter:
 realert: {minutes: 30}
 query_key: [host.name, user.name]
 alert: [debug]
+alert_subject: 'Poisoning/MITM tool by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'A tool that poisons name resolution or sits between hosts is run: Responder, Inveigh, mitm6, Bettercap, Ettercap,

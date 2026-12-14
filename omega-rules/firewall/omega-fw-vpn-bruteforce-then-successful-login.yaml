@@ -34,6 +34,8 @@ correlation_leaves:
     - term: {event.outcome: success}
 correlation_query: vpn_fail THEN vpn_success
 alert: [debug]
+alert_subject: 'VPN brute force then successful login from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T0
   description: 'One address fails 8 VPN logins and then logs in successfully within 15 minutes: a guessed password gave access

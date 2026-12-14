@@ -29,6 +29,8 @@ filter:
     - terms:
         process.name: [dockerd, podman, puppet, chef-client, containerd, kaniko, netplan, systemd, udevadm]
 alert: []
+alert_subject: 'Udev rule created: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
   description: 'A udev rule written outside a package: it can run a program each time a device appears (T1546.017).'

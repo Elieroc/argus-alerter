@@ -16,6 +16,8 @@ query_key: user.name
 buffer_time: {hours: 1}
 realert: {hours: 6}
 alert: []
+alert_subject: 'High upload volume by user {}'
+alert_subject_args: [user.name]
 omega:
   tier: T1
   description: One user sends more than 1 GB to the Internet through the proxy within an hour.

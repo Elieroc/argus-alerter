@@ -36,6 +36,8 @@ filter:
         process.command_line: {value: '*https://*', case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Squirrel Update.exe payload fetch by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'Update.exe (Squirrel) started with --download or --update pointing at an http URL or UNC path: the updater of Teams, Slack and Discord reused as a downloader.'

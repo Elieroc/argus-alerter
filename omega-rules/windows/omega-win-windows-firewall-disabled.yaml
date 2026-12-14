@@ -89,6 +89,8 @@ filter:
 realert: {minutes: 30}
 query_key: [host.name, user.name]
 alert: [debug]
+alert_subject: 'Windows firewall disabled by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'A command that turns the Windows host firewall off: netsh advfirewall set allprofiles state off, netsh firewall

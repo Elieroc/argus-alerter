@@ -34,6 +34,8 @@ filter:
         - wildcard: {process.command_line: '*-ND*'}
         minimum_should_match: 1
 alert: []
+alert_subject: 'SSH port forward tunnel by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'ssh started only to forward ports (-R, -L, -D with -N): a tunnel or SOCKS proxy through the host.'

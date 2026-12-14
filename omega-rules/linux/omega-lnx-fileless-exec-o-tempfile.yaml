@@ -13,6 +13,8 @@ filter:
 - regexp:
     process.executable: {value: '.*/\#[0-9]+.*'}
 alert: [debug]
+alert_subject: 'Fileless execution from O_TEMPFILE: {} on {}'
+alert_subject_args: [process.executable, host.name]
 omega:
   tier: T0
   description: 'A binary executed from an O_TEMPFILE-style path (/tmp/#123456): an unnamed temporary file executed without

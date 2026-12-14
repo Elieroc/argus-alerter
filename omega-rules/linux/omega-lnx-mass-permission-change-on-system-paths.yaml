@@ -35,6 +35,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Mass permission change on system paths by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A recursive chmod or chown on a system path (chmod -R 777 /, /etc, /var, /usr, /home; chown -R on /): a ransomware

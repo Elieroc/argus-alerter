@@ -31,6 +31,8 @@ timeframe: {minutes: 10}
 query_key: [user.name, source.ip]
 realert: {minutes: 30}
 alert: [debug]
+alert_subject: 'Admin share access to many hosts by {} from {}'
+alert_subject_args: [user.name, source.ip]
 omega:
   tier: T0
   description: 'One account reaches the ADMIN$ or C$ share of 5 or more different hosts within 10 minutes (events 5140 and

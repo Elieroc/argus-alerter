@@ -28,6 +28,8 @@ max_jitter: 0.15
 min_interval: {seconds: 30}
 realert: {hours: 6}
 alert: [debug]
+alert_subject: 'Outbound beaconing from {} to {}:{}'
+alert_subject_args: [source.ip, destination.ip, destination.port]
 omega:
   tier: T2
   description: 'An internal host connects to the same public address and port at near-constant intervals (20 or more connections

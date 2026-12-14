@@ -78,6 +78,8 @@ filter:
             process.parent.name: {value: SIHClient.exe, case_insensitive: true}
         minimum_should_match: 1
 alert: []
+alert_subject: 'WinRE tampering by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'The Windows Recovery Environment disabled or repointed (reagentc /disable, /setreimage, /setosimage) or

@@ -47,6 +47,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Kerberos attack tool command on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
   description: 'Kerberos abuse in a command line: Rubeus verbs (kerberoast, asktgt, asktgs, s4u, golden, silver, ptt, asreproast,

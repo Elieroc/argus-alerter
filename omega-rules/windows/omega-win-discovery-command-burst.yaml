@@ -54,6 +54,8 @@ timeframe: {minutes: 2}
 query_key: [host.name, user.name]
 realert: {minutes: 30}
 alert: []
+alert_subject: 'Discovery command burst on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
   description: Eight or more reconnaissance commands (whoami, net, nltest, ipconfig, systeminfo, tasklist, quser, arp, netstat,

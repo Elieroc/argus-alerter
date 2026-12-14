@@ -21,6 +21,8 @@ filter:
     process.command_line: {value: '.* -(e|ec|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand)
         +[A-Za-z0-9+/=]{30,}.*', case_insensitive: true}
 alert: []
+alert_subject: 'PowerShell encoded command by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: PowerShell started with a long base64 -EncodedCommand argument.

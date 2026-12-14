@@ -25,6 +25,8 @@ whitelist: [8.8.8.8, 8.8.4.4, 1.1.1.1, 1.0.0.1, 9.9.9.9, 149.112.112.112, 208.67
 realert: {minutes: 30}
 query_key: [source.ip, destination.ip]
 alert: []
+alert_subject: 'DNS to unlisted external resolver from {} to {}'
+alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T1
   description: 'An internal host sends DNS queries straight to a public address that is not in the list of expected resolvers

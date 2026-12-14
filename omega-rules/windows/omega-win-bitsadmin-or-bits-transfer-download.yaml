@@ -46,6 +46,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'BITS download via {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: bitsadmin /transfer or /addfile with a URL, or PowerShell Start-BitsTransfer / Import-Module BitsTransfer

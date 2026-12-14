@@ -320,6 +320,7 @@ fn Preview(#[prop(into)] summary: Signal<Option<Value>>) -> impl IntoView {
         let alerts = arr(&v, "alerts").iter().filter_map(|a| a.as_str().map(String::from)).collect::<Vec<_>>();
         let c = v["counters"].clone();
         view! {
+            {(!s(&v, "alert_subject").is_empty()).then(|| view! { <crate::ui::Subject text=crate::ui::subject_template(&v) caption=t("rules.subject_template").to_string()/> })}
             <dl class="kv">
                 <dt>{t("rules.type")}</dt><dd><span class="token mono">{s(&v, "type")}</span></dd>
                 <dt>"Index"</dt><dd class="mono">{s(&v, "index")}</dd>

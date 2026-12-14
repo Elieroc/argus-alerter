@@ -32,6 +32,8 @@ filter:
         process.name: [update-grub, grub-mkconfig, grub2-mkconfig, grub-install, grub2-install, dracut, kernel-install,
           puppet, chef-client]
 alert: []
+alert_subject: 'GRUB configuration modified: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
   description: 'GRUB configuration written outside the tools that generate it (grub.cfg, /etc/default/grub, /etc/grub.d):

@@ -50,6 +50,8 @@ filter:
 realert: {minutes: 30}
 query_key: [host.name, user.name]
 alert: [debug]
+alert_subject: 'Poisoning or MITM tool {} run by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
   description: 'A tool that poisons ARP, name resolution or DHCPv6, or that sits between hosts, is run: arpspoof, ettercap, bettercap,

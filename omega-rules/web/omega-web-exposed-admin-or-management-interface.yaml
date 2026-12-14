@@ -60,6 +60,8 @@ filter:
 realert: {hours: 1}
 query_key: [source.ip, url.original]
 alert: []
+alert_subject: 'Exposed admin interface reached from {} on {}: {}'
+alert_subject_args: [source.ip, host.name, url.original]
 omega:
   tier: T1
   description: A database, application-server, search, container or installer console (phpMyAdmin, Tomcat manager, JMX, Elasticsearch

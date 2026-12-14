@@ -27,6 +27,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Application shim installed on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
   description: 'A custom application shim database is installed with sdbinst.exe: a shim can inject a DLL into a program or disable

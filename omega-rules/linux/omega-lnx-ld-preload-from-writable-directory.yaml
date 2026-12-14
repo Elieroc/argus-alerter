@@ -22,6 +22,8 @@ filter:
     - wildcard: {process.command_line: '*LD_LIBRARY_PATH=/var/tmp*'}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'LD_PRELOAD from writable directory with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
   description: 'A command run with LD_PRELOAD or LD_LIBRARY_PATH pointing into /tmp, /dev/shm, /var/tmp or a home directory:

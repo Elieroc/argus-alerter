@@ -56,6 +56,8 @@ filter:
 realert: {minutes: 10}
 query_key: [source.ip]
 alert: []
+alert_subject: 'Path traversal or LFI request from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: Directory traversal sequences or sensitive local files (/etc/passwd, /proc/self, win.ini, wp-config.php, php://filter...)

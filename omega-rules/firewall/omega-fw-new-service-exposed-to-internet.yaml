@@ -23,6 +23,8 @@ terms_window_size: {days: 30}
 use_keyword_postfix: false
 realert: {minutes: 1}
 alert: []
+alert_subject: 'New service exposed to internet on {}:{} from {}'
+alert_subject_args: [destination.ip, destination.port, source.ip]
 omega:
   tier: T1
   description: 'An internal address and port receives a connection from the Internet for the first time in 30 days: a service

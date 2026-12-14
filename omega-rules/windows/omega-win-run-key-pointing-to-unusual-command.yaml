@@ -107,6 +107,8 @@ filter:
             process.name: {value: OneDriveSetup.exe, case_insensitive: true}
         minimum_should_match: 1
 alert: []
+alert_subject: 'Run key with unusual command on {}: {}'
+alert_subject_args: [host.name, registry.path]
 omega:
   tier: T1
   description: A Run, RunOnce or Explorer\Run autostart value set to a script host, a download, a user-writable path or

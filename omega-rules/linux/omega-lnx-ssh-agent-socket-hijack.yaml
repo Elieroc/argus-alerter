@@ -17,6 +17,8 @@ filter:
     - wildcard: {process.command_line: '*SSH_AUTH_SOCK=/var/tmp/*'}
     minimum_should_match: 1
 alert: []
+alert_subject: 'SSH agent socket hijack by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A command run with SSH_AUTH_SOCK pointing at an agent socket in /tmp or /run/user: using another user''s

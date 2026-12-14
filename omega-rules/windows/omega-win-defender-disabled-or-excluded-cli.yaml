@@ -86,6 +86,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Defender disabled or excluded on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
   description: 'Defender switched off or blinded from the command line: Set-MpPreference -Disable*, Add-MpPreference -Exclusion*,

@@ -48,6 +48,8 @@ filter:
         process.command_line: {value: '*.hta*', case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Script host from user-writable path by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: wscript or cscript running a .js, .jse, .vbs, .vbe or .wsf file from a download, temp, public or profile

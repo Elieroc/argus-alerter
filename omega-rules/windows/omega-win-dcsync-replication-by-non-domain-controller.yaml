@@ -37,6 +37,8 @@ filter:
             user.name: {value: SYSTEM, case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'DCSync replication by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'Directory replication rights (DS-Replication-Get-Changes / -All, event 4662) used by an account that is
