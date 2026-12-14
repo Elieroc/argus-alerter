@@ -166,7 +166,6 @@ pub fn LlmPage() -> impl IntoView {
     let selected = RwSignal::new(None::<Value>);
 
     let st = move || stats.ok().unwrap_or(Value::Null);
-    let cfg = move || info.ok().unwrap_or(Value::Null);
     let long = move || range.get() == "7d" || range.get() == "30d";
     let total = move || f(&st(), "total");
     let v_count = move |k: &str| count_of(&st()["verdict"], k);
@@ -279,22 +278,6 @@ pub fn LlmPage() -> impl IntoView {
                 </Card>
                 <Card title=Signal::derive(|| "IOCs".to_string()) sub=Signal::derive(|| t("llm.iocs_sub").to_string())>
                     <div class="vstack gap-3"><BarList items=Signal::derive(move || bars(&st(), "iocs")) color_index=4/></div>
-                </Card>
-                <Card class="span-2" title=Signal::derive(|| t("llm.rules").to_string()) sub=Signal::derive(|| t("llm.rules_sub").to_string())>
-                    {move || arr(&cfg(), "rules").is_empty().then(|| view! { <span class="supporting secondary">{t("llm.no_rules")}</span> })}
-                    <div class="vstack gap-2">
-                        {move || arr(&cfg(), "rules").into_iter().map(|r| {
-                            let enforce = r["mode"] == "enforce";
-                            view! {
-                                <div class="hstack gap-2 wrap">
-                                    <a class="link fill truncate" href=format!("/rules/edit?path={}", enc(&s(&r, "path")))>{s(&r, "name")}</a>
-                                    {(r["enabled"] == Value::Bool(false)).then(|| view! { <Badge label=t("state.disabled").to_string()/> })}
-                                    <Badge label=s(&r, "mode") variant=if enforce { "warning".to_string() } else { "info".to_string() }/>
-                                    <span class="supporting secondary">{format!("{} ≥ {:.0} %", t("llm.drop_at"), f(&r, "drop_confidence") * 100.0)}</span>
-                                </div>
-                            }
-                        }).collect_view()}
-                    </div>
                 </Card>
             </div>
             <div class="card">
