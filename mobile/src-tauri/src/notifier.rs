@@ -118,12 +118,36 @@ impl Files {
         }
     }
 
+    /// The settings, the password opened with the [`Vault`] when one is set. A password still in clear (written before
+    /// the vault, or on the desktop) is sealed on the way.
     pub fn settings(&self) -> Settings {
-        self.read("settings.json")
+        let mut s: Settings = self.read("settings.json");
+        if let Some(v) = VAULT.get() {
+            if let Some(sealed) = s.password.strip_prefix(SEALED) {
+                s.password = v.open(sealed).unwrap_or_default();
+            } else if !s.password.is_empty() {
+                self.write_settings(&s);
+            }
+        }
+        s
+    }
+
+    fn write_settings(&self, s: &Settings) {
+        let mut stored = s.clone();
+        if let Some(v) = VAULT.get()
+            && !s.password.is_empty()
+        {
+            match v.seal(&s.password) {
+                Some(sealed) => stored.password = format!("{SEALED}{sealed}"),
+                // Never write it in clear when a vault is there: the account has to be entered again.
+                None => stored.password.clear(),
+            }
+        }
+        self.write("settings.json", &stored);
     }
 
     pub fn save_settings(&self, s: &Settings) {
-        self.write("settings.json", s);
+        self.write_settings(s);
         // A new account or server: start from now, nothing to catch up on.
         self.write("state.json", &State::default());
     }
@@ -147,6 +171,24 @@ impl Files {
     pub fn dir(&self) -> &Path {
         &self.dir
     }
+}
+
+// ---- secrets ----
+
+/// Encrypts the password at rest. On Android: an AES-GCM key of the Android Keystore that never leaves it
+/// (`Secrets.kt`), so a copy of the app's files does not give the password.
+pub trait Vault: Send + Sync {
+    /// The secret encrypted, as text; `None` if it cannot be.
+    fn seal(&self, secret: &str) -> Option<String>;
+    fn open(&self, sealed: &str) -> Option<String>;
+}
+
+/// Marks a sealed password in `settings.json`.
+const SEALED: &str = "sealed:v1:";
+static VAULT: std::sync::OnceLock<Box<dyn Vault>> = std::sync::OnceLock::new();
+
+pub fn set_vault(v: Box<dyn Vault>) {
+    let _ = VAULT.set(v);
 }
 
 // ---- control ----

@@ -22,4 +22,5 @@
 # Called from Rust through JNI (src/android.rs): keep the classes, the static callbacks and the native methods.
 -keep class fr.neopipe.ea3.AlertService { *; }
 -keep class fr.neopipe.ea3.MainActivity { *; }
+-keep class fr.neopipe.ea3.Secrets { *; }
 -keepclasseswithmembernames class * { native <methods>; }

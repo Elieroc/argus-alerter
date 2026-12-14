@@ -48,7 +48,8 @@ HTTP, except ``localhost`` for tests), and an account on it: a ``viewer`` accoun
 The permanent *Connection* notification (lowest importance, it can be hidden in the system settings) is what Android
 requires of an app that keeps a connection open.
 
-The password is kept in the app's private files, excluded from backups and device transfers: the server's sessions
+The password is kept in the app's private files, encrypted with a key of the Android Keystore that never leaves it,
+and excluded from backups and device transfers: the server's sessions
 last 12 hours (``EA3_SESSION_HOURS``) and are lost when it restarts, so the app signs in again by itself. A refused
 password is not tried again until the account is changed, since the server locks an account after failed sign-ins.
 
@@ -69,3 +70,15 @@ i686-linux-android``).
     adb install -r gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk
 
 ``cargo tauri dev`` runs the app on the desktop, the notifier printing the alerts it would notify.
+
+A release APK (about 9 MB, R8 and LTO) is signed when a ``keystore.properties`` file (``storeFile``, ``password``,
+``keyAlias``) is in ``gen/android/`` (gitignored) or named by ``EA3_KEYSTORE_PROPERTIES``:
+
+.. code-block:: sh
+
+    keytool -genkeypair -keystore ea3-release.jks -alias ea3 -keyalg RSA -keysize 4096 -validity 10000
+    EA3_KEYSTORE_PROPERTIES=/path/to/keystore.properties cargo tauri android build --apk --target aarch64
+
+The ``android`` GitHub workflow runs the tests and builds the APK (an artifact of the run), signed when the repository
+has the secrets ``ANDROID_KEYSTORE_BASE64`` (the ``.jks`` in base64) and ``ANDROID_KEYSTORE_PASSWORD``. Keep the same
+key from one version to the next: Android installs an update only when it is signed with the key of the installed app.

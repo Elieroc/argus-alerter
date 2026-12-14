@@ -57,6 +57,7 @@ class AlertService : Service() {
         /** Called by Rust when the connection state changes. */
         @JvmStatic
         fun onStatus(state: String, detail: String) {
+            Log.i(TAG, "status: $state")
             val s = instance ?: return
             s.updateOngoing(state, detail)
         }

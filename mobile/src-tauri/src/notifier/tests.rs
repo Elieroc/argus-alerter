@@ -251,3 +251,34 @@ async fn first_run_and_wrong_password() {
     assert!(files.state().seen.contains(&"OLD".to_string()));
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+struct Reverse;
+
+impl Vault for Reverse {
+    fn seal(&self, secret: &str) -> Option<String> {
+        Some(secret.chars().rev().collect())
+    }
+    fn open(&self, sealed: &str) -> Option<String> {
+        Some(sealed.chars().rev().collect())
+    }
+}
+
+#[test]
+fn password_sealed_at_rest() {
+    // The vault is process-wide: the other tests go through it too, transparently.
+    set_vault(Box::new(Reverse));
+    let dir = std::env::temp_dir().join(format!("ea3-mobile-vault-{}-{}", std::process::id(), now()));
+    let files = Files::new(&dir);
+    let raw = |files: &Files| std::fs::read_to_string(files.dir().join("settings.json")).unwrap();
+
+    files.save_settings(&Settings { url: "https://x".into(), username: "u".into(), password: "s3cret".into() });
+    assert!(raw(&files).contains("sealed:v1:terc3s"), "{}", raw(&files));
+    assert!(!raw(&files).contains("s3cret"));
+    assert_eq!(files.settings().password, "s3cret");
+
+    // A password written in clear before the vault is sealed when read.
+    std::fs::write(files.dir().join("settings.json"), r#"{"url":"https://x","username":"u","password":"old"}"#).unwrap();
+    assert_eq!(files.settings().password, "old");
+    assert!(raw(&files).contains("sealed:v1:dlo"));
+    let _ = std::fs::remove_dir_all(&dir);
+}

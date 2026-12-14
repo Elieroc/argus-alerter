@@ -30,7 +30,8 @@ impl Notifications {
             values.push(JValue::Bool(u8::from(f)));
         }
         let class: &JClass = self.class.as_obj().into();
-        if env.call_static_method(class, name, sig, &values).is_err() {
+        if let Err(e) = env.call_static_method(class, name, sig, &values) {
+            log::warn!("AlertService.{name}: {e}");
             let _ = env.exception_describe();
             let _ = env.exception_clear();
         }
@@ -52,6 +53,55 @@ impl Sink for Notifications {
     }
 }
 
+/// The notifier's [`notifier::Vault`]: `Secrets.kt`, the Android Keystore.
+struct Keystore {
+    vm: JavaVM,
+    class: GlobalRef,
+}
+
+impl Keystore {
+    fn call(&self, name: &str, arg: &str) -> Option<String> {
+        let mut env = self.vm.attach_current_thread().ok()?;
+        let arg = env.new_string(arg).ok()?;
+        let class: &JClass = self.class.as_obj().into();
+        let r = env.call_static_method(class, name, "(Ljava/lang/String;)Ljava/lang/String;", &[JValue::Object(arg.as_ref())]);
+        let obj = match r.and_then(|v| v.l()) {
+            Ok(o) => o,
+            Err(_) => {
+                let _ = env.exception_describe();
+                let _ = env.exception_clear();
+                return None;
+            }
+        };
+        if obj.is_null() {
+            return None;
+        }
+        let js = JString::from(obj);
+        env.get_string(&js).ok().map(String::from)
+    }
+}
+
+impl notifier::Vault for Keystore {
+    fn seal(&self, secret: &str) -> Option<String> {
+        self.call("seal", secret)
+    }
+    fn open(&self, sealed: &str) -> Option<String> {
+        self.call("open", sealed)
+    }
+}
+
+/// Sets the vault, from a Java thread (native threads do not see the app's classes).
+fn install_vault(env: &mut JNIEnv) {
+    let Ok(vm) = env.get_java_vm() else { return };
+    let Ok(class) = env.find_class("fr/neopipe/ea3/Secrets") else {
+        let _ = env.exception_clear();
+        return;
+    };
+    if let Ok(class) = env.new_global_ref(class) {
+        notifier::set_vault(Box::new(Keystore { vm, class }));
+    }
+}
+
 fn string(env: &mut JNIEnv, s: &JString) -> String {
     env.get_string(s).map(String::from).unwrap_or_default()
 }
@@ -60,6 +110,7 @@ fn string(env: &mut JNIEnv, s: &JString) -> String {
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_fr_neopipe_ea3_MainActivity_nativeInit(mut env: JNIEnv, class: JClass, dir: JString) {
     crate::set_data_dir(string(&mut env, &dir).into());
+    install_vault(&mut env);
     if let (Ok(vm), Ok(class)) = (env.get_java_vm(), env.new_global_ref(class)) {
         let _ = ACTIVITY.set((vm, class));
     }
@@ -112,6 +163,7 @@ pub extern "system" fn Java_fr_neopipe_ea3_AlertService_nativeRun(mut env: JNIEn
     );
     let dir = string(&mut env, &dir);
     notifier::set_language(&string(&mut env, &lang));
+    install_vault(&mut env);
     crate::set_data_dir(dir.clone().into());
     let (Ok(vm), Ok(class)) = (env.get_java_vm(), env.new_global_ref(class)) else {
         RUNNING.store(false, Ordering::SeqCst);
