@@ -39,6 +39,7 @@ fn alert_text() {
     });
     let a = alert_of("https://ea3.example.org", "abc", &doc).unwrap();
     assert_eq!(a.rule, "SSH brute force");
+    assert_eq!(a.title, "SSH brute force");
     assert_eq!(a.url, "https://ea3.example.org/alerts?id=abc");
     assert_eq!(a.text, "message: Failed password for root\nsource.ip: 10.0.0.1\nzz: last\n42 hits");
     assert!(!a.failed);
@@ -52,6 +53,13 @@ fn alert_text() {
     let a = alert_of("", "x", &failed).unwrap();
     assert!(a.failed);
     assert_eq!(a.text, "⚠ not delivered: smtp down");
+
+    let llm = json!({"rule_name": "r", "alert_sent": true, "alert_subject": "Root login on pve01", "match_body": {
+        "host_hostname": "pve01", "host_ip": ["10.0.0.1"], "gl2_remote_ip": "10.0.0.2",
+        "llm": {"verdict": "true_positive", "confidence": 0.93, "summary": "cron   runs curl|bash"}}});
+    let a = alert_of("", "x", &llm).unwrap();
+    assert_eq!(a.title, "Root login on pve01");
+    assert_eq!(a.text, "AI: True positive 93 % — cron runs curl|bash\nhost_hostname: pve01");
 
     assert!(alert_of("", "x", &json!({"rule_name": "r", "alert_sent": true, "risk_only": true})).is_none());
     assert!(alert_of("", "x", &json!({"alert_sent": true, "match_body": {}})).is_none());

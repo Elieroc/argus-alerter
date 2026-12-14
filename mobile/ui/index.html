@@ -48,6 +48,14 @@
   .msg.err { color: var(--err); }
   .msg.ok { color: var(--ok); }
   .hidden { display: none; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat { text-align: start; margin: 0; padding: 14px; border-radius: 12px; background: var(--bg); color: var(--text);
+          border: 1px solid var(--line); font-weight: 500; }
+  .stat .n { display: block; font-size: 28px; font-weight: 700; line-height: 1.1; }
+  .stat .l { display: block; font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .stat.hot .n { color: var(--warn); }
+  .last { cursor: pointer; }
+  .last small { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -56,11 +64,20 @@
   <div><h1>elastalert3</h1><p id="who" data-t="tagline">Alerts on your phone</p></div>
 </header>
 
+<section class="card hidden" id="triage-card">
+  <h2 data-t="work">To do</h2>
+  <div class="stats">
+    <button class="stat" id="to-triage"><span class="n" id="n-triage">–</span><span class="l" data-t="to_triage">alerts to triage (24 h)</span></button>
+    <button class="stat" id="open-cases"><span class="n" id="n-cases">–</span><span class="l" data-t="open_cases">open cases</span></button>
+  </div>
+  <div class="msg" id="sum-msg"></div>
+</section>
+
 <section class="card" id="status-card">
   <h2 data-t="notifications">Notifications</h2>
   <div class="state"><span class="dot" id="dot"></span><span id="state">…</span></div>
   <div class="detail" id="detail"></div>
-  <div class="last hidden" id="last"><b id="last-rule"></b><pre id="last-text"></pre></div>
+  <div class="last hidden" id="last"><small id="last-rule"></small><b id="last-title"></b><pre id="last-text"></pre></div>
   <button id="open" data-t="open">Open the console</button>
   <button class="secondary" id="test" data-t="test">Send a test notification</button>
   <div class="msg" id="open-msg"></div>
@@ -92,15 +109,17 @@
     idle: "Aucun compte", auth_failed: "Connexion refusée", error: "Connexion perdue", stopped: "Arrêté",
     starting: "Démarrage…", notified: "notifiées", now: "à l'instant", min: "min", h: "h", ago: "il y a ",
     saved: "enregistré (laisser vide pour le garder)", signing: "Connexion…", checking: "Vérification du compte…",
-    signed: "Connecté en tant que ", sent: "Envoyée.",
+    signed: "Connecté en tant que ", sent: "Envoyée.", work: "À faire", to_triage: "alertes à traiter (24 h)",
+    open_cases: "cases ouverts",
   } : {
     tagline: "Alerts on your phone", notifications: "Notifications", open: "Open the console",
     test: "Send a test notification", account: "Account", server: "Server", username: "User name",
     password: "Password", signin: "Sign in", connected: "Listening for alerts", connecting: "Connecting…",
     idle: "No account", auth_failed: "Sign-in refused", error: "Connection lost", stopped: "Stopped",
     starting: "Starting…", notified: "notified", now: "just now", min: "min", h: "h", ago: "",
-    saved: T.saved, signing: "Signing in…", checking: "Checking the account…",
-    signed: "Signed in as ", sent: "Sent.",
+    saved: "saved (leave empty to keep it)", signing: "Signing in…", checking: "Checking the account…",
+    signed: "Signed in as ", sent: "Sent.", work: "To do", to_triage: "alerts to triage (24 h)",
+    open_cases: "open cases",
   };
   document.documentElement.lang = FR ? "fr" : "en";
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = T[e.dataset.t]; });
@@ -128,9 +147,27 @@
       if (s.last_alert) {
         $("last").classList.remove("hidden");
         $("last-rule").textContent = s.last_alert.rule + " · " + ago(s.last_alert.at);
+        $("last-title").textContent = s.last_alert.title || s.last_alert.rule;
         $("last-text").textContent = s.last_alert.text;
+        $("last").dataset.url = s.last_alert.url || "";
       }
     } catch (e) { console.error(e); }
+  }
+
+  let base = "";
+  async function summary() {
+    if (!base) return;
+    try {
+      const v = await invoke("get_summary");
+      $("triage-card").classList.remove("hidden");
+      $("n-triage").textContent = v.to_triage ?? "–";
+      $("n-cases").textContent = v.cases ?? "–";
+      $("to-triage").classList.toggle("hot", (v.to_triage || 0) > 0);
+      $("sum-msg").textContent = "";
+    } catch (e) {
+      $("sum-msg").className = "msg err";
+      $("sum-msg").textContent = String(e);
+    }
   }
 
   async function loadSettings() {
@@ -139,6 +176,7 @@
     $("username").value = s.username || "";
     $("password").placeholder = s.has_password ? T.saved : "";
     $("who").textContent = s.username ? s.username + " @ " + s.url.replace(/^https?:\/\//, "") : T.tagline;
+    base = s.username && s.url ? s.url.replace(/\/+$/, "") : "";
     $("open").disabled = !s.username;
     $("test").disabled = !s.username;
     return s;
@@ -166,6 +204,7 @@
       $("msg").className = "msg ok";
       $("msg").textContent = T.signed + me.user + " (" + me.role + ")";
       await loadSettings();
+      summary();
     } catch (e) {
       $("msg").className = "msg err";
       $("msg").textContent = String(e);
@@ -174,6 +213,9 @@
     }
   });
   $("open").addEventListener("click", () => openConsole(null));
+  $("to-triage").addEventListener("click", () => openConsole(base + "/alerts"));
+  $("open-cases").addEventListener("click", () => openConsole(base + "/cases"));
+  $("last").addEventListener("click", () => { const u = $("last").dataset.url; if (u) openConsole(u); });
   $("test").addEventListener("click", async () => {
     try { await invoke("test_notification"); $("open-msg").className = "msg ok"; $("open-msg").textContent = T.sent; }
     catch (e) { $("open-msg").className = "msg err"; $("open-msg").textContent = String(e); }
@@ -183,6 +225,9 @@
     const s = await loadSettings();
     refresh();
     setInterval(refresh, 2000);
+    summary();
+    setInterval(summary, 60000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) summary(); });
     const pending = await invoke("take_pending");
     if (pending && s.username) openConsole(pending);
   })();

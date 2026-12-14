@@ -3,7 +3,7 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/nav_home" android:icon="@drawable/nav_home" android:title="@string/nav_home" />
     <item android:id="@+id/nav_alerts" android:icon="@drawable/nav_alerts" android:title="@string/nav_alerts" />
+    <item android:id="@+id/nav_cases" android:icon="@drawable/nav_cases" android:title="@string/nav_cases" />
     <item android:id="@+id/nav_rules" android:icon="@drawable/nav_rules" android:title="@string/nav_rules" />
-    <item android:id="@+id/nav_silences" android:icon="@drawable/nav_silences" android:title="@string/nav_silences" />
     <item android:id="@+id/nav_more" android:icon="@drawable/nav_more" android:title="@string/nav_more" />
 </menu>

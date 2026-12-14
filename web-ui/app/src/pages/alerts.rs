@@ -251,6 +251,7 @@ pub fn Alerts() -> impl IntoView {
                                                     let tip = subject.clone(); view! { <div class="vstack" title=tip><span class="alert-subject">{subject}</span><span class="supporting secondary truncate">{rule_name}</span></div> }.into_any()
                                                 }
                                             }</td>
+                                            <td class="row-break"></td>
                                             <td><div class="hstack gap-1">
                                                 {(tri != "new").then(|| view! { <Badge label=triage_label(&tri) variant=triage_variant(&tri).to_string()/> })}
                                                 {in_case.then(|| view! { <span class="badge purple" title=move || t("case.title_short")><Icon name="folder" size=12/></span> })}

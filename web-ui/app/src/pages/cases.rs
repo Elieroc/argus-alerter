@@ -64,7 +64,7 @@ pub fn Cases() -> impl IntoView {
     let done = Callback::new(move |_| { list.refresh(); counts.refresh(); });
     view! {
         <div class="page">
-            <div class="grid grid-3">
+            <div class="grid grid-3 case-tiles">
                 {[("open", "info"), ("in_progress", "warning"), ("closed", "neutral")].into_iter().map(|(k, v)| view! {
                     <button class="card tile is-interactive tile-button" on:click=move |_| { view_status.set(if k == "closed" { "closed".into() } else { "active".into() }); page.set(0); }>
                         <div class="tile-top"><crate::ui::Dot variant=v.to_string()/><span class="label">{move || status_label(k)}</span></div>
@@ -92,7 +92,7 @@ pub fn Cases() -> impl IntoView {
                 })}
                 <Show when=move || !cases().is_empty()>
                     <div class="table-wrap">
-                        <table class="table">
+                        <table class="table cases-table">
                             <thead><tr>
                                 <th>"#"</th>
                                 <th>{move || t("case.title")}</th>
@@ -114,8 +114,8 @@ pub fn Cases() -> impl IntoView {
                                     let tags: Vec<String> = c["tags"].as_array().into_iter().flatten().filter_map(|v| v.as_str().map(String::from)).collect();
                                     view! {
                                         <tr class="is-clickable" on:click=move |_| nav.with_value(|n| n(&format!("/cases/view?id={}", enc(&id)), Default::default()))>
-                                            <td class="num secondary">{format!("#{}", c["number"])}</td>
-                                            <td>
+                                            <td class="num secondary case-num">{format!("#{}", c["number"])}</td>
+                                            <td class="case-title">
                                                 <div class="vstack">
                                                     <span class="alert-subject">{s(&c, "title")}</span>
                                                     <div class="hstack gap-1 wrap">
@@ -124,13 +124,14 @@ pub fn Cases() -> impl IntoView {
                                                     </div>
                                                 </div>
                                             </td>
+                                            <td class="row-break"></td>
                                             <td><Badge label=sev_label(&sev) variant=severity_variant(&sev).to_string()/></td>
                                             <td><Badge label=status_label(&st) variant=case_status_variant(&st).to_string()/></td>
                                             <td>{(!verdict.is_empty()).then(|| view! { <Badge label=verdict_label(&verdict) variant=verdict_variant(&verdict).to_string()/> })}</td>
-                                            <td class="num">{c["alert_count"].as_u64().unwrap_or(0)}</td>
+                                            <td class="num"><span class="hstack gap-1 end"><Icon name="bell" size=14/>{c["alert_count"].as_u64().unwrap_or(0)}</span></td>
                                             <td><div class="hstack gap-1 wrap">{techniques.into_iter().take(3).map(|x| view! { <span class="token mono">{x}</span> }).collect_view()}</div></td>
                                             <td>{s(&c, "assignee")}</td>
-                                            <td class="num" title=when(&s(&c, "updated_at"))>{ago(&s(&c, "updated_at"))}</td>
+                                            <td class="num case-when" title=when(&s(&c, "updated_at"))>{ago(&s(&c, "updated_at"))}</td>
                                         </tr>
                                     }
                                 }).collect_view()}
@@ -398,6 +399,7 @@ pub fn CaseView() -> impl IntoView {
                                                             </td>
                                                             <td class="num" title=when(&s(&a, "alert_time"))>{ago(&s(&a, "alert_time"))}</td>
                                                             <td class="alert-cell"><div class="vstack"><span class="alert-subject">{if subject.is_empty() { s(&a, "rule_name") } else { subject }}</span><span class="supporting secondary truncate">{s(&a, "rule_name")}</span></div></td>
+                                                            <td class="row-break"></td>
                                                             <td>{(tri != "new").then(|| view! { <Badge label=triage_label(&tri) variant=triage_variant(&tri).to_string()/> })}</td>
                                                             <td>{a["match_body"]["llm"]["verdict"].as_str().map(|v| view! { <Badge label=verdict_label(v) variant=verdict_variant(v).to_string()/> })}</td>
                                                         </tr>

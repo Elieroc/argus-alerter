@@ -93,6 +93,34 @@ fn test_notification() -> Result<(), String> {
     }
 }
 
+/// Signed-in client of the home screen's counters, kept between calls (one sign-in, not one per refresh).
+static SUMMARY: tokio::sync::Mutex<Option<(String, Client)>> = tokio::sync::Mutex::const_new(None);
+
+/// Alerts to triage over the last 24 hours and open cases, for the home screen.
+#[tauri::command]
+async fn get_summary() -> Result<Value, String> {
+    let s = Files::new(data_dir()).settings();
+    if !s.is_complete() {
+        return Err("no account".into());
+    }
+    let base = s.base();
+    let mut slot = SUMMARY.lock().await;
+    for attempt in 0..2 {
+        if slot.as_ref().is_none_or(|(b, _)| *b != base) || attempt == 1 {
+            let c = Client::new(&base).map_err(|e| e.to_string())?;
+            c.login(&s).await.map_err(|e| e.to_string())?;
+            *slot = Some((base.clone(), c));
+        }
+        let (_, c) = slot.as_ref().expect("client");
+        match c.summary().await {
+            Ok(v) => return Ok(v),
+            Err(notifier::Error::Session) if attempt == 0 => continue,
+            Err(e) => return Err(e.to_string()),
+        }
+    }
+    Err("session ended".into())
+}
+
 /// Signs in, gives the session cookie to the web view and opens `url` (a page of the web UI; default its home).
 #[tauri::command]
 async fn open_console(window: WebviewWindow, url: Option<String>, session: State<'_, Session>) -> Result<(), String> {
@@ -182,7 +210,7 @@ pub fn run() {
                     struct Log;
                     impl notifier::Sink for Log {
                         fn alert(&self, a: &notifier::Alert) {
-                            println!("ALERT {} | {} | {}", a.rule, a.text.replace('\n', " / "), a.url);
+                            println!("ALERT {} | {} | {} | {}", a.title, a.rule, a.text.replace('\n', " / "), a.url);
                         }
                     }
                     let rt = tokio::runtime::Builder::new_current_thread().enable_all().build().expect("runtime");
@@ -191,7 +219,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_settings, save_settings, get_status, take_pending, test_notification, open_console])
+        .invoke_handler(tauri::generate_handler![get_settings, save_settings, get_status, take_pending, test_notification, open_console, get_summary])
         .run(tauri::generate_context!())
         .expect("error while running the app");
 }

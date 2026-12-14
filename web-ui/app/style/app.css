@@ -432,6 +432,41 @@
   .tl-icon { flex: none; display: grid; place-items: center; width: var(--size-element-sm); height: var(--size-element-sm); border-radius: var(--radius-full); background: var(--color-background-muted); color: var(--color-text-secondary); }
   .tl-item.is-comment .tl-icon { background: var(--color-accent-muted); color: var(--color-accent); }
   .tl-comment { margin: var(--spacing-1) 0 0; padding: var(--spacing-2) var(--spacing-3); border-radius: var(--radius-element); background: var(--color-background-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  .table td.row-break { display: none; padding: 0; }
+  /* Phones (the Android app): alert and case rows as cards, filters in one scrolling line. */
+  @media (max-width: 760px) {
+    .filter-bar { flex-wrap: nowrap; overflow-x: auto; padding: var(--spacing-2) var(--spacing-3); scrollbar-width: none; }
+    .filter-bar > * { flex: none; }
+    .filter-bar .select { max-width: calc(var(--spacing-12) * 4); }
+    .card-head { padding: var(--spacing-3); }
+    .bulk-bar { padding: var(--spacing-2) var(--spacing-3); gap: var(--spacing-2); }
+    .bulk-bar .btn.sm { padding: 0 var(--spacing-2); }
+    .alerts-table thead, .cases-table thead { display: none; }
+    .alerts-table, .alerts-table tbody, .cases-table, .cases-table tbody { display: block; }
+    .alerts-table tr, .cases-table tr {
+      display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-1) var(--spacing-2); position: relative;
+      padding: var(--spacing-3) var(--spacing-3) var(--spacing-3) calc(var(--spacing-3) + var(--spacing-8));
+      border-block-end: var(--border-width) solid var(--color-border);
+    }
+    .cases-table tr { padding-inline-start: var(--spacing-3); }
+    .alerts-table td, .cases-table td { display: block; padding: 0; border: 0; max-width: 100% !important; }
+    .alerts-table td.col-check { position: absolute; inset-inline-start: var(--spacing-3); inset-block-start: var(--spacing-3); width: auto; }
+    .alerts-table td.alert-cell, .cases-table td.case-title { flex: 1 1 0; min-width: 0; order: -2; }
+    .alerts-table td.num, .cases-table td.case-when { order: -1; font-size: var(--font-size-sm); color: var(--color-text-secondary); }
+    .alerts-table .alert-subject { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .alerts-table td:not(.alert-cell):not(.num):not(.col-check), .cases-table td:not(.case-title):not(.case-when) { font-size: var(--font-size-sm); }
+    .alerts-table td.row-break, .cases-table td.row-break { display: block; flex-basis: 100%; height: 0; }
+    .alerts-table td:empty:not(.row-break), .cases-table td:empty:not(.row-break) { display: none; }
+    .drawer-head { padding: var(--spacing-3); }
+    .drawer-body { padding: var(--spacing-4) var(--spacing-3); gap: var(--spacing-4); }
+    .tabs { overflow-x: auto; scrollbar-width: none; }
+    .tabs button { flex: none; }
+    .case-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-2); }
+    .case-tiles .tile { padding: var(--spacing-3); }
+    .case-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fields-table .field-key { width: 40%; }
+  }
   .divider { height: var(--border-width); background: var(--color-border); border: 0; margin: 0; }
 }
 

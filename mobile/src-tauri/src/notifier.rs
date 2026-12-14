@@ -81,6 +81,8 @@ pub struct Status {
 pub struct Alert {
     pub id: String,
     pub rule: String,
+    /// The notification title: the alert subject (`alert_subject`), else the rule name.
+    pub title: String,
     pub text: String,
     /// Page of the alert in the web UI.
     pub url: String,
@@ -262,17 +264,40 @@ const PREFERRED: &[&str] = &[
     "message",
     "host.name",
     "host.hostname",
+    "host_name",
+    "host_hostname",
     "user.name",
+    "user_name",
     "source.ip",
+    "source_ip",
     "destination.ip",
+    "destination_ip",
+    "process.command_line",
+    "process_command_line",
     "process.name",
+    "process_name",
     "event.action",
+    "event_action",
     "url.full",
+    "url_full",
 ];
 /// Fields never shown.
 const SKIPPED: &[&str] = &["@timestamp", "_id", "_index", "_type", "num_hits", "num_matches"];
 /// Prefixes of fields never shown: the collector's own metadata, not the event.
-const SKIPPED_PREFIXES: &[&str] = &["agent.", "agent_", "ecs.", "ecs_", "log.offset", "input.", "fields.", "event.ingested", "event.created"];
+const SKIPPED_PREFIXES: &[&str] =
+    &["agent.", "agent_", "ecs.", "ecs_", "log.offset", "input.", "fields.", "event.ingested", "event.created", "gl2_", "beats_", "host.ip", "host_ip"];
+
+/// The LLM verdict in the phone's language.
+pub fn verdict_label(v: &str) -> &'static str {
+    let fr = french();
+    match v {
+        "true_positive" => if fr { "Vrai positif" } else { "True positive" },
+        "false_positive" => if fr { "Faux positif" } else { "False positive" },
+        "benign_true_positive" => if fr { "Vrai positif bénin" } else { "Benign true positive" },
+        "needs_review" => if fr { "À vérifier" } else { "Needs review" },
+        _ => "",
+    }
+}
 
 fn shown(key: &str, value: &str) -> bool {
     !SKIPPED.contains(&key)
@@ -314,11 +339,18 @@ pub fn alert_of(base: &str, id: &str, doc: &Value) -> Option<Alert> {
         return None;
     }
     let rule = doc["rule_name"].as_str()?.to_string();
+    let title = doc["alert_subject"].as_str().map(str::trim).filter(|t| !t.is_empty()).map_or_else(|| rule.clone(), |t| clip(t, 140));
     let mut fields = vec![];
     flatten("", &doc["match_body"], &mut fields);
     fields.retain(|(k, v)| shown(k, v));
     fields.sort_by_key(|(k, _)| PREFERRED.iter().position(|p| p == k).unwrap_or(PREFERRED.len()));
     let mut lines: Vec<String> = fields.iter().take(4).map(|(k, v)| format!("{k}: {}", clip(v, 120))).collect();
+    let llm = &doc["match_body"]["llm"];
+    if let Some(v) = llm["verdict"].as_str().map(verdict_label).filter(|l| !l.is_empty()) {
+        let conf = llm["confidence"].as_f64().map(|c| format!(" {:.0} %", c * 100.0)).unwrap_or_default();
+        let summary = llm["summary"].as_str().map(|s| format!(" — {}", clip(s, 160))).unwrap_or_default();
+        lines.insert(0, format!("{} {v}{conf}{summary}", if french() { "IA :" } else { "AI:" }));
+    }
     if failed {
         let label = if french() { "⚠ non livrée" } else { "⚠ not delivered" };
         lines.insert(0, format!("{label}: {}", clip(doc["alert_exception"].as_str().unwrap_or(""), 100)));
@@ -326,7 +358,7 @@ pub fn alert_of(base: &str, id: &str, doc: &Value) -> Option<Alert> {
     if let Some(n) = doc["match_body"]["num_hits"].as_u64() {
         lines.push(format!("{n} hits"));
     }
-    Some(Alert { id: id.to_string(), rule, text: lines.join("\n"), url: format!("{base}/alerts?id={id}"), failed })
+    Some(Alert { id: id.to_string(), rule, title, text: lines.join("\n"), url: format!("{base}/alerts?id={id}"), failed })
 }
 
 // ---- client ----
@@ -409,6 +441,24 @@ impl Client {
         }
     }
 
+    async fn post(&self, path: &str, body: &Value) -> Result<Value, Error> {
+        let r = self.http.post(format!("{}/api/v1{path}", self.base)).header("x-ea3", "1").json(body).timeout(Duration::from_secs(30)).send().await?;
+        let status = r.status().as_u16();
+        let v: Value = r.json().await.unwrap_or(Value::Null);
+        match status {
+            401 => Err(Error::Session),
+            200..=299 => Ok(v),
+            s => Err(Error::Other(v["error"].as_str().map_or_else(|| format!("HTTP {s}"), String::from))),
+        }
+    }
+
+    /// The number of alerts to triage over the last 24 hours and of open cases.
+    pub async fn summary(&self) -> Result<Value, Error> {
+        let to_triage = self.get("/alerts?size=0&from=now-24h&triage=new").await?;
+        let cases = self.get("/cases?size=0&status=open,in_progress").await?;
+        Ok(json!({"to_triage": to_triage["total"], "cases": cases["total"], "by_status": cases["by_status"]}))
+    }
+
     /// Alerts written since `from` (unix seconds), oldest first.
     pub async fn alerts_since(&self, from: u64) -> Result<Vec<Value>, Error> {
         // Pending aggregated alerts carry a future `alert_time`.
@@ -432,6 +482,18 @@ impl Client {
             s => Err(Error::Other(format!("live feed: HTTP {s}"))),
         }
     }
+}
+
+/// Triages one alert (`POST /alerts/triage`) with the account of the settings: a notification action.
+pub async fn triage(files: &Files, id: &str, status: &str) -> Result<(), String> {
+    let s = files.settings();
+    if !s.is_complete() {
+        return Err("no account".into());
+    }
+    let client = Client::new(&s.base()).map_err(|e| e.to_string())?;
+    client.login(&s).await.map_err(|e| e.to_string())?;
+    client.post("/alerts/triage", &json!({"ids": [id], "status": status})).await.map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 // ---- the loop ----
@@ -471,7 +533,7 @@ impl Notifier {
         self.files.save_state(state);
         self.sink.alert(&a);
         self.status.notified += 1;
-        self.status.last_alert = Some(json!({"id": a.id, "rule": a.rule, "text": a.text, "at": now()}));
+        self.status.last_alert = Some(json!({"id": a.id, "rule": a.rule, "title": a.title, "text": a.text, "url": a.url, "at": now()}));
         self.files.save_status(&self.status);
         self.sink.status(&self.status);
     }

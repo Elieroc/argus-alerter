@@ -23,4 +23,11 @@
     <string name="nav_health">Santé &amp; erreurs</string>
     <string name="nav_config">Configuration</string>
     <string name="nav_users">Utilisateurs</string>
+    <string name="nav_cases">Cases</string>
+    <string name="triage_false_positive">Faux positif</string>
+    <string name="triage_benign">Bénin</string>
+    <string name="triage_acknowledged">Pris en compte</string>
+    <string name="triage_sending">%1$s…</string>
+    <string name="triage_done">Triée : %1$s</string>
+    <string name="triage_failed">Non triée : %1$s</string>
 </resources>

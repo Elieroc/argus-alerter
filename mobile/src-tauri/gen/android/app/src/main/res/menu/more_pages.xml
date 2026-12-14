@@ -3,6 +3,7 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <group android:id="@+id/group_monitor">
         <item android:id="@+id/page_dashboard" android:icon="@drawable/nav_dashboard" android:title="@string/nav_dashboard" />
+        <item android:id="@+id/page_silences" android:icon="@drawable/nav_silences" android:title="@string/nav_silences" />
         <item android:id="@+id/page_llm" android:icon="@drawable/nav_llm" android:title="@string/nav_llm" />
     </group>
     <group android:id="@+id/group_detect">

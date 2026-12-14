@@ -32,11 +32,20 @@ class AlertService : Service() {
         private const val ONGOING_ID = 1
         private const val GROUP = "fr.neopipe.ea3.ALERTS"
 
-        @Volatile private var instance: AlertService? = null
+        @Volatile internal var instance: AlertService? = null
         @Volatile private var started = false
 
         @JvmStatic external fun nativeRun(dir: String, language: String)
         @JvmStatic external fun nativeNetworkChanged()
+        /** Triages an alert on the server; empty when done, else the error. */
+        @JvmStatic external fun nativeTriage(dir: String, id: String, status: String): String
+
+        const val ACTION_TRIAGE = "fr.neopipe.ea3.TRIAGE"
+        const val EXTRA_ID = "fr.neopipe.ea3.ID"
+        const val EXTRA_STATUS = "fr.neopipe.ea3.STATUS"
+        const val EXTRA_TITLE = "fr.neopipe.ea3.TITLE"
+
+        fun notificationId(id: String): Int = id.hashCode().let { if (it == ONGOING_ID) it + 1 else it }
 
         fun start(context: Context) {
             try {
@@ -48,9 +57,9 @@ class AlertService : Service() {
 
         /** Called by Rust for every new alert. */
         @JvmStatic
-        fun postAlert(id: String, rule: String, text: String, url: String, failed: Boolean) {
+        fun postAlert(id: String, title: String, rule: String, text: String, url: String, failed: Boolean) {
             val s = instance ?: return
-            s.post(id, rule, text, url, failed)
+            s.post(id, title, rule, text, url, failed)
             MainActivity.alertNotified()
         }
 
@@ -158,13 +167,26 @@ class AlertService : Service() {
         notify(ONGOING_ID, ongoing(title, detail))
     }
 
-    private fun post(id: String, rule: String, text: String, url: String, failed: Boolean) {
-        val n = NotificationCompat.Builder(this, if (failed) CHANNEL_FAILED else CHANNEL_ALERTS)
+    /** A triage button of an alert notification, handled by [TriageReceiver]. */
+    private fun triageAction(id: String, title: String, status: String, label: Int, icon: Int): NotificationCompat.Action {
+        val i = Intent(this, TriageReceiver::class.java).apply {
+            action = ACTION_TRIAGE
+            putExtra(EXTRA_ID, id)
+            putExtra(EXTRA_STATUS, status)
+            putExtra(EXTRA_TITLE, title)
+        }
+        val pi = PendingIntent.getBroadcast(this, (id + status).hashCode(), i, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        return NotificationCompat.Action.Builder(icon, getString(label), pi).build()
+    }
+
+    private fun post(id: String, title: String, rule: String, text: String, url: String, failed: Boolean) {
+        val b = NotificationCompat.Builder(this, if (failed) CHANNEL_FAILED else CHANNEL_ALERTS)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(if (failed) 0xFFE3193B.toInt() else 0xFFF59E0B.toInt())
-            .setContentTitle(rule)
+            .setContentTitle(title)
+            .setSubText(if (title != rule) rule else null)
             .setContentText(text.lineSequence().firstOrNull() ?: "")
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text).setSummaryText(if (title != rule) rule else null))
             .setCategory(NotificationCompat.CATEGORY_EVENT)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
@@ -172,8 +194,27 @@ class AlertService : Service() {
             .setShowWhen(true)
             .setGroup(GROUP)
             .setContentIntent(openApp(url, id.hashCode()))
+        // A test notification has no alert behind it.
+        if (!id.startsWith("test-")) {
+            b.addAction(triageAction(id, title, "false_positive", R.string.triage_false_positive, R.drawable.nav_check))
+            b.addAction(triageAction(id, title, "benign_true_positive", R.string.triage_benign, R.drawable.nav_shield))
+            b.addAction(triageAction(id, title, "acknowledged", R.string.triage_acknowledged, R.drawable.nav_eye))
+        }
+        notify(notificationId(id), b.build())
+    }
+
+    /** What a triage button did: a short silent notification in place of the alert's. */
+    fun triaged(id: String, title: String, label: String, error: String) {
+        val n = NotificationCompat.Builder(this, CHANNEL_ALERTS)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(title)
+            .setContentText(if (error.isEmpty()) getString(R.string.triage_done, label) else getString(R.string.triage_failed, error))
+            .setSilent(true)
+            .setAutoCancel(true)
+            .setGroup(GROUP)
+            .apply { if (error.isEmpty()) setTimeoutAfter(4000) }
             .build()
-        notify(id.hashCode().let { if (it == ONGOING_ID) it + 1 else it }, n)
+        notify(notificationId(id), n)
     }
 
     private fun notify(id: Int, n: Notification) {

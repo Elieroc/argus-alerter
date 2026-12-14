@@ -42,8 +42,8 @@ impl Sink for Notifications {
     fn alert(&self, a: &Alert) {
         self.call(
             "postAlert",
-            "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V",
-            &[&a.id, &a.rule, &a.text, &a.url],
+            "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Z)V",
+            &[&a.id, &a.title, &a.rule, &a.text, &a.url],
             Some(a.failed),
         );
     }
@@ -188,12 +188,37 @@ pub extern "system" fn Java_fr_neopipe_ea3_AlertService_nativeNetworkChanged(_en
     notifier::network_changed();
 }
 
+/// `AlertService.nativeTriage(id, status)`: a notification action. Empty when done, else the error.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_fr_neopipe_ea3_AlertService_nativeTriage<'a>(
+    mut env: JNIEnv<'a>,
+    _class: JClass<'a>,
+    dir: JString<'a>,
+    id: JString<'a>,
+    status: JString<'a>,
+) -> JString<'a> {
+    // The process may have been started for this tap alone: the files and the Keystore are set up here too.
+    crate::set_data_dir(string(&mut env, &dir).into());
+    install_vault(&mut env);
+    let (id, status) = (string(&mut env, &id), string(&mut env, &status));
+    let r = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
+        Ok(rt) => rt.block_on(notifier::triage(&Files::new(crate::data_dir()), &id, &status)),
+        Err(e) => Err(e.to_string()),
+    };
+    if let Err(e) = &r {
+        log::warn!("triage {id}: {e}");
+    }
+    env.new_string(r.err().unwrap_or_default()).unwrap_or_default()
+}
+
 pub fn test_notification() -> Result<(), String> {
     let sink = SINK.get().ok_or("the notification service is not running")?;
     let base = Files::new(crate::data_dir()).settings().base();
+    let title = if notifier::french() { "Notification de test" } else { "Test notification" };
     sink.alert(&Alert {
         id: format!("test-{}", notifier::now()),
-        rule: if notifier::french() { "Notification de test" } else { "Test notification" }.into(),
+        rule: "elastalert3".into(),
+        title: title.into(),
         text: if notifier::french() { "elastalert3 peut te notifier." } else { "elastalert3 can notify you." }.into(),
         url: format!("{base}/alerts"),
         failed: false,

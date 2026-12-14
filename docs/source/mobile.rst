@@ -16,9 +16,14 @@ What it does
 ============
 
 - **A notification for every alert.** A foreground service keeps the live feed of the server open (``/api/v1/events``,
-  see :doc:`api`), the app open or not, and starts again after a reboot. The title is the rule name, the text the
-  main fields of the match (``message``, ``host.name``, ``user.name``, ``source.ip``…) and the number of hits. Tapping it
-  opens the alert in the web interface.
+  see :doc:`api`), the app open or not, and starts again after a reboot. The title is the alert subject
+  (``alert_subject``, else the rule name, shown under it), the text the verdict of the
+  :ref:`LLM triage <match_enhancements>` with its confidence and summary, then the main fields of the match
+  (``message``, ``host.name``, ``user.name``, ``source.ip``…) and the number of hits. Tapping it opens the alert in the
+  web interface.
+- **Triage from the notification.** Three buttons, *False positive*, *Benign* and *Acknowledged*, triage the alert on
+  the server (``POST /api/v1/alerts/triage``) without opening the app; the notification says it is done, or why not (a
+  ``viewer`` account cannot triage).
 - **The same alerts as the alerters.** An alert is notified once it is sent, like an email or a Slack message, or once
   its delivery failed (``alert_exception``), in a separate *Undelivered alerts* channel. An aggregated alert is one
   notification when the group is sent, not one per match. Risk-only documents are not alerts.
@@ -26,12 +31,15 @@ What it does
   (``/api/v1/alerts``, at most the last 24 hours) and notifies the ones it missed. The ids already notified are kept,
   so an alert document rewritten by the daemon is notified once. The first connection of a new account notifies
   nothing from before. When the network comes back or changes (Wi-Fi to mobile data) the app reconnects at once.
-- **Every page of the web interface.** A tab bar at the bottom: Home, Alerts (with the number of new alerts), Rules,
-  Silences, and More for the other pages (dashboard, LLM triage, ATT&CK, Sigma, health, configuration, users). The app
+- **Every page of the web interface.** A tab bar at the bottom: Home, Alerts (with the number of new alerts; the page
+  opens on the alerts still to triage), Cases, Rules, and More for the other pages (dashboard, silences, LLM triage,
+  ATT&CK, Sigma, health, configuration, users). On a phone the alert and case lists are cards, the filters one line
+  that scrolls sideways. The app
   signs in by itself; a tab changes the page in place, without reloading. On a phone the web interface's
   side menu is a drawer opened from the top bar.
 
-The home screen shows the state of the connection, the last alert and the account, and sends a test notification. It
+The home screen shows the alerts to triage over the last 24 hours and the open cases (a tap opens them), the state of
+the connection, the last alert (a tap opens it) and the account, and sends a test notification. It
 is in French or English, after the phone's language.
 
 Setting it up

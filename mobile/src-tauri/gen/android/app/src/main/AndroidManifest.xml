@@ -44,6 +44,11 @@
                 android:value="Keeps a connection to the user's own alerting server to show its security alerts in real time" />
         </service>
 
+        <!-- The triage buttons of the alert notifications. -->
+        <receiver
+            android:name=".TriageReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".BootReceiver"
             android:exported="true">

@@ -44,7 +44,8 @@ class MainActivity : TauriActivity() {
         private val PAGES = mapOf(
             R.id.nav_alerts to "/alerts",
             R.id.nav_rules to "/rules",
-            R.id.nav_silences to "/silences",
+            R.id.nav_cases to "/cases",
+            R.id.page_silences to "/silences",
             R.id.page_dashboard to "/",
             R.id.page_llm to "/llm",
             R.id.page_attack to "/attack",
@@ -193,7 +194,7 @@ class MainActivity : TauriActivity() {
             path == null -> R.id.nav_home
             path.startsWith("/alerts") -> R.id.nav_alerts
             path.startsWith("/rules") -> R.id.nav_rules
-            path.startsWith("/silences") -> R.id.nav_silences
+            path.startsWith("/cases") -> R.id.nav_cases
             else -> R.id.nav_more
         }
         bar.menu.findItem(id)?.isChecked = true
