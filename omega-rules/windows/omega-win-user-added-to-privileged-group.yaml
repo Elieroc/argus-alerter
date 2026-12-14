@@ -26,6 +26,8 @@ filter:
         winlog.event_data.TargetSid: {value: S-1-5-21-*-519, case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Member added to privileged group {} on {}'
+alert_subject_args: [winlog.event_data.TargetUserName, host.name]
 omega:
   tier: T1
   description: 'A member added to a privileged group: local Administrators (S-1-5-32-544), Domain Admins (-512), Schema

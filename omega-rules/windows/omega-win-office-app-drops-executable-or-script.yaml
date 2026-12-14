@@ -79,6 +79,8 @@ filter:
             file.path: {value: '*\\appdata\\local\\microsoft\\*\\*.dll', case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Office app {} dropped {} on {}'
+alert_subject_args: [process.name, file.path, host.name]
 omega:
   tier: T0
   description: 'An Office application, PDF reader or mail client writes an executable, DLL, script, HTA or shortcut to disk:

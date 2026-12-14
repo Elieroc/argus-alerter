@@ -14,6 +14,8 @@ filter:
     process.name: [id, whoami, uname, hostname, ifconfig, netstat, ss, arp, route, lsb_release, w, who, last, lastlog, env,
       printenv, lsmod, lscpu, lsblk, df, mount, crontab, getent, groups, nslookup, dig, nmcli, iptables, lspci, lsusb, dmesg]
 alert: []
+alert_subject: 'Discovery command {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: System, user or network discovery command (id, whoami, uname, ifconfig, netstat, ss, last, env...). Each

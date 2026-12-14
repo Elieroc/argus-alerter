@@ -47,6 +47,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Reverse shell command line via {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
   description: 'Command line that opens an interactive shell over a network socket: bash /dev/tcp, nc -e, mkfifo + nc, socat

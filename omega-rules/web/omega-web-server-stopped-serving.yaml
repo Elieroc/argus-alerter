@@ -12,6 +12,8 @@ query_key: host.name
 forget_keys: true
 realert: {hours: 1}
 alert: [debug]
+alert_subject: 'Web server stopped serving: {}'
+alert_subject_args: [host.name]
 omega:
   tier: T2
   description: 'A web server that was logging requests received fewer than 1 request in 15 minutes: an outage, a defacement or

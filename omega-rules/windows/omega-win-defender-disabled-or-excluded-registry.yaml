@@ -71,6 +71,8 @@ filter:
             process.name: {value: OfficeClickToRun.exe, case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Defender disabled in registry on {}: {}'
+alert_subject_args: [host.name, registry.path]
 omega:
   tier: T0
   description: 'Microsoft Defender turned off or given an exclusion in the registry: DisableAntiSpyware, DisableRealtimeMonitoring,

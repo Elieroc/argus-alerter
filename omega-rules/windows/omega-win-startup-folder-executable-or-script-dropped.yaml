@@ -69,6 +69,8 @@ filter:
             process.name: {value: TiWorker.exe, case_insensitive: true}
         minimum_should_match: 1
 alert: []
+alert_subject: 'Startup folder file dropped on {}: {}'
+alert_subject_args: [host.name, file.path]
 omega:
   tier: T1
   description: An executable, script, shortcut or HTA created in a Startup folder by something other than the shell or an

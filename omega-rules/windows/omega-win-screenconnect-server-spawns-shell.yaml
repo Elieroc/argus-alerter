@@ -61,6 +61,8 @@ filter:
         process.name: {value: nltest.exe, case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'ScreenConnect server spawned {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'The ScreenConnect (ConnectWise) server process starts a command interpreter or LOLBin: remote code execution

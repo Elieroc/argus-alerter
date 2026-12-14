@@ -35,6 +35,8 @@ filter:
 realert: {minutes: 30}
 query_key: [observer.name, user.name]
 alert: [debug]
+alert_subject: 'Firewall logging or protection disabled on {} by {}'
+alert_subject_args: [observer.name, user.name]
 omega:
   tier: T0
   description: 'A firewall configuration change that turns off traffic logging, clears the logs, or removes an antivirus, IPS

@@ -16,6 +16,8 @@ terms_size: 50
 use_keyword_postfix: false
 realert: {minutes: 30}
 alert: []
+alert_subject: 'Request flood from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: 'One source address sends 1500 or more requests within one minute (25 per second): an application-layer flood or

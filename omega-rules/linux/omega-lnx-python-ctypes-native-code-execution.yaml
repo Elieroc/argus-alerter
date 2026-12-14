@@ -41,6 +41,8 @@ filter:
 realert: {minutes: 30}
 query_key: [host.name, user.name]
 alert: [debug]
+alert_subject: 'Python ctypes native code execution by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'A python one-liner that uses ctypes to allocate or change the protection of memory and run it (mmap, mprotect,

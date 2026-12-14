@@ -13,6 +13,8 @@ filter:
 - terms:
     process.name: [gobuster, ffuf, dirb, dirsearch, wfuzz, feroxbuster, whatweb, wpscan, wafw00f, amass, subfinder]
 alert: []
+alert_subject: 'Web content scanner {} run by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'Web content and subdomain discovery tool started: gobuster, ffuf, dirb, dirsearch, wfuzz, feroxbuster, whatweb,

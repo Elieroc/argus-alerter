@@ -24,6 +24,8 @@ query_key: source.ip
 buffer_time: {hours: 1}
 realert: {hours: 6}
 alert: []
+alert_subject: 'High outbound volume from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: One internal host sends more than 1 GB to public addresses within an hour.

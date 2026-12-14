@@ -35,6 +35,8 @@ filter:
         - terms:
             process.parent.name: [apt, apt-get, aptitude, yum, dnf, zypper, unattended-upgr, packagekitd, puppet, chef-client]
 alert: []
+alert_subject: 'Package installed from temp directory by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'dpkg or rpm installing a package file kept in /tmp, /var/tmp, /dev/shm, a home directory or the current

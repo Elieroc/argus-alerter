@@ -13,6 +13,8 @@ usual_hours:
   - {days: [mon, tue, wed, thu, fri], from: '07:00', to: '19:00'}
 off_hours_bonus: 15
 alert: [debug]
+alert_subject: 'Web user risk threshold exceeded: {} (score {})'
+alert_subject_args: [risk_object.value, risk_score_total]
 omega:
   tier: T2
   description: An account whose web alerts add up to 80 risk points within 12 hours, from at least two different rules (impossible

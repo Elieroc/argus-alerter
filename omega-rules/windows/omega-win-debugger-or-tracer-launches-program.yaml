@@ -94,6 +94,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Debugger {} launched program on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
   description: 'cdb, ntsd or WinDbg with a command script or -c, adplus -sc, tttracer on a program, ttdinject with /launch, dbgsrv listening or devtoolslauncher LaunchForDeploy: debugger tooling running a program for the user.'

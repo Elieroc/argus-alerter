@@ -40,6 +40,8 @@ filter:
         - wildcard: {file.path: '*.war'}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Webshell script in upload directory: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T0
   description: 'Server-side script (.php, .jsp, .jspx, .phtml, .asp) created in an upload or media directory: executable

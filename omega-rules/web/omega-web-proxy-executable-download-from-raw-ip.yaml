@@ -33,6 +33,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, url.domain]
 alert: [debug]
+alert_subject: 'Executable download from raw IP by {} from {}'
+alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T0
   description: 'A proxied client downloads an executable, script or archive from a URL whose host is a public IPv4 address, not

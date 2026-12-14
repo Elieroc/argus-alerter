@@ -71,6 +71,8 @@ filter:
             process.parent.name: {value: paexec.exe, case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'System process {} from unprivileged {} on {}'
+alert_subject_args: [process.name, process.parent.name, host.name]
 omega:
   tier: T0
   description: 'A command interpreter or LOLBin running as SYSTEM whose parent process runs as an ordinary user: a local

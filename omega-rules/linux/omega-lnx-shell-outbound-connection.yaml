@@ -17,6 +17,8 @@ filter:
         destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, '::1', 'fe80::/10', 'fc00::/7']
 - exists: {field: destination.ip}
 alert: [debug]
+alert_subject: 'Shell {} outbound connection to {} from {}'
+alert_subject_args: [process.name, destination.ip, host.name]
 omega:
   tier: T0
   description: 'A shell (bash, sh, zsh, dash...) opens a connection to a public IP address: a reverse shell, since shells

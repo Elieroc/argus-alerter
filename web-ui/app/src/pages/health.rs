@@ -143,7 +143,7 @@ pub fn Health() -> impl IntoView {
                                 <span class="supporting secondary">{format!("{} {}", num(total as f64), t("health.errors").to_lowercase())}</span>
                                 <div class="hstack gap-2">
                                     <button class="btn outline sm" disabled=move || page.get() == 0 on:click=move |_| page.update(|p| *p -= 1)>{t("prev")}</button>
-                                    <button class="btn outline sm" disabled=move || (page.get() + 1) * 25 >= total on:click=move |_| page.update(|p| *p += 1)>{t("next")}</button>
+                                    <button class="btn outline sm" disabled=move || { (page.get() + 1) * 25 >= total } on:click=move |_| page.update(|p| *p += 1)>{t("next")}</button>
                                 </div>
                             </div>
                         </div>

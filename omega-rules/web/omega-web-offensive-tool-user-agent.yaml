@@ -86,6 +86,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip]
 alert: []
+alert_subject: 'Offensive tool user agent from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: A request whose user agent names a scanner, fuzzer, brute-forcer or exploitation tool (sqlmap, nikto, nmap scripting

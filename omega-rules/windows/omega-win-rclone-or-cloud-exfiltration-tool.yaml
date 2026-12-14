@@ -57,6 +57,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Cloud exfiltration tool {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'rclone, MEGAcmd, MEGAsync or a cloud sync tool run with a copy/sync/move command or a remote like mega:

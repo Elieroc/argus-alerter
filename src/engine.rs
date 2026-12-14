@@ -1402,6 +1402,14 @@ impl RuleState {
         }
     }
 
+    /// `alert_subject` rendered for the match (ElastAlert 3 field), only when the rule sets one.
+    fn add_subject(&self, doc: &mut Doc, m: &Doc) {
+        if self.rule.raw.contains_key("alert_subject") {
+            let title = alert::create_title(&self.rule, std::slice::from_ref(m), String::new);
+            doc.insert("alert_subject".into(), json!(title));
+        }
+    }
+
     /// `risk_objects` of a match: the entities of the rule's `risk_objects` found in it, each with the rule's `risk_score`.
     fn risk_entries(&self, m: &Doc) -> Vec<Value> {
         let Some(spec) = &self.rule.risk else { return vec![] };
@@ -1460,10 +1468,15 @@ impl RuleState {
                 doc.insert("alert_exception".into(), json!(p.exception));
             }
             self.add_metadata(&mut doc);
+            self.add_subject(&mut doc, m);
             // Aggregated matches carry their risk in their own doc (`write_risk_only`): the group's docs are deleted once sent.
             let risk = if grouped || self.rule.aggregation.is_some() { vec![] } else { self.risk_entries(m) };
             if !risk.is_empty() {
                 doc.insert("risk_objects".into(), Value::Array(risk));
+            }
+            // `match_body` is not indexed: the LLM verdict is copied to the top so the web UI can filter on it.
+            if let Some(v) = m.get("llm").and_then(|l| l.get("verdict")).and_then(Value::as_str) {
+                doc.insert("llm_verdict".into(), json!(v));
             }
             doc.insert("match_body".into(), Value::Object(m.clone()));
             let id = if n == 0 { p.id.clone() } else { Writeback::new_id() };
@@ -1659,6 +1672,7 @@ impl RuleState {
             doc.insert("aggregate_id".into(), json!(h));
         }
         self.add_metadata(&mut doc);
+        self.add_subject(&mut doc, &m);
         doc.insert("match_body".into(), Value::Object(m));
         if !ctx.debug {
             ctx.writeback.write_id(Wb::Alert, &id, doc).await;

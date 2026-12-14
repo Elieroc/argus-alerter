@@ -29,6 +29,8 @@ filter:
 realert: {minutes: 30}
 query_key: [user.name]
 alert: [debug]
+alert_subject: 'DPAPI domain backup key read by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'The DPAPI domain backup key (the BCKUPKEY secret object of the directory) is read by an account that is not a

@@ -33,6 +33,8 @@ filter:
 realert: {minutes: 30}
 query_key: [observer.name]
 alert: [debug]
+alert_subject: 'Firewall config erased or factory reset on {}'
+alert_subject_args: [observer.name]
 omega:
   tier: T0
   description: 'A firewall command that erases the configuration or resets the device to factory defaults (factoryreset, write

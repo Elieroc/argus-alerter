@@ -21,6 +21,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, url.domain]
 alert: []
+alert_subject: 'Risky file type downloaded by {} from {}'
+alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T1
   description: 'A browser downloads a disk image, script, shortcut, help file or app package (iso, img, vhd, js, jse, hta, wsf,

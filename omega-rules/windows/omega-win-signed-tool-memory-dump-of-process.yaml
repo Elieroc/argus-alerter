@@ -110,6 +110,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Process memory dump via {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
   description: 'createdump, DumpMinitool, Dump64, sqldumper, rdrleakdiag memdmp or adplus dumping a process: legitimate crash-dump tools that also work on lsass. The lsass-specific command rule is a separate T0.'

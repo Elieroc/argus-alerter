@@ -56,6 +56,8 @@ filter:
         process.name: {value: proxychains.exe, case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Tunneling/proxy tool {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
   description: 'A tunnelling or proxy tool started: ngrok, chisel, frp, ligolo, revsocks, gost, cloudflared, dnscat2, iodine

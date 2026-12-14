@@ -61,6 +61,8 @@ correlation_leaves:
     - {terms: {http.response.status_code: [302, 303]}}
 correlation_query: login_fail THEN login_success
 alert: [debug]
+alert_subject: 'Web brute force then successful login from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T0
   description: 'One source address fails to log in 15 times (401, 403, or a WordPress 200) and then logs in successfully (302

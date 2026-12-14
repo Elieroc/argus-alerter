@@ -32,6 +32,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Encoded data sent over network by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A command line that base64-encodes data and sends it with curl, wget, netcat or openssl in the same line: standard

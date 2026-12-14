@@ -30,6 +30,8 @@ filter:
 realert: {minutes: 30}
 query_key: [user.name, winlog.event_data.ObjectDN]
 alert: []
+alert_subject: 'SPN added to user {} by {}'
+alert_subject_args: [winlog.event_data.ObjectDN, user.name]
 omega:
   tier: T1
   description: 'A service principal name is added to a user object (not a computer): setting an SPN on an account is how an attacker

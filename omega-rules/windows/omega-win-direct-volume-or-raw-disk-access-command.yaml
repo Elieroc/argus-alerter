@@ -28,6 +28,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Raw disk or volume access on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
   description: 'A command line that reads a disk or a volume directly (\\.\PhysicalDrive, \\.\C:, \\?\GLOBALROOT\Device\HarddiskVolumeShadowCopy,

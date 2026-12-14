@@ -18,6 +18,8 @@ min_population: 10
 outlier_reference: median
 realert: {hours: 6}
 alert: []
+alert_subject: 'Download volume outlier from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: In the last hour, one source address downloaded at least 50 times the median volume of all the clients of the site

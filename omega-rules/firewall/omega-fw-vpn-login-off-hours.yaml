@@ -35,6 +35,8 @@ active_hours:
 realert: {minutes: 30}
 query_key: [user.name]
 alert: []
+alert_subject: 'VPN login off hours by {} from {}'
+alert_subject_args: [user.name, source.ip]
 omega:
   tier: T1
   description: 'A successful VPN login outside working hours (nights and weekends, UTC by default: set the windows to your site).'

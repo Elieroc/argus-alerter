@@ -23,6 +23,8 @@ filter:
 realert: {minutes: 30}
 query_key: [observer.name, user.name]
 alert: [debug]
+alert_subject: 'Allow any-any firewall policy created on {} by {}'
+alert_subject_args: [observer.name, user.name]
 omega:
   tier: T0
   description: 'A firewall policy that allows any source to any destination was added or changed (set srcaddr all, dstaddr all,

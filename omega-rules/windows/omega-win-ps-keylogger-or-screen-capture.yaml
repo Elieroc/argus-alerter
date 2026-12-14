@@ -24,6 +24,8 @@ filter:
         powershell.file.script_block_text: {value: '*[console]::readkey*-intercept*', case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'PowerShell keylogger/screen capture by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'PowerShell script block that logs keys or captures the screen or microphone: GetAsyncKeyState, SetWindowsHookEx,

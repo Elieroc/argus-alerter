@@ -22,6 +22,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, destination.ip]
 alert: []
+alert_subject: 'SSH allowed from internet IP {} to {}'
+alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T1
   description: The firewall lets a public address open an SSH connection to an internal host.

@@ -98,6 +98,8 @@ filter:
 realert: {minutes: 5}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Peripheral/browser data discovery by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: A command that lists connected devices and disks (wmic PnP, USB hubs, disk drives, fsutil fsinfo drives, Get-PnpDevice),

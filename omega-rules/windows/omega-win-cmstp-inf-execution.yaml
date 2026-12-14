@@ -32,6 +32,8 @@ filter:
         process.command_line: {value: '*.inf*', case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'CMSTP INF execution on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
   description: cmstp installing an INF with /s /ns (silent), the UAC bypass and proxy-execution trick.

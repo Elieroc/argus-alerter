@@ -47,6 +47,8 @@ filter:
     - regexp:
         process.executable: {value: '\\device\\harddiskvolume[0-9]+\\windows\\(system32|syswow64|winsxs)\\.*', case_insensitive: true}
 alert: [debug]
+alert_subject: 'System process name from wrong path on {}: {}'
+alert_subject_args: [host.name, process.executable]
 omega:
   tier: T0
   description: 'A process named like a core Windows binary (svchost, lsass, csrss, smss, services, winlogon, wininit, spoolsv,

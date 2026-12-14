@@ -38,6 +38,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name]
 alert: []
+alert_subject: 'Hosts file modified on {} by {}'
+alert_subject_args: [host.name, process.name]
 omega:
   tier: T1
   description: 'The Windows hosts file is written by a program other than the installers and system services: redirecting names

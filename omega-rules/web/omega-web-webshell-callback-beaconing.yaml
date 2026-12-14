@@ -26,6 +26,8 @@ max_jitter: 0.15
 min_interval: {seconds: 10}
 realert: {hours: 6}
 alert: [debug]
+alert_subject: 'Web shell callback beaconing from {} to {}'
+alert_subject_args: [source.ip, url.path]
 omega:
   tier: T2
   description: 'One source address posts to the same script at near-constant intervals (20 or more requests in 3 hours, jitter

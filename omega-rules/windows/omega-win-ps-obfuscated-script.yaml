@@ -20,6 +20,8 @@ filter:
         powershell.file.script_block_text: {value: '.*(\{[0-9]+\}.*){4,}-f *.*', case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Obfuscated PowerShell script by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'PowerShell script block that looks obfuscated: many backticks inside words, [char] arithmetic, -join/-replace

@@ -30,6 +30,8 @@ query_key: user.name
 timeframe: {minutes: 30}
 realert: {hours: 1}
 alert: []
+alert_subject: 'VPN session country change for {} to {}'
+alert_subject_args: [user.name, source.geo.country_iso_code]
 omega:
   tier: T1
   description: 'The same VPN account logs in from two different countries within 30 minutes: shared credentials, or a stolen session

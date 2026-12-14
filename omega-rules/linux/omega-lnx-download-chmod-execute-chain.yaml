@@ -42,6 +42,8 @@ correlation_leaves:
         minimum_should_match: 1
 correlation_query: download THEN chmod THEN run
 alert: [debug]
+alert_subject: 'Download, chmod and execute chain on {}'
+alert_subject_args: [host.name]
 omega:
   tier: T0
   description: 'On one host within ten minutes: a download tool runs, then chmod makes a file executable, then a program

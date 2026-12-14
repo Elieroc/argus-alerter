@@ -62,6 +62,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'PowerShell shellcode/reflective load by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'PowerShell script block that allocates executable memory and runs it: VirtualAlloc with CreateThread or

@@ -110,6 +110,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Critical service stopped with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'A database, web, container or file service stopped, disabled or killed: ransomware stops them to unlock

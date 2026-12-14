@@ -18,6 +18,8 @@ min_distance_km: 300
 geo_include: [source.ip, source.geo.city_name]
 realert: {hours: 1}
 alert: [debug]
+alert_subject: 'Impossible travel login by {} from {}'
+alert_subject_args: [user.name, source.ip]
 omega:
   tier: T0
   description: The same authenticated account is seen in two places too far apart for the time between the requests (faster than

@@ -21,6 +21,8 @@ active_hours:
 realert: {minutes: 30}
 query_key: [observer.name, user.name]
 alert: []
+alert_subject: 'Firewall config change off hours on {} by {}'
+alert_subject_args: [observer.name, user.name]
 omega:
   tier: T1
   description: 'A firewall configuration change outside working hours (nights and weekends, UTC by default: set the windows to

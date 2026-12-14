@@ -49,6 +49,8 @@ filter:
         process.name: {value: bitsadmin.exe, case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'System process {} spawned {} on {}'
+alert_subject_args: [process.parent.name, process.name, host.name]
 omega:
   tier: T0
   description: 'lsass, winlogon, services, smss, csrss or spoolsv starting cmd, PowerShell or a script host: injected code

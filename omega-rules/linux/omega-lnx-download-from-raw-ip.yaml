@@ -21,6 +21,8 @@ filter:
         - regexp:
             process.command_line: {value: '.*https?://(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2[0-9]|3[01])\.)[0-9.]*([:/].*)?'}
 alert: []
+alert_subject: 'Download from raw IP with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: curl or wget fetching from a bare IPv4 address in the URL, instead of a hostname (private ranges excluded).

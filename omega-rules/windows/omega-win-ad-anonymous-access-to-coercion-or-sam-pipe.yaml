@@ -35,6 +35,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip]
 alert: [debug]
+alert_subject: 'Anonymous access to coercion/SAM pipe from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T0
   description: 'The ANONYMOUS LOGON account opens a named pipe that coercion and directory enumeration tools use (efsrpc, lsarpc,

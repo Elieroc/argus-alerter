@@ -50,6 +50,8 @@ filter:
             process.name: {value: dismhost.exe, case_insensitive: true}
         minimum_should_match: 1
 alert: []
+alert_subject: 'Task file created by {} on {}: {}'
+alert_subject_args: [process.name, host.name, file.path]
 omega:
   tier: T1
   description: 'A task definition file written into Windows\System32\Tasks by a process other than the task scheduler, schtasks

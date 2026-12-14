@@ -134,9 +134,9 @@ Replaces a value through a table.
 rust.llm_triage
 ---------------
 
-Has an LLM qualify the match (real threat or false positive) and write the **who, what, when, where, how**, using
-read-only tools: searches in your logs, and lookups on VirusTotal, AbuseIPDB, MISP, Shodan and RDAP (whois). The
-analysis is written to the match as ``llm.analysis``, formatted as Markdown (bold verdict, quoted summary, bullet list of who / what / when / where / how, evidence, IOCs, MITRE, actions), and can be used in the alert text; a match the model judges a
+Has an LLM qualify the match (real threat or false positive) and sum up what happened in **two or three sentences and
+a table of indicators**, using read-only tools: searches in your logs, and lookups on VirusTotal, AbuseIPDB, MISP, Shodan and RDAP (whois). The
+analysis is written to the match as ``llm.analysis``, formatted as Markdown (bold verdict, summary, indicator table with the MITRE techniques, actions), and can be used in the alert text; a match the model judges a
 false positive can be dropped.
 
 Requires an ``llm:`` block in ``config.yaml`` (:ref:`below <llm_config>`).
@@ -171,7 +171,8 @@ Requires an ``llm:`` block in ``config.yaml`` (:ref:`below <llm_config>`).
    * - ``drop_confidence``
      - ``0.9``
      - a match is dropped only when the verdict is ``false_positive``, its confidence is at least this, **and** the
-       model cited evidence. Anything else keeps the match
+       model cited evidence from something else than ``alert_history`` (past verdicts alone dismiss nothing). Anything
+       else keeps the match
    * - ``drop_verdicts``
      - ``[false_positive]``
      - verdicts a match may be dropped on: ``false_positive``, ``benign_true_positive`` or both. Models call a recurring,
@@ -188,8 +189,11 @@ Requires an ``llm:`` block in ``config.yaml`` (:ref:`below <llm_config>`).
      - none
      - what the model cannot know: expected accounts, scanners, maintenance windows. Written by you, so it is trusted
    * - ``max_turns``
-     - ``8``
+     - ``4``
      - rounds of tool calls before the model must conclude (1 to 20)
+   * - ``max_tool_calls``
+     - ``8``
+     - tool calls of one triage, all rounds together (1 to 50)
    * - ``timeout``
      - ``{seconds: 120}``
      - the whole triage, also the wait for a free slot. On expiry the match is kept without analysis
@@ -209,9 +213,9 @@ Requires an ``llm:`` block in ``config.yaml`` (:ref:`below <llm_config>`).
 
 **What is added to the match** (``llm.*``): ``status`` (``ok``, or ``error``, ``timeout``, ``invalid``, ``skipped``: the
 match is kept as it is), ``verdict`` (``true_positive``, ``false_positive``, ``benign_true_positive``,
-``needs_review``), ``confidence`` (0 to 1), ``severity``, ``summary``, ``who``, ``what``, ``when``, ``where``,
-``how``, ``evidence`` (what the model checked), ``iocs``, ``mitre``, ``recommended_actions``, ``action`` (``kept``,
-``dropped``, ``would_drop``), ``analysis`` (all of this as text, ready for an alert), ``model``, ``cached``,
+``needs_review``), ``confidence`` (0 to 1), ``severity``, ``summary``, ``indicators`` (``label`` / ``value`` rows),
+``evidence`` (what the model checked), ``iocs``, ``mitre``, ``recommended_actions``, ``action`` (``kept``,
+``dropped``, ``would_drop``), ``analysis`` (verdict, summary, indicators and actions as text, ready for an alert), ``model``, ``cached``,
 ``tokens_in``, ``tokens_out``, ``tool_calls``, ``duration_ms``. ``llm.analysis`` is always set: when the model could not
 answer it says why. Use it as ``alert_text_args: [llm.analysis]`` or ``{{ llm.analysis }}`` in a Jinja template.
 
@@ -276,6 +280,7 @@ The ``llm`` block of ``config.yaml``:
       model: claude-sonnet-5-5
       max_concurrent: 4               # triages at the same time, all rules together
       max_triages_per_hour: 500       # 0 (default): no limit; beyond it matches are kept, status: skipped
+      enabled: true                   # false: matches go out without a triage (no llm block, no request)
       timeout: {seconds: 60}          # one request to the provider
       tools:
         search_logs: {indices: ["logs-*"], max_range_days: 7, max_hits: 50}
@@ -286,8 +291,9 @@ The ``llm`` block of ``config.yaml``:
         rdap: {}                      # no key; always available
 
 Other options: ``url`` (another endpoint; required for ``openai_compatible``, e.g. vLLM or Ollama), ``max_tokens``
-(per answer, default 4096), ``proxy``, ``ca_certs``, ``max_result_chars`` (size of a tool result given to the model,
-default 6000), ``cache_ttl_hours`` under ``tools`` (cache of the lookups, default 6). Every tool also takes
+(per answer, default 4096), ``proxy``, ``ca_certs``, ``reasoning_effort`` (``none``, ``low``, ``high`` or ``max``, not for ``anthropic``; DeepSeek gets ``low`` when it is
+not set, because its own default ``high`` makes reasoning most of the cost), ``max_result_chars`` (size of a tool result given to the model,
+default 3000), ``cache_ttl_hours`` under ``tools`` (cache of the lookups, default 6). Every tool also takes
 ``rate_per_minute`` and ``url`` (to reach it through a gateway). ``price_input`` and ``price_output`` (price per million
 tokens) are only used by the :ref:`web interface <web_ui>` to estimate the cost. ``deepseek-chat`` is supported; reasoning models that
 require ``reasoning_content`` to be sent back are not.

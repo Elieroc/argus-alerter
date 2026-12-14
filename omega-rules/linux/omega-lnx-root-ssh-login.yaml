@@ -12,6 +12,8 @@ filter:
 - term: {event.outcome: success}
 - term: {user.name: root}
 alert: []
+alert_subject: 'Root SSH login from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: Direct SSH login as root (PermitRootLogin in use).

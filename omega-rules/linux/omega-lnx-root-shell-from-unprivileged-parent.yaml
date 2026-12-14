@@ -24,6 +24,8 @@ filter:
           snap-confine, apptainer, singularity, buildah, unshare, nsenter, proot, fakeroot, fakeroot-sysv, faked, lxc-attach,
           lxc-start, runc, crun, docker-init, containerd-shim]
 alert: [debug]
+alert_subject: 'Root shell from unprivileged parent {} on {}'
+alert_subject_args: [process.parent.name, host.name]
 omega:
   tier: T0
   description: 'A shell running as root (uid 0) whose parent process runs as an ordinary user and is not a privilege tool

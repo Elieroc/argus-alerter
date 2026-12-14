@@ -33,6 +33,8 @@ filter:
         - term: {winlog.event_data.LogonProcessName: seclogo}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Pass-the-hash logon as {} from {} on {}'
+alert_subject_args: [user.name, source.ip, host.name]
 omega:
   tier: T1
   description: 'A network or new-credentials logon that looks like pass-the-hash: NTLM logon type 3 with an empty session

@@ -54,6 +54,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Packet/screen capture via {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
   description: 'pktmon start / filter, nmcap /network, or Steps Recorder psr /start: built-in or bundled capture tools that record the network or the screen.'

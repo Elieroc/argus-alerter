@@ -53,6 +53,8 @@ filter:
         process.command_line: {value: '*-noprofile*', case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'PowerShell hidden/bypass/noprofile by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: PowerShell launched hidden with the execution policy bypassed and no profile, the usual shape of a dropper

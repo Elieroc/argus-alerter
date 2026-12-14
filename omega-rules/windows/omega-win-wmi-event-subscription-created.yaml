@@ -21,6 +21,8 @@ filter:
             winlog.event_data.Name: {value: SCM Event Log Consumer, case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'WMI event subscription by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: A WMI event consumer, filter or binding created (Sysmon events 19, 20, 21), the persistence mechanism that

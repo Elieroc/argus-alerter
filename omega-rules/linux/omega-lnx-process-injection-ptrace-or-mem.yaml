@@ -35,6 +35,8 @@ filter:
         process.name: [linux-inject, ptrace-inject, injector]
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Process injection with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
   description: 'Code injected into another process: gdb calling dlopen/system in an attached process, dd writing /proc/<pid>/mem,

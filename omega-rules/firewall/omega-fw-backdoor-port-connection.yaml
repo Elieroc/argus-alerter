@@ -22,6 +22,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, destination.ip, destination.port]
 alert: []
+alert_subject: 'Backdoor port connection from {} to {}:{}'
+alert_subject_args: [source.ip, destination.ip, destination.port]
 omega:
   tier: T1
   description: An internal host connects to a public address on a port that is the default of a remote access tool or backdoor

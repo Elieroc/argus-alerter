@@ -984,6 +984,7 @@ pub fn load(file: &Path, conf: &Config) -> Result<Rule> {
         Some(Value::Array(a)) => Some(a.iter().filter_map(|v| v.as_str().map(String::from)).collect()),
         Some(_) => bail!("include_fields option must be a list"),
     };
+    crate::alert::check_fallbacks(&raw).map_err(|e| anyhow::anyhow!(e))?;
     let jinja_template = jinja_template_of(&raw)?;
 
     // What to ask ES for. Types that treat every hit as a match need whole documents; the others

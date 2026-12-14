@@ -31,6 +31,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Upload to cloud storage via CLI by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A command that copies data to a cloud storage account with a command line client: aws s3 cp or sync to a bucket,

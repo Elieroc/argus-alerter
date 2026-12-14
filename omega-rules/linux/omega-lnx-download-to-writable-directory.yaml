@@ -29,6 +29,8 @@ filter:
         - wildcard: {process.command_line: '*-o /run/*'}
         minimum_should_match: 1
 alert: []
+alert_subject: 'Download to temp directory with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'curl, wget or tftp saving a file into /tmp, /var/tmp, /dev/shm or /run: staging of a tool before running

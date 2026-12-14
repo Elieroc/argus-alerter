@@ -2,6 +2,7 @@
 
 use super::{ApiResult, Shared, bad, conflict, not_found};
 use crate::engine::RuleState;
+use crate::field::py_str;
 use crate::rule::{self, Rule};
 use crate::time::{SECOND, Ts, now, parse_iso, to_iso};
 use axum::Json;
@@ -113,6 +114,8 @@ fn describe(r: &Rule) -> Value {
         "type": raw.get("type").and_then(Value::as_str).unwrap_or("any"),
         "index": r.index,
         "description": raw.get("description"),
+        "alert_subject": raw.get("alert_subject").map(py_str),
+        "alert_subject_args": raw.get("alert_subject_args"),
         "alerts": r.alerts,
         "mitre": r.mitre_attack.iter().map(|t| json!({"id": t.id, "name": t.name, "tactics": t.tactics})).collect::<Vec<_>>(),
         "tags": raw.get("tags"),

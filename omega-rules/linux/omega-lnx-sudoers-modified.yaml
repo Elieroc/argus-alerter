@@ -26,6 +26,8 @@ filter:
     - terms:
         process.name: [visudo]
 alert: []
+alert_subject: 'Sudoers modified: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
   description: /etc/sudoers or a sudoers.d drop-in changed (visudo excluded).

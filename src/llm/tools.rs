@@ -123,7 +123,7 @@ impl Toolbox {
                 "query": {"type": "string", "description": "Lucene query, e.g. user.name:\"svc_backup\" AND event.code:4625"},
                 "from": {"type": "string", "description": format!("start, default now-24h; {when}")},
                 "to": {"type": "string", "description": "end, default now"},
-                "size": {"type": "integer", "description": format!("documents to return, 1-{}", self.max_hits)},
+                "size": {"type": "integer", "description": format!("documents to return, 1-{}, default 10", self.max_hits)},
                 "fields": {"type": "array", "items": {"type": "string"}, "description": "only return these fields"},
                 "index": {"type": "string", "description": "one of the allowed indices; default: the rule's index"}}})),
             d("aggregate_logs", "Count and aggregate logs for a Lucene query and time range: total, top values of a field, volume per interval, distinct count of a field. Cheaper and more telling than reading documents when judging what is normal or how widespread the activity is.",
@@ -220,7 +220,7 @@ impl Toolbox {
     }
 
     async fn search_logs(&self, args: &Value, scope: &Scope<'_>) -> Result<Value> {
-        let size = args["size"].as_u64().unwrap_or(20).clamp(1, self.max_hits);
+        let size = args["size"].as_u64().unwrap_or(10).clamp(1, self.max_hits);
         let (r, from, to) = self
             .search_range(args, scope, |query| {
                 let mut body = json!({"size": size, "timeout": "20s", "track_total_hits": true, "query": query,
@@ -280,7 +280,8 @@ impl Toolbox {
             filter.push(json!({"bool": {"should": [{"term": {"entity": e}}, {"term": {"iocs.value": e}}], "minimum_should_match": 1}}));
         }
         let body = json!({"size": 10, "sort": [{"@timestamp": "desc"}],
-            "_source": ["@timestamp", "rule_name", "entity", "verdict", "confidence", "severity", "action", "summary"],
+            // No summaries: the model took the story of an earlier verdict for a fact about the new alert.
+            "_source": ["@timestamp", "rule_name", "entity", "verdict", "confidence", "severity", "action"],
             "query": {"bool": {"filter": filter}}, "aggs": {"verdicts": {"terms": {"field": "verdict", "size": 5}}}});
         let r = scope.ctx.es.search(&scope.ctx.writeback.index_for(Kind::Llm), &body).await?;
         let mut out = json!({"days": days, "previous_triages": r["hits"]["total"],
@@ -498,13 +499,18 @@ pub fn truncate(s: &str, max: usize) -> String {
     format!("{cut}…[truncated]")
 }
 
+/// Fields of the log pipeline (Graylog, Beats agents) that say nothing about the event.
+pub fn is_noise(key: &str) -> bool {
+    key.starts_with("gl2_") || key.starts_with("agent_") || matches!(key, "streams" | "agent" | "ecs" | "ecs_version")
+}
+
 /// Long strings and lists cut, nesting limited: a log document is mostly noise for the model.
 fn shrink(v: &Value, depth: u8) -> Value {
     match v {
-        Value::String(s) => Value::String(truncate(s, 300)),
+        Value::String(s) => Value::String(truncate(s, 200)),
         Value::Array(a) => Value::Array(a.iter().take(20).map(|x| shrink(x, depth)).collect()),
-        Value::Object(m) if depth == 0 => Value::String(truncate(&Value::Object(m.clone()).to_string(), 300)),
-        Value::Object(m) => Value::Object(m.iter().map(|(k, x)| (k.clone(), shrink(x, depth - 1))).collect()),
+        Value::Object(m) if depth == 0 => Value::String(truncate(&Value::Object(m.clone()).to_string(), 200)),
+        Value::Object(m) => Value::Object(m.iter().filter(|(k, _)| !is_noise(k)).map(|(k, x)| (k.clone(), shrink(x, depth - 1))).collect()),
         _ => v.clone(),
     }
 }

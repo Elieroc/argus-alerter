@@ -125,6 +125,8 @@ filter:
 realert: {minutes: 5}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Process, service or software discovery by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A command that lists running processes, services or installed software: ps, pgrep, pstree, systemctl list-units,

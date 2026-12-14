@@ -56,6 +56,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Privileged account created with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
   description: 'Account created or promoted to administrator: usermod/gpasswd/adduser into sudo, wheel, admin or root, useradd

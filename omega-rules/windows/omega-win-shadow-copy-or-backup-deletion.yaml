@@ -98,6 +98,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Shadow copy/backup deletion by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'Recovery points destroyed: vssadmin/wmic/diskshadow deleting shadow copies, wbadmin deleting catalog or

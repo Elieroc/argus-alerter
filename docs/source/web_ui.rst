@@ -16,8 +16,16 @@ What it does
 
 - **Dashboard**: alerts over time per rule, the noisiest and the slowest rules, delivery per alerter, documents read
   and matches, a day × hour heatmap and Elasticsearch latency.
-- **Alerts**: search and filter the writeback alerts (rule, status, period), open the matched document, export CSV or
-  JSON, silence the rule or one ``query_key`` value.
+- **Alerts**: search and filter the writeback alerts (period, triage, LLM verdict, rule, ATT&CK technique, case,
+  delivery, entity; the filters stay in the URL), export CSV or JSON. Select alerts (shift-click for a range) to triage
+  them at once (false positive, benign, true positive, acknowledged) or to open a case with them. A click opens the
+  alert in a window over the list (or in a page of its own, ``/alerts/view?id=``, opened in a new tab), with the subject, ATT&CK tactics and techniques, risk entities, the LLM triage, key fields, every field of the event
+  and the raw JSON; in the window, arrows (or ``j`` / ``k``) go to the next alert. Silence the rule or one ``query_key`` value.
+- **Cases**: investigations made of alerts. A case has a number, a title, a severity, a status (open, in progress,
+  closed), a verdict, an assignee and tags; its threat summary (rules, ATT&CK, first and last activity) and its
+  observables (addresses, hosts, accounts, URLs, hashes taken from the alerts, plus the ones added by hand) are
+  recomputed when alerts are added or removed. A timeline keeps every change and comment. Closing a case with a verdict
+  gives that verdict to all its alerts.
 - **Rules**: enable, disable, delete and import rules (ElastAlert or Sigma files), edit them with validation by the
   daemon as you type, test them over past data without sending anything (dry run), send a test alert through the
   rule's alerters, see the history of every change and restore an older version. Deleted rules stay in a trash.
@@ -32,12 +40,14 @@ What it does
 - **Sigma workbench**: convert a Sigma rule and see the options and the Query DSL it gives, then open it in the rule
   editor or import it.
 - **Health**: daemon, cluster and writeback state, Elasticsearch request counts and latencies, the ``_error`` log.
-- **Configuration**: ``config.yaml`` as a form or as YAML, validated before it is written. A change applies at the next
-  restart of the daemon.
+- **Configuration**: ``config.yaml`` as a form, one tab per area (LLM, Elasticsearch, scheduling, rules,
+  notifications, web API), or as YAML, validated before it is written. A change applies at the next restart of the
+  daemon, except the LLM triage switch of the LLM tab (``llm.enabled``), which applies at once.
 
 - **Users**: personal accounts with an ``admin`` or read-only ``viewer`` role (see :ref:`below <web_ui_accounts>`).
 
-French and English, light and dark mode, and a command palette (``Ctrl K``).
+French and English, light and dark mode, and a command palette (``Ctrl K``). On a narrow screen (a phone, the
+:ref:`Android app <mobile>`) the side menu is a drawer opened from the top bar.
 
 Enabling the API
 ================

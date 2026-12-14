@@ -12,6 +12,7 @@ use std::sync::OnceLock;
 fn icon_path(name: &str) -> &'static str {
     match name {
         "dashboard" => "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z",
+        "mail" => "M3 6h18v12H3zM3 7l9 6 9-6",
         "bell" => "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0",
         "sparkles" => "M11 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 3v4M17 5h4M19 17v4M17 19h4",
         "bell-off" => "M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8M10 20a2 2 0 0 0 4 0M3 3l18 18",
@@ -30,6 +31,7 @@ fn icon_path(name: &str) -> &'static str {
         "history" => "M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7v5l3 3",
         "check" => "M5 12l5 5 9-10",
         "x" => "M6 6l12 12M18 6L6 18",
+        "menu" => "M4 6h16M4 12h16M4 18h16",
         "refresh" => "M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4",
         "sun" => "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
         "moon" => "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
@@ -51,6 +53,11 @@ fn icon_path(name: &str) -> &'static str {
         "info" => "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v.5",
         "user" => "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
         "users" => "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 14a6 6 0 0 1 4 7",
+        "folder" => "M3 6h6l2 2h10v11H3z",
+        "external" => "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+        "filter" => "M4 5h16l-6 7v6l-4 2v-8z",
+        "chevron-up" => "M6 15l6-6 6 6",
+        "chevron-down" => "M6 9l6 6 6-6",
         "shield" => "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
         _ => "M12 12h0",
     }
@@ -300,6 +307,41 @@ pub fn dur(secs: f64) -> String {
         (0, _, _) => format!("{h} h {m} min"),
         _ if h == 0 => format!("{d} {j}"),
         _ => format!("{d} {j} {h} h"),
+    }
+}
+
+/// A rule's `alert_subject` with each `{}` / `{N}` shown as the name of its `alert_subject_args` field: `‹source.ip›`.
+pub fn subject_template(r: &Value) -> String {
+    let text = s(r, "alert_subject");
+    let args: Vec<String> = r["alert_subject_args"].as_array().map(|a| a.iter().map(|x| x.as_str().map(String::from).unwrap_or_else(|| x.to_string())).collect()).unwrap_or_default();
+    let (mut out, mut next, mut rest) = (String::new(), 0usize, text.as_str());
+    while let Some(i) = rest.find('{') {
+        out.push_str(&rest[..i]);
+        rest = &rest[i..];
+        if rest.starts_with("{{") {
+            out.push('{');
+            rest = &rest[2..];
+            continue;
+        }
+        let Some(j) = rest.find('}') else { break };
+        let spec = &rest[1..j];
+        let key = spec.split([':', '!']).next().unwrap_or("");
+        let idx = if key.is_empty() { next += 1; Some(next - 1) } else { key.parse::<usize>().ok() };
+        out.push_str(&format!("‹{}›", idx.and_then(|i| args.get(i).cloned()).unwrap_or_else(|| key.to_string())));
+        rest = &rest[j + 1..];
+    }
+    out.push_str(&rest.replace("}}", "}"));
+    out
+}
+
+/// The alert's subject, highlighted: what the alerters sent as the e-mail subject / message title.
+#[component]
+pub fn Subject(#[prop(into)] text: String, #[prop(optional)] caption: Option<String>) -> impl IntoView {
+    view! {
+        <div class="subject" role="note">
+            <span class="subject-caption"><Icon name="mail" size=14/>{caption.unwrap_or_else(|| crate::i18n::t("alerts.subject").to_string())}</span>
+            <span class="subject-text">{text}</span>
+        </div>
     }
 }
 

@@ -46,12 +46,29 @@ pub fn storage_set(k: &str, v: &str) {
 #[derive(Clone, Copy)]
 pub struct Live {
     pub connected: RwSignal<bool>,
-    pub unseen: RwSignal<u32>,
+    /// Alerts still to triage, counted by the server like the default view of the Alerts page.
+    pub todo: RwSignal<u64>,
 }
 
 pub fn live() -> Live {
     static S: OnceLock<Live> = OnceLock::new();
-    *S.get_or_init(|| Live { connected: RwSignal::new(false), unseen: RwSignal::new(0) })
+    *S.get_or_init(|| Live { connected: RwSignal::new(false), todo: RwSignal::new(0) })
+}
+
+pub fn refresh_todo() {
+    spawn_local(async {
+        if let Ok(v) = api::get("/alerts?size=0&from=now-24h&triage=new").await {
+            live().todo.set(v["total"].as_u64().unwrap_or(0));
+        }
+    });
+}
+
+/// A new alert is searchable a moment after its live event, and they come in bursts: one count a few seconds later.
+fn refresh_todo_soon() {
+    thread_local!(static QUEUED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
+    if !QUEUED.replace(true) {
+        set_timeout(|| { QUEUED.set(false); refresh_todo() }, std::time::Duration::from_secs(3));
+    }
 }
 
 /// A rule text handed to the editor of a new rule (from the Sigma converter or a template).
@@ -72,9 +89,9 @@ fn connect_live() {
     let on_msg = Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |e: web_sys::MessageEvent| {
         let Some(text) = e.data().as_string() else { return };
         let Ok(v) = serde_json::from_str::<Value>(&text) else { return };
-        if v["kind"] == "alert" && v["doc"]["alert_sent"] == Value::Bool(true) && v["doc"]["aggregate_id"].is_null() {
-            ui::ok_toast(format!("{} — {}", t("live.new_alert"), v["doc"]["rule_name"].as_str().unwrap_or("?")));
-            l.unseen.update(|n| *n += 1);
+        if v["kind"] == "alert" {
+            // No toast: the count on the Alerts nav item says it.
+            refresh_todo_soon();
         }
         if v["kind"] == "error" {
             ui::err_toast(v["doc"]["message"].as_str().unwrap_or("error").chars().take(160).collect::<String>());
@@ -135,6 +152,7 @@ const NAV: [(&str, &[NavItem]); 3] = [
     ("nav.monitor", &[
         NavItem { href: "/", icon: "dashboard", label: "nav.dashboard", admin: false },
         NavItem { href: "/alerts", icon: "bell", label: "nav.alerts", admin: false },
+        NavItem { href: "/cases", icon: "folder", label: "nav.cases", admin: false },
         NavItem { href: "/silences", icon: "bell-off", label: "nav.silences", admin: false },
         NavItem { href: "/llm", icon: "sparkles", label: "nav.llm", admin: false },
     ]),
@@ -155,6 +173,8 @@ fn page_title(path: &str) -> (&'static str, &'static str) {
     match path {
         "/" => ("nav.dashboard", "sub.dashboard"),
         p if p.starts_with("/alerts") => ("nav.alerts", "sub.alerts"),
+        "/cases/view" => ("case.one", "sub.case"),
+        p if p.starts_with("/cases") => ("nav.cases", "sub.cases"),
         p if p.starts_with("/silences") => ("nav.silences", "sub.silences"),
         p if p.starts_with("/llm") => ("nav.llm", "sub.llm"),
         "/rules/edit" => ("rules.edit", "sub.edit"),
@@ -184,12 +204,20 @@ fn Shell() -> impl IntoView {
     });
     on_cleanup(move || handle.remove());
     let l = live();
+    // Also on each page change and every minute: triage done elsewhere (phone, other tab) has no live event.
     Effect::new(move |_| {
-        if path() == "/alerts" || path() == "/" {
-            l.unseen.set(0);
-        }
+        path();
+        refresh_todo();
     });
+    let timer = set_interval_with_handle(refresh_todo, std::time::Duration::from_secs(60)).ok();
+    on_cleanup(move || if let Some(t) = timer { t.clear() });
     let account = RwSignal::new(false);
+    // Small screens: the side nav is a drawer, closed again by any navigation.
+    let menu = RwSignal::new(false);
+    Effect::new(move |_| {
+        path();
+        menu.set(false);
+    });
     let logout = move |_| {
         spawn_local(async {
             let _ = api::ui("logout", Some(&serde_json::json!({}))).await;
@@ -198,7 +226,7 @@ fn Shell() -> impl IntoView {
     };
     view! {
         <div class="shell" class:is-collapsed=move || collapsed.get()>
-            <nav class="sidenav" aria-label=move || t("nav.main")>
+            <nav class="sidenav" class:is-open=move || menu.get() aria-label=move || t("nav.main")>
                 <div class="brand">
                     <img class="brand-logo" src="/logo.svg" alt=""/>
                     <div class="brand-text vstack">
@@ -215,8 +243,8 @@ fn Shell() -> impl IntoView {
                                 .iter()
                                 .map(|it| {
                                     let badge = (it.href == "/alerts").then(|| view! {
-                                        <Show when=move || { l.unseen.get() > 0 }>
-                                            <span class="count badge error">{move || l.unseen.get()}</span>
+                                        <Show when=move || { l.todo.get() > 0 }>
+                                            <span class="count badge error">{move || l.todo.get()}</span>
                                         </Show>
                                     });
                                     view! {
@@ -232,7 +260,7 @@ fn Shell() -> impl IntoView {
                     })
                     .collect_view()}
                 <div class="nav-spacer"></div>
-                <button class="nav-item btn ghost" style="justify-content: flex-start" on:click=move |_| {
+                <button class="nav-item btn ghost nav-collapse" style="justify-content: flex-start" on:click=move |_| {
                     collapsed.update(|c| *c = !*c);
                     storage_set("ea3-nav", if collapsed.get_untracked() { "collapsed" } else { "open" });
                 }>
@@ -240,8 +268,12 @@ fn Shell() -> impl IntoView {
                     <span class="nav-label">{move || t("nav.collapse")}</span>
                 </button>
             </nav>
+            <div class="nav-backdrop" class:is-open=move || menu.get() on:click=move |_| menu.set(false)></div>
             <div class="main">
                 <header class="topbar">
+                    <button class="btn ghost icon nav-toggle" aria-label=move || t("nav.open") on:click=move |_| menu.update(|m| *m = !*m)>
+                        <Icon name="menu"/>
+                    </button>
                     <div class="topbar-title">
                         <h1 class="h2 truncate">{move || t(page_title(&path()).0)}</h1>
                         <span class="supporting secondary truncate">{move || t(page_title(&path()).1)}</span>
@@ -253,7 +285,7 @@ fn Shell() -> impl IntoView {
                         </span>
                         <button class="btn outline sm" on:click=move |_| palette.set(true)>
                             <Icon name="search" size=16/>
-                            <span>{move || t("palette.open")}</span>
+                            <span class="palette-label">{move || t("palette.open")}</span>
                             <span class="kbd">"Ctrl K"</span>
                         </button>
                         <button class="btn ghost icon" title=move || t("lang.switch") on:click=move |_| i18n::toggle()>
@@ -282,6 +314,9 @@ fn Shell() -> impl IntoView {
                     <Routes fallback=|| view! { <ui::Empty icon="search" title=Signal::derive(|| t("notfound").to_string())/> }>
                         <Route path=path!("/") view=pages::dashboard::Dashboard/>
                         <Route path=path!("/alerts") view=pages::alerts::Alerts/>
+                        <Route path=path!("/alerts/view") view=pages::alert_view::AlertPage/>
+                        <Route path=path!("/cases") view=pages::cases::Cases/>
+                        <Route path=path!("/cases/view") view=pages::cases::CaseView/>
                         <Route path=path!("/rules") view=|| view! { <pages::rules::Rules/> }/>
                         <Route path=path!("/rules/packs") view=|| view! { <pages::rules::Rules packs=true/> }/>
                         <Route path=path!("/rules/edit") view=pages::rule_edit::RuleEdit/>

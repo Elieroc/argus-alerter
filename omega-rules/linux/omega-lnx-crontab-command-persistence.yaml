@@ -20,6 +20,8 @@ filter:
     - wildcard: {process.command_line: '*crontab /dev/shm/*'}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Cron job added via crontab command by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'Cron job added through the command line: crontab fed from a pipe, `(crontab -l; echo ...) | crontab -`,

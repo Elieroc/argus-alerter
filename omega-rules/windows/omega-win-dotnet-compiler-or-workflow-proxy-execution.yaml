@@ -136,6 +136,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: '.NET proxy execution via {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'Microsoft.Workflow.Compiler, aspnet_compiler or AppLaunch on a payload in a user-writable path, AddinUtil -AddinRoot, coregen /L, Tracker /d /c, msxsl, AccCheckConsole -dll, or csi / rcsi / fsi running a .csx / .fsx script: .NET tooling used to run code from a signed binary.'

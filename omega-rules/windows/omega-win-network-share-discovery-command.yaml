@@ -72,6 +72,8 @@ filter:
 realert: {minutes: 5}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Network share discovery by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A command that lists network shares: net view, net share, wmic share, Get-SmbShare, Win32_Share, or a share-hunting

@@ -16,6 +16,8 @@ terms_window_size: {days: 30}
 use_keyword_postfix: false
 realert: {minutes: 1}
 alert: []
+alert_subject: 'SSH login from new source {} for {} on {}'
+alert_subject_args: [source.ip, user.name, host.name]
 omega:
   tier: T1
   description: A successful SSH login for an account from a source address it has not used in the last 30 days.

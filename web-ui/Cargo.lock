@@ -486,7 +486,7 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "ea3-web"
-version = "3.5.0"
+version = "3.7.0"
 dependencies = [
  "anyhow",
  "argon2",
@@ -505,7 +505,7 @@ dependencies = [
 
 [[package]]
 name = "ea3-web-app"
-version = "3.5.0"
+version = "3.7.0"
 dependencies = [
  "console_error_panic_hook",
  "gloo-net",

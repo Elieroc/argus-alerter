@@ -22,6 +22,8 @@ filter:
         - wildcard: {process.command_line: '*:/run/*'}
         minimum_should_match: 1
 alert: []
+alert_subject: 'Remote copy to temp directory with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'scp, rsync or sftp sending files into /tmp, /var/tmp, /dev/shm or /run of another host: staging a tool for

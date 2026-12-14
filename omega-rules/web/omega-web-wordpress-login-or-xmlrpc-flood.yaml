@@ -19,6 +19,8 @@ timeframe: {minutes: 5}
 query_key: source.ip
 realert: {minutes: 30}
 alert: []
+alert_subject: 'WordPress login or XML-RPC flood from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: 'One source address posts 30 or more requests to wp-login.php or xmlrpc.php within 5 minutes, whatever the answer:

@@ -285,6 +285,16 @@ Optional:
 
 ``alert_missing_value``: Text to replace any match field not found when formating strings. Defaults to ``<MISSING_TEXT>``.
 
+.. admonition:: ElastAlert 3
+   :class: ea3
+
+   ``alert_field_fallbacks``: what to show for a field a match does not have, before ``alert_missing_value``. It applies
+   to ``alert_subject_args``, ``alert_text_args`` and ``alert_text_kw``, and like any option it can be set once in
+   ``config.yaml``. Entries are tried in order; each is a field name, or ``{field, format}`` with ``{}`` for the value::
+
+       alert_field_fallbacks:
+         user_name: [user_audit_name, user_effective_name, {field: user_id, format: "uid {}"}]
+
 The following options dictate the values of the API JSON payload:
 
 ``alerta_severity``: Defaults to "warning".

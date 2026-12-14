@@ -18,6 +18,8 @@ filter:
           unattended-upgr, packagekitd, update-alternatives, dpkg-deb, rpmdb, cloud-init, systemd-tmpfiles]
 - term: {file.path: /etc/ld.so.preload}
 alert: [debug]
+alert_subject: 'ld.so.preload modified by {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: '/etc/ld.so.preload created or changed: every process then loads the listed library, the classic userland

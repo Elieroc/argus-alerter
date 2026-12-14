@@ -30,6 +30,8 @@ correlation_leaves:
         destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
 correlation_query: ips_blocked THEN connection_allowed
 alert: []
+alert_subject: 'IPS block then allowed connection from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: 'One public address triggers 3 blocked intrusion prevention events and within 15 minutes gets a connection to an

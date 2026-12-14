@@ -14,6 +14,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip]
 alert: []
+alert_subject: 'IIS short name scan from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: 'IIS short file name enumeration: a tilde-one name ending in a.aspx answered 200 or 301 (the server leaks 8.3 names).'

@@ -14,6 +14,8 @@ filter:
     process.name: [anydesk, AnyDesk, teamviewer, teamviewerd, TeamViewer, TeamViewer_Service, rustdesk, screenconnect, ScreenConnect.ClientService,
       meshagent, nxserver.bin, nxnode.bin, x11vnc, vncserver, Xvnc, tigervncserver, AteraAgent, ateraagent, splashtop, srserver]
 alert: []
+alert_subject: 'Remote access tool {} run by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'Remote access or remote desktop software started: AnyDesk, TeamViewer, RustDesk, ScreenConnect, MeshAgent,

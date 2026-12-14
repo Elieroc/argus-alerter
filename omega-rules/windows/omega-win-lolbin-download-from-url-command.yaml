@@ -102,6 +102,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'LOLBin download via {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'A signed Windows or Office binary handed an http(s) URL to fetch (presentationhost, msoxmled, ConfigSecurityPolicy, IMEWDBLD, WinProj, MsoHtmEd, ECMangen, VSLaunchBrowser), desktopimgdownldr /lockscreenurl, cmdl32 /vpn /lan, ftp -s script or finger piped to a shell.'

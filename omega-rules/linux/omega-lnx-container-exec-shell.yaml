@@ -29,6 +29,8 @@ filter:
         - wildcard: {process.command_line: '* ash'}
         minimum_should_match: 1
 alert: []
+alert_subject: 'Shell opened in container with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: A shell opened inside a container or pod through docker/podman/kubectl/crictl exec.

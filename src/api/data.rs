@@ -47,7 +47,7 @@ pub(super) fn total(v: &Value) -> u64 {
 // ---- keyword fields ----
 
 /// The fields the API filters, sorts or aggregates on as exact values.
-const EXACT: &[&str] = &["rule_name", "alert_info.type", "alerters_sent", "aggregate_id", "alert_exception"];
+const EXACT: &[&str] = &["rule_name", "alert_info.type", "alerters_sent", "aggregate_id", "alert_exception", "triage.status", "case_id", "llm_verdict", "risk_objects.value", "mitre_attack.techniques"];
 
 /// Exact field -> the field to query, per writeback index. `create-index` maps these fields as `keyword`; an index
 /// that Elasticsearch / OpenSearch created on its own (dynamic mapping) has them as `text` with a `.keyword` sub-field.
@@ -127,26 +127,72 @@ pub struct AlertQuery {
     rule: Option<String>,
     /// `true` / `false`: only sent or only unsent alerts.
     sent: Option<bool>,
-    /// Text searched in the rule name and the alert exception.
+    /// Text searched in the rule name, the alert subject, the alert exception, the risk entities and the ATT&CK
+    /// techniques; an alert id finds that alert.
     q: Option<String>,
+    /// Triage status (`new` = not triaged yet); several separated by commas.
+    triage: Option<String>,
+    /// LLM verdict (`none` = no triage by the model); several separated by commas.
+    verdict: Option<String>,
+    /// `none`: in no case, `any`: in a case, else a case id.
+    case: Option<String>,
+    /// ATT&CK technique id.
+    technique: Option<String>,
+    /// A risk entity value (host, user, address ...).
+    entity: Option<String>,
     size: Option<u64>,
     offset: Option<u64>,
 }
 
+/// `field` is one of `values` (comma separated); `empty` stands for a missing field.
+fn one_of(field: &str, values: &str, empty: &str) -> Value {
+    let (missing, vals): (Vec<&str>, Vec<&str>) = values.split(',').map(str::trim).filter(|v| !v.is_empty()).partition(|v| *v == empty);
+    let mut should = vec![];
+    if !vals.is_empty() {
+        should.push(json!({"terms": {field: vals}}));
+    }
+    if !missing.is_empty() {
+        should.push(json!({"bool": {"must_not": [{"exists": {"field": field}}]}}));
+    }
+    json!({"bool": {"should": should, "minimum_should_match": 1}})
+}
+
 pub async fn alerts(State(s): S, Query(q): Query<AlertQuery>) -> ApiResult {
-    let mut filter = vec![json!({"range": {"alert_time": {"gte": q.from.as_deref().unwrap_or("now-24h"), "lte": q.to.as_deref().unwrap_or("now")}}})];
+    let mut filter = vec![json!({"range": {"alert_time": {"gte": q.from.as_deref().filter(|x| !x.is_empty()).unwrap_or("now-24h"), "lte": q.to.as_deref().filter(|x| !x.is_empty()).unwrap_or("now")}}})];
     if let Some(r) = q.rule.as_deref().filter(|r| !r.is_empty()) {
         filter.push(json!({"term": {"rule_name": r}}));
     }
     if let Some(sent) = q.sent {
         filter.push(json!({"term": {"alert_sent": sent}}));
     }
+    if let Some(t) = q.triage.as_deref().filter(|t| !t.is_empty()) {
+        filter.push(one_of("triage.status", t, "new"));
+    }
+    if let Some(v) = q.verdict.as_deref().filter(|v| !v.is_empty()) {
+        filter.push(one_of("llm_verdict", v, "none"));
+    }
+    match q.case.as_deref().unwrap_or("") {
+        "" => {}
+        "none" => filter.push(json!({"bool": {"must_not": [{"exists": {"field": "case_id"}}]}})),
+        "any" => filter.push(json!({"exists": {"field": "case_id"}})),
+        c => filter.push(json!({"term": {"case_id": c}})),
+    }
+    if let Some(t) = q.technique.as_deref().filter(|t| !t.is_empty()) {
+        filter.push(json!({"term": {"mitre_attack.techniques": t}}));
+    }
+    if let Some(e) = q.entity.as_deref().filter(|e| !e.is_empty()) {
+        filter.push(json!({"term": {"risk_objects.value": e}}));
+    }
     let mut must = vec![];
-    if let Some(text) = q.q.as_deref().filter(|t| !t.is_empty()) {
+    if let Some(text) = q.q.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
         let pat = format!("*{}*", text.replace(['*', '?', '\\'], ""));
         must.push(json!({"bool": {"should": [
             {"wildcard": {"rule_name": {"value": pat, "case_insensitive": true}}},
+            {"wildcard": {"alert_subject": {"value": pat, "case_insensitive": true}}},
             {"wildcard": {"alert_exception": {"value": pat, "case_insensitive": true}}},
+            {"wildcard": {"risk_objects.value": {"value": pat, "case_insensitive": true}}},
+            {"term": {"mitre_attack.techniques": text.to_uppercase()}},
+            {"ids": {"values": [text]}},
         ], "minimum_should_match": 1}}));
     }
     let size = q.size.unwrap_or(50).min(500);
@@ -157,11 +203,25 @@ pub async fn alerts(State(s): S, Query(q): Query<AlertQuery>) -> ApiResult {
         "size": size,
         "from": offset,
         "track_total_hits": true,
-        "aggs": {"rules": {"terms": {"field": "rule_name", "size": 200}}},
+        "aggs": {
+            "rules": {"terms": {"field": "rule_name", "size": 200}},
+            "triage": {"terms": {"field": "triage.status", "size": 10, "missing": "new"}},
+            "verdicts": {"terms": {"field": "llm_verdict", "size": 10, "missing": "none"}},
+            "techniques": {"terms": {"field": "mitre_attack.techniques", "size": 100}},
+            "in_case": {"filter": {"exists": {"field": "case_id"}}},
+        },
     });
     let r = empty_if_missing(search(&s, &index(&s, ""), &body).await)?;
-    let rules: Vec<Value> = r["aggregations"]["rules"]["buckets"].as_array().into_iter().flatten().map(|b| json!({"name": b["key"], "count": b["doc_count"]})).collect();
-    Ok(Json(json!({"total": total(&r), "alerts": hits(&r), "rules": rules})))
+    let terms = |k: &str| -> Vec<Value> { r["aggregations"][k]["buckets"].as_array().into_iter().flatten().map(|b| json!({"name": b["key"], "count": b["doc_count"]})).collect() };
+    Ok(Json(json!({
+        "total": total(&r),
+        "alerts": hits(&r),
+        "rules": terms("rules"),
+        "triage": terms("triage"),
+        "verdicts": terms("verdicts"),
+        "techniques": terms("techniques"),
+        "in_case": r["aggregations"]["in_case"]["doc_count"],
+    })))
 }
 
 #[derive(Deserialize)]

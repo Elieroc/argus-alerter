@@ -71,6 +71,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Portproxy/RDP tunnel setup by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A port forward or tunnel set up for remote access: netsh portproxy v4tov4, plink/ssh with -R/-L, firewall

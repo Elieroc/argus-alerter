@@ -28,6 +28,8 @@ filter:
 - terms:
     process.name: [sh, bash, dash, zsh, cp, mv, tee, echo, curl, wget, cat, install, vim, vi, nano]
 alert: []
+alert_subject: 'Python .pth file dropped: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
   description: 'A .pth file written into site-packages by a shell or a copy tool (not pip): Python runs its `import` lines

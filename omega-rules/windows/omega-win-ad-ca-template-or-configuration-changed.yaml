@@ -13,6 +13,8 @@ filter:
 realert: {minutes: 10}
 query_key: [user.name]
 alert: []
+alert_subject: 'CA template or config changed by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A certificate template or the configuration of the certificate authority is changed (events 4899, 4900, 4890,

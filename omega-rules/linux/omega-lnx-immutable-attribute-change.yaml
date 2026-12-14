@@ -24,6 +24,8 @@ filter:
         - wildcard: {process.command_line: '*chattr -R +i*'}
         minimum_should_match: 1
 alert: []
+alert_subject: 'Immutable attribute changed by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'chattr changing the immutable (+i/-i) or append-only attribute: protecting an implant or freeing a protected

@@ -32,6 +32,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, url.domain]
 alert: []
+alert_subject: 'Scripting client payload download by {} from {}'
+alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T1
   description: A scripting or transfer client (PowerShell, BITS, certutil, curl, wget, Java, Python, Go, WinHTTP) downloads an

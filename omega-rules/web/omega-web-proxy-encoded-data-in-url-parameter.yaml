@@ -13,6 +13,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, url.domain]
 alert: []
+alert_subject: 'Encoded data in URL parameter from {} to {}'
+alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T1
   description: 'A proxied request whose URL carries a base64-like value of 200 characters or more in a parameter: standard encoding

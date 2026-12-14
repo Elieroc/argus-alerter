@@ -26,6 +26,8 @@ filter:
         - wildcard: {process.command_line: '*--post-file*'}
         minimum_should_match: 1
 alert: []
+alert_subject: 'File upload with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: curl or wget used to upload a local file (-T, --upload-file, -F @file, -d @file, --post-file).

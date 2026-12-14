@@ -38,6 +38,8 @@ filter:
         registry.path: {value: HKEY_CURRENT_USER\\*, case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'UAC bypass registry hijack on {}: {}'
+alert_subject_args: [host.name, registry.path]
 omega:
   tier: T0
   description: 'A shell-open command registered in a per-user class key that auto-elevating Windows binaries read (ms-settings,

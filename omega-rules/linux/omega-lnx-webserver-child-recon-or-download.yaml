@@ -28,6 +28,8 @@ filter:
         process.name: [whoami, id, uname, hostname, ifconfig, ip, netstat, ss, wget, curl, nc, ncat, socat, nmap, base64,
           python, python3, perl, busybox, telnet, ssh, scp, crontab]
 alert: [debug]
+alert_subject: 'Web server spawned {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'A web server or application server process starts a reconnaissance, download or networking tool (whoami,

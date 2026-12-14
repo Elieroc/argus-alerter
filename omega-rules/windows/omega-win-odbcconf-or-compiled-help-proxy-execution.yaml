@@ -68,6 +68,8 @@ filter:
 realert: {minutes: 30}
 query_key: [host.name, user.name]
 alert: [debug]
+alert_subject: 'Odbcconf/CHM proxy execution by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'odbcconf.exe is used to register a DLL ({REGSVR}, /a with a library path, or a response file), or hh.exe opens

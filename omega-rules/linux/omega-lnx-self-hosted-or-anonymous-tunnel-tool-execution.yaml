@@ -13,6 +13,8 @@ filter:
 - terms:
     process.name: [bore, burrow, dnscat2, gs-netcat, gs-dummy, gs-sftp, gs-mount, gsocket, interactsh-client, jprq, localtonet, loclx, loophole, openport, pagekite, pagekite.py, pktriot, packetriot, qs-netcat, qsocket, shootback, suo5, tailcat, telebit, tunnelto, wstunnel]
 alert: [debug]
+alert_subject: 'Tunnel tool {} run by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
   description: 'Execution of a dedicated tunnelling or reverse-access tool listed by LOTTunnels and not covered by the offensive-tool rule: bore, burrow, dnscat2, gsocket (gs-netcat, gs-sftp...), interactsh-client, jprq, localtonet, loclx, loophole, openport, pagekite, pktriot, qsocket, shootback, suo5, tailcat, telebit, tunnelto, wstunnel.'

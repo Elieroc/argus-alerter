@@ -24,6 +24,8 @@ terms_window_size: {days: 30}
 use_keyword_postfix: false
 realert: {minutes: 1}
 alert: []
+alert_subject: 'New script path receives POST on {}: {} from {}'
+alert_subject_args: [host.name, url.path, source.ip]
 omega:
   tier: T1
   description: 'A script path (php, asp, aspx, jsp, cgi) answers a successful POST for the first time in 30 days: a new endpoint,

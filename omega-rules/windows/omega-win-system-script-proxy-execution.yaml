@@ -51,6 +51,8 @@ filter:
 realert: {minutes: 30}
 query_key: [host.name, user.name]
 alert: [debug]
+alert_subject: 'System script proxy execution by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'A signed Windows script is used to run another command: pubprn.vbs with a script: moniker, SyncAppvPublishingServer,

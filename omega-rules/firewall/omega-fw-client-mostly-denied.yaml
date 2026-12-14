@@ -18,6 +18,8 @@ query_key: source.ip
 buffer_time: {minutes: 15}
 realert: {minutes: 30}
 alert: []
+alert_subject: 'Client traffic mostly denied from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: 'More than 90 % of the connections of an internal host are denied by the firewall, over at least 100 connections

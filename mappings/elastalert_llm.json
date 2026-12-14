@@ -30,6 +30,7 @@
     "when": {"type": "text"},
     "where": {"type": "text"},
     "how": {"type": "text"},
+    "indicators": {"type": "object", "enabled": false},
     "evidence": {"type": "object", "enabled": false},
     "iocs": {"properties": {"type": {"type": "keyword"}, "value": {"type": "keyword"}}},
     "mitre": {"type": "keyword"},

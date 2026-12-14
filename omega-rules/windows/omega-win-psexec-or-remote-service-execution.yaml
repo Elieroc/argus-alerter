@@ -50,6 +50,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'PsExec/remote service execution by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'PsExec, PAExec, RemCom or a service started with a PSEXESVC-style name, or cmd writing output to an ADMIN$

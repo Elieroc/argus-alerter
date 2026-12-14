@@ -63,6 +63,8 @@ filter:
 realert: {minutes: 30}
 query_key: [host.name, file.path]
 alert: [debug]
+alert_subject: 'Office add-in/startup file dropped on {}: {}'
+alert_subject_args: [host.name, file.path]
 omega:
   tier: T0
   description: 'A Word or Excel add-in (wll, xll, xla, xlam) or a template is written into an Office startup folder (STARTUP,

@@ -8,6 +8,8 @@ risk_object_type: ip
 min_distinct_rules: 2
 realert: {hours: 12}
 alert: [debug]
+alert_subject: 'Source IP risk threshold reached: {} ({} points)'
+alert_subject_args: [risk_object.value, risk_score_total]
 omega:
   tier: T2
   description: 'A source address whose alerts add up to 100 risk points within 6 hours, from at least two different rules

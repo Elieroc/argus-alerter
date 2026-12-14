@@ -15,6 +15,8 @@ max_jitter: 0.15
 min_interval: {seconds: 30}
 realert: {hours: 6}
 alert: [debug]
+alert_subject: 'Proxy beaconing from {} to {}'
+alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T2
   description: 'An internal client calls the same site at near-constant intervals (20 or more requests in 6 hours, jitter under

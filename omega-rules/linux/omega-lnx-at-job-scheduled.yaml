@@ -24,6 +24,8 @@ filter:
             - wildcard: {process.command_line: '* -c *'}
             minimum_should_match: 1
 alert: []
+alert_subject: 'At job scheduled by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A job scheduled with at or batch: a one-shot persistence or delayed execution that cron monitoring does

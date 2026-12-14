@@ -36,6 +36,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'System shutdown or reboot with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: Shutdown, reboot, poweroff or halt command (shutdown, reboot, init 0/6, systemctl reboot/poweroff).

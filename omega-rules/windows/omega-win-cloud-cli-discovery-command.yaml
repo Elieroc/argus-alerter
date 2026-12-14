@@ -60,6 +60,8 @@ filter:
 realert: {minutes: 5}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Cloud CLI discovery on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
   description: 'A cloud command line used to list resources, accounts and roles: aws ec2 describe, aws iam list, aws sts get-caller-identity,

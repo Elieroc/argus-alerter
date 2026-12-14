@@ -87,6 +87,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Account created or elevated on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
   description: net user /add, net localgroup administrators /add, net group "domain admins" /add, or the PowerShell equivalents

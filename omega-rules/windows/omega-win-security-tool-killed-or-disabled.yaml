@@ -110,6 +110,8 @@ filter:
             process.command_line: {value: '*-disable*', case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Security tool killed/disabled by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: taskkill or sc/net stop/config disable against antivirus and EDR processes and services (Defender, CrowdStrike,

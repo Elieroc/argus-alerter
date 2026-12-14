@@ -33,6 +33,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Interpreter PTY shell spawn with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
   description: 'Interpreter spawning a pseudo-terminal shell (python pty.spawn, script -qc /bin/bash): the usual step after

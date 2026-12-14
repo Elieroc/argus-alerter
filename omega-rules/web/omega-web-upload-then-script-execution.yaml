@@ -52,6 +52,8 @@ correlation_leaves:
           flags: NONE, case_insensitive: true}
 correlation_query: upload THEN script_request
 alert: [debug]
+alert_subject: 'Upload then script execution from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T0
   description: 'A source address uploads a file (POST or PUT to an upload endpoint, 2xx) and within 10 minutes requests a server-side

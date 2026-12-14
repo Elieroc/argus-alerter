@@ -86,6 +86,8 @@ filter:
             process.command_line: {value: '*schtasks* /query*', case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Server app {} spawned {} on {}'
+alert_subject_args: [process.parent.name, process.name, host.name]
 omega:
   tier: T0
   description: 'A database, web, mail or application-server process starts a shell or LOLBin: SQL xp_cmdshell, a webshell

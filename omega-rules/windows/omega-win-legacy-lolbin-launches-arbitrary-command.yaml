@@ -163,6 +163,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Legacy LOLBin {} launched command on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'Old built-in launchers that run any program or script they are given: pcalua -a, pcwrun, scriptrunner -appvscript, SyncAppvPublishingServer with a command, Register-CimProvider -path, infdefaultinstall on an INF, runscripthelper surfacecheck, rasautou -d -p, wlrmdr -u, runexehelper, msconfig -5.'

@@ -66,6 +66,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Container escape technique with {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'Host takeover from a container or privileged context: nsenter into PID 1, docker/podman run with --privileged

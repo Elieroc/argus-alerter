@@ -62,6 +62,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Permissions to Everyone/file takeover by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A command that gives Everyone, Users or Authenticated Users full control (icacls /grant Everyone:F, cacls /g),

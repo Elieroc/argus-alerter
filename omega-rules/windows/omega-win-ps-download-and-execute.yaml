@@ -30,6 +30,8 @@ filter:
         powershell.file.script_block_text: {value: '*downloadstring(*http*|*iex*', case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'PowerShell download and execute by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'PowerShell script block that downloads text and executes it in memory: IEX / Invoke-Expression around DownloadString,

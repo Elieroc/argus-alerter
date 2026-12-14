@@ -17,6 +17,8 @@ min_population: 10
 outlier_reference: median
 realert: {hours: 6}
 alert: []
+alert_subject: 'Path diversity outlier from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: 'In the last hour, one source address requested at least 30 times more distinct URLs than the median client of

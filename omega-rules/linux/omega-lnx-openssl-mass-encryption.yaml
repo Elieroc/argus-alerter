@@ -47,6 +47,8 @@ timeframe: {seconds: 10}
 query_key: [host.name, process.parent.entity_id]
 realert: {minutes: 10}
 alert: [debug]
+alert_subject: 'OpenSSL mass encryption on {} (parent {})'
+alert_subject_args: [host.name, process.parent.entity_id]
 omega:
   tier: T0
   description: 'openssl enc run ten times in ten seconds by one parent, with an input, an output and a key or password:

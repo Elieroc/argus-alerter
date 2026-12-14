@@ -1,6 +1,8 @@
 pub mod account;
+pub mod alert_view;
 pub mod alerts;
 pub mod attack;
+pub mod cases;
 pub mod config;
 pub mod dashboard;
 pub mod health;
@@ -10,3 +12,4 @@ pub mod rule_edit;
 pub mod rules;
 pub mod sigma;
 pub mod silences;
+pub mod triage;

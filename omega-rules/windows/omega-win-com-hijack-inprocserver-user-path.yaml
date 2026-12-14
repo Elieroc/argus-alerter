@@ -73,6 +73,8 @@ filter:
             process.name: {value: OneDriveSetup.exe, case_insensitive: true}
         minimum_should_match: 1
 alert: []
+alert_subject: 'COM hijack to user path on {}: {}'
+alert_subject_args: [host.name, registry.path]
 omega:
   tier: T1
   description: 'A per-user COM class (HKCU\Software\Classes\CLSID) whose InprocServer32 or LocalServer32 points at a user-writable

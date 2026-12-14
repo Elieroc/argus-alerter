@@ -43,6 +43,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'VM/sandbox check by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A command that checks whether the host is a virtual machine or a sandbox: wmic or Get-CimInstance on Win32_ComputerSystem

@@ -37,6 +37,8 @@ filter:
         process.name: {value: regsvr32.exe, case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'WMI remote execution {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'wmiprvse.exe or wsmprovhost.exe (remote WMI / WinRM) starting cmd or PowerShell with output redirected to

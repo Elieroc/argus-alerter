@@ -67,6 +67,8 @@ filter:
         process.name: {value: msbuild.exe, case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Accessibility binary spawned {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: sethc, utilman, osk, narrator, magnify, displayswitch or atbroker, eudcedit, odbcad32 or iscsicpl starting a shell (accessibility backdoor),

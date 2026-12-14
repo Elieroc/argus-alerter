@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bottom bar, after the web UI tokens (web-ui/app/style/tokens.css), dark mode. -->
+<resources>
+    <color name="nav_background">#1F1F22</color>
+    <color name="nav_border">#24DFE2E5</color>
+    <color name="nav_active">#3E9EFB</color>
+    <color name="nav_inactive">#B0B5BB</color>
+    <color name="nav_indicator">#3F0082FB</color>
+    <color name="page_background">#111112</color>
+</resources>

@@ -19,6 +19,8 @@ filter:
 realert: {minutes: 30}
 query_key: [host.name, registry.path]
 alert: [debug]
+alert_subject: 'Hidden user account registry set on {}: {}'
+alert_subject_args: [host.name, registry.path]
 omega:
   tier: T0
   description: 'The Winlogon SpecialAccounts\UserList registry key is set: it hides an account from the logon screen, a way to

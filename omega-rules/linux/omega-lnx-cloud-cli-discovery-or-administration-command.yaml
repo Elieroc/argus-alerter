@@ -69,6 +69,8 @@ filter:
 realert: {minutes: 5}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Cloud CLI discovery or admin command by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A cloud command line used to list resources, accounts and roles, or to run commands on machines through the cloud

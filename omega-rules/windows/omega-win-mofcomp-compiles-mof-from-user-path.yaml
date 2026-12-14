@@ -40,6 +40,8 @@ filter:
         process.command_line: {value: '*https://*', case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'MOF compiled from user path on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
   description: 'mofcomp compiling a MOF file from a user-writable or remote path: registers WMI classes and event subscriptions (persistence).'

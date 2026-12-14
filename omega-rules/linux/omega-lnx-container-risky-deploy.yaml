@@ -40,6 +40,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Risky container deployment with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'A workload started in a risky way: kubectl apply/create from a URL, or docker/podman run with the Docker

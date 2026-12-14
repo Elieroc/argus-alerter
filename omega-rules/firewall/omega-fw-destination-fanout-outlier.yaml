@@ -25,6 +25,8 @@ min_population: 10
 outlier_reference: median
 realert: {hours: 6}
 alert: []
+alert_subject: 'Destination fan-out outlier from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: 'In the last hour, one internal host contacted at least 30 times more different public addresses than the median

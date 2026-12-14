@@ -30,6 +30,8 @@ filter:
     - wildcard: {file.path: /etc/zsh/*}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Shell profile modified: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
   description: Shell startup file modified (.bashrc, .profile, .zshrc, /etc/profile, /etc/profile.d).

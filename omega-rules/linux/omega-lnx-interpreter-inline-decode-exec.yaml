@@ -79,6 +79,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Interpreter inline decode and exec with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
   description: 'An interpreter one-liner that decodes data and executes it: python exec(b64decode(...)), perl eval(decode_base64),

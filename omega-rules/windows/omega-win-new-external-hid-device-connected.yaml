@@ -26,6 +26,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name]
 alert: []
+alert_subject: 'New external HID device on {}: {}'
+alert_subject_args: [host.name, winlog.event_data.DeviceDescription]
 omega:
   tier: T1
   description: 'A new USB keyboard or other human interface device is plugged in (plug and play audit 6416, class HIDClass or

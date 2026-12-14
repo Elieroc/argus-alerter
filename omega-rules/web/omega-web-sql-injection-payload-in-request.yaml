@@ -72,6 +72,8 @@ filter:
 realert: {minutes: 10}
 query_key: [source.ip]
 alert: []
+alert_subject: 'SQL injection payload from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: SQL injection syntax (union select, sleep, information_schema, concat(0x, boolean tautologies...) in the URL of

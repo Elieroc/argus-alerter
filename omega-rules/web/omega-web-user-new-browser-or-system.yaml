@@ -18,6 +18,8 @@ terms_window_size: {days: 30}
 use_keyword_postfix: false
 realert: {minutes: 1}
 alert: []
+alert_subject: 'New browser or system for user {} from {}'
+alert_subject_args: [user.name, source.ip]
 omega:
   tier: T1
   description: 'An account is seen with a browser and operating system pair it has not used in 30 days: a new device, or a session

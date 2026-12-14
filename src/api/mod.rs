@@ -3,6 +3,7 @@
 //! Alerts, statistics, silences and errors are read from the writeback indices. Every route needs
 //! `Authorization: Bearer <web_api_token>`.
 
+mod cases;
 mod data;
 mod explore;
 mod llm;
@@ -214,6 +215,12 @@ pub fn router(shared: Arc<Shared>) -> Router {
         .route("/trash", get(rules::trash))
         .route("/alerts", get(data::alerts))
         .route("/alert", get(data::alert))
+        .route("/alerts/triage", post(cases::triage))
+        .route("/cases", get(cases::list).post(cases::create))
+        .route("/case", get(cases::read).put(cases::update).delete(cases::delete))
+        .route("/case/comment", post(cases::comment))
+        .route("/case/alerts", post(cases::alerts))
+        .route("/case/observables", post(cases::observables_edit))
         .route("/stats", get(data::stats))
         .route("/silences", get(data::silences).post(data::silence))
         .route("/silences/lift", post(data::lift))

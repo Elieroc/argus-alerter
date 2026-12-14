@@ -27,6 +27,8 @@ filter:
     - wildcard: {file.path: /etc/systemd/system/*/*.conf}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Systemd unit created: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
   description: systemd service or timer unit created or changed outside a package (system or per-user).

@@ -70,6 +70,8 @@ correlation_leaves:
         minimum_should_match: 1
 correlation_query: decode THEN interp
 alert: [debug]
+alert_subject: 'Decoded payload then interpreter on {} (parent {})'
+alert_subject_args: [host.name, process.parent.entity_id]
 omega:
   tier: T0
   description: 'A decoder (base64, base32, openssl enc -d, python b64decode) and then a shell or interpreter started by

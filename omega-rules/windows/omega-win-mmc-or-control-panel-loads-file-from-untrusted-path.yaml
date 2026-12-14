@@ -78,6 +78,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: '{} loaded file from untrusted path on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'mmc.exe opening a .msc, or control.exe loading a .dll / .cpl, from a user-writable, remote or URL path: MMC snap-in and control panel item proxy execution.'

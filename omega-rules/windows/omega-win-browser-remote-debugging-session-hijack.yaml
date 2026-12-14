@@ -40,6 +40,8 @@ filter:
 realert: {minutes: 10}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Browser remote debugging session on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
   description: 'A browser started with a remote debugging port, often headless and with the real profile: attackers use it to

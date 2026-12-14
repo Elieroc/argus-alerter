@@ -25,6 +25,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Coin miner executed: {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: Execution of a known crypto miner binary, or of any program given a mining pool (stratum) URL or miner-only

@@ -41,6 +41,8 @@ filter:
         winlog.event_data.PipeName: {value: \\demoagent_22, case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Attack framework named pipe {} on {}'
+alert_subject_args: [winlog.event_data.PipeName, host.name]
 omega:
   tier: T0
   description: A named pipe with a default name of a known attack framework (Cobalt Strike msagent_*, MSSE-*-server, postex_*,

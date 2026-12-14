@@ -28,6 +28,8 @@ filter:
     - wildcard: {dns.question.name: '*.requestbin.net'}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Out-of-band callback domain {} resolved on {}'
+alert_subject_args: [dns.question.name, host.name]
 omega:
   tier: T0
   description: 'A server resolves an out-of-band interaction domain (interact.sh, oast.*, Burp Collaborator, dnslog.cn,

@@ -67,6 +67,8 @@ filter:
         file.path: {value: '*\\Content.Outlook\\*', case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Shortcut/library file by {} on {}: {}'
+alert_subject_args: [process.name, host.name, file.path]
 omega:
   tier: T1
   description: 'A shortcut, URL, library, search connector or HTA file created by an archiver, a browser or a mail client:

@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">"elastalert3"</string>
+    <string name="main_activity_title">"elastalert3"</string>
+    <string name="channel_alerts">Alerts</string>
+    <string name="channel_alerts_desc">A notification for every alert of elastalert3</string>
+    <string name="channel_failed">Undelivered alerts</string>
+    <string name="channel_failed_desc">Alerts the daemon could not deliver to their alerters</string>
+    <string name="channel_service">Connection</string>
+    <string name="channel_service_desc">The permanent notification of the connection to the server</string>
+    <string name="state_starting">Starting…</string>
+    <string name="state_connected">Listening for alerts</string>
+    <string name="state_connecting">Connecting…</string>
+    <string name="state_idle">No account: open the app to sign in</string>
+    <string name="state_auth_failed">Sign-in refused: open the app</string>
+    <string name="state_error">Connection lost, retrying</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_alerts">Alerts</string>
+    <string name="nav_rules">Rules</string>
+    <string name="nav_silences">Silences</string>
+    <string name="nav_more">More</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_llm">LLM triage</string>
+    <string name="nav_attack">ATT&amp;CK coverage</string>
+    <string name="nav_sigma">Sigma workbench</string>
+    <string name="nav_health">Health &amp; errors</string>
+    <string name="nav_config">Configuration</string>
+    <string name="nav_users">Users</string>
+    <string name="nav_cases">Cases</string>
+    <string name="triage_false_positive">False positive</string>
+    <string name="triage_benign">Benign</string>
+    <string name="triage_acknowledged">Acknowledged</string>
+    <string name="triage_sending">%1$s…</string>
+    <string name="triage_done">Triaged: %1$s</string>
+    <string name="triage_failed">Not triaged: %1$s</string>
+</resources>

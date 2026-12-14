@@ -111,6 +111,8 @@ timeframe: {minutes: 1}
 query_key: [host.name]
 realert: {minutes: 30}
 alert: [debug]
+alert_subject: 'Ransomware extension file burst on {}'
+alert_subject_args: [host.name]
 omega:
   tier: T0
   description: '30 or more files created or renamed with a known ransomware extension (.lockbit, .akira, .basta, .royal,

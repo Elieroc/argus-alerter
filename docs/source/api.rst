@@ -98,13 +98,39 @@ Alerts, silences and errors
 ===================================== ==== ==========================================================================
 Endpoint                              read
 ===================================== ==== ==========================================================================
-``GET /alerts``                       yes  ``from``, ``to``, ``rule``, ``sent`` (``false``: pending), ``q``, ``size``, ``offset``
+``GET /alerts``                       yes  ``from``, ``to``, ``rule``, ``sent`` (``false``: pending), ``triage`` (``new``: not triaged),
+                                           ``verdict`` (LLM, ``none``: no triage), ``case`` (``none``, ``any`` or an id), ``technique``,
+                                           ``entity`` (risk value), ``q``, ``size``, ``offset``; comma-separated lists for ``triage`` and
+                                           ``verdict``. Also counts per rule, triage, verdict and technique
+``POST /alerts/triage``               no   ``{"ids", "status", "note"?}``: ``new`` (clears), ``acknowledged``, ``true_positive``,
+                                           ``false_positive``, ``benign_true_positive``
 ``GET /alert?id=``                    yes  One alert and the alerts aggregated with it
 ``GET /runs``                         yes  One document per rule run: ``rule``, ``from``, ``size``, ``offset``
 ``GET /errors``                       yes  The ``_error`` index: ``q``, ``size``, ``offset``
 ``GET /silences``                     yes  Active and recently expired silences
 ``POST /silences``                    no   ``{"path", "minutes", "query_key_value"?}``
 ``POST /silences/lift``               no   ``{"rule_name"}``: end a silence now (see :doc:`elastalert_status`)
+===================================== ==== ==========================================================================
+
+Cases
+-----
+
+Cases group alerts into one investigation, in ``<writeback_index>_case`` (see :doc:`elastalert_status`). An alert is in
+one case at most: adding it to a case takes it out of the other.
+
+===================================== ==== ==========================================================================
+Endpoint                              read
+===================================== ==== ==========================================================================
+``GET /cases``                        yes  ``status`` (comma-separated), ``severity``, ``q``, ``alert`` (cases holding it), ``size``,
+                                           ``offset``; counts per status and severity
+``POST /cases``                       no   ``{"title", "description"?, "severity"?, "assignee"?, "tags"?, "alert_ids"?}``
+``GET /case?id=``                     yes  The case and its alerts
+``PUT /case``                         no   ``{"id", "title"?, "description"?, "status"?, "severity"?, "verdict"?, "assignee"?,
+                                           "tags"?}``; closing a case with a verdict gives it to all its alerts as their triage
+``DELETE /case?id=``                  no   The alerts stay, without a case
+``POST /case/comment``                no   ``{"id", "text"}``
+``POST /case/alerts``                 no   ``{"id", "add"?, "remove"?}``: alert ids
+``POST /case/observables``            no   ``{"id", "add"?, "remove"?}``: ``{"type", "value"}`` added or removed by hand
 ===================================== ==== ==========================================================================
 
 Detection engineering

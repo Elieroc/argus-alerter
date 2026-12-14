@@ -18,6 +18,8 @@ max_threshold: {hours: 12}
 learn_every: {hours: 6}
 realert: {hours: 4}
 alert: [debug]
+alert_subject: 'Web host stopped logging: {}'
+alert_subject_args: [host.name]
 omega:
   tier: T2
   description: 'A web server that normally logs requests every hour has been silent for longer than it ever is at that hour: the

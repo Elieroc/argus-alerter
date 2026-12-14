@@ -23,6 +23,8 @@ filter:
         process.command_line: {value: '* /dest *', case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Tscon RDP session hijack by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: tscon redirecting another user's RDP session to the current one (/dest:), the way a SYSTEM shell takes over

@@ -89,6 +89,8 @@ filter:
 realert: {minutes: 5}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Process/service discovery by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A command that lists running processes or services: tasklist, sc query, net start, wmic process or service, Get-Process,

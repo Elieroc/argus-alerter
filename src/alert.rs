@@ -52,14 +52,41 @@ fn rule_str<'a>(rule: &'a Rule, key: &str) -> Option<&'a str> {
     rule.raw.get(key).and_then(Value::as_str)
 }
 
-/// Value for an `alert_text_args` / `alert_text_kw` entry: the match field, else a rule option, else missing.
+/// `alert_field_fallbacks` (extension): what to show for a field the match does not have, tried in order. An entry
+/// is a field name, or `{field, format}` with `{}` in `format` for the value.
+fn fallback(rule: &Rule, m: &Map<String, Value>, name: &str) -> Option<Value> {
+    let entries = rule.raw.get("alert_field_fallbacks")?.get(name)?.as_array()?;
+    entries.iter().find_map(|e| {
+        let field = e.as_str().or_else(|| e.get("field")?.as_str())?;
+        let v = field::lookup(m, field).filter(|v| !v.is_null() && *v != "")?;
+        Some(match e.get("format").and_then(Value::as_str) {
+            Some(f) => Value::String(f.replacen("{}", &py_str(v), 1)),
+            None => v.clone(),
+        })
+    })
+}
+
+/// Load-time check of the shape of `alert_field_fallbacks`.
+pub fn check_fallbacks(raw: &Map<String, Value>) -> Result<(), String> {
+    let Some(v) = raw.get("alert_field_fallbacks").filter(|v| !v.is_null()) else { return Ok(()) };
+    let entry = |e: &Value| match e {
+        Value::String(s) => !s.is_empty(),
+        Value::Object(o) => o.get("field").is_some_and(Value::is_string) && o.get("format").is_some_and(Value::is_string) && o.len() == 2,
+        _ => false,
+    };
+    let ok = v.as_object().is_some_and(|o| o.values().all(|l| l.as_array().is_some_and(|l| l.iter().all(entry))));
+    ok.then_some(()).ok_or_else(|| "alert_field_fallbacks must map a field to a list of field names or {field, format}".into())
+}
+
+/// Value for an `alert_text_args` / `alert_text_kw` entry: the match field, else its `alert_field_fallbacks`, else a
+/// rule option, else missing.
 fn arg_value(rule: &Rule, m: &Map<String, Value>, name: &str, missing: &str) -> Value {
     match field::lookup(m, name) {
         Some(v) if !v.is_null() => v.clone(),
-        _ => match rule.raw.get(name) {
+        _ => fallback(rule, m, name).unwrap_or_else(|| match rule.raw.get(name) {
             Some(v) if !v.is_null() && v != &Value::Bool(false) && v != "" => v.clone(),
             _ => Value::String(missing.into()),
-        },
+        }),
     }
 }
 
@@ -408,6 +435,19 @@ pub fn debug_alert(rule: &Rule, rtype: &RuleType, matches: &[Map<String, Value>]
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn field_fallbacks() {
+        let mut r = crate::alerters::testutil::rule("debug", "alert_subject: by {} from {}\nalert_subject_args: [user_name, ip]\nalert_missing_value: unknown\nalert_field_fallbacks: {user_name: [user_audit_name, {field: user_id, format: 'uid {}'}]}\n").unwrap();
+        check_fallbacks(&r.raw).unwrap();
+        let title = |r: &Rule, m: Value| create_title(r, &[m.as_object().unwrap().clone()], String::new);
+        assert_eq!(title(&r, json!({"user_name": "a", "user_audit_name": "b"})), "by a from unknown");
+        assert_eq!(title(&r, json!({"user_audit_name": "root", "user_id": "0"})), "by root from unknown");
+        assert_eq!(title(&r, json!({"user_id": "100000"})), "by uid 100000 from unknown");
+        assert_eq!(title(&r, json!({})), "by unknown from unknown");
+        r.raw.insert("alert_field_fallbacks".into(), json!({"user_name": "user_id"}));
+        assert!(check_fallbacks(&r.raw).is_err());
+    }
 
     #[test]
     fn format_subset() {

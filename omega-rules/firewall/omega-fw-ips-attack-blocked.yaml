@@ -39,6 +39,8 @@ filter:
 realert: {minutes: 10}
 query_key: [source.ip, rule.name]
 alert: []
+alert_subject: 'IPS attack blocked: {} from {}'
+alert_subject_args: [rule.name, source.ip]
 omega:
   tier: T1
   description: An intrusion prevention signature for an exploit, malware, command and control or a scan fires and the firewall

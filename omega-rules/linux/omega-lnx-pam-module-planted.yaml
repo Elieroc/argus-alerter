@@ -22,6 +22,8 @@ filter:
     - wildcard: {file.path: '*/pam_*.so'}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'PAM module planted: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T0
   description: 'A PAM module (pam_*.so) written outside a package install: the way to backdoor authentication or log passwords.'

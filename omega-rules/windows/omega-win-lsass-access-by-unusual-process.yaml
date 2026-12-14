@@ -36,6 +36,8 @@ filter:
             winlog.event_data.SourceImage: {value: 'C:\\Windows\\CCM\\*', case_insensitive: true}
         minimum_should_match: 1
 alert: [debug]
+alert_subject: 'LSASS access by {} on {}'
+alert_subject_args: [winlog.event_data.SourceImage, host.name]
 omega:
   tier: T0
   description: A process opens LSASS with the access rights credential dumpers need (0x1010, 0x1410, 0x1438, 0x143a, 0x1fffff,

@@ -18,6 +18,8 @@ terms_window_size: {days: 30}
 use_keyword_postfix: false
 realert: {minutes: 1}
 alert: []
+alert_subject: 'Web server {} new child {} on {}'
+alert_subject_args: [process.parent.name, process.name, host.name]
 omega:
   tier: T1
   description: A web server or application process starts a child program it has not started in the last 30 days.

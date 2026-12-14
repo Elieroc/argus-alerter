@@ -65,6 +65,8 @@ filter:
         process.command_line: {value: '*.cab:*', case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'ADS write via {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
   description: 'makecab, diantz, extrac32, expand, print, regedit, regini or tar writing to a file name with an alternate data stream (file.txt:payload.exe): a way to hide a payload from directory listings.'

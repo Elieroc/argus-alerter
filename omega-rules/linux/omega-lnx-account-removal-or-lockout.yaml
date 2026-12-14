@@ -53,6 +53,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Account removed or locked with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'Accounts deleted or locked: userdel, passwd -l/-d, usermod -L or nologin shell, chage expiring an account.'

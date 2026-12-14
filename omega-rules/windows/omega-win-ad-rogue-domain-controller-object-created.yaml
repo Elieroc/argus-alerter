@@ -24,6 +24,8 @@ filter:
 realert: {minutes: 30}
 query_key: [user.name]
 alert: [debug]
+alert_subject: 'Rogue DC object created by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'A directory object of class nTDSDSA (a domain controller settings object) is created by an account that is not

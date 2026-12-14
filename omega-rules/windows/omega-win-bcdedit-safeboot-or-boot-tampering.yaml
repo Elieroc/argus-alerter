@@ -29,6 +29,8 @@ filter:
         process.command_line: {value: '* /delete *', case_insensitive: true}
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'Boot configuration tampering on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
   description: 'bcdedit forcing safe mode (safeboot), disabling driver signature checks or test signing, or deleting boot

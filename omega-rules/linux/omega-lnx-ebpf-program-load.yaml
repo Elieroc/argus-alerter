@@ -27,6 +27,8 @@ filter:
         process.name: [bpftrace]
     minimum_should_match: 1
 alert: []
+alert_subject: 'eBPF program loaded with {} by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'bpftool loading a program or attaching it to a cgroup, or bpftrace running a script: eBPF tooling is also

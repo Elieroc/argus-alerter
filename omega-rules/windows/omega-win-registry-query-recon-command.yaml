@@ -50,6 +50,8 @@ filter:
 realert: {minutes: 5}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Registry query recon by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A reg query that searches the registry for passwords, or reads the keys that attackers read to learn about the

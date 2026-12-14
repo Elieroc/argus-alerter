@@ -35,6 +35,8 @@ filter:
             process.name: {value: vc_redist.x64.exe, case_insensitive: true}
         minimum_should_match: 1
 alert: []
+alert_subject: 'Executable run from writable path on {}: {}'
+alert_subject_args: [host.name, process.executable]
 omega:
   tier: T1
   description: A program started from Users\Public, PerfLogs, the Recycle Bin, Windows\Temp, Windows\Tasks, a user Temp

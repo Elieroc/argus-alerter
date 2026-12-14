@@ -54,6 +54,8 @@ correlation_leaves:
         minimum_should_match: 1
 correlation_query: fetch THEN run
 alert: [debug]
+alert_subject: 'Interpreter download then interpreter on {} (parent {})'
+alert_subject_args: [host.name, process.parent.entity_id]
 omega:
   tier: T0
   description: 'An interpreter or shell connects to a public address and, within 2 seconds, another interpreter is started

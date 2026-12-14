@@ -48,6 +48,8 @@ filter:
         process.command_line: {value: '*https://*', case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Pnputil driver added from user path by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'pnputil adding a driver package from a user-writable or remote path: how vulnerable-driver (BYOVD) attacks load their driver.'

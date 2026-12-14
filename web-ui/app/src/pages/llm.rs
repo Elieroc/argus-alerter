@@ -54,6 +54,7 @@ pub fn Analysis(llm: Value) -> impl IntoView {
     let verdict = text("verdict");
     let strings = |k: &str| llm[k].as_array().map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect::<Vec<_>>()).unwrap_or_default();
     let evidence = arr(&llm, "evidence");
+    let indicators = arr(&llm, "indicators");
     let iocs: Vec<String> = arr(&llm, "iocs").iter().map(|i| format!("{}: {}", s(i, "type"), s(i, "value"))).collect();
     let tokens: Vec<String> = strings("mitre").into_iter().chain(iocs).collect();
     let actions = strings("recommended_actions");
@@ -79,29 +80,45 @@ pub fn Analysis(llm: Value) -> impl IntoView {
                 <Badge label=t(&format!("action.{}", text("action"))).to_string() variant="info".to_string()/>
             </div>
             {(!text("error").is_empty()).then(|| view! { <crate::ui::Banner variant="warning" text=text("error")/> })}
-            {ok.then(|| view! {
-                <p>{text("summary")}</p>
+            {ok.then(|| view! { <p>{text("summary")}</p> })}
+            {(!indicators.is_empty()).then(|| view! {
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>{t("llm.indicator")}</th><th>{t("llm.value")}</th></tr></thead>
+                        <tbody>
+                            {indicators.iter().map(|i| view! { <tr><td>{s(i, "label")}</td><td class="mono">{s(i, "value")}</td></tr> }).collect_view()}
+                        </tbody>
+                    </table>
+                </div>
+            })}
+            // Triages recorded before the indicator table described the match in five text fields.
+            {(ok && indicators.is_empty() && !text("who").is_empty()).then(|| view! {
                 <dl class="kv">
                     {["who", "what", "when", "where", "how"].into_iter().map(|k| view! { <dt>{t(&format!("llm.{k}"))}</dt><dd>{text(k)}</dd> }).collect_view()}
                 </dl>
             })}
-            {(!evidence.is_empty()).then(|| view! {
-                <span class="label">{t("llm.evidence")}</span>
-                <ul class="vstack gap-2">
-                    {evidence.iter().map(|e| view! {
-                        <li class="supporting">
-                            {(!s(e, "tool").is_empty()).then(|| view! { <span class="token mono" title=s(e, "query")>{s(e, "tool")}</span>" " })}
-                            {s(e, "finding")}
-                        </li>
-                    }).collect_view()}
-                </ul>
-            })}
-            {(!tokens.is_empty()).then(|| view! { <div class="hstack gap-1 wrap">{tokens.into_iter().map(|x| view! { <span class="token mono">{x}</span> }).collect_view()}</div> })}
             {(!actions.is_empty()).then(|| view! {
                 <span class="label">{t("llm.actions")}</span>
                 <ul class="vstack gap-1">{actions.into_iter().map(|a| view! { <li class="supporting">"• " {a}</li> }).collect_view()}</ul>
             })}
-            {(!tools.is_empty()).then(|| view! { <span class="supporting secondary">{format!("{} : {}", t("llm.tools"), tools.join(", "))}</span> })}
+            <details>
+                <summary class="supporting secondary">{t("llm.details")}</summary>
+                <div class="vstack gap-2">
+                    {(!evidence.is_empty()).then(|| view! {
+                        <span class="label">{t("llm.evidence")}</span>
+                        <ul class="vstack gap-2">
+                            {evidence.iter().map(|e| view! {
+                                <li class="supporting">
+                                    {(!s(e, "tool").is_empty()).then(|| view! { <span class="token mono" title=s(e, "query")>{s(e, "tool")}</span>" " })}
+                                    {s(e, "finding")}
+                                </li>
+                            }).collect_view()}
+                        </ul>
+                    })}
+                    {(!tokens.is_empty()).then(|| view! { <div class="hstack gap-1 wrap">{tokens.into_iter().map(|x| view! { <span class="token mono">{x}</span> }).collect_view()}</div> })}
+                    {(!tools.is_empty()).then(|| view! { <span class="supporting secondary">{format!("{} : {}", t("llm.tools"), tools.join(", "))}</span> })}
+                </div>
+            </details>
             <span class="supporting secondary">{cost}</span>
         </div>
     }
@@ -149,7 +166,6 @@ pub fn LlmPage() -> impl IntoView {
     let selected = RwSignal::new(None::<Value>);
 
     let st = move || stats.ok().unwrap_or(Value::Null);
-    let cfg = move || info.ok().unwrap_or(Value::Null);
     let long = move || range.get() == "7d" || range.get() == "30d";
     let total = move || f(&st(), "total");
     let v_count = move |k: &str| count_of(&st()["verdict"], k);
@@ -178,6 +194,9 @@ pub fn LlmPage() -> impl IntoView {
                 </div>
             </div>
             {move || state_view(&stats)}
+            {move || info.ok().filter(|i| i["configured"] == Value::Bool(true) && i["enabled"] == Value::Bool(false)).map(|_| view! {
+                <crate::ui::Banner variant="warning" text=t("llm.disabled").to_string()/>
+            })}
             {move || info.ok().filter(|i| i["configured"] != Value::Bool(true)).map(|_| view! {
                 <crate::ui::Banner variant="info" text=t("llm.not_configured").to_string()/>
             })}
@@ -263,22 +282,6 @@ pub fn LlmPage() -> impl IntoView {
                 <Card title=Signal::derive(|| "IOCs".to_string()) sub=Signal::derive(|| t("llm.iocs_sub").to_string())>
                     <div class="vstack gap-3"><BarList items=Signal::derive(move || bars(&st(), "iocs")) color_index=4/></div>
                 </Card>
-                <Card class="span-2" title=Signal::derive(|| t("llm.rules").to_string()) sub=Signal::derive(|| t("llm.rules_sub").to_string())>
-                    {move || arr(&cfg(), "rules").is_empty().then(|| view! { <span class="supporting secondary">{t("llm.no_rules")}</span> })}
-                    <div class="vstack gap-2">
-                        {move || arr(&cfg(), "rules").into_iter().map(|r| {
-                            let enforce = r["mode"] == "enforce";
-                            view! {
-                                <div class="hstack gap-2 wrap">
-                                    <a class="link fill truncate" href=format!("/rules/edit?path={}", enc(&s(&r, "path")))>{s(&r, "name")}</a>
-                                    {(r["enabled"] == Value::Bool(false)).then(|| view! { <Badge label=t("state.disabled").to_string()/> })}
-                                    <Badge label=s(&r, "mode") variant=if enforce { "warning".to_string() } else { "info".to_string() }/>
-                                    <span class="supporting secondary">{format!("{} ≥ {:.0} %", t("llm.drop_at"), f(&r, "drop_confidence") * 100.0)}</span>
-                                </div>
-                            }
-                        }).collect_view()}
-                    </div>
-                </Card>
             </div>
             <div class="card">
                 <div class="card-head wrap gap-2">
@@ -327,7 +330,7 @@ pub fn LlmPage() -> impl IntoView {
                     <span class="supporting secondary">{move || num(list.ok().map(|l| f(&l, "total")).unwrap_or(0.0))}</span>
                     <div class="hstack gap-2">
                         <button class="btn outline sm" disabled=move || page.get() == 0 on:click=move |_| page.update(|p| *p -= 1)><Icon name="chevron-left" size=16/>{move || t("prev")}</button>
-                        <button class="btn outline sm" disabled=move || ((page.get() + 1) * size) as f64 >= list.ok().map(|l| f(&l, "total")).unwrap_or(0.0) on:click=move |_| page.update(|p| *p += 1)>{move || t("next")}<Icon name="chevron-right" size=16/></button>
+                        <button class="btn outline sm" disabled=move || { ((page.get() + 1) * size) as f64 >= list.ok().map(|l| f(&l, "total")).unwrap_or(0.0) } on:click=move |_| page.update(|p| *p += 1)>{move || t("next")}<Icon name="chevron-right" size=16/></button>
                     </div>
                 </div>
             </div>

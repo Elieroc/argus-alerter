@@ -18,6 +18,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip]
 alert: [debug]
+alert_subject: 'Script file created over HTTP PUT from {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T0
   description: 'A PUT (or MOVE/COPY) request created a server-side script file (php, jsp, aspx...) and the server answered 201

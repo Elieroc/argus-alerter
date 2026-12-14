@@ -22,6 +22,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, destination.ip]
 alert: []
+alert_subject: 'Crypto mining pool port connection from {} to {}:{}'
+alert_subject_args: [source.ip, destination.ip, destination.port]
 omega:
   tier: T1
   description: 'An internal host connects to a public address on a mining pool (Stratum) port: 3333, 14433, 14444, 45560, 45700.'

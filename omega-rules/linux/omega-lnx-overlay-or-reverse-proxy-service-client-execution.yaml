@@ -52,6 +52,8 @@ filter:
             minimum_should_match: 1
     minimum_should_match: 1
 alert: []
+alert_subject: 'Tunnel or overlay client {} run by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'Client of a public tunnelling, overlay-network or instant-share service started: cloudflared, tailscale up/serve/funnel, zerotier-cli join, netbird up, devtunnel, tmate, iroh, expose, dataplicity, shellhub, goshs, pinggy, or the VS Code CLI tunnel.'

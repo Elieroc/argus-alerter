@@ -32,7 +32,7 @@ fn tool_use(id: &str, name: &str, input: Value) -> Value {
 
 fn verdict_input(verdict: &str, confidence: f64, evidence: Value) -> Value {
     json!({"verdict": verdict, "confidence": confidence, "severity": "low", "summary": "Backup account, nightly job.",
-        "who": "svc_backup on db-1", "what": "failed logons", "when": "02:00 UTC, every night", "where": "db-1", "how": "T1110 by a scheduled task",
+        "indicators": [{"label": "Host", "value": "db-1"}, {"label": "Command", "value": "a | b"}],
         "evidence": evidence, "iocs": [{"type": "user", "value": "svc_backup"}], "mitre": ["T1110"], "recommended_actions": ["none"]})
 }
 
@@ -126,8 +126,8 @@ async fn shadow_annotates_audits_and_keeps() {
 
     let l = &m["llm"];
     assert_eq!((l["status"].as_str(), l["verdict"].as_str(), l["action"].as_str()), (Some("ok"), Some("false_positive"), Some("would_drop")));
-    assert!(l["analysis"].as_str().unwrap().starts_with("**Verdict: false_positive** (confiance 95%, sévérité: low)\n\n> "), "{}", l["analysis"]);
-    assert!(l["analysis"].as_str().unwrap().contains("- **Qui**: svc_backup on db-1\n"));
+    assert!(l["analysis"].as_str().unwrap().starts_with("**Verdict: false_positive** (confiance 95%, sévérité: low)\n\nBackup account"), "{}", l["analysis"]);
+    assert!(l["analysis"].as_str().unwrap().contains("| Indicateur | Valeur |\n|---|---|\n| Host | db-1 |\n"));
     assert_eq!((l["tokens_in"].clone(), l["cached"].clone()), (json!(100), json!(false)));
 
     // What was sent: the key, the model, the rule, the context, the alert inside data tags, and submit_verdict.
@@ -154,15 +154,17 @@ async fn enforce_drops_only_well_evidenced_confident_false_positives() {
     let cases = [
         // (verdict reply, options, alert user, dropped?)
         (fp(), json!({"mode": "enforce"}), "svc_backup", true),
-        (verdict("false_positive", 0.8, json!([{"finding": "x"}])), json!({"mode": "enforce"}), "a", false),
+        (verdict("false_positive", 0.8, json!([{"finding": "x", "tool": "search_logs"}])), json!({"mode": "enforce"}), "a", false),
         (verdict("false_positive", 0.99, json!([])), json!({"mode": "enforce"}), "b", false),
-        (verdict("true_positive", 0.99, json!([{"finding": "x"}])), json!({"mode": "enforce"}), "c", false),
-        (verdict("needs_review", 0.99, json!([{"finding": "x"}])), json!({"mode": "enforce"}), "d", false),
+        (verdict("true_positive", 0.99, json!([{"finding": "x", "tool": "search_logs"}])), json!({"mode": "enforce"}), "c", false),
+        (verdict("needs_review", 0.99, json!([{"finding": "x", "tool": "search_logs"}])), json!({"mode": "enforce"}), "d", false),
         (fp(), json!({"mode": "enforce", "drop_confidence": 0.99}), "e", false),
         (fp(), json!({"mode": "enforce", "never_drop_if": {"field": "event.code", "equals": [4625]}}), "f", false),
         (fp(), json!({"mode": "shadow"}), "g", false),
-        (verdict("benign_true_positive", 0.95, json!([{"finding": "x"}])), json!({"mode": "enforce"}), "h", false),
-        (verdict("benign_true_positive", 0.95, json!([{"finding": "x"}])), json!({"mode": "enforce", "drop_verdicts": ["false_positive", "benign_true_positive"]}), "i", true),
+        (verdict("false_positive", 0.99, json!([{"finding": "seen before", "tool": "alert_history"}])), json!({"mode": "enforce"}), "j", false),
+        (verdict("false_positive", 0.99, json!([{"finding": "no tool named"}])), json!({"mode": "enforce"}), "k", false),
+        (verdict("benign_true_positive", 0.95, json!([{"finding": "x", "tool": "search_logs"}])), json!({"mode": "enforce"}), "h", false),
+        (verdict("benign_true_positive", 0.95, json!([{"finding": "x", "tool": "search_logs"}])), json!({"mode": "enforce", "drop_verdicts": ["false_positive", "benign_true_positive"]}), "i", true),
     ];
     for (reply, opts, user, dropped) in cases {
         let (llm, _) = script(vec![reply]).await;
@@ -298,7 +300,7 @@ fn normalize_keeps_only_what_is_valid() {
     let ok = normalize(&verdict_input("true_positive", 0.5, json!([{"finding": "f", "tool": "t", "junk": 1}, {"tool": "no finding"}]))).unwrap();
     assert_eq!(ok["evidence"], json!([{"finding": "f", "tool": "t"}]));
     assert_eq!(ok["iocs"], json!([{"type": "user", "value": "svc_backup"}]));
-    for (k, v) in [("verdict", json!("maybe")), ("severity", json!("huge")), ("confidence", json!("high")), ("who", json!("  "))] {
+    for (k, v) in [("verdict", json!("maybe")), ("severity", json!("huge")), ("confidence", json!("high")), ("summary", json!("  "))] {
         let mut i = verdict_input("true_positive", 0.5, json!([]));
         i[k] = v;
         assert!(normalize(&i).is_err(), "{k}");
@@ -308,17 +310,46 @@ fn normalize_keeps_only_what_is_valid() {
     assert!(normalize(&long).unwrap()["summary"].as_str().unwrap().chars().count() < 1600);
 }
 
+#[tokio::test]
+async fn tool_calls_are_capped() {
+    let calls = json!({"content": [
+        {"type": "tool_use", "id": "a", "name": "rdap", "input": {"type": "ip", "value": "10.0.0.1"}},
+        {"type": "tool_use", "id": "b", "name": "rdap", "input": {"type": "ip", "value": "10.0.0.2"}}],
+        "usage": {"input_tokens": 1, "output_tokens": 1}});
+    let (llm, got) = script(vec![calls, fp()]).await;
+    let t = build(&json!({"max_tool_calls": 1, "tools": ["rdap"]}), &rule(&llm, json!({}))).unwrap();
+    let mut m = alert("svc_backup");
+    run(&t, &env(None), &mut m).await;
+    assert_eq!(m["llm"]["tool_calls"], 1);
+    let second = got.await.unwrap()[1].json();
+    let results = second["messages"][2]["content"].as_array().unwrap();
+    assert!(results[1]["content"].as_str().unwrap().contains("tool budget exhausted"));
+}
+
+#[tokio::test]
+async fn pipeline_fields_are_not_sent() {
+    let (llm, got) = script(vec![fp()]).await;
+    let t = build(&json!({}), &rule(&llm, json!({}))).unwrap();
+    let mut m = alert("u");
+    m.insert("gl2_message_id".into(), json!("x"));
+    m.insert("streams".into(), json!(["s"]));
+    run(&t, &env(None), &mut m).await;
+    let body = got.await.unwrap()[0].json();
+    let prompt = body["messages"][0]["content"].as_str().unwrap();
+    assert!(!prompt.contains("gl2_") && !prompt.contains("streams") && prompt.contains("num_hits"), "{prompt}");
+}
+
 #[test]
 fn analysis_text() {
     let v = normalize(&verdict_input("false_positive", 0.9, json!([{"tool": "rdap", "finding": "owned by us"}]))).unwrap();
     let en = render("en", true, &v);
-    assert!(en.starts_with("**Verdict: false_positive** (confidence 90%, severity: low)\n\n> "));
-    assert!(en.contains("- **Who**: svc_backup on db-1\n") && en.contains("- `rdap`: owned by us\n") && en.contains("**IOCs**: `user:svc_backup`\n") && en.contains("**MITRE**: `T1110`\n"));
-    assert!(render("fr-FR", true, &v).contains("**Actions recommandées**\n\n- none\n"));
+    assert!(en.starts_with("**Verdict: false_positive** (confidence 90%, severity: low)\n\nBackup account, nightly job.\n"), "{en}");
+    assert!(en.contains("| Indicator | Value |\n|---|---|\n| Host | db-1 |\n| Command | a \\| b |\n| MITRE | T1110 |\n"), "{en}");
+    assert!(!en.contains("owned by us"), "the evidence stays out of the text");
+    assert!(render("fr-FR", true, &v).contains("**Actions**\n\n- none\n"));
     let txt = render("en", false, &v);
-    assert!(txt.starts_with("Verdict: false_positive (confidence 90%, severity: low)\nSummary:"));
-    assert!(txt.contains("Who: svc_backup on db-1\n") && txt.contains("- [rdap] owned by us\n") && txt.contains("IOCs: user:svc_backup\n") && txt.contains("MITRE: T1110\n"));
-    assert!(render("fr", false, &v).contains("Actions recommandées:\n- none\n"));
+    assert!(txt.starts_with("Verdict: false_positive (confidence 90%, severity: low)\nBackup account, nightly job.\n"));
+    assert!(txt.contains("Host: db-1\n") && txt.contains("MITRE: T1110\n") && txt.contains("Actions:\n- none\n"));
 }
 
 #[tokio::test]
@@ -332,4 +363,19 @@ async fn matches_of_one_entity_in_flight_share_one_triage() {
     let cached: Vec<bool> = ms.iter().map(|m| m["llm"]["cached"] == json!(true)).collect();
     assert_eq!(cached.iter().filter(|c| **c).count(), 2, "{cached:?}");
     assert_eq!(got.await.unwrap().len(), 1);
+}
+
+#[test]
+fn llm_enabled_switch() {
+    let conf = |v: Value| v.as_object().unwrap().clone();
+    assert!(enabled_in(&conf(json!({}))));
+    assert!(enabled_in(&conf(json!({"llm": {"provider": "anthropic"}}))));
+    assert!(enabled_in(&conf(json!({"llm": {"enabled": true}}))));
+    assert!(!enabled_in(&conf(json!({"llm": {"enabled": false}}))));
+    let base = json!({"provider": "anthropic", "api_key": "k", "model": "m"});
+    let mut on = base.clone();
+    on["enabled"] = json!(false);
+    assert!(Runtime::new(&on).is_ok());
+    on["enabled"] = json!("no");
+    assert!(Runtime::new(&on).is_err());
 }

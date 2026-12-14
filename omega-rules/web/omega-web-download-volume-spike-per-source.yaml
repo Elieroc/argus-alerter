@@ -20,6 +20,8 @@ timeframe: {minutes: 30}
 buffer_time: {minutes: 30}
 realert: {hours: 1}
 alert: []
+alert_subject: 'Download volume spike from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T1
   description: The volume one source address downloads in 30 minutes is at least 10 times what it was in the previous 30 minutes,

@@ -13,6 +13,8 @@ filter:
 - terms:
     process.name: [nmap, masscan, zmap, rustscan, naabu, fscan, nuclei, unicornscan, zgrab2]
 alert: []
+alert_subject: 'Network scanner {} run by {} on {}'
+alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
   description: 'Port or network scanner started: nmap, masscan, zmap, rustscan, naabu, fscan, nuclei.'

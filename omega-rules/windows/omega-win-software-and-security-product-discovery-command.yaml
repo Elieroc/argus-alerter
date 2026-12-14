@@ -95,6 +95,8 @@ filter:
 realert: {minutes: 5}
 query_key: [host.name, user.name]
 alert: []
+alert_subject: 'Software/security product discovery by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'A command that lists installed software or security products: wmic product, Win32_Product, SecurityCenter2 AntiVirusProduct,

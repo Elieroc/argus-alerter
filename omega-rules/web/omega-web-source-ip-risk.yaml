@@ -8,6 +8,8 @@ risk_object_type: ip
 min_distinct_rules: 3
 realert: {hours: 12}
 alert: [debug]
+alert_subject: 'Web attacker risk threshold exceeded: {} (score {})'
+alert_subject_args: [risk_object.value, risk_score_total]
 omega:
   tier: T2
   description: 'A source address whose web alerts add up to 100 risk points within 6 hours, from at least three different rules

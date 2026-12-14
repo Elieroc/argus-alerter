@@ -27,6 +27,8 @@ correlation_leaves:
     - term: {event.type: allowed}
 correlation_query: blocked_probe THEN admin_allowed
 alert: [debug]
+alert_subject: 'Internal blocked probe then admin connection allowed from {}'
+alert_subject_args: [source.ip]
 omega:
   tier: T0
   description: 'One internal host collects 10 denied connections to internal admin ports (segmentation blocks it), and within

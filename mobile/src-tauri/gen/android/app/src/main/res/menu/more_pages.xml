@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The other pages of the web UI, same order and sections as its side menu. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:id="@+id/group_monitor">
+        <item android:id="@+id/page_dashboard" android:icon="@drawable/nav_dashboard" android:title="@string/nav_dashboard" />
+        <item android:id="@+id/page_silences" android:icon="@drawable/nav_silences" android:title="@string/nav_silences" />
+        <item android:id="@+id/page_llm" android:icon="@drawable/nav_llm" android:title="@string/nav_llm" />
+    </group>
+    <group android:id="@+id/group_detect">
+        <item android:id="@+id/page_attack" android:icon="@drawable/nav_attack" android:title="@string/nav_attack" />
+        <item android:id="@+id/page_sigma" android:icon="@drawable/nav_sigma" android:title="@string/nav_sigma" />
+    </group>
+    <group android:id="@+id/group_operate">
+        <item android:id="@+id/page_health" android:icon="@drawable/nav_health" android:title="@string/nav_health" />
+        <item android:id="@+id/page_config" android:icon="@drawable/nav_config" android:title="@string/nav_config" />
+        <item android:id="@+id/page_users" android:icon="@drawable/nav_users" android:title="@string/nav_users" />
+    </group>
+</menu>

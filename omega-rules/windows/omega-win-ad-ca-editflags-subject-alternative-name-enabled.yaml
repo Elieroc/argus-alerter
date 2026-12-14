@@ -29,6 +29,8 @@ filter:
 realert: {minutes: 30}
 query_key: [host.name, user.name]
 alert: [debug]
+alert_subject: 'CA EDITF_ATTRIBUTESUBJECTALTNAME2 enabled on {} by {}'
+alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
   description: 'A command turns on the EDITF_ATTRIBUTESUBJECTALTNAME2 flag of a certificate authority (certutil -setreg policy\EditFlags):

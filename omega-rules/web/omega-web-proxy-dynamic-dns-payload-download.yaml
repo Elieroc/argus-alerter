@@ -61,6 +61,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, url.domain]
 alert: [debug]
+alert_subject: 'Dynamic DNS payload download by {} from {}'
+alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T0
   description: 'A proxied client downloads an executable, script, archive or Office macro file from a host under a free dynamic

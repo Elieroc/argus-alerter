@@ -40,6 +40,8 @@ filter:
 realert: {minutes: 10}
 query_key: [user.name, host.name]
 alert: []
+alert_subject: 'Privileged account {} logon on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: 'An account named like an administrator (administrator, adm-*, *-adm, da-*, ea-*, admin.*) opens an interactive,

@@ -25,6 +25,8 @@ filter:
 realert: {minutes: 30}
 query_key: [user.name]
 alert: [debug]
+alert_subject: 'SID history added by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
   description: 'A SID is added to the SID history of an account (events 4765, 4766 or a directory change of sIDHistory): the account

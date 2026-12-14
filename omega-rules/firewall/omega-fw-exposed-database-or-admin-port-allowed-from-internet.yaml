@@ -23,6 +23,8 @@ filter:
 realert: {minutes: 30}
 query_key: [source.ip, destination.ip, destination.port]
 alert: [debug]
+alert_subject: 'Database or admin port exposed to internet from {} to {}:{}'
+alert_subject_args: [source.ip, destination.ip, destination.port]
 omega:
   tier: T0
   description: The firewall lets a public address open a connection to a database, file-sharing, remote-desktop, Docker API or

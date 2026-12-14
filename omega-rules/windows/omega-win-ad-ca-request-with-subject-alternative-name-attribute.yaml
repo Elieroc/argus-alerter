@@ -23,6 +23,8 @@ filter:
 realert: {minutes: 30}
 query_key: [winlog.event_data.Requester]
 alert: [debug]
+alert_subject: 'Certificate issued with SAN attribute to {} on {}'
+alert_subject_args: [winlog.event_data.Requester, host.name]
 omega:
   tier: T0
   description: 'A certificate is issued (event 4887) for a request that carries a subject alternative name in its attributes:

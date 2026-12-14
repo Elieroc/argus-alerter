@@ -78,6 +78,8 @@ filter:
         process.command_line: {value: '*%comspec%*', case_insensitive: true}
     minimum_should_match: 1
 alert: []
+alert_subject: 'Service created from command line by {} on {}'
+alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
   description: sc create/config or New-Service pointing at cmd, PowerShell, a script host or a user-writable path.

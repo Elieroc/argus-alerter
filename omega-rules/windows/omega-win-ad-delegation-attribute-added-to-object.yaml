@@ -20,6 +20,8 @@ filter:
 realert: {minutes: 30}
 query_key: [user.name, winlog.event_data.ObjectDN]
 alert: [debug]
+alert_subject: 'Kerberos delegation set on {} by {}'
+alert_subject_args: [winlog.event_data.ObjectDN, user.name]
 omega:
   tier: T0
   description: 'A Kerberos delegation attribute is set on an object: msDS-AllowedToActOnBehalfOfOtherIdentity (resource-based

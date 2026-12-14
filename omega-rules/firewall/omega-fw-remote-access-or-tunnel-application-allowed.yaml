@@ -23,6 +23,8 @@ blacklist: [teamviewer, teamviewer-base, anydesk, ngrok, tor, ultrasurf, psiphon
 realert: {minutes: 30}
 query_key: [source.ip, network.application]
 alert: []
+alert_subject: 'Remote access or tunnel app {} allowed from {}'
+alert_subject_args: [network.application, source.ip]
 omega:
   tier: T1
   description: The firewall identifies and allows an outbound session of a remote access, tunnelling, anonymising or peer-to-peer

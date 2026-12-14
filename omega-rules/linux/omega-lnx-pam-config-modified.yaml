@@ -23,6 +23,8 @@ filter:
     - wildcard: {file.path: /etc/security/pam_*.conf}
     minimum_should_match: 1
 alert: []
+alert_subject: 'PAM configuration modified: {} on {}'
+alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
   description: 'PAM configuration changed (/etc/pam.d, pam.conf): authentication behaviour altered.'

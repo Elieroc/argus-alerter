@@ -41,6 +41,8 @@ terms_window_size: {days: 30}
 use_keyword_postfix: false
 realert: {minutes: 1}
 alert: []
+alert_subject: 'Admin access from new network {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
   description: 'An administration area is reached from an autonomous system never seen on administration paths in 30 days: a new

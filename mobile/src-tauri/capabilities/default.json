@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The home screen (local page only: the web UI pages get no IPC)",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

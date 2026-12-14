@@ -1,0 +1,64 @@
+# Android app (mobile/): unit tests of the notifier and the APK. Signed when the repository has the secrets
+# ANDROID_KEYSTORE_BASE64 (the .jks, base64) and ANDROID_KEYSTORE_PASSWORD (store and key password, alias "ea3").
+name: android
+
+on:
+  push:
+    paths: ["mobile/**", ".github/workflows/android.yml"]
+  pull_request:
+    paths: ["mobile/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: mobile/src-tauri
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Rust and Android targets
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
+
+      - name: System libraries (desktop build of the unit tests)
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: mobile/src-tauri
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: tauri-cli
+
+      - name: Unit tests
+        run: cargo test
+
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        if: env.KEYSTORE != ''
+        run: |
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/ea3-release.jks"
+          printf 'storeFile=%s\npassword=%s\nkeyAlias=ea3\n' "$RUNNER_TEMP/ea3-release.jks" "$PASSWORD" > "$RUNNER_TEMP/keystore.properties"
+          echo "EA3_KEYSTORE_PROPERTIES=$RUNNER_TEMP/keystore.properties" >> "$GITHUB_ENV"
+
+      - name: APK
+        run: |
+          export NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          cargo tauri android build --apk --target aarch64 --target armv7
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elastalert3-android
+          path: mobile/src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
+          if-no-files-found: error

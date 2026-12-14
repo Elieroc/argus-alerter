@@ -23,6 +23,8 @@ active_hours:
 realert: {minutes: 30}
 query_key: [source.ip]
 alert: []
+alert_subject: 'Large off-hours upload from {} to {}'
+alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T1
   description: 'A POST or PUT of 50 MB or more through the proxy outside working hours (nights and weekends, UTC by default: edit

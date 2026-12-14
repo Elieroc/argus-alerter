@@ -312,6 +312,8 @@ filter:
 realert: {hours: 1}
 query_key: [source.ip]
 alert: [debug]
+alert_subject: 'Attack or scanner request from internal {} on {}'
+alert_subject_args: [source.ip, host.name]
 omega:
   tier: T0
   description: 'A host inside the private ranges sends injection payloads (SQL, traversal, command, JNDI, template) or uses a

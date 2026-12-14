@@ -1,0 +1,33 @@
+<resources>
+    <string name="channel_alerts">Alertes</string>
+    <string name="channel_alerts_desc">Une notification pour chaque alerte d\'elastalert3</string>
+    <string name="channel_failed">Alertes non livrées</string>
+    <string name="channel_failed_desc">Les alertes que le daemon n\'a pas pu livrer à leurs alerters</string>
+    <string name="channel_service">Connexion</string>
+    <string name="channel_service_desc">La notification permanente de la connexion au serveur</string>
+    <string name="state_starting">Démarrage…</string>
+    <string name="state_connected">À l\'écoute des alertes</string>
+    <string name="state_connecting">Connexion…</string>
+    <string name="state_idle">Aucun compte : ouvre l\'app pour te connecter</string>
+    <string name="state_auth_failed">Connexion refusée : ouvre l\'app</string>
+    <string name="state_error">Connexion perdue, nouvel essai</string>
+    <string name="nav_home">Accueil</string>
+    <string name="nav_alerts">Alertes</string>
+    <string name="nav_rules">Règles</string>
+    <string name="nav_silences">Silences</string>
+    <string name="nav_more">Plus</string>
+    <string name="nav_dashboard">Tableau de bord</string>
+    <string name="nav_llm">Triage IA</string>
+    <string name="nav_attack">Couverture ATT&amp;CK</string>
+    <string name="nav_sigma">Atelier Sigma</string>
+    <string name="nav_health">Santé &amp; erreurs</string>
+    <string name="nav_config">Configuration</string>
+    <string name="nav_users">Utilisateurs</string>
+    <string name="nav_cases">Cases</string>
+    <string name="triage_false_positive">Faux positif</string>
+    <string name="triage_benign">Bénin</string>
+    <string name="triage_acknowledged">Pris en compte</string>
+    <string name="triage_sending">%1$s…</string>
+    <string name="triage_done">Triée : %1$s</string>
+    <string name="triage_failed">Non triée : %1$s</string>
+</resources>

@@ -73,6 +73,8 @@ filter:
         minimum_should_match: 1
     minimum_should_match: 1
 alert: [debug]
+alert_subject: 'LSASS memory dump via {} on {}'
+alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
   description: 'LSASS memory dumped by command line: procdump/ProcDump64 -ma lsass, rundll32 comsvcs.dll MiniDump, sqldumper,

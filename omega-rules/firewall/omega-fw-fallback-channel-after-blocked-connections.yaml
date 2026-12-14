@@ -29,6 +29,8 @@ correlation_leaves:
     - term: {event.type: allowed}
 correlation_query: blocked THEN fallback
 alert: []
+alert_subject: 'Fallback channel after blocked connections from {} to {}'
+alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T1
   description: 'One internal host collects 10 denied connections to a public address, then within 15 minutes the firewall lets

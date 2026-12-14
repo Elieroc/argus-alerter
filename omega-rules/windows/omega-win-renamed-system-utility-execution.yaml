@@ -134,6 +134,8 @@ filter:
 realert: {minutes: 30}
 query_key: [host.name, process.executable]
 alert: [debug]
+alert_subject: 'Renamed system utility on {}: {}'
+alert_subject_args: [host.name, process.executable]
 omega:
   tier: T0
   description: 'A program whose file name is not the name it was built with, for a system utility that attackers copy and rename
