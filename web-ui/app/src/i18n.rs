@@ -65,6 +65,7 @@ const TEXTS: &[(&str, &str, &str)] = &[
     ("live.on", "En direct", "Live"),
     ("live.off", "Hors ligne", "Offline"),
     ("live.new_alert", "Nouvelle alerte", "New alert"),
+    ("alert.new_tab", "Ouvrir dans un nouvel onglet", "Open in a new tab"),
     // nav
     ("nav.main", "Navigation principale", "Main navigation"),
     ("nav.monitor", "Surveiller", "Monitor"),

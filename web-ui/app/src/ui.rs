@@ -54,6 +54,7 @@ fn icon_path(name: &str) -> &'static str {
         "user" => "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
         "users" => "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 14a6 6 0 0 1 4 7",
         "folder" => "M3 6h6l2 2h10v11H3z",
+        "external" => "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
         "filter" => "M4 5h16l-6 7v6l-4 2v-8z",
         "chevron-up" => "M6 15l6-6 6 6",
         "chevron-down" => "M6 9l6 6 6-6",

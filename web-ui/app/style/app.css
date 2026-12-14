@@ -405,6 +405,16 @@
   .table tr.is-checked { background: var(--color-accent-muted); }
   .table tr.is-done td { opacity: 0.6; }
   .drawer.wide { width: min(100%, calc(var(--spacing-12) * 20)); }
+  /* The alert window: a centred dialog over the list, or the page of /alerts/view. */
+  .alert-modal { width: min(100%, calc(var(--spacing-12) * 24)); max-height: calc(100dvh - 2 * var(--spacing-6)); display: flex; flex-direction: column;
+                 background: var(--color-background-popover); border-radius: var(--radius-container); box-shadow: var(--shadow-high);
+                 animation: pop var(--duration-medium) var(--ease-entrance); }
+  @keyframes pop { from { transform: translateY(var(--spacing-3)) scale(.98); opacity: 0; } }
+  .alert-modal > .drawer-body { padding: var(--spacing-6); }
+  .alert-modal > .drawer-head { padding: var(--spacing-5) var(--spacing-6); }
+  .alert-modal.page { width: 100%; max-height: none; box-shadow: none; animation: none; border: var(--border-width) solid var(--color-border); background: var(--color-background-card, var(--color-background-popover)); }
+  .alert-modal.page > .drawer-body { overflow: visible; }
+  .alert-modal.page .drawer-title { font-size: var(--text-heading-2-size, 1.5rem); }
   .drawer-head { display: flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-4) var(--spacing-5); border-block-end: var(--border-width) solid var(--color-border); }
   .drawer-title { overflow-wrap: anywhere; }
   .drawer-grid { gap: var(--spacing-5); }
@@ -459,6 +469,11 @@
     .alerts-table td.row-break, .cases-table td.row-break { display: block; flex-basis: 100%; height: 0; }
     .alerts-table td:empty:not(.row-break), .cases-table td:empty:not(.row-break) { display: none; }
     .drawer-head { padding: var(--spacing-3); }
+    .alert-scrim { padding: 0; }
+    .alert-modal { max-height: 100dvh; height: 100dvh; border-radius: 0; }
+    .alert-modal.page { height: auto; border-radius: var(--radius-container); }
+    .alert-modal > .drawer-head { padding: var(--spacing-3); }
+    .alert-modal > .drawer-body { padding: var(--spacing-4) var(--spacing-3); }
     .drawer-body { padding: var(--spacing-4) var(--spacing-3); gap: var(--spacing-4); }
     .tabs { overflow-x: auto; scrollbar-width: none; }
     .tabs button { flex: none; }

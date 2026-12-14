@@ -1,4 +1,4 @@
-//! The alert drawer: what fired and why (subject, rule, ATT&CK, entities, key fields), the LLM triage, every field
+//! The alert window (a centred dialog over the list, or a page of its own at `/alerts/view?id=`): what fired and why (subject, rule, ATT&CK, entities, key fields), the LLM triage, every field
 //! of the event, the raw JSON, and the actions (triage, case, silence, open the rule). Arrows go to the previous
 //! and next alert of the list.
 
@@ -72,6 +72,9 @@ pub fn AlertDrawer(
     /// Filters the list on a field: `("rule" | "technique" | "entity", value)`.
     #[prop(optional)]
     on_filter: Option<Callback<(String, String)>>,
+    /// A page of its own (a new browser tab) instead of a dialog over a list.
+    #[prop(optional)]
+    page: bool,
 ) -> impl IntoView {
     let detail = load(move || selected.get().map(|id| format!("/alert?id={}", enc(&id))));
     let rules = load(|| Some("/rules".into()));
@@ -104,7 +107,7 @@ pub fn AlertDrawer(
     };
     // j / k or the arrow keys move through the list; Escape closes.
     let handle = window_event_listener(leptos::ev::keydown, move |e| {
-        if selected.get_untracked().is_none() || case_open.get_untracked() || silence_open.get_untracked() {
+        if page || selected.get_untracked().is_none() || case_open.get_untracked() || silence_open.get_untracked() {
             return;
         }
         let tag = e.target().and_then(|t| wasm_bindgen::JsCast::dyn_into::<web_sys::Element>(t).ok()).map(|el| el.tag_name()).unwrap_or_default();
@@ -127,17 +130,20 @@ pub fn AlertDrawer(
 
     view! {
         <Show when=move || selected.get().is_some()>
-            <div class="scrim drawer-scrim" on:click=move |_| selected.set(None)>
-                <aside class="drawer wide" role="dialog" aria-modal="true" on:click=|e| e.stop_propagation()>
+            <div class=if page { "alert-page-wrap" } else { "scrim alert-scrim" } on:click=move |_| if !page { selected.set(None) }>
+                <aside class=if page { "alert-modal page" } else { "alert-modal" } role=if page { "region" } else { "dialog" } aria-modal=(!page).to_string() on:click=|e| e.stop_propagation()>
                     <div class="drawer-head">
                         <div class="vstack fill" style="min-width: 0">
                             <span class="supporting secondary truncate">{move || detail.ok().map(|d| s(&d["alert"], "rule_name")).unwrap_or_default()}</span>
                             <div class="h3 drawer-title">{move || suggested.get()}</div>
                         </div>
-                        <span class="supporting secondary num">{move || pos().map(|(i, n)| format!("{} / {n}", i + 1))}</span>
-                        <button class="btn ghost icon sm" title=move || t("prev") disabled=move || pos().is_none_or(|(i, _)| i == 0) on:click=move |_| step(-1)><Icon name="chevron-up"/></button>
-                        <button class="btn ghost icon sm" title=move || t("next") disabled=move || pos().is_none_or(|(i, n)| i + 1 >= n) on:click=move |_| step(1)><Icon name="chevron-down"/></button>
-                        <button class="btn ghost icon sm" aria-label=move || t("close") on:click=move |_| selected.set(None)><Icon name="x"/></button>
+                        {(!page).then(|| view! {
+                            <span class="supporting secondary num">{move || pos().map(|(i, n)| format!("{} / {n}", i + 1))}</span>
+                            <button class="btn ghost icon sm" title=move || t("prev") disabled=move || pos().is_none_or(|(i, _)| i == 0) on:click=move |_| step(-1)><Icon name="chevron-up"/></button>
+                            <button class="btn ghost icon sm" title=move || t("next") disabled=move || pos().is_none_or(|(i, n)| i + 1 >= n) on:click=move |_| step(1)><Icon name="chevron-down"/></button>
+                            <a class="btn ghost icon sm" title=move || t("alert.new_tab") target="_blank" rel="noopener" href=move || selected.get().map(|id| format!("/alerts/view?id={}", enc(&id))).unwrap_or_default()><Icon name="external"/></a>
+                            <button class="btn ghost icon sm" aria-label=move || t("close") on:click=move |_| selected.set(None)><Icon name="x"/></button>
+                        })}
                     </div>
                     <div class="drawer-body">
                         {move || state_view(&detail)}
@@ -202,6 +208,7 @@ pub fn AlertDrawer(
                                             }
                                         })}
                                         {on_filter.map(|_| { let name = name.clone(); view! { <button class="btn outline sm" on:click=move |_| filter("rule", name.clone())><Icon name="filter" size=16/>{t("alerts.same_rule")}</button> } })}
+                                        {(page && on_filter.is_none()).then(|| view! { <a class="btn outline sm" href=format!("/alerts?rule={}&triage=all&from=now-30d", enc(&name))><Icon name="filter" size=16/>{t("alerts.same_rule")}</a> })}
                                         <button class="btn outline sm" on:click=move |_| copy(&json_copy)><Icon name="copy" size=16/>{t("copy")}</button>
                                     </div>
                                     <div class="tabs" role="tablist">
@@ -338,5 +345,19 @@ pub fn AlertDrawer(
         </Show>
         <SilenceDialog open=silence_open path=silence_rule qk=silence_qk on_done=move || {}/>
         <CaseDialog open=case_open ids=ids suggested=suggested done=refresh/>
+    }
+}
+
+/// One alert in a page of its own (`/alerts/view?id=`), opened in a new tab from the alert window.
+#[component]
+pub fn AlertPage() -> impl IntoView {
+    let query = leptos_router::hooks::use_query_map();
+    let selected = RwSignal::new(None::<String>);
+    Effect::new(move |_| selected.set(query.with(|q| q.get("id")).filter(|id| !id.is_empty())));
+    view! {
+        <div class="page">
+            <a class="btn ghost sm" style="align-self: flex-start" href="/alerts"><Icon name="chevron-left" size=16/>{move || t("nav.alerts")}</a>
+            <AlertDrawer selected=selected order=Signal::derive(Vec::new) changed=Callback::new(|_| {}) page=true/>
+        </div>
     }
 }

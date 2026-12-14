@@ -18,9 +18,9 @@ What it does
   and matches, a day × hour heatmap and Elasticsearch latency.
 - **Alerts**: search and filter the writeback alerts (period, triage, LLM verdict, rule, ATT&CK technique, case,
   delivery, entity; the filters stay in the URL), export CSV or JSON. Select alerts (shift-click for a range) to triage
-  them at once (false positive, benign, true positive, acknowledged) or to open a case with them. The alert drawer
-  shows the subject, ATT&CK tactics and techniques, risk entities, the LLM triage, key fields, every field of the event
-  and the raw JSON; arrows (or ``j`` / ``k``) go to the next alert. Silence the rule or one ``query_key`` value.
+  them at once (false positive, benign, true positive, acknowledged) or to open a case with them. A click opens the
+  alert in a window over the list (or in a page of its own, ``/alerts/view?id=``, opened in a new tab), with the subject, ATT&CK tactics and techniques, risk entities, the LLM triage, key fields, every field of the event
+  and the raw JSON; in the window, arrows (or ``j`` / ``k``) go to the next alert. Silence the rule or one ``query_key`` value.
 - **Cases**: investigations made of alerts. A case has a number, a title, a severity, a status (open, in progress,
   closed), a verdict, an assignee and tags; its threat summary (rules, ATT&CK, first and last activity) and its
   observables (addresses, hosts, accounts, URLs, hashes taken from the alerts, plus the ones added by hand) are
