@@ -12,6 +12,7 @@ use std::sync::OnceLock;
 fn icon_path(name: &str) -> &'static str {
     match name {
         "dashboard" => "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z",
+        "mail" => "M3 6h18v12H3zM3 7l9 6 9-6",
         "bell" => "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0",
         "sparkles" => "M11 4l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM19 3v4M17 5h4M19 17v4M17 19h4",
         "bell-off" => "M6 16V11a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8M10 20a2 2 0 0 0 4 0M3 3l18 18",
@@ -52,6 +53,10 @@ fn icon_path(name: &str) -> &'static str {
         "info" => "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v.5",
         "user" => "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
         "users" => "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7M18 14a6 6 0 0 1 4 7",
+        "folder" => "M3 6h6l2 2h10v11H3z",
+        "filter" => "M4 5h16l-6 7v6l-4 2v-8z",
+        "chevron-up" => "M6 15l6-6 6 6",
+        "chevron-down" => "M6 9l6 6 6-6",
         "shield" => "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
         _ => "M12 12h0",
     }
@@ -301,6 +306,41 @@ pub fn dur(secs: f64) -> String {
         (0, _, _) => format!("{h} h {m} min"),
         _ if h == 0 => format!("{d} {j}"),
         _ => format!("{d} {j} {h} h"),
+    }
+}
+
+/// A rule's `alert_subject` with each `{}` / `{N}` shown as the name of its `alert_subject_args` field: `‹source.ip›`.
+pub fn subject_template(r: &Value) -> String {
+    let text = s(r, "alert_subject");
+    let args: Vec<String> = r["alert_subject_args"].as_array().map(|a| a.iter().map(|x| x.as_str().map(String::from).unwrap_or_else(|| x.to_string())).collect()).unwrap_or_default();
+    let (mut out, mut next, mut rest) = (String::new(), 0usize, text.as_str());
+    while let Some(i) = rest.find('{') {
+        out.push_str(&rest[..i]);
+        rest = &rest[i..];
+        if rest.starts_with("{{") {
+            out.push('{');
+            rest = &rest[2..];
+            continue;
+        }
+        let Some(j) = rest.find('}') else { break };
+        let spec = &rest[1..j];
+        let key = spec.split([':', '!']).next().unwrap_or("");
+        let idx = if key.is_empty() { next += 1; Some(next - 1) } else { key.parse::<usize>().ok() };
+        out.push_str(&format!("‹{}›", idx.and_then(|i| args.get(i).cloned()).unwrap_or_else(|| key.to_string())));
+        rest = &rest[j + 1..];
+    }
+    out.push_str(&rest.replace("}}", "}"));
+    out
+}
+
+/// The alert's subject, highlighted: what the alerters sent as the e-mail subject / message title.
+#[component]
+pub fn Subject(#[prop(into)] text: String, #[prop(optional)] caption: Option<String>) -> impl IntoView {
+    view! {
+        <div class="subject" role="note">
+            <span class="subject-caption"><Icon name="mail" size=14/>{caption.unwrap_or_else(|| crate::i18n::t("alerts.subject").to_string())}</span>
+            <span class="subject-text">{text}</span>
+        </div>
     }
 }
 

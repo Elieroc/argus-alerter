@@ -57,6 +57,9 @@ elastalert
 - ``match_body``: This is the contents of the match dictionary that is used to create the alert. The subfields may include a number of things containing information about the alert.
 - ``alert_exception``: This field is only present when the alert failed because of an exception occurring, and will contain the exception information.
 - ``alerters_sent``: (ElastAlert 3, additional field) The alerters that delivered this alert, such as ``["slack", "email"]``. The same alerter used twice in a rule appears as ``slack``, then ``slack#2``. After a partial failure, only the alerters missing from this list are retried (every 30 seconds, doubling up to one hour, until ``alert_time_limit``).
+- ``alert_subject``: (ElastAlert 3, additional field) Only present when the rule sets ``alert_subject``: the subject rendered for this match (``alert_subject_args``, ``alert_subject_max_len``, jinja), as the alerters send it. The web UI shows it in the alert list and the alert details, and searches it.
+- ``llm_verdict``: (ElastAlert 3, additional field) The verdict of :ref:`rust.llm_triage <match_enhancements>` for this match, copied from ``match_body.llm.verdict`` (``match_body`` is not indexed), so that alerts can be filtered on it.
+- ``triage``, ``case_id``: (ElastAlert 3, additional fields) Written by the :doc:`REST API <api>` (web UI), never by the daemon: the analyst's triage (``status``: ``acknowledged``, ``true_positive``, ``false_positive`` or ``benign_true_positive``; ``by``, ``at``, ``note``) and the case the alert belongs to. A pending alert that is sent again later is rewritten whole and loses them.
 - ``mitre_attack``: (ElastAlert 3, additional field) Only present when the rule sets :ref:`mitre_attack <mitre_attack>`: ``{techniques: ["T1059.001"], tactics: ["execution"]}``, both mapped as ``keyword``.
 - ``aggregate_id``: This field is only present when the rule is configured to use aggregation. The first alert of the aggregation period will contain an alert_time set to the aggregation time into the future, and subsequent alerts will contain the document ID of the first. When the alert_time is reached, all alerts with that aggregate_id will be sent together.
 
@@ -92,6 +95,19 @@ the alert completely. See the :doc:`Running ElastAlert 3 <flags>` section for in
    lift, ``until`` in the future so that it is read) is a marker, not a silence: at its next maintenance tick the daemon
    forgets the silence of that ``rule_name`` unless it was set or raised after the marker. The
    :doc:`REST API <api>` writes it with ``POST /silences/lift``.
+
+elastalert_case
+~~~~~~~~~~~~~~~
+
+.. admonition:: ElastAlert 3
+   :class: ea3
+
+   Not in ElastAlert 2. Written to ``<writeback_index>_case`` by the :doc:`REST API <api>` (web UI cases), created
+   with its mapping on first use. One document per case.
+
+- ``number``, ``title``, ``description``, ``status`` (``open``, ``in_progress``, ``closed``), ``severity`` (``low`` to ``critical``), ``verdict``, ``assignee``, ``tags``.
+- ``alert_ids``: the alerts of the case. ``rules``, ``mitre`` (``techniques``, ``tactics``), ``observables`` (``type``, ``value``, ``count``, ``source``: ``risk``, ``llm``, ``match`` or ``manual``), ``first_seen``, ``last_seen``: recomputed from those alerts.
+- ``timeline``: every change and comment (``at``, ``by``, ``kind``, ``text``); ``created_at``, ``created_by``, ``updated_at``, ``closed_at``.
 
 elastalert_llm
 ~~~~~~~~~~~~~~

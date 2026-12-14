@@ -1,0 +1,37 @@
+{
+  "numeric_detection": false,
+  "date_detection": false,
+  "dynamic_templates": [
+    {
+      "strings_as_keyword": {
+        "mapping": {
+          "ignore_above": 1024,
+          "type": "keyword"
+        },
+        "match_mapping_type": "string"
+      }
+    }
+  ],
+  "properties": {
+    "@timestamp": {"type": "date", "format": "date_optional_time"},
+    "created_at": {"type": "date", "format": "date_optional_time"},
+    "updated_at": {"type": "date", "format": "date_optional_time"},
+    "closed_at": {"type": "date", "format": "date_optional_time"},
+    "first_seen": {"type": "date", "format": "date_optional_time"},
+    "last_seen": {"type": "date", "format": "date_optional_time"},
+    "number": {"type": "long"},
+    "title": {"type": "text", "fields": {"keyword": {"type": "keyword", "ignore_above": 1024}}},
+    "description": {"type": "text"},
+    "status": {"type": "keyword"},
+    "severity": {"type": "keyword"},
+    "verdict": {"type": "keyword"},
+    "assignee": {"type": "keyword"},
+    "created_by": {"type": "keyword"},
+    "tags": {"type": "keyword"},
+    "alert_ids": {"type": "keyword"},
+    "rules": {"type": "keyword"},
+    "observables": {"properties": {"type": {"type": "keyword"}, "value": {"type": "keyword"}, "count": {"type": "long"}, "source": {"type": "keyword"}}},
+    "mitre": {"properties": {"techniques": {"type": "keyword"}, "tactics": {"type": "keyword"}}},
+    "timeline": {"type": "object", "enabled": false}
+  }
+}

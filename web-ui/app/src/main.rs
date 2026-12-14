@@ -73,7 +73,7 @@ fn connect_live() {
         let Some(text) = e.data().as_string() else { return };
         let Ok(v) = serde_json::from_str::<Value>(&text) else { return };
         if v["kind"] == "alert" && v["doc"]["alert_sent"] == Value::Bool(true) && v["doc"]["aggregate_id"].is_null() {
-            ui::ok_toast(format!("{} — {}", t("live.new_alert"), v["doc"]["rule_name"].as_str().unwrap_or("?")));
+            ui::ok_toast(format!("{} — {}", t("live.new_alert"), v["doc"]["alert_subject"].as_str().filter(|x| !x.is_empty()).or(v["doc"]["rule_name"].as_str()).unwrap_or("?")));
             l.unseen.update(|n| *n += 1);
         }
         if v["kind"] == "error" {
@@ -135,6 +135,7 @@ const NAV: [(&str, &[NavItem]); 3] = [
     ("nav.monitor", &[
         NavItem { href: "/", icon: "dashboard", label: "nav.dashboard", admin: false },
         NavItem { href: "/alerts", icon: "bell", label: "nav.alerts", admin: false },
+        NavItem { href: "/cases", icon: "folder", label: "nav.cases", admin: false },
         NavItem { href: "/silences", icon: "bell-off", label: "nav.silences", admin: false },
         NavItem { href: "/llm", icon: "sparkles", label: "nav.llm", admin: false },
     ]),
@@ -155,6 +156,8 @@ fn page_title(path: &str) -> (&'static str, &'static str) {
     match path {
         "/" => ("nav.dashboard", "sub.dashboard"),
         p if p.starts_with("/alerts") => ("nav.alerts", "sub.alerts"),
+        "/cases/view" => ("case.one", "sub.case"),
+        p if p.starts_with("/cases") => ("nav.cases", "sub.cases"),
         p if p.starts_with("/silences") => ("nav.silences", "sub.silences"),
         p if p.starts_with("/llm") => ("nav.llm", "sub.llm"),
         "/rules/edit" => ("rules.edit", "sub.edit"),
@@ -292,6 +295,8 @@ fn Shell() -> impl IntoView {
                     <Routes fallback=|| view! { <ui::Empty icon="search" title=Signal::derive(|| t("notfound").to_string())/> }>
                         <Route path=path!("/") view=pages::dashboard::Dashboard/>
                         <Route path=path!("/alerts") view=pages::alerts::Alerts/>
+                        <Route path=path!("/cases") view=pages::cases::Cases/>
+                        <Route path=path!("/cases/view") view=pages::cases::CaseView/>
                         <Route path=path!("/rules") view=|| view! { <pages::rules::Rules/> }/>
                         <Route path=path!("/rules/packs") view=|| view! { <pages::rules::Rules packs=true/> }/>
                         <Route path=path!("/rules/edit") view=pages::rule_edit::RuleEdit/>

@@ -16,8 +16,16 @@ What it does
 
 - **Dashboard**: alerts over time per rule, the noisiest and the slowest rules, delivery per alerter, documents read
   and matches, a day × hour heatmap and Elasticsearch latency.
-- **Alerts**: search and filter the writeback alerts (rule, status, period), open the matched document, export CSV or
-  JSON, silence the rule or one ``query_key`` value.
+- **Alerts**: search and filter the writeback alerts (period, triage, LLM verdict, rule, ATT&CK technique, case,
+  delivery, entity; the filters stay in the URL), export CSV or JSON. Select alerts (shift-click for a range) to triage
+  them at once (false positive, benign, true positive, acknowledged) or to open a case with them. The alert drawer
+  shows the subject, ATT&CK tactics and techniques, risk entities, the LLM triage, key fields, every field of the event
+  and the raw JSON; arrows (or ``j`` / ``k``) go to the next alert. Silence the rule or one ``query_key`` value.
+- **Cases**: investigations made of alerts. A case has a number, a title, a severity, a status (open, in progress,
+  closed), a verdict, an assignee and tags; its threat summary (rules, ATT&CK, first and last activity) and its
+  observables (addresses, hosts, accounts, URLs, hashes taken from the alerts, plus the ones added by hand) are
+  recomputed when alerts are added or removed. A timeline keeps every change and comment. Closing a case with a verdict
+  gives that verdict to all its alerts.
 - **Rules**: enable, disable, delete and import rules (ElastAlert or Sigma files), edit them with validation by the
   daemon as you type, test them over past data without sending anything (dry run), send a test alert through the
   rule's alerters, see the history of every change and restore an older version. Deleted rules stay in a trash.
