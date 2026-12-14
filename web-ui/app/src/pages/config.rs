@@ -1,11 +1,12 @@
-//! config.yaml (Astryx `Settings Panels`): a form over the main options, which rewrites only the lines of the keys
-//! it changes, and the raw YAML; both validated by the daemon before they are saved.
+//! config.yaml (Astryx `Settings Panels`): one tab per area (LLM, Elasticsearch, scheduling, rules, notifications,
+//! web API) with a form over its options, which rewrites only the lines of the keys it changes, and the raw YAML; both
+//! validated by the daemon before they are saved. The LLM tab also switches the triage on and off at once.
 
 use crate::api;
 use crate::editor::Editor;
 use crate::i18n::t;
 use crate::pages::rule_edit::Diff;
-use crate::ui::{Badge, Banner, Dialog, Icon, Spinner, err_toast, ok_toast, s};
+use crate::ui::{Badge, Banner, Dialog, Icon, Spinner, Switch, err_toast, ok_toast, s};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use serde_json::{Value, json};
@@ -40,6 +41,16 @@ const SECTIONS: [(&str, &str, &[Field]); 9] = [
     ("cfg.rules", "cfg.rules_sub", &[fd("rules_folder", Kind::Text), fd("scan_subdirectories", Kind::Bool), fd("sigma_folders", Kind::List), fd("skip_invalid", Kind::Bool), fd("disable_rules_on_error", Kind::Bool), fd("show_disabled_rules", Kind::Bool)]),
     ("cfg.notify", "cfg.notify_sub", &[fd("notify_email", Kind::List), fd("from_addr", Kind::Text), fd("smtp_host", Kind::Text), fd("notify_all_errors", Kind::Bool)]),
     ("cfg.web", "cfg.web_sub", &[fd("web_api_listen", Kind::Text), fd("web_api_history", Kind::Text)]),
+];
+
+/// The tabs of the form: `(id, label, icon, indexes in SECTIONS)`, then the YAML tab.
+const TABS: [(&str, &str, &str, &[usize]); 6] = [
+    ("llm", "cfg.llm", "sparkles", &[0, 1, 2]),
+    ("es", "cfg.es", "database", &[3, 4]),
+    ("run", "cfg.sched", "clock", &[5]),
+    ("rules", "cfg.rules", "rules", &[6]),
+    ("notify", "cfg.notify", "mail", &[7]),
+    ("web", "cfg.web", "globe", &[8]),
 ];
 
 /// Sets the top-level `key` of a YAML text to `value` (flow style), or removes it when `value` is `None`; the other
@@ -231,12 +242,65 @@ fn LlmTest(text: RwSignal<String>) -> impl IntoView {
     }
 }
 
+/// The LLM triage on or off, at once: `llm.enabled` written to config.yaml (only that line), which the daemon applies
+/// without a restart.
+#[component]
+fn LlmSwitch(text: RwSignal<String>, saved: RwSignal<String>) -> impl IntoView {
+    let info = api::load(|| Some("/llm".into()));
+    let on = RwSignal::new(None::<bool>);
+    Effect::new(move |_| {
+        if let Some(i) = info.ok() {
+            on.set(i["enabled"].as_bool());
+        }
+    });
+    let configured = move || parse(&saved.get())["llm"].is_object();
+    let busy = RwSignal::new(false);
+    let toggle = move |want: bool| {
+        if on.get_untracked().is_none_or(|cur| cur == want) {
+            return;
+        }
+        let value = (!want).then(|| json!(false));
+        let content = set_path(&saved.get_untracked(), &["llm", "enabled"], value.as_ref());
+        busy.set(true);
+        spawn_local(async move {
+            match api::send("PUT", "/config", &json!({"content": content})).await {
+                Ok(r) => {
+                    saved.set(content);
+                    text.update(|t| *t = set_path(t, &["llm", "enabled"], value.as_ref()));
+                    on.set(Some(r["llm_enabled"].as_bool().unwrap_or(want)));
+                    ok_toast(t(if want { "cfg.llm_on_done" } else { "cfg.llm_off_done" }));
+                }
+                Err(e) => err_toast(e),
+            }
+            busy.set(false);
+        });
+    };
+    view! {
+        <section class="card">
+            <div class="card-body hstack gap-4 llm-switch">
+                <span class="llm-switch-icon" class:off=move || on.get() == Some(false)><Icon name="sparkles" size=22/></span>
+                <div class="vstack fill" style="min-width: 0">
+                    <span class="h4">{move || t("cfg.llm_switch")}</span>
+                    <span class="supporting secondary">{move || match (configured(), on.get()) {
+                        (false, _) => t("cfg.llm_switch_none"),
+                        (_, Some(false)) => t("cfg.llm_switch_off"),
+                        _ => t("cfg.llm_switch_on"),
+                    }}</span>
+                </div>
+                {move || busy.get().then(|| view! { <Spinner/> })}
+                <Switch checked=Signal::derive(move || on.get() == Some(true)) on_change=toggle label=t("cfg.llm_switch").to_string()
+                    disabled=Signal::derive(move || busy.get() || on.get().is_none() || !configured())/>
+            </div>
+        </section>
+    }
+}
+
 #[component]
 pub fn ConfigPage() -> impl IntoView {
     let text = RwSignal::new(String::new());
     let saved = RwSignal::new(String::new());
     let path = RwSignal::new(String::new());
-    let tab = RwSignal::new("form".to_string());
+    let tab = RwSignal::new("llm".to_string());
     let check: RwSignal<Option<Value>> = RwSignal::new(None);
     let error = RwSignal::new(None::<String>);
     let restart = RwSignal::new(false);
@@ -272,9 +336,9 @@ pub fn ConfigPage() -> impl IntoView {
         busy.set(true);
         spawn_local(async move {
             match api::send("PUT", "/config", &json!({"content": text.get_untracked()})).await {
-                Ok(_) => {
+                Ok(r) => {
                     saved.set(text.get_untracked());
-                    restart.set(true);
+                    restart.set(r["restart_required"] != Value::Bool(false));
                     confirm.set(false);
                     check.set(None);
                     ok_toast(t("cfg.saved"));
@@ -289,11 +353,7 @@ pub fn ConfigPage() -> impl IntoView {
             {move || error.get().map(|e| view! { <Banner variant="error" text=e/> })}
             {move || restart.get().then(|| view! { <Banner variant="warning" text=t("cfg.restart").to_string()/> })}
             <div class="hstack gap-3 wrap">
-                <div class="tabs fill" role="tablist">
-                    <button role="tab" aria-selected=move || (tab.get() == "form").to_string() on:click=move |_| tab.set("form".into())>{move || t("cfg.form")}</button>
-                    <button role="tab" aria-selected=move || (tab.get() == "yaml").to_string() on:click=move |_| tab.set("yaml".into())>"YAML"</button>
-                </div>
-                <span class="supporting secondary mono">{move || path.get()}</span>
+                <span class="supporting secondary mono fill">{move || path.get()}</span>
                 {move || match check.get() {
                     Some(c) if c["ok"] == Value::Bool(true) => view! { <Badge label=format!("{} · {}", t("edit.valid"), c["changed"].as_array().map(|a| a.len()).unwrap_or(0)) variant="success".to_string()/> }.into_any(),
                     Some(_) => view! { <Badge label=t("edit.invalid").to_string() variant="error".to_string()/> }.into_any(),
@@ -307,19 +367,43 @@ pub fn ConfigPage() -> impl IntoView {
             {move || check.get().filter(|c| c["ok"] == Value::Bool(true)).and_then(|c| c["changed"].as_array().cloned()).filter(|a| !a.is_empty()).map(|a| view! {
                 <div class="hstack gap-1 wrap supporting"><span class="secondary">{t("cfg.changed")}</span>{a.into_iter().map(|k| view! { <span class="token mono">{k.as_str().unwrap_or_default().to_string()}</span> }).collect_view()}</div>
             })}
+            <div class="tabs cfg-tabs" role="tablist">
+                {TABS.iter().map(|(id, label, icon, idx)| {
+                    // A dot on a tab whose keys differ from the saved file.
+                    let changed = move || {
+                        let (a, b) = (parse(&text.get()), parse(&saved.get()));
+                        idx.iter().flat_map(|i| SECTIONS[*i].2.iter()).any(|f| {
+                            let get = |v: &Value| f.key.split('.').fold(v.clone(), |v, k| v[k].clone());
+                            get(&a) != get(&b)
+                        })
+                    };
+                    view! {
+                        <button role="tab" aria-selected=move || (tab.get() == *id).to_string() on:click=move |_| tab.set(id.to_string())>
+                            <Icon name=icon size=16/>{move || t(label)}{move || changed().then(|| view! { <span class="tab-dot"></span> })}
+                        </button>
+                    }
+                }).collect_view()}
+                <button role="tab" aria-selected=move || (tab.get() == "yaml").to_string() on:click=move |_| tab.set("yaml".into())><Icon name="code" size=16/>"YAML"</button>
+            </div>
             <Show when=move || text.get().is_empty() && error.get().is_none()><div class="empty"><Spinner/></div></Show>
-            <Show when=move || tab.get() == "form" && !text.get().is_empty()>
-                <div class="vstack gap-4">
-                    {SECTIONS.iter().map(|(title, sub, fields)| view! {
-                        <section class="card">
-                            <div class="card-head"><div class="vstack"><h2 class="h4">{move || t(title)}</h2><span class="supporting secondary">{move || t(sub)}</span></div></div>
-                            <div class="card-body grid grid-3">{fields.iter().map(|f| view! { <FieldRow field=f text=text/> }).collect_view()}</div>
-                            {(*title == "cfg.llm").then(|| view! { <LlmTest text=text/> })}
-                        </section>
-                    }).collect_view()}
-                    <Banner variant="info" text=t("cfg.other").to_string()/>
-                </div>
-            </Show>
+            {TABS.iter().map(|(id, _, _, idx)| view! {
+                <Show when=move || tab.get() == *id && !text.get().is_empty()>
+                    <div class="vstack gap-4">
+                        {(*id == "llm").then(|| view! { <LlmSwitch text=text saved=saved/> })}
+                        {idx.iter().map(|i| {
+                            let (title, sub, fields) = &SECTIONS[*i];
+                            view! {
+                                <section class="card">
+                                    <div class="card-head"><div class="vstack"><h2 class="h4">{move || t(title)}</h2><span class="supporting secondary">{move || t(sub)}</span></div></div>
+                                    <div class="card-body grid grid-3">{fields.iter().map(|f| view! { <FieldRow field=f text=text/> }).collect_view()}</div>
+                                    {(*title == "cfg.llm").then(|| view! { <LlmTest text=text/> })}
+                                </section>
+                            }
+                        }).collect_view()}
+                        <Banner variant="info" text=t("cfg.other").to_string()/>
+                    </div>
+                </Show>
+            }).collect_view()}
             <Show when=move || tab.get() == "yaml" && !text.get().is_empty()>
                 <Editor value=text label="config.yaml".to_string() min_lines=30/>
             </Show>

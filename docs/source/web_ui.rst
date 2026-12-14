@@ -40,8 +40,9 @@ What it does
 - **Sigma workbench**: convert a Sigma rule and see the options and the Query DSL it gives, then open it in the rule
   editor or import it.
 - **Health**: daemon, cluster and writeback state, Elasticsearch request counts and latencies, the ``_error`` log.
-- **Configuration**: ``config.yaml`` as a form or as YAML, validated before it is written. A change applies at the next
-  restart of the daemon.
+- **Configuration**: ``config.yaml`` as a form, one tab per area (LLM, Elasticsearch, scheduling, rules,
+  notifications, web API), or as YAML, validated before it is written. A change applies at the next restart of the
+  daemon, except the LLM triage switch of the LLM tab (``llm.enabled``), which applies at once.
 
 - **Users**: personal accounts with an ``admin`` or read-only ``viewer`` role (see :ref:`below <web_ui_accounts>`).
 

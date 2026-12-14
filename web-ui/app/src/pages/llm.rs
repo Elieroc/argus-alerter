@@ -194,6 +194,9 @@ pub fn LlmPage() -> impl IntoView {
                 </div>
             </div>
             {move || state_view(&stats)}
+            {move || info.ok().filter(|i| i["configured"] == Value::Bool(true) && i["enabled"] == Value::Bool(false)).map(|_| view! {
+                <crate::ui::Banner variant="warning" text=t("llm.disabled").to_string()/>
+            })}
             {move || info.ok().filter(|i| i["configured"] != Value::Bool(true)).map(|_| view! {
                 <crate::ui::Banner variant="info" text=t("llm.not_configured").to_string()/>
             })}

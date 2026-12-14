@@ -404,6 +404,15 @@
   .col-check input { accent-color: var(--color-accent); width: var(--spacing-4); height: var(--spacing-4); cursor: pointer; }
   .table tr.is-checked { background: var(--color-accent-muted); }
   .table tr.is-done td { opacity: 0.6; }
+  /* Configuration: tabs per area, the LLM switch (bigger than the list switches). */
+  .llm-switch .switch { transform: scale(1.25); margin-inline: var(--spacing-2); }
+  .cfg-tabs { overflow-x: auto; scrollbar-width: none; }
+  .cfg-tabs button { flex: none; display: inline-flex; align-items: center; gap: var(--spacing-2); }
+  .tab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-text-warning); }
+  .llm-switch { align-items: center; }
+  .llm-switch-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: var(--radius-container);
+                     background: var(--color-accent-muted); color: var(--color-text-accent); }
+  .llm-switch-icon.off { background: var(--color-background-muted); color: var(--color-text-secondary); }
   .drawer.wide { width: min(100%, calc(var(--spacing-12) * 20)); }
   /* The alert window: a centred dialog over the list, or the page of /alerts/view. */
   .alert-modal { width: min(100%, calc(var(--spacing-12) * 24)); max-height: calc(100dvh - 2 * var(--spacing-6)); display: flex; flex-direction: column;

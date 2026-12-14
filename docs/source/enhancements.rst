@@ -280,6 +280,7 @@ The ``llm`` block of ``config.yaml``:
       model: claude-sonnet-5-5
       max_concurrent: 4               # triages at the same time, all rules together
       max_triages_per_hour: 500       # 0 (default): no limit; beyond it matches are kept, status: skipped
+      enabled: true                   # false: matches go out without a triage (no llm block, no request)
       timeout: {seconds: 60}          # one request to the provider
       tools:
         search_logs: {indices: ["logs-*"], max_range_days: 7, max_hits: 50}

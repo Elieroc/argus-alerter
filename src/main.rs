@@ -522,6 +522,7 @@ async fn main() -> Result<()> {
         return rule_types::cmd(name.as_deref());
     }
     let conf = Arc::new(Config::load(&args.config)?);
+    llm::set_enabled(llm::enabled_in(&conf.raw));
     if let Some(Cmd::Validate { es }) = &args.cmd {
         return testrule::validate(&conf, *es).await;
     }

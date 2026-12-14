@@ -42,6 +42,7 @@ pub async fn info(State(s): S) -> ApiResult {
     let tools: Vec<String> = llm.and_then(|l| l["tools"].as_object()).map(|t| t.keys().cloned().collect()).unwrap_or_default();
     Ok(Json(json!({
         "configured": llm.is_some(),
+        "enabled": crate::llm::enabled(),
         "provider": get("provider"),
         "model": get("model"),
         "url": get("url"),

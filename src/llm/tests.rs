@@ -364,3 +364,18 @@ async fn matches_of_one_entity_in_flight_share_one_triage() {
     assert_eq!(cached.iter().filter(|c| **c).count(), 2, "{cached:?}");
     assert_eq!(got.await.unwrap().len(), 1);
 }
+
+#[test]
+fn llm_enabled_switch() {
+    let conf = |v: Value| v.as_object().unwrap().clone();
+    assert!(enabled_in(&conf(json!({}))));
+    assert!(enabled_in(&conf(json!({"llm": {"provider": "anthropic"}}))));
+    assert!(enabled_in(&conf(json!({"llm": {"enabled": true}}))));
+    assert!(!enabled_in(&conf(json!({"llm": {"enabled": false}}))));
+    let base = json!({"provider": "anthropic", "api_key": "k", "model": "m"});
+    let mut on = base.clone();
+    on["enabled"] = json!(false);
+    assert!(Runtime::new(&on).is_ok());
+    on["enabled"] = json!("no");
+    assert!(Runtime::new(&on).is_err());
+}

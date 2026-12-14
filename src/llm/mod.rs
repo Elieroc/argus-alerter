@@ -23,6 +23,7 @@ use client::{Call, Client, Msg, Provider, ToolDef};
 use futures_util::future::BoxFuture;
 use serde_json::{Map, Value, json};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::sync::Semaphore;
@@ -70,6 +71,25 @@ struct Runtime {
     tools: Toolbox,
 }
 
+/// `llm.enabled` of config.yaml, switched live by the web API when the config is saved: off, matches go through
+/// without a triage (no `llm` block, no audit doc, no request).
+static ENABLED: AtomicBool = AtomicBool::new(true);
+
+pub fn set_enabled(on: bool) {
+    if ENABLED.swap(on, Ordering::SeqCst) != on {
+        log::info!("LLM triage {}", if on { "enabled" } else { "disabled" });
+    }
+}
+
+pub fn enabled() -> bool {
+    ENABLED.load(Ordering::SeqCst)
+}
+
+/// `llm.enabled` of a config: true unless set to false.
+pub fn enabled_in(conf: &Map<String, Value>) -> bool {
+    conf.get("llm").and_then(|l| l.get("enabled")).and_then(Value::as_bool) != Some(false)
+}
+
 static RUNTIMES: Mutex<Option<HashMap<String, Arc<Runtime>>>> = Mutex::new(None);
 
 fn runtime(cfg: &Value) -> Result<Arc<Runtime>> {
@@ -100,7 +120,10 @@ fn check_keys(o: &Doc, allowed: &[&str], what: &str) -> Result<()> {
 impl Runtime {
     fn new(cfg: &Value) -> Result<Runtime> {
         let o = cfg.as_object().context("llm must be a map")?;
-        check_keys(o, &["provider", "url", "api_key", "model", "price_input", "price_output", "max_tokens", "reasoning_effort", "timeout", "proxy", "ca_certs", "max_concurrent", "max_triages_per_hour", "max_result_chars", "tools"], "llm")?;
+        check_keys(o, &["provider", "url", "api_key", "model", "price_input", "price_output", "max_tokens", "reasoning_effort", "timeout", "proxy", "ca_certs", "max_concurrent", "max_triages_per_hour", "max_result_chars", "tools", "enabled"], "llm")?;
+        if o.get("enabled").is_some_and(|v| !v.is_boolean()) {
+            bail!("llm.enabled must be true or false");
+        }
         let provider = Provider::parse(o.get("provider").and_then(Value::as_str).context("llm.provider is required (anthropic, openai, deepseek or openai_compatible)")?)?;
         let url = match o.get("url").and_then(Value::as_str) {
             Some(u) => u.to_string(),
@@ -335,6 +358,9 @@ impl Fail {
 
 impl Triage {
     async fn triage(&self, ctx: &Ctx, m: &mut Doc) -> Outcome {
+        if !enabled() {
+            return Outcome::Keep;
+        }
         // A match that went through already (aggregated alerts are finished again when retried) is not paid for twice.
         if m.get("llm").is_some_and(|l| l["status"] == "ok") {
             return Outcome::Keep;

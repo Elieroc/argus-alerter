@@ -133,8 +133,18 @@ pub async fn save_config(State(s): S, Json(b): Json<ConfigText>) -> ApiResult {
     let name = s.conf_path.file_name().and_then(|n| n.to_str()).unwrap_or("config.yaml");
     let tmp = s.conf_path.with_file_name(format!(".{name}.ea3tmp"));
     std::fs::write(&tmp, &b.content).and_then(|_| std::fs::rename(&tmp, &s.conf_path)).map_err(anyhow::Error::from)?;
-    // Rules inherit config keys, but the daemon reads config.yaml once: the change applies after a restart.
-    Ok(Json(json!({"ok": true, "restart_required": true, "changed": changed(&s.conf.raw, &c.raw)})))
+    // llm.enabled applies at once; the rest after a restart (rules inherit config keys, read once).
+    crate::llm::set_enabled(crate::llm::enabled_in(&c.raw));
+    let mut changed = changed(&s.conf.raw, &c.raw);
+    let only_switch = |o: &Map<String, Value>| o.get("llm").and_then(Value::as_object).map(|l| {
+        let mut l = l.clone();
+        l.remove("enabled");
+        l
+    });
+    if changed == ["llm"] && only_switch(&s.conf.raw) == only_switch(&c.raw) {
+        changed.clear();
+    }
+    Ok(Json(json!({"ok": true, "restart_required": !changed.is_empty(), "changed": changed, "llm_enabled": crate::llm::enabled()})))
 }
 
 // ---- ATT&CK ----
