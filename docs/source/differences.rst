@@ -48,6 +48,7 @@ New in ElastAlert 3
 - :ref:`search_timeout, terminate_after, preference and routing <search_options>`.
 - :ref:`fetch_full_source <fetch_full_source>` and ``use_pit`` (see :ref:`ea3_config`).
 - Prometheus: :doc:`rule lag, last success time, CPU and memory per rule, and Elasticsearch request durations <recipes/exposing_rule_metrics>`.
+- ``alert_field_fallbacks``: other fields to show when a match lacks one named in ``alert_subject_args`` or ``alert_text_args``.
 - The ``rust.add_field``, ``rust.drop_if`` and ``rust.lookup`` :doc:`match enhancements <enhancements>`, and ``rust.llm_triage``: an LLM (Anthropic, OpenAI, DeepSeek or a compatible server) qualifies the match, writes a short summary and an indicator table to ``llm.analysis`` and can drop false positives, with tools to search your logs and query VirusTotal, AbuseIPDB, MISP, Shodan and RDAP.
 - The ``validate`` subcommand (``validate --es`` checks the filters and fields against the mappings), and ``--es_debug_trace`` with responses.
 - A :doc:`REST API <api>` in the daemon (``web_api_listen``, ``web_api_token``, ``web_api_read_token``): rules with history and dry run, alerts, runs, errors, silences, statistics, Sigma conversion, ATT&CK coverage, read-only views of the indices, a live feed. Silences it lifts are marked with ``lifted: true`` documents in the ``_silence`` index (see :doc:`elastalert_status`).
