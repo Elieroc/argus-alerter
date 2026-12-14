@@ -13,15 +13,26 @@ use leptos::task::spawn_local;
 use leptos_router::hooks::{use_location, use_navigate, use_query_map};
 use serde_json::{Value, json};
 
-pub const TEMPLATES: [(&str, &str); 8] = [
+pub const TEMPLATES: [(&str, &str); 19] = [
     ("any", "name: My rule\ntype: any\nindex: logs-*\n\nfilter:\n  - query:\n      query_string:\n        query: \"event.outcome: failure\"\n\nalert:\n  - debug\n"),
+    ("blacklist", "name: Forbidden account used\ntype: blacklist\nindex: logs-*\ncompare_key: user.name\nblacklist:\n  - root\n  - admin\n\nrealert:\n  minutes: 30\n\nalert:\n  - debug\n"),
+    ("whitelist", "name: Unexpected country\ntype: whitelist\nindex: logs-*\ncompare_key: source.geo.country_iso_code\nignore_null: true\nwhitelist:\n  - FR\n  - BE\n\nalert:\n  - debug\n"),
+    ("change", "name: User changed country\ntype: change\nindex: logs-*\nquery_key: user.name\ncompare_key:\n  - source.geo.country_iso_code\nignore_null: true\ntimeframe:\n  days: 1\n\nalert:\n  - debug\n"),
     ("frequency", "name: Too many failed logins\ntype: frequency\nindex: logs-*\nnum_events: 20\ntimeframe:\n  minutes: 5\nquery_key: user.name\n\nfilter:\n  - term:\n      event.outcome: failure\n\nrealert:\n  minutes: 30\n\nalert:\n  - debug\n"),
     ("spike", "name: Traffic spike\ntype: spike\nindex: logs-*\nspike_height: 3\nspike_type: up\ntimeframe:\n  minutes: 10\nthreshold_cur: 100\n\nalert:\n  - debug\n"),
     ("flatline", "name: Log source silent\ntype: flatline\nindex: logs-*\nthreshold: 1\ntimeframe:\n  minutes: 15\nquery_key: host.name\n\nalert:\n  - debug\n"),
-    ("cardinality", "name: Many distinct hosts per user\ntype: cardinality\nindex: logs-*\ncardinality_field: host.name\nmax_cardinality: 10\ntimeframe:\n  hours: 1\nquery_key: user.name\n\nalert:\n  - debug\n"),
     ("new_term", "name: New process seen\ntype: new_term\nindex: logs-*\nfields:\n  - process.name\nterms_window_size:\n  days: 30\n\nalert:\n  - debug\n"),
+    ("cardinality", "name: Many distinct hosts per user\ntype: cardinality\nindex: logs-*\ncardinality_field: host.name\nmax_cardinality: 10\ntimeframe:\n  hours: 1\nquery_key: user.name\n\nalert:\n  - debug\n"),
     ("metric_aggregation", "name: High average latency\ntype: metric_aggregation\nindex: metrics-*\nmetric_agg_key: http.response.time\nmetric_agg_type: avg\nmax_threshold: 500\nbuffer_time:\n  minutes: 5\n\nalert:\n  - debug\n"),
-    ("correlation", "name: Login then sensitive action\ntype: correlation\nindex: logs-*\nquery_key: user.name\ntimeframe:\n  minutes: 10\ncorrelation_leaves:\n  login:\n    - term:\n        event.action: login\n  sudo:\n    - term:\n        process.name: sudo\ncorrelation_query: login THEN sudo\n\nalert:\n  - debug\n"),
+    ("spike_aggregation", "name: Outbound bytes spike\ntype: spike_aggregation\nindex: logs-*\nmetric_agg_key: network.bytes\nmetric_agg_type: sum\nspike_height: 5\nspike_type: up\ntimeframe:\n  hours: 1\nquery_key: host.name\nthreshold_cur: 1000000\n\nalert:\n  - debug\n"),
+    ("percentage_match", "name: High error rate\ntype: percentage_match\nindex: logs-*\nbuffer_time:\n  minutes: 15\nmatch_bucket_filter:\n  - range:\n      http.response.status_code:\n        gte: 500\nmax_percentage: 10\nmin_denominator: 100\n\nalert:\n  - debug\n"),
+    ("correlation", "name: Login then sensitive action\ntype: correlation\nindex: logs-*\nquery_key: user.name\ntimeframe:\n  minutes: 10\ncorrelation_leaves:\n  login:\n    filter:\n      - term:\n          event.action: login\n  sudo:\n    filter:\n      - term:\n          process.name: sudo\ncorrelation_query: login THEN sudo\n\nalert:\n  - debug\n"),
+    ("geo_velocity", "name: Impossible travel\ntype: geo_velocity\nindex: logs-*\nquery_key: user.name\ngeo_field: source.geo.location\ntimeframe:\n  hours: 24\nmax_speed_kmh: 900\n\nfilter:\n  - term:\n      event.outcome: success\n\nalert:\n  - debug\n"),
+    ("beacon", "name: Regular outbound connections\ntype: beacon\nindex: logs-*\nquery_key:\n  - source.ip\n  - destination.ip\ntimeframe:\n  hours: 6\nmin_events: 20\nmax_jitter: 0.15\nmin_interval:\n  seconds: 30\n\nrealert:\n  hours: 6\n\nalert:\n  - debug\n"),
+    ("baseline", "name: Unusual event volume\ntype: baseline\nindex: logs-*\nbucket:\n  hours: 1\nhistory:\n  weeks: 4\nseasonality: hour_of_week\nquery_key: host.name\nthreshold: 4\n\nalert:\n  - debug\n"),
+    ("log_loss", "name: Log source lost\ntype: log_loss\nindex: logs-*\nquery_key: host.name\nhistory:\n  weeks: 4\nmin_threshold:\n  hours: 1\n\nalert:\n  - debug\n"),
+    ("outlier", "name: User downloads far more than peers\ntype: outlier\nindex: logs-*\nquery_key: user.name\nmetric_agg_key: network.bytes\nmetric_agg_type: sum\ntimeframe:\n  hours: 24\noutlier_factor: 10\nmin_population: 10\n\nalert:\n  - debug\n"),
+    ("risk", "name: Risky host\ntype: risk\nrisk_threshold: 100\ntimeframe:\n  hours: 24\nrisk_object_type: host\nmin_distinct_rules: 2\n\nrealert:\n  hours: 12\n\nalert:\n  - debug\n"),
 ];
 
 /// Line diff of `old` and `new`, every line marked.
@@ -77,7 +88,7 @@ pub fn RuleEdit() -> impl IntoView {
         validation.set(None);
         if new {
             info.set(None);
-            let text = crate::draft().get_untracked().unwrap_or_else(|| TEMPLATES[1].1.to_string());
+            let text = crate::draft().get_untracked().unwrap_or_else(|| TEMPLATES[4].1.to_string());
             crate::draft().set(None);
             content.set(text);
             saved.set(String::new());
