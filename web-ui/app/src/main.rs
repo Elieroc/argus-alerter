@@ -46,12 +46,29 @@ pub fn storage_set(k: &str, v: &str) {
 #[derive(Clone, Copy)]
 pub struct Live {
     pub connected: RwSignal<bool>,
-    pub unseen: RwSignal<u32>,
+    /// Alerts still to triage, counted by the server like the default view of the Alerts page.
+    pub todo: RwSignal<u64>,
 }
 
 pub fn live() -> Live {
     static S: OnceLock<Live> = OnceLock::new();
-    *S.get_or_init(|| Live { connected: RwSignal::new(false), unseen: RwSignal::new(0) })
+    *S.get_or_init(|| Live { connected: RwSignal::new(false), todo: RwSignal::new(0) })
+}
+
+pub fn refresh_todo() {
+    spawn_local(async {
+        if let Ok(v) = api::get("/alerts?size=0&from=now-24h&triage=new").await {
+            live().todo.set(v["total"].as_u64().unwrap_or(0));
+        }
+    });
+}
+
+/// A new alert is searchable a moment after its live event, and they come in bursts: one count a few seconds later.
+fn refresh_todo_soon() {
+    thread_local!(static QUEUED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) });
+    if !QUEUED.replace(true) {
+        set_timeout(|| { QUEUED.set(false); refresh_todo() }, std::time::Duration::from_secs(3));
+    }
 }
 
 /// A rule text handed to the editor of a new rule (from the Sigma converter or a template).
@@ -72,9 +89,9 @@ fn connect_live() {
     let on_msg = Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |e: web_sys::MessageEvent| {
         let Some(text) = e.data().as_string() else { return };
         let Ok(v) = serde_json::from_str::<Value>(&text) else { return };
-        if v["kind"] == "alert" && v["doc"]["alert_sent"] == Value::Bool(true) && v["doc"]["aggregate_id"].is_null() {
+        if v["kind"] == "alert" {
             // No toast: the count on the Alerts nav item says it.
-            l.unseen.update(|n| *n += 1);
+            refresh_todo_soon();
         }
         if v["kind"] == "error" {
             ui::err_toast(v["doc"]["message"].as_str().unwrap_or("error").chars().take(160).collect::<String>());
@@ -187,11 +204,13 @@ fn Shell() -> impl IntoView {
     });
     on_cleanup(move || handle.remove());
     let l = live();
+    // Also on each page change and every minute: triage done elsewhere (phone, other tab) has no live event.
     Effect::new(move |_| {
-        if path() == "/alerts" || path() == "/" {
-            l.unseen.set(0);
-        }
+        path();
+        refresh_todo();
     });
+    let timer = set_interval_with_handle(refresh_todo, std::time::Duration::from_secs(60)).ok();
+    on_cleanup(move || if let Some(t) = timer { t.clear() });
     let account = RwSignal::new(false);
     // Small screens: the side nav is a drawer, closed again by any navigation.
     let menu = RwSignal::new(false);
@@ -224,8 +243,8 @@ fn Shell() -> impl IntoView {
                                 .iter()
                                 .map(|it| {
                                     let badge = (it.href == "/alerts").then(|| view! {
-                                        <Show when=move || { l.unseen.get() > 0 }>
-                                            <span class="count badge error">{move || l.unseen.get()}</span>
+                                        <Show when=move || { l.todo.get() > 0 }>
+                                            <span class="count badge error">{move || l.todo.get()}</span>
                                         </Show>
                                     });
                                     view! {

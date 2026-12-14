@@ -75,6 +75,7 @@ pub fn set_triage(ids: Vec<String>, status: &'static str, done: Callback<()>) {
             Ok(_) => {
                 ok_toast(format!("{} — {n} {}", triage_label(status), t("triage.alerts_n")));
                 done.run(());
+                crate::refresh_todo();
             }
             Err(e) => err_toast(e),
         }
