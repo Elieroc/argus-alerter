@@ -44,16 +44,31 @@ const SESSION_REUSE: Duration = Duration::from_secs(4 * 3600);
 #[tauri::command]
 fn get_settings() -> Value {
     let s = Files::new(data_dir()).settings();
-    json!({"url": s.url, "username": s.username, "has_password": !s.password.is_empty()})
+    json!({"url": s.url, "username": s.username, "has_password": !s.password.is_empty(), "notify": !s.muted})
+}
+
+/// Turns the alert notifications on or off. Back on, the alerts of the time off are not notified (a fresh feed
+/// position, as for a new account).
+#[tauri::command]
+fn set_notify(on: bool) {
+    let files = Files::new(data_dir());
+    let mut s = files.settings();
+    if s.muted == !on {
+        return;
+    }
+    s.muted = !on;
+    files.save_settings(&s);
+    notifier::reload();
 }
 
 /// Checks the account against the server, then saves it. An empty password keeps the saved one.
 #[tauri::command]
 async fn save_settings(url: String, username: String, password: String, session: State<'_, Session>) -> Result<Value, String> {
     let files = Files::new(data_dir());
-    let mut s = Settings { url: url.trim().trim_end_matches('/').to_string(), username: username.trim().to_string(), password };
+    let old = files.settings();
+    let mut s = Settings { url: url.trim().trim_end_matches('/').to_string(), username: username.trim().to_string(), password, muted: old.muted };
     if s.password.is_empty() {
-        s.password = files.settings().password;
+        s.password = old.password;
     }
     let parsed = Url::parse(&s.url).map_err(|e| format!("invalid address: {e}"))?;
     if parsed.scheme() != "https" && !matches!(parsed.host_str(), Some("localhost" | "127.0.0.1" | "10.0.2.2")) {
@@ -219,7 +234,7 @@ pub fn run() {
             }
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![get_settings, save_settings, get_status, take_pending, test_notification, open_console, get_summary])
+        .invoke_handler(tauri::generate_handler![set_notify, get_settings, save_settings, get_status, take_pending, test_notification, open_console, get_summary])
         .run(tauri::generate_context!())
         .expect("error while running the app");
 }

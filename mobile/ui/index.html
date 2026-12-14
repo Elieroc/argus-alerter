@@ -48,6 +48,15 @@
   .msg.err { color: var(--err); }
   .msg.ok { color: var(--ok); }
   .hidden { display: none; }
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px;
+            font-size: 16px; color: var(--text); font-weight: 600; }
+  .switch input { appearance: none; width: 52px; height: 30px; padding: 0; border-radius: 15px; border: 0; flex: none;
+                  background: var(--line); position: relative; transition: background .15s; }
+  .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
+                         border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgb(0 0 0 / .3); }
+  .switch input:checked { background: var(--accent); }
+  .switch input:checked::after { transform: translateX(22px); }
+  .switch input:focus { outline: none; }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .stat { text-align: start; margin: 0; padding: 14px; border-radius: 12px; background: var(--bg); color: var(--text);
           border: 1px solid var(--line); font-weight: 500; }
@@ -75,6 +84,7 @@
 
 <section class="card" id="status-card">
   <h2 data-t="notifications">Notifications</h2>
+  <label class="switch"><span data-t="notify">Alert notifications</span><input type="checkbox" id="notify" role="switch" checked></label>
   <div class="state"><span class="dot" id="dot"></span><span id="state">…</span></div>
   <div class="detail" id="detail"></div>
   <div class="last hidden" id="last"><small id="last-rule"></small><b id="last-title"></b><pre id="last-text"></pre></div>
@@ -106,7 +116,7 @@
     tagline: "Les alertes sur ton téléphone", notifications: "Notifications", open: "Ouvrir la console",
     test: "Envoyer une notification de test", account: "Compte", server: "Serveur", username: "Utilisateur",
     password: "Mot de passe", signin: "Se connecter", connected: "À l'écoute des alertes", connecting: "Connexion…",
-    idle: "Aucun compte", auth_failed: "Connexion refusée", error: "Connexion perdue", stopped: "Arrêté",
+    notify: "Notifications des alertes", muted: "Notifications désactivées", idle: "Aucun compte", auth_failed: "Connexion refusée", error: "Connexion perdue", stopped: "Arrêté",
     starting: "Démarrage…", notified: "notifiées", now: "à l'instant", min: "min", h: "h", ago: "il y a ",
     saved: "enregistré (laisser vide pour le garder)", signing: "Connexion…", checking: "Vérification du compte…",
     signed: "Connecté en tant que ", sent: "Envoyée.", work: "À faire", to_triage: "alertes à traiter (24 h)",
@@ -115,7 +125,7 @@
     tagline: "Alerts on your phone", notifications: "Notifications", open: "Open the console",
     test: "Send a test notification", account: "Account", server: "Server", username: "User name",
     password: "Password", signin: "Sign in", connected: "Listening for alerts", connecting: "Connecting…",
-    idle: "No account", auth_failed: "Sign-in refused", error: "Connection lost", stopped: "Stopped",
+    notify: "Alert notifications", muted: "Notifications off", idle: "No account", auth_failed: "Sign-in refused", error: "Connection lost", stopped: "Stopped",
     starting: "Starting…", notified: "notified", now: "just now", min: "min", h: "h", ago: "",
     saved: "saved (leave empty to keep it)", signing: "Signing in…", checking: "Checking the account…",
     signed: "Signed in as ", sent: "Sent.", work: "To do", to_triage: "alerts to triage (24 h)",
@@ -124,7 +134,7 @@
   document.documentElement.lang = FR ? "fr" : "en";
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = T[e.dataset.t]; });
   const LABELS = {
-    connected: T.connected, connecting: T.connecting, idle: T.idle, auth_failed: T.auth_failed,
+    connected: T.connected, connecting: T.connecting, idle: T.idle, muted: T.muted, auth_failed: T.auth_failed,
     error: T.error, stopped: T.stopped, "": T.starting,
   };
 
@@ -178,7 +188,9 @@
     $("who").textContent = s.username ? s.username + " @ " + s.url.replace(/^https?:\/\//, "") : T.tagline;
     base = s.username && s.url ? s.url.replace(/\/+$/, "") : "";
     $("open").disabled = !s.username;
-    $("test").disabled = !s.username;
+    $("notify").checked = s.notify !== false;
+    $("notify").disabled = !s.username;
+    $("test").disabled = !s.username || s.notify === false;
     return s;
   }
 
@@ -213,6 +225,12 @@
     }
   });
   $("open").addEventListener("click", () => openConsole(null));
+  $("notify").addEventListener("change", async () => {
+    const on = $("notify").checked;
+    $("test").disabled = !on;
+    try { await invoke("set_notify", { on }); } catch (e) { $("notify").checked = !on; }
+    refresh();
+  });
   $("to-triage").addEventListener("click", () => openConsole(base + "/alerts"));
   $("open-cases").addEventListener("click", () => openConsole(base + "/cases"));
   $("last").addEventListener("click", () => { const u = $("last").dataset.url; if (u) openConsole(u); });

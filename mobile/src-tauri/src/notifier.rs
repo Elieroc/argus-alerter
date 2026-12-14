@@ -32,6 +32,9 @@ pub struct Settings {
     pub url: String,
     pub username: String,
     pub password: String,
+    /// Alert notifications turned off on the home screen: the notifier does not follow the feed.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub muted: bool,
 }
 
 impl Settings {
@@ -67,7 +70,7 @@ impl State {
 
 #[derive(Debug, Default, Serialize, Deserialize, Clone)]
 pub struct Status {
-    /// `stopped`, `idle` (no account), `connecting`, `connected`, `auth_failed`, `error`.
+    /// `stopped`, `idle` (no account), `muted` (notifications off), `connecting`, `connected`, `auth_failed`, `error`.
     pub state: String,
     pub detail: String,
     /// Unix seconds of the last change.
@@ -548,6 +551,11 @@ impl Notifier {
             if !settings.is_complete() {
                 self.set("idle", "no account");
                 WAKE.notified().await;
+                continue;
+            }
+            if settings.muted {
+                self.set("muted", "");
+                wait_change(generation, None).await;
                 continue;
             }
             match self.session(&settings, generation, network).await {

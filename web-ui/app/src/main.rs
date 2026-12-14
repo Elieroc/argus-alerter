@@ -73,7 +73,7 @@ fn connect_live() {
         let Some(text) = e.data().as_string() else { return };
         let Ok(v) = serde_json::from_str::<Value>(&text) else { return };
         if v["kind"] == "alert" && v["doc"]["alert_sent"] == Value::Bool(true) && v["doc"]["aggregate_id"].is_null() {
-            ui::ok_toast(format!("{} — {}", t("live.new_alert"), v["doc"]["alert_subject"].as_str().filter(|x| !x.is_empty()).or(v["doc"]["rule_name"].as_str()).unwrap_or("?")));
+            // No toast: the count on the Alerts nav item says it.
             l.unseen.update(|n| *n += 1);
         }
         if v["kind"] == "error" {

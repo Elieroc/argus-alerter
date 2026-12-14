@@ -195,7 +195,7 @@ async fn follows_the_feed_catches_up_and_deduplicates() {
     let base = serve(server.clone()).await;
     let dir = std::env::temp_dir().join(format!("ea3-mobile-test-{}-{}", std::process::id(), now()));
     let files = Files::new(&dir);
-    files.save_settings(&Settings { url: format!("{base}/"), username: "u".into(), password: "pw".into() });
+    files.save_settings(&Settings { url: format!("{base}/"), username: "u".into(), password: "pw".into(), ..Default::default() });
     // The feed was up a minute ago: A1 (written meanwhile) is caught up, the risk-only doc is not an alert.
     files.save_state(&State { up_until: Some(now() - 60), seen: Default::default() });
     let (feed, rx) = mpsc::unbounded_channel();
@@ -239,7 +239,7 @@ async fn first_run_and_wrong_password() {
     let base = serve(server.clone()).await;
     let dir = std::env::temp_dir().join(format!("ea3-mobile-test2-{}-{}", std::process::id(), now()));
     let files = Files::new(&dir);
-    files.save_settings(&Settings { url: base.clone(), username: "u".into(), password: "nope".into() });
+    files.save_settings(&Settings { url: base.clone(), username: "u".into(), password: "nope".into(), ..Default::default() });
     server.lock().unwrap().alerts = vec![alert_doc("OLD", json!({}))];
     let sink = Arc::new(Collect(Mutex::default(), Mutex::default()));
     tokio::spawn(Notifier::new(Files::new(&dir), sink.clone()).run());
@@ -249,7 +249,7 @@ async fn first_run_and_wrong_password() {
     assert_eq!(server.lock().unwrap().logins, 1, "a refused account is not tried again");
 
     // New settings: signs in, and the first run does not notify old alerts.
-    files.save_settings(&Settings { url: base, username: "u".into(), password: "pw".into() });
+    files.save_settings(&Settings { url: base, username: "u".into(), password: "pw".into(), ..Default::default() });
     reload();
     until("second sign-in", || server.lock().unwrap().logins >= 2).await;
     // Through several reconnections (the fake feed closes at once), the old alert stays history.
@@ -257,6 +257,21 @@ async fn first_run_and_wrong_password() {
     assert!(server.lock().unwrap().logins >= 3);
     assert!(sink.0.lock().unwrap().is_empty());
     assert!(files.state().seen.contains(&"OLD".to_string()));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[tokio::test]
+async fn muted_does_not_sign_in() {
+    let server = Arc::new(Mutex::new(Server::default()));
+    let base = serve(server.clone()).await;
+    let dir = std::env::temp_dir().join(format!("ea3-mobile-test3-{}-{}", std::process::id(), now()));
+    let files = Files::new(&dir);
+    files.save_settings(&Settings { url: base, username: "u".into(), password: "pw".into(), muted: true });
+    let sink = Arc::new(Collect(Mutex::default(), Mutex::default()));
+    tokio::spawn(Notifier::new(Files::new(&dir), sink.clone()).run());
+    until("muted", || files.status().state == "muted").await;
+    tokio::time::sleep(Duration::from_millis(500)).await;
+    assert_eq!(server.lock().unwrap().logins, 0);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -279,7 +294,7 @@ fn password_sealed_at_rest() {
     let files = Files::new(&dir);
     let raw = |files: &Files| std::fs::read_to_string(files.dir().join("settings.json")).unwrap();
 
-    files.save_settings(&Settings { url: "https://x".into(), username: "u".into(), password: "s3cret".into() });
+    files.save_settings(&Settings { url: "https://x".into(), username: "u".into(), password: "s3cret".into(), ..Default::default() });
     assert!(raw(&files).contains("sealed:v1:terc3s"), "{}", raw(&files));
     assert!(!raw(&files).contains("s3cret"));
     assert_eq!(files.settings().password, "s3cret");

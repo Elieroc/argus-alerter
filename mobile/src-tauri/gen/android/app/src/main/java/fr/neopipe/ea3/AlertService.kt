@@ -27,13 +27,18 @@ class AlertService : Service() {
         private const val TAG = "ea3"
         const val CHANNEL_ALERTS = "alerts"
         const val CHANNEL_FAILED = "alerts_failed"
-        const val CHANNEL_SERVICE = "service"
+        /** The notification Android requires for a foreground service, on a channel created blocked: not shown. */
+        const val CHANNEL_SERVICE = "service_hidden"
+        private const val CHANNEL_SERVICE_OLD = "service"
         const val EXTRA_URL = "fr.neopipe.ea3.URL"
         private const val ONGOING_ID = 1
         private const val GROUP = "fr.neopipe.ea3.ALERTS"
 
         @Volatile internal var instance: AlertService? = null
         @Volatile private var started = false
+        /** Last state of the notifier (`muted`: alert notifications turned off on the home screen). */
+        @Volatile private var lastState = ""
+        @Volatile private var appContext: Context? = null
 
         @JvmStatic external fun nativeRun(dir: String, language: String)
         @JvmStatic external fun nativeNetworkChanged()
@@ -48,6 +53,7 @@ class AlertService : Service() {
         fun notificationId(id: String): Int = id.hashCode().let { if (it == ONGOING_ID) it + 1 else it }
 
         fun start(context: Context) {
+            appContext = context.applicationContext
             try {
                 ContextCompat.startForegroundService(context, Intent(context, AlertService::class.java))
             } catch (e: Exception) {
@@ -67,8 +73,15 @@ class AlertService : Service() {
         @JvmStatic
         fun onStatus(state: String, detail: String) {
             Log.i(TAG, "status: $state")
-            val s = instance ?: return
-            s.updateOngoing(state, detail)
+            lastState = state
+            val s = instance
+            when {
+                // Notifications off: nothing to keep running in the background.
+                state == "muted" -> s?.halt()
+                s != null -> s.updateOngoing(state, detail)
+                // Back on (from the home screen, the app in front): the service again.
+                else -> appContext?.let { start(it) }
+            }
         }
 
         fun channels(context: Context) {
@@ -81,7 +94,8 @@ class AlertService : Service() {
             nm.createNotificationChannel(NotificationChannel(CHANNEL_FAILED, context.getString(R.string.channel_failed), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = context.getString(R.string.channel_failed_desc)
             })
-            nm.createNotificationChannel(NotificationChannel(CHANNEL_SERVICE, context.getString(R.string.channel_service), NotificationManager.IMPORTANCE_MIN).apply {
+            nm.deleteNotificationChannel(CHANNEL_SERVICE_OLD)
+            nm.createNotificationChannel(NotificationChannel(CHANNEL_SERVICE, context.getString(R.string.channel_service), NotificationManager.IMPORTANCE_NONE).apply {
                 description = context.getString(R.string.channel_service_desc)
                 setShowBadge(false)
             })
@@ -91,6 +105,7 @@ class AlertService : Service() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        appContext = applicationContext
         channels(this)
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
         ServiceCompat.startForeground(this, ONGOING_ID, ongoing(getString(R.string.state_starting), ""), type)
@@ -105,6 +120,13 @@ class AlertService : Service() {
             }, "ea3-notifier").start()
         }
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
+        if (lastState == "muted") halt()
+    }
+
+    /** Stops the service; the notifier thread waits, muted, for the notifications to be turned back on. */
+    fun halt() {
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        stopSelf()
     }
 
     /** Reconnects at once when the network comes back or changes (Wi-Fi to mobile data): the old connection is dead. */

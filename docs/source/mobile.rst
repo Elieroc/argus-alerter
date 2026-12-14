@@ -53,8 +53,10 @@ HTTP, except ``localhost`` for tests), and an account on it: a ``viewer`` accoun
 2. Allow notifications, and allow the app to ignore battery optimisation: without it, Android cuts the network of
    apps in the background (Doze) and the alerts arrive only when the phone wakes up.
 
-The permanent *Connection* notification (lowest importance, it can be hidden in the system settings) is what Android
-requires of an app that keeps a connection open.
+Android requires a notification of an app that keeps a connection open (a foreground service); the app posts it on
+a *Connection* channel created blocked, so it is not shown. The *Alert notifications* switch of the home screen turns
+the notifications off: the service stops and nothing follows the feed. Turned back on, the alerts of the time off
+are not notified.
 
 The password is kept in the app's private files, encrypted with a key of the Android Keystore that never leaves it,
 and excluded from backups and device transfers: the server's sessions
