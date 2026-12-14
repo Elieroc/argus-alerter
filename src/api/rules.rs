@@ -180,7 +180,7 @@ pub async fn read(State(s): S, Query(q): Query<PathQuery>) -> ApiResult {
 
 /// Loads `content` as the rule file `path` would be loaded (imports and Sigma files resolved next to it), without
 /// writing `path`; checks that the name is not used by another rule.
-fn check(s: &Shared, path: &Path, content: &str) -> anyhow::Result<Rule> {
+pub(super) fn check(s: &Shared, path: &Path, content: &str) -> anyhow::Result<Rule> {
     let dir = path.parent().filter(|d| !d.as_os_str().is_empty()).unwrap_or(Path::new("."));
     std::fs::create_dir_all(dir)?;
     let stem = path.file_name().and_then(|n| n.to_str()).unwrap_or("rule");

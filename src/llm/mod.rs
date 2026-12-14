@@ -9,6 +9,7 @@
 
 mod cache;
 mod client;
+pub mod generate;
 mod stamp;
 mod tools;
 

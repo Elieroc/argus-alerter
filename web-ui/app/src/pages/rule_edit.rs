@@ -255,6 +255,11 @@ pub fn RuleEdit() -> impl IntoView {
             </div>
             <div class="rule-grid">
                 <div class="rule-col is-main">
+                    <Show when=move || is_new.get() && !api::read_only()>
+                        <Card class="rule-ai" title=Signal::derive(|| t("ai.title").to_string()) sub=Signal::derive(|| t("ai.help").to_string())>
+                            <AiPanel path=path content=content/>
+                        </Card>
+                    </Show>
                     <Card class="rule-editor" title=Signal::derive(|| t("edit.rule").to_string())>
                         <div class="hstack gap-2 supporting">
                             {move || match validation.get() {
@@ -310,6 +315,128 @@ pub fn RuleEdit() -> impl IntoView {
             <p>{move || format!("{} — {}", path.get(), t("edit.delete_text"))}</p>
         </Dialog>
         <SilenceDialog open=silence_open path=silence_path qk=silence_qk on_done=|| {}/>
+    }
+}
+
+async fn sleep(ms: i32) {
+    let p = js_sys::Promise::new(&mut |res, _| {
+        let _ = window().set_timeout_with_callback_and_timeout_and_arguments_0(&res, ms);
+    });
+    let _ = wasm_bindgen_futures::JsFuture::from(p).await;
+}
+
+/// A file name from a rule name: lower case, words joined by `-`.
+fn slug(name: &str) -> String {
+    let mut out = String::new();
+    for c in name.to_lowercase().chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c);
+        } else if !out.ends_with('-') && !out.is_empty() {
+            out.push('-');
+        }
+    }
+    out.trim_end_matches('-').chars().take(80).collect()
+}
+
+/// Writes the rule from a description with the LLM of `llm:`; once a rule is written, the next description changes it.
+#[component]
+fn AiPanel(path: RwSignal<String>, content: RwSignal<String>) -> impl IntoView {
+    let description = RwSignal::new(String::new());
+    let busy = RwSignal::new(false);
+    let progress: RwSignal<Option<Value>> = RwSignal::new(None);
+    let generated = RwSignal::new(None::<String>);
+    let alive = RwSignal::new(true);
+    on_cleanup(move || alive.set(false));
+    let run = move || {
+        let d = description.get_untracked();
+        if d.trim().len() < 10 || busy.get_untracked() {
+            return;
+        }
+        busy.set(true);
+        progress.set(None);
+        // After a generation, unless the editor was emptied, the description changes the rule in the editor.
+        let current = generated.get_untracked().map(|_| content.get_untracked()).filter(|c| !c.trim().is_empty());
+        let lang = if crate::i18n::lang().get_untracked() == crate::i18n::Lang::Fr { "fr" } else { "en" };
+        spawn_local(async move {
+            let body = json!({"description": d, "path": path.get_untracked(), "current": current, "lang": lang});
+            let id = match api::post("/rule/generate", &body).await {
+                Ok(v) => s(&v, "id"),
+                Err(e) => {
+                    err_toast(e);
+                    busy.set(false);
+                    return;
+                }
+            };
+            let mut misses = 0;
+            loop {
+                sleep(1500).await;
+                if alive.try_get_untracked() != Some(true) {
+                    return;
+                }
+                match api::get(&format!("/rule/generate?id={}", enc(&id))).await {
+                    Ok(v) => {
+                        misses = 0;
+                        let done = v["done"] == Value::Bool(true);
+                        progress.set(Some(v.clone()));
+                        if !done {
+                            continue;
+                        }
+                        if let Some(text) = v["content"].as_str() {
+                            content.set(text.to_string());
+                            if v["error"].is_null() {
+                                generated.set(Some(text.to_string()));
+                                // A new file still named after the default takes the rule's name.
+                                let name = serde_yaml_ng::from_str::<Value>(text).ok().and_then(|y| y["name"].as_str().map(slug)).unwrap_or_default();
+                                let p = path.get_untracked();
+                                if !name.is_empty() && p.ends_with("/new-rule.yaml") {
+                                    path.set(format!("{}/{name}.yaml", p.trim_end_matches("/new-rule.yaml")));
+                                }
+                                ok_toast(t("ai.done"));
+                            }
+                        }
+                        break;
+                    }
+                    Err(e) => {
+                        misses += 1;
+                        if misses >= 3 {
+                            err_toast(e);
+                            break;
+                        }
+                    }
+                }
+            }
+            busy.set(false);
+        });
+    };
+    let run2 = run;
+    view! {
+        <textarea class="textarea" rows="3" placeholder=move || t("ai.placeholder") prop:value=move || description.get()
+            on:input=move |e| description.set(event_target_value(&e))
+            on:keydown=move |e: leptos::ev::KeyboardEvent| if e.key() == "Enter" && (e.ctrl_key() || e.meta_key()) { e.prevent_default(); run2(); }></textarea>
+        <div class="hstack gap-2 wrap">
+            <button class="btn primary" disabled=move || busy.get() || description.get().trim().len() < 10 on:click=move |_| run()>
+                {move || if busy.get() { view! { <Spinner/> }.into_any() } else { view! { <Icon name="sparkles" size=16/> }.into_any() }}
+                {move || t(if generated.get().is_some() { "ai.refine" } else { "ai.generate" })}
+            </button>
+            <span class="supporting secondary fill">{move || if busy.get() { t("ai.running").to_string() } else if generated.get().is_some() { t("ai.refine_hint").to_string() } else { "Ctrl+Enter".to_string() }}</span>
+            {move || progress.get().filter(|p| f(p, "tokens_in") > 0.0).map(|p| view! { <span class="supporting secondary num">{format!("{} / {} tokens", num(f(&p, "tokens_in")), num(f(&p, "tokens_out")))}</span> })}
+        </div>
+        {move || progress.get().map(|p| {
+            let steps = arr(&p, "steps");
+            let n = steps.len();
+            view! {
+                {(!steps.is_empty()).then(|| view! {
+                    <details class="supporting secondary" open=busy.get_untracked()>
+                        <summary style="cursor: pointer">{format!("{} ({n})", t("ai.steps"))}</summary>
+                        <ol class="vstack gap-1 mono" style="margin: var(--spacing-2) 0 0; padding-left: var(--spacing-5)">
+                            {steps.into_iter().map(|x| view! { <li class="truncate">{x.as_str().unwrap_or_default().to_string()}</li> }).collect_view()}
+                        </ol>
+                    </details>
+                })}
+                {p["explanation"].as_str().map(|e| view! { <Banner variant="info" text=e.to_string()/> })}
+                {p["error"].as_str().map(|e| view! { <Banner variant="error" text=e.to_string()/> })}
+            }
+        })}
     }
 }
 

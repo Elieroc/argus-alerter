@@ -29,6 +29,10 @@ What it does
 - **Rules**: enable, disable, delete and import rules (ElastAlert or Sigma files), edit them with validation by the
   daemon as you type, test them over past data without sending anything (dry run), send a test alert through the
   rule's alerters, see the history of every change and restore an older version. Deleted rules stay in a trash.
+  A new rule can be written by the LLM of the ``llm:`` block from a description in plain words (*Create with AI*,
+  administrators only): it lists the indices and fields, searches sample events, picks the rule type and submits a rule
+  that the daemon must load, fixing it when refused. The rule lands in the editor, nothing is saved; a second
+  description changes the rule in the editor. Review and test it before saving.
 - **Silences**: active and expired silences, create and lift them.
 - **LLM triage**: alerts qualified by :ref:`rust.llm_triage <match_enhancements>` (true / false positive, benign, to
   review), alerts dropped or droppable, requests to the provider, tokens, estimated cost, duration, failures, tools

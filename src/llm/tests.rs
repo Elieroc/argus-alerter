@@ -379,3 +379,32 @@ fn llm_enabled_switch() {
     on["enabled"] = json!("no");
     assert!(Runtime::new(&on).is_err());
 }
+
+#[tokio::test]
+async fn a_rule_is_written_fixed_after_a_refusal_and_returned() {
+    let submit = |id: &str, yaml: &str| tool_use(id, generate::SUBMIT_NAME, json!({"yaml": yaml, "explanation": "Counts failed logins."}));
+    let (url, task) = script(vec![
+        tool_use("t1", "rule_type", json!({"type": "frequency"})),
+        submit("s1", "name: x\ntype: frequency\n"),
+        submit("s2", "```yaml\nname: x\ntype: frequency\nnum_events: 5\n```"),
+    ])
+    .await;
+    let validate: generate::Validate = Arc::new(|t: &str| if t.contains("num_events") { Ok(json!({})) } else { Err("num_events is required".into()) });
+    let es = Es::from_conf(&doc(json!({"es_host": "127.0.0.1", "es_port": 1}))).unwrap();
+    let env = generate::Env { es, timestamp_field: "@timestamp".into(), rules: vec![], validate };
+    let req = generate::Request { description: "too many failed logins".into(), current: None, lang: "fr".into() };
+    let progress = Arc::new(Mutex::new(generate::Progress::default()));
+    let llm = json!({"provider": "anthropic", "url": url, "api_key": "k", "model": "m"});
+    generate::generate(&llm, env, req, progress.clone()).await;
+    let p = progress.lock().unwrap().clone();
+    assert_eq!(p.error, None);
+    assert!(p.done);
+    assert_eq!(p.content.as_deref(), Some("name: x\ntype: frequency\nnum_events: 5\n"));
+    assert_eq!(p.explanation.as_deref(), Some("Counts failed logins."));
+    assert_eq!(p.steps, ["rule_type frequency", "submit_rule", "refused: num_events is required", "submit_rule"]);
+    assert_eq!(p.tokens_in, 300);
+    let seen = task.await.unwrap();
+    // The refusal went back to the model with the reason, and the French language was asked for.
+    assert!(seen[2].body.contains("num_events is required"));
+    assert!(seen[0].body.contains("French"));
+}

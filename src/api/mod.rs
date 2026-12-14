@@ -6,6 +6,7 @@
 mod cases;
 mod data;
 mod explore;
+mod generate;
 mod llm;
 mod rules;
 mod settings;
@@ -207,6 +208,7 @@ pub fn router(shared: Arc<Shared>) -> Router {
         .route("/rules/delete", post(rules::delete_many))
         .route("/rule", get(rules::read).put(rules::update).post(rules::create).delete(rules::delete))
         .route("/rule/validate", post(rules::validate))
+        .route("/rule/generate", get(generate::poll).post(generate::start))
         .route("/rule/test", post(rules::test))
         .route("/rule/test-alert", post(rules::test_alert))
         .route("/rule/history", get(rules::history))

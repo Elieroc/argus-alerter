@@ -80,6 +80,8 @@ Endpoint                              read
 ``POST /rule/validate``               yes  ``{"content", "path"?}``: would it load? With the line of a YAML error
 ``POST /rule/test``                   yes  Dry run, nothing is sent or written: ``{"path" | "content", "start"?, "end"?, "hours"?}``
 ``POST /rule/test-alert``             no   ``{"path", "doc"?}``: one sample alert through the rule's alerters
+``POST /rule/generate``               no   ``{"description", "path"?, "current"?, "lang"?}``: the LLM of ``llm:`` writes a rule (job, ``{"id"}``)
+``GET /rule/generate?id=``            yes  The job: ``steps``, ``done``, ``content``, ``explanation``, ``error``, tokens (kept an hour)
 ``GET /rule/history?path=``           yes  Versions of a rule
 ``GET /rule/version?path=&id=``       yes  One version
 ``POST /rule/restore``                no   ``{"path", "id"}``
