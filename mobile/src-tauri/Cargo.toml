@@ -1,7 +1,7 @@
 [package]
 name = "ea3-mobile"
 description = "elastalert3 Android app: a notification for every alert, and the web UI"
-version = "3.5.0"
+version = "3.7.0"
 edition = "2024"
 license = "Apache-2.0"
 
