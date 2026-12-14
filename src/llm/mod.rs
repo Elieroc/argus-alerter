@@ -49,6 +49,8 @@ fields and the number of documents you need, and conclude as soon as the evidenc
 - Use false_positive only when the evidence shows the activity is benign, and cite that evidence. When the evidence is thin or \
 contradictory use needs_review. Wrongly dismissing a real attack is far worse than leaving a noisy alert.\n\
 - Use benign_true_positive for activity the rule rightly detected but that is authorized or expected (admin work, scanner, test).\n\
+- Previous verdicts are context, not evidence: they may be wrong. A verdict that dismisses an alert rests on what you saw in \
+the logs or on external reputation. If someone would still have to confirm it, use needs_review.\n\
 - Times are UTC. Private and reserved IP addresses are not looked up on external services.\n\
 - Be short, plain and factual: an analyst reads the answer in ten seconds. Do not repeat the raw log.\n\
 - Finish by calling the tool submit_verdict exactly once.";
@@ -523,7 +525,8 @@ impl Triage {
 
     fn decide(&self, llm: &Doc, m: &Doc) -> Action {
         let confident = llm.get("confidence").and_then(Value::as_f64).is_some_and(|c| c >= self.drop_confidence);
-        let evidenced = llm.get("evidence").and_then(Value::as_array).is_some_and(|e| !e.is_empty());
+        // Past verdicts alone do not dismiss an alert: a first wrong one would repeat itself for ever.
+        let evidenced = llm.get("evidence").and_then(Value::as_array).is_some_and(|e| e.iter().any(|x| x["tool"].as_str().is_some_and(|t| t != "alert_history")));
         let protected = self.never_drop.as_ref().is_some_and(|(f, eq)| match lookup(m, f) {
             Some(Value::Array(a)) => a.iter().any(|x| eq.contains(&py_str(x))),
             Some(x) if !x.is_null() => eq.contains(&py_str(x)),
@@ -628,7 +631,7 @@ fn submit_def() -> ToolDef {
                 "indicators": {"type": "array", "maxItems": 8, "description": "the facts an analyst needs at a glance, 3 to 8 rows: host, account, source, destination, command or URL, count, time. Only what you know.",
                     "items": {"type": "object", "required": ["label", "value"], "properties": {"label": text("one or two words"), "value": text("short value, no sentence")}}},
                 "evidence": {"type": "array", "maxItems": 3, "description": "what you verified, one short sentence each; required to dismiss an alert as a false positive",
-                    "items": {"type": "object", "required": ["finding"], "properties": {"tool": {"type": "string"}, "finding": {"type": "string"}}}},
+                    "items": {"type": "object", "required": ["tool", "finding"], "properties": {"tool": text("the tool that showed it"), "finding": {"type": "string"}}}},
                 "iocs": {"type": "array", "maxItems": 8, "items": {"type": "object", "required": ["type", "value"], "properties": {
                     "type": {"type": "string", "enum": ["ip", "domain", "url", "hash", "email", "user", "host", "process", "other"]}, "value": {"type": "string"}}}},
                 "mitre": {"type": "array", "items": {"type": "string"}, "description": "ATT&CK technique ids, e.g. T1110.003"},

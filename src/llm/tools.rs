@@ -280,7 +280,8 @@ impl Toolbox {
             filter.push(json!({"bool": {"should": [{"term": {"entity": e}}, {"term": {"iocs.value": e}}], "minimum_should_match": 1}}));
         }
         let body = json!({"size": 10, "sort": [{"@timestamp": "desc"}],
-            "_source": ["@timestamp", "rule_name", "entity", "verdict", "confidence", "severity", "action", "summary"],
+            // No summaries: the model took the story of an earlier verdict for a fact about the new alert.
+            "_source": ["@timestamp", "rule_name", "entity", "verdict", "confidence", "severity", "action"],
             "query": {"bool": {"filter": filter}}, "aggs": {"verdicts": {"terms": {"field": "verdict", "size": 5}}}});
         let r = scope.ctx.es.search(&scope.ctx.writeback.index_for(Kind::Llm), &body).await?;
         let mut out = json!({"days": days, "previous_triages": r["hits"]["total"],

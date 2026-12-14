@@ -171,7 +171,8 @@ Requires an ``llm:`` block in ``config.yaml`` (:ref:`below <llm_config>`).
    * - ``drop_confidence``
      - ``0.9``
      - a match is dropped only when the verdict is ``false_positive``, its confidence is at least this, **and** the
-       model cited evidence. Anything else keeps the match
+       model cited evidence from something else than ``alert_history`` (past verdicts alone dismiss nothing). Anything
+       else keeps the match
    * - ``drop_verdicts``
      - ``[false_positive]``
      - verdicts a match may be dropped on: ``false_positive``, ``benign_true_positive`` or both. Models call a recurring,

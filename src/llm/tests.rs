@@ -154,15 +154,17 @@ async fn enforce_drops_only_well_evidenced_confident_false_positives() {
     let cases = [
         // (verdict reply, options, alert user, dropped?)
         (fp(), json!({"mode": "enforce"}), "svc_backup", true),
-        (verdict("false_positive", 0.8, json!([{"finding": "x"}])), json!({"mode": "enforce"}), "a", false),
+        (verdict("false_positive", 0.8, json!([{"finding": "x", "tool": "search_logs"}])), json!({"mode": "enforce"}), "a", false),
         (verdict("false_positive", 0.99, json!([])), json!({"mode": "enforce"}), "b", false),
-        (verdict("true_positive", 0.99, json!([{"finding": "x"}])), json!({"mode": "enforce"}), "c", false),
-        (verdict("needs_review", 0.99, json!([{"finding": "x"}])), json!({"mode": "enforce"}), "d", false),
+        (verdict("true_positive", 0.99, json!([{"finding": "x", "tool": "search_logs"}])), json!({"mode": "enforce"}), "c", false),
+        (verdict("needs_review", 0.99, json!([{"finding": "x", "tool": "search_logs"}])), json!({"mode": "enforce"}), "d", false),
         (fp(), json!({"mode": "enforce", "drop_confidence": 0.99}), "e", false),
         (fp(), json!({"mode": "enforce", "never_drop_if": {"field": "event.code", "equals": [4625]}}), "f", false),
         (fp(), json!({"mode": "shadow"}), "g", false),
-        (verdict("benign_true_positive", 0.95, json!([{"finding": "x"}])), json!({"mode": "enforce"}), "h", false),
-        (verdict("benign_true_positive", 0.95, json!([{"finding": "x"}])), json!({"mode": "enforce", "drop_verdicts": ["false_positive", "benign_true_positive"]}), "i", true),
+        (verdict("false_positive", 0.99, json!([{"finding": "seen before", "tool": "alert_history"}])), json!({"mode": "enforce"}), "j", false),
+        (verdict("false_positive", 0.99, json!([{"finding": "no tool named"}])), json!({"mode": "enforce"}), "k", false),
+        (verdict("benign_true_positive", 0.95, json!([{"finding": "x", "tool": "search_logs"}])), json!({"mode": "enforce"}), "h", false),
+        (verdict("benign_true_positive", 0.95, json!([{"finding": "x", "tool": "search_logs"}])), json!({"mode": "enforce", "drop_verdicts": ["false_positive", "benign_true_positive"]}), "i", true),
     ];
     for (reply, opts, user, dropped) in cases {
         let (llm, _) = script(vec![reply]).await;
