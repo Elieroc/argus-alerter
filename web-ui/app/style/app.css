@@ -345,8 +345,21 @@
   .tab-link { display: inline-flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-2) 0; color: var(--color-text-secondary); font-weight: var(--font-weight-medium); border-block-end: var(--spacing-0-5) solid transparent; margin-block-end: calc(-1 * var(--border-width)); text-decoration: none; }
   .tab-link:hover { color: var(--color-text-primary); }
   .tab-link[aria-selected="true"] { color: var(--color-text-primary); border-color: var(--color-accent); }
-  .pack { display: flex; flex-direction: column; }
+  .pack-grid { --pack-cols: 3; grid-template-columns: repeat(auto-fill, minmax(min(100%, max(24rem, calc((100% - (var(--pack-cols) - 1) * var(--spacing-4)) / var(--pack-cols)))), 1fr)); }
+  .pack { display: flex; flex-direction: column; min-width: 0; }
+  .pack-head { display: flex; align-items: center; gap: var(--spacing-3); padding: var(--spacing-4) var(--spacing-4) 0; }
+  .pack-name { overflow-wrap: anywhere; }
+  .pack-body { padding: var(--spacing-4); }
+  .pack-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-2); }
+  .pack-stats > div { display: flex; flex-direction: column; gap: var(--spacing-0-5); min-width: 0; padding: var(--spacing-2) var(--spacing-3);
+                      border-radius: var(--radius-inner); background: var(--color-background-muted); }
+  .pack-stats .supporting { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pack-stat { font-size: calc(var(--font-size-lg) * 1.2); font-weight: var(--font-weight-semibold); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .pack-type { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .pack .card-foot { margin-block-start: auto; padding: var(--spacing-3) var(--spacing-4); border-block-start: var(--border-width) solid var(--color-border); }
+  .pack-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2); }
+  .pack-foot .btn { white-space: nowrap; flex: none; }
+  .nowrap { white-space: nowrap; }
   .stack-bar { display: flex; height: var(--spacing-2); border-radius: var(--radius-full); overflow: hidden; background: var(--color-background-muted); }
   .stack-bar .seg { height: 100%; transition: width var(--duration-medium) var(--ease-move); }
   .stack-bar .seg.success { background: var(--color-success); }

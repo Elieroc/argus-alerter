@@ -361,7 +361,8 @@ fn Packs(all: Signal<Vec<Value>>, folders: Signal<Vec<String>>, state: RwSignal<
         {move || (list.ok().is_some() && stats.get().is_empty()).then(|| view! {
             <div class="card"><Empty icon="layers" title=Signal::derive(|| t("rules.none").to_string()) text=Signal::derive(|| t("rules.none_text").to_string())/></div>
         })}
-        <div class="grid grid-3">
+        // At most 3 columns, 2 for 4 packs (no card alone on its row).
+        <div class="grid pack-grid" style=move || format!("--pack-cols: {}", match stats.with(|v| v.len()) { 0 | 1 => 1, 2 | 4 => 2, _ => 3 })>
             <For each=move || stats.get() key=|p| format!("{}|{}|{}|{}|{}", p.path, p.total, p.running, p.disabled, p.failing) let:p>
                 {
                     let href = format!("/rules?pack={}", enc(&p.path));
@@ -372,39 +373,41 @@ fn Packs(all: Signal<Vec<Value>>, folders: Signal<Vec<String>>, state: RwSignal<
                     let all_off = p.running == 0 && p.failing == 0;
                     view! {
                         <div class="card pack">
-                            <div class="card-head">
-                                <span class="tile-icon"><Icon name="layers" size=16/></span>
+                            <div class="pack-head">
+                                <span class="tile-icon"><Icon name="layers" size=18/></span>
                                 <div class="vstack fill" style="min-width: 0">
-                                    <a class="h4 truncate link-plain" href=href.clone()>{p.label.clone()}</a>
-                                    <span class="supporting secondary mono truncate">{p.path.clone()}</span>
+                                    <a class="h4 link-plain pack-name" href=href.clone() title=p.path.clone()>{p.label.clone()}</a>
+                                    <span class="supporting secondary">{format!("{} {}", p.total, t("rules.count"))}</span>
                                 </div>
-                                <span class="display-sm">{p.total}</span>
                             </div>
-                            <div class="vstack gap-3 pad-4">
-                                <div class="stack-bar" role="img" aria-label=format!("{} {} · {} {} · {} {}", p.running, t("state.running"), p.disabled, t("state.disabled"), p.failing, t("state.invalid"))>
-                                    <span class="seg success" style=format!("width: {run}%")></span>
-                                    <span class="seg muted" style=format!("width: {dis}%")></span>
-                                    <span class="seg error" style=format!("width: {bad}%")></span>
+                            <div class="vstack gap-4 pack-body">
+                                <div class="vstack gap-2">
+                                    <div class="stack-bar" role="img" aria-label=format!("{} {} · {} {} · {} {}", p.running, t("state.running"), p.disabled, t("state.disabled"), p.failing, t("state.invalid"))>
+                                        <span class="seg success" style=format!("width: {run}%")></span>
+                                        <span class="seg muted" style=format!("width: {dis}%")></span>
+                                        <span class="seg error" style=format!("width: {bad}%")></span>
+                                    </div>
+                                    <div class="hstack gap-3 wrap supporting">
+                                        <span class="hstack gap-1 nowrap"><Dot variant="success".to_string()/>{format!("{} {}", p.running, t("state.running").to_lowercase())}</span>
+                                        {(p.disabled > 0).then(|| view! { <span class="hstack gap-1 nowrap"><Dot variant="".to_string()/>{format!("{} {}", p.disabled, t("state.disabled_pl"))}</span> })}
+                                        {(p.failing > 0).then(|| view! { <span class="hstack gap-1 nowrap"><Dot variant="error".to_string()/>{format!("{} {}", p.failing, t("state.invalid_pl"))}</span> })}
+                                    </div>
                                 </div>
-                                <div class="hstack gap-4 wrap supporting">
-                                    <span class="hstack gap-1"><Dot variant="success".to_string()/>{format!("{} {}", p.running, t("state.running").to_lowercase())}</span>
-                                    <span class="hstack gap-1"><Dot variant="".to_string()/>{format!("{} {}", p.disabled, t("state.disabled_pl"))}</span>
-                                    {(p.failing > 0).then(|| view! { <span class="hstack gap-1"><Dot variant="error".to_string()/>{format!("{} {}", p.failing, t("state.invalid_pl"))}</span> })}
-                                </div>
-                                <div class="kv">
-                                    <span class="secondary">{move || t("dash.alerts")}</span><span class="num">{num(p.alerts)}</span>
-                                    <span class="secondary">{move || t("dash.hits")}</span><span class="num">{num(p.hits)}</span>
-                                    <span class="secondary">"ATT&CK"</span><span class="num">{format!("{} {}", p.techniques, t("attack.techniques"))}</span>
+                                <div class="pack-stats">
+                                    <div><span class="pack-stat">{num(p.alerts)}</span><span class="supporting secondary">{move || t("dash.alerts")}</span></div>
+                                    <div><span class="pack-stat">{num(p.hits)}</span><span class="supporting secondary">{move || t("dash.hits")}</span></div>
+                                    <div><span class="pack-stat">{p.techniques}</span><span class="supporting secondary">"ATT&CK"</span></div>
                                 </div>
                                 {(!p.tiers.is_empty()).then(|| view! {
                                     <div class="hstack gap-1 wrap">{p.tiers.iter().map(|(tier, n)| view! { <span class="token mono" title=t(&format!("rules.tier_{}", tier.to_lowercase()))>{format!("{tier} · {n}")}</span> }).collect_view()}</div>
                                 })}
-                                <div class="hstack gap-1 wrap">{p.types.iter().map(|(ty, n)| view! { <span class="token mono">{format!("{ty} · {n}")}</span> }).collect_view()}</div>
+                                <div class="hstack gap-1 wrap">{p.types.iter().map(|(ty, n)| view! { <span class="token mono pack-type" title=ty.clone()>{format!("{ty} · {n}")}</span> }).collect_view()}</div>
                             </div>
-                            <div class="card-foot hstack gap-2">
-                                <a class="btn outline sm fill" href=href><Icon name="rules" size=14/>{move || t("rules.view_rules")}</a>
-                                <button class="btn sm admin-only" disabled=move || pinned.get() || all_on on:click=move |_| ask(pe.clone(), true)><Icon name="play" size=14/>{move || t("rules.enable_all")}</button>
-                                <button class="btn sm admin-only" disabled=move || pinned.get() || all_off on:click=move |_| ask(pd.clone(), false)><Icon name="x" size=14/>{move || t("rules.disable_all")}</button>
+                            <div class="card-foot pack-foot">
+                                <a class="btn outline sm" href=href><Icon name="rules" size=14/>{move || t("rules.view_rules")}</a>
+                                <span class="fill"></span>
+                                {(!all_on).then(|| view! { <button class="btn ghost sm admin-only" disabled=move || pinned.get() on:click=move |_| ask(pe.clone(), true)><Icon name="play" size=14/>{move || t("rules.enable_all")}</button> })}
+                                {(!all_off).then(|| view! { <button class="btn ghost sm admin-only" disabled=move || pinned.get() on:click=move |_| ask(pd.clone(), false)><Icon name="x" size=14/>{move || t("rules.disable_all")}</button> })}
                             </div>
                         </div>
                     }
