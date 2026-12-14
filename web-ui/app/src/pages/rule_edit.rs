@@ -80,6 +80,8 @@ pub fn RuleEdit() -> impl IntoView {
     let silence_qk = RwSignal::new(String::new());
     let busy = RwSignal::new(false);
     let folders: RwSignal<Vec<String>> = RwSignal::new(vec![]);
+    // The template the editor started from; empty for a draft (Sigma conversion, import).
+    let template = RwSignal::new(String::new());
 
     // Load the file, or start a new one from the draft or a template.
     Effect::new(move |_| {
@@ -88,7 +90,9 @@ pub fn RuleEdit() -> impl IntoView {
         validation.set(None);
         if new {
             info.set(None);
-            let text = crate::draft().get_untracked().unwrap_or_else(|| TEMPLATES[4].1.to_string());
+            let draft = crate::draft().get_untracked();
+            template.set(if draft.is_some() { String::new() } else { TEMPLATES[0].0.to_string() });
+            let text = draft.unwrap_or_else(|| TEMPLATES[0].1.to_string());
             crate::draft().set(None);
             content.set(text);
             saved.set(String::new());
@@ -235,9 +239,10 @@ pub fn RuleEdit() -> impl IntoView {
                                 <select class="select" on:change=move |e| {
                                     let k = event_target_value(&e);
                                     if let Some((_, tpl)) = TEMPLATES.iter().find(|(n, _)| *n == k) { content.set(tpl.to_string()); }
+                                    template.set(k);
                                 }>
-                                    <option value="">"—"</option>
-                                    {TEMPLATES.iter().map(|(n, _)| view! { <option value=*n>{*n}</option> }).collect_view()}
+                                    <option value="" selected=move || template.get().is_empty()>"—"</option>
+                                    {TEMPLATES.iter().map(|(n, _)| view! { <option value=*n selected=move || template.get() == *n>{*n}</option> }).collect_view()}
                                 </select>
                             </label>
                         </div>
