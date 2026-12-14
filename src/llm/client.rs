@@ -69,17 +69,19 @@ pub struct Client {
     url: String,
     key: String,
     max_tokens: u64,
+    /// `reasoning_effort` of the provider (`none` turns thinking off); not sent when unset.
+    pub effort: Option<String>,
     http: Http,
 }
 
 impl Client {
     pub fn new(provider: Provider, url: String, key: String, max_tokens: u64, http: Http) -> Client {
-        Client { provider, url: url.trim_end_matches('/').to_string(), key, max_tokens, http }
+        Client { provider, url: url.trim_end_matches('/').to_string(), key, max_tokens, effort: None, http }
     }
 
     /// `sent` counts the HTTP requests made to the provider, retries included.
     pub async fn chat(&self, model: &str, system: &str, msgs: &[Msg], tools: &[ToolDef], sent: &mut u64) -> Result<Reply> {
-        let (url, headers, body) = match self.provider {
+        let (url, headers, mut body) = match self.provider {
             Provider::Anthropic => (
                 format!("{}/v1/messages", self.url),
                 vec![("x-api-key".to_string(), self.key.clone()), ("anthropic-version".into(), "2023-06-01".into())],
@@ -91,6 +93,9 @@ impl Client {
                 openai_request(p == Provider::OpenAi, model, self.max_tokens, system, msgs, tools),
             ),
         };
+        if let Some(e) = &self.effort {
+            set_effort(&mut body, self.provider, e);
+        }
         let mut last = String::new();
         for (attempt, pause) in [0u64, 2, 6].into_iter().enumerate() {
             if pause > 0 {
@@ -123,6 +128,15 @@ impl Client {
 
 fn clip(s: &str, n: usize) -> String {
     s.chars().take(n).collect()
+}
+
+/// DeepSeek turns thinking off with its own `thinking` object; elsewhere `reasoning_effort` says it all.
+fn set_effort(body: &mut Value, provider: Provider, effort: &str) {
+    if provider == Provider::DeepSeek && effort == "none" {
+        body["thinking"] = json!({"type": "disabled"});
+    } else {
+        body["reasoning_effort"] = json!(effort);
+    }
 }
 
 pub fn anthropic_request(model: &str, max_tokens: u64, system: &str, msgs: &[Msg], tools: &[ToolDef]) -> Value {
@@ -215,6 +229,19 @@ mod tests {
 
     fn tool() -> ToolDef {
         ToolDef { name: "t".into(), description: "d".into(), schema: json!({"type": "object"}) }
+    }
+
+    #[test]
+    fn reasoning_effort() {
+        let mut b = json!({});
+        set_effort(&mut b, Provider::DeepSeek, "low");
+        assert_eq!(b, json!({"reasoning_effort": "low"}));
+        let mut b = json!({});
+        set_effort(&mut b, Provider::DeepSeek, "none");
+        assert_eq!(b, json!({"thinking": {"type": "disabled"}}));
+        let mut b = json!({});
+        set_effort(&mut b, Provider::OpenAi, "none");
+        assert_eq!(b, json!({"reasoning_effort": "none"}));
     }
 
     fn convo() -> Vec<Msg> {

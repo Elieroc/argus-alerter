@@ -121,5 +121,5 @@ elastalert_llm
 - ``@timestamp``, ``match_time``: when the triage ran, and the time of the match.
 - ``rule_name``, ``entity``: the rule and the value of its ``query_key``.
 - ``status``, ``verdict``, ``confidence``, ``severity``, ``action``: the outcome, and what was done with the match (``kept``, ``dropped``, ``would_drop``).
-- ``summary``, ``who``, ``what``, ``when``, ``where``, ``how``, ``analysis``, ``evidence``, ``iocs``, ``mitre``, ``recommended_actions``: the analysis.
+- ``summary``, ``indicators``, ``analysis``, ``evidence``, ``iocs``, ``mitre``, ``recommended_actions``: the analysis.
 - ``model``, ``requests`` (HTTP requests to the provider), ``tokens_in``, ``tokens_out``, ``tool_calls``, ``duration_ms``, ``cached``, ``error``: cost and failures.

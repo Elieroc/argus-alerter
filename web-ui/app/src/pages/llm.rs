@@ -54,6 +54,7 @@ pub fn Analysis(llm: Value) -> impl IntoView {
     let verdict = text("verdict");
     let strings = |k: &str| llm[k].as_array().map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect::<Vec<_>>()).unwrap_or_default();
     let evidence = arr(&llm, "evidence");
+    let indicators = arr(&llm, "indicators");
     let iocs: Vec<String> = arr(&llm, "iocs").iter().map(|i| format!("{}: {}", s(i, "type"), s(i, "value"))).collect();
     let tokens: Vec<String> = strings("mitre").into_iter().chain(iocs).collect();
     let actions = strings("recommended_actions");
@@ -79,29 +80,45 @@ pub fn Analysis(llm: Value) -> impl IntoView {
                 <Badge label=t(&format!("action.{}", text("action"))).to_string() variant="info".to_string()/>
             </div>
             {(!text("error").is_empty()).then(|| view! { <crate::ui::Banner variant="warning" text=text("error")/> })}
-            {ok.then(|| view! {
-                <p>{text("summary")}</p>
+            {ok.then(|| view! { <p>{text("summary")}</p> })}
+            {(!indicators.is_empty()).then(|| view! {
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>{t("llm.indicator")}</th><th>{t("llm.value")}</th></tr></thead>
+                        <tbody>
+                            {indicators.iter().map(|i| view! { <tr><td>{s(i, "label")}</td><td class="mono">{s(i, "value")}</td></tr> }).collect_view()}
+                        </tbody>
+                    </table>
+                </div>
+            })}
+            // Triages recorded before the indicator table described the match in five text fields.
+            {(ok && indicators.is_empty() && !text("who").is_empty()).then(|| view! {
                 <dl class="kv">
                     {["who", "what", "when", "where", "how"].into_iter().map(|k| view! { <dt>{t(&format!("llm.{k}"))}</dt><dd>{text(k)}</dd> }).collect_view()}
                 </dl>
             })}
-            {(!evidence.is_empty()).then(|| view! {
-                <span class="label">{t("llm.evidence")}</span>
-                <ul class="vstack gap-2">
-                    {evidence.iter().map(|e| view! {
-                        <li class="supporting">
-                            {(!s(e, "tool").is_empty()).then(|| view! { <span class="token mono" title=s(e, "query")>{s(e, "tool")}</span>" " })}
-                            {s(e, "finding")}
-                        </li>
-                    }).collect_view()}
-                </ul>
-            })}
-            {(!tokens.is_empty()).then(|| view! { <div class="hstack gap-1 wrap">{tokens.into_iter().map(|x| view! { <span class="token mono">{x}</span> }).collect_view()}</div> })}
             {(!actions.is_empty()).then(|| view! {
                 <span class="label">{t("llm.actions")}</span>
                 <ul class="vstack gap-1">{actions.into_iter().map(|a| view! { <li class="supporting">"• " {a}</li> }).collect_view()}</ul>
             })}
-            {(!tools.is_empty()).then(|| view! { <span class="supporting secondary">{format!("{} : {}", t("llm.tools"), tools.join(", "))}</span> })}
+            <details>
+                <summary class="supporting secondary">{t("llm.details")}</summary>
+                <div class="vstack gap-2">
+                    {(!evidence.is_empty()).then(|| view! {
+                        <span class="label">{t("llm.evidence")}</span>
+                        <ul class="vstack gap-2">
+                            {evidence.iter().map(|e| view! {
+                                <li class="supporting">
+                                    {(!s(e, "tool").is_empty()).then(|| view! { <span class="token mono" title=s(e, "query")>{s(e, "tool")}</span>" " })}
+                                    {s(e, "finding")}
+                                </li>
+                            }).collect_view()}
+                        </ul>
+                    })}
+                    {(!tokens.is_empty()).then(|| view! { <div class="hstack gap-1 wrap">{tokens.into_iter().map(|x| view! { <span class="token mono">{x}</span> }).collect_view()}</div> })}
+                    {(!tools.is_empty()).then(|| view! { <span class="supporting secondary">{format!("{} : {}", t("llm.tools"), tools.join(", "))}</span> })}
+                </div>
+            </details>
             <span class="supporting secondary">{cost}</span>
         </div>
     }
