@@ -516,6 +516,7 @@ const TEXTS: &[(&str, &str, &str)] = &[
     ("attack.per_tactic", "Par tactique", "Per tactic"),
     ("attack.search", "Filtrer par ID ou nom de technique…", "Filter by technique ID or name…"),
     ("attack.covered_only", "Techniques couvertes seulement", "Covered techniques only"),
+    ("attack.include_disabled", "Inclure les règles désactivées", "Include disabled rules"),
     ("attack.legend", "Règles :", "Rules:"),
     ("attack.layer", "Calque Navigator", "Navigator layer"),
     // Sigma

@@ -36,7 +36,7 @@ What it does
   shows the verdict of each alert. The *Configuration* page has a form for the ``llm:`` block and a button that sends
   the provider one test request.
 - **ATT&CK coverage**: the Enterprise matrix coloured by the rules' ``mitre_attack`` techniques, and an ATT&CK Navigator
-  layer to download.
+  layer to download. Only the enabled rules count; *Include disabled rules* shows the coverage of every rule.
 - **Sigma workbench**: convert a Sigma rule and see the options and the Query DSL it gives, then open it in the rule
   editor or import it.
 - **Health**: daemon, cluster and writeback state, Elasticsearch request counts and latencies, the ``_error`` log.
