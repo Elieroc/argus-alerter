@@ -29,6 +29,12 @@ What it does
 - **Rules**: enable, disable, delete and import rules (ElastAlert or Sigma files), edit them with validation by the
   daemon as you type, test them over past data without sending anything (dry run), send a test alert through the
   rule's alerters, see the history of every change and restore an older version. Deleted rules stay in a trash.
+  The editor switches between YAML and a form: the form shows the options of the rule type from the
+  :ref:`rule-types <api>` catalogue, each with a control for its value type (lists of choices, numbers, durations with
+  their unit, alerters as chips, Lucene or Query DSL filter) and checks values as they are typed; options it does not
+  know stay editable as YAML. A change in the form rewrites the YAML, which loses its comments. A ``correlation`` rule
+  gets its ``correlation_query`` drawn as a tree (operators, leaves with their filter, the steps of a ``THEN`` in
+  order) and its leaves edited one card each; renaming a leaf renames it in the query.
   A new rule can be written by the LLM of the ``llm:`` block from a description in plain words (*Create with AI*,
   administrators only): it lists the indices and fields, searches sample events, picks the rule type and submits a rule
   that the daemon must load, fixing it when refused. The rule lands in the editor, nothing is saved; a second

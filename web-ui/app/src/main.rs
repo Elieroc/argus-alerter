@@ -2,9 +2,11 @@
 
 mod api;
 mod charts;
+mod corr_tree;
 mod editor;
 mod i18n;
 mod pages;
+mod rule_form;
 mod ui;
 
 use i18n::{Lang, lang, t};

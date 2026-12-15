@@ -333,6 +333,61 @@
   .rule-history .card-body { max-height: 60vh; overflow-y: auto; }
   @media (max-width: 1100px) { .rule-grid { grid-template-columns: minmax(0, 1fr); } }
 
+  /* Rule form */
+  .rule-form { display: flex; flex-direction: column; gap: var(--spacing-4); }
+  .form-section { margin: 0; padding: var(--spacing-4); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); display: flex; flex-direction: column; gap: var(--spacing-3); min-width: 0; }
+  .form-section legend { padding: 0 var(--spacing-2); font-weight: var(--font-weight-semibold); }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--spacing-12) * 5), 1fr)); gap: var(--spacing-4); align-items: start; }
+  .form-grid .span-all { grid-column: 1 / -1; }
+  .rule-form .kind { font-size: var(--font-size-xs); font-weight: var(--font-weight-regular, 400); color: var(--color-text-secondary); font-family: var(--font-family-code); }
+  .input.is-invalid, .textarea.is-invalid { border-color: var(--color-border-red); box-shadow: 0 0 0 1px var(--color-border-red); }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--spacing-2); align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: var(--spacing-1); height: var(--size-element-sm); padding: 0 var(--spacing-1) 0 var(--spacing-3); border-radius: var(--radius-full); background: var(--color-accent-muted); color: var(--color-text-accent); }
+  .chip button { display: inline-flex; border: 0; background: none; color: inherit; cursor: pointer; padding: var(--spacing-1); border-radius: var(--radius-full); }
+  .chip button:hover { background: var(--color-overlay-hover); }
+  .select.chip-add { height: var(--size-element-sm); width: auto; border-style: dashed; }
+  .leaf-list { display: flex; flex-direction: column; gap: var(--spacing-3); }
+  .leaf-card { display: flex; flex-direction: column; gap: var(--spacing-3); padding: var(--spacing-3) var(--spacing-4); border: var(--border-width) solid var(--color-border); border-inline-start: var(--spacing-1) solid var(--leaf-color); border-radius: var(--radius-element); background: var(--color-background-surface); }
+  .leaf-dot { width: var(--spacing-3); height: var(--spacing-3); border-radius: var(--radius-full); background: var(--leaf-color); flex: none; }
+  .leaf-name { font-weight: var(--font-weight-semibold); max-width: calc(var(--spacing-12) * 5); }
+
+  /* Correlation tree */
+  .ct-scroll { overflow-x: auto; padding: var(--spacing-2) 0; border-radius: var(--radius-element); background:
+    radial-gradient(circle, var(--color-border) 1px, transparent 1px) 0 0 / 18px 18px, var(--color-background-surface); }
+  .ct { display: block; margin: 0 auto; font-family: var(--font-family-body, inherit); }
+  .ct text { dominant-baseline: central; }
+  .ct-edge { fill: none; stroke: var(--color-border-emphasized); stroke-width: 2; }
+  .ct-edge.neg { stroke: var(--color-border-red); stroke-dasharray: 6 4; }
+  .ct-seq { stroke: var(--color-border-orange); stroke-width: 2; stroke-dasharray: 4 4; animation: ct-flow 1.2s linear infinite; }
+  #ct-arrow path { fill: var(--color-border-orange); }
+  @keyframes ct-flow { to { stroke-dashoffset: -16; } }
+  @media (prefers-reduced-motion: reduce) { .ct-seq { animation: none; } }
+  .ct-step circle { fill: var(--color-icon-orange); }
+  .ct-step text { fill: var(--color-on-accent, #fff); font-size: 11px; font-weight: 700; text-anchor: middle; }
+  .ct-op rect { stroke-width: 1.5; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.15)); }
+  .ct-op text { text-anchor: middle; font-weight: 700; font-size: 13px; letter-spacing: 0.06em; }
+  .ct-op.and rect { fill: var(--color-background-blue); stroke: var(--color-border-blue); } .ct-op.and text { fill: var(--color-text-blue); }
+  .ct-op.or rect { fill: var(--color-background-green); stroke: var(--color-border-green); } .ct-op.or text { fill: var(--color-text-green); }
+  .ct-op.xor rect { fill: var(--color-background-purple); stroke: var(--color-border-purple); } .ct-op.xor text { fill: var(--color-text-purple); }
+  .ct-op.then rect { fill: var(--color-background-orange); stroke: var(--color-border-orange); } .ct-op.then text { fill: var(--color-text-orange); }
+  .ct-op.not rect { fill: var(--color-background-red); stroke: var(--color-border-red); } .ct-op.not text { fill: var(--color-text-red); }
+  .ct-op.count rect { fill: var(--color-background-teal); stroke: var(--color-border-teal); } .ct-op.count text { fill: var(--color-text-teal); }
+  .ct-leaf rect { fill: var(--color-background-card); stroke: var(--color-border-emphasized); stroke-width: 1.2; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.12)); }
+  .ct-leaf .ct-band { fill: var(--color-icon-blue); stroke: none; filter: none; }
+  .ct-leaf.neg rect { stroke: var(--color-border-red); stroke-dasharray: 5 3; } .ct-leaf.neg .ct-band { fill: var(--color-icon-red); }
+  .ct-leaf.missing rect { fill: var(--color-background-red); stroke: var(--color-border-red); }
+  .ct-leaf:hover rect { stroke: var(--color-accent); stroke-width: 2; }
+  .ct-name { fill: var(--color-text-primary); font-family: var(--font-family-code); font-weight: 700; font-size: 13px; }
+  .ct-filter { fill: var(--color-text-secondary); font-family: var(--font-family-code); font-size: 11.5px; }
+  .ct-meta { fill: var(--color-text-secondary); font-size: 11px; }
+  .ct-legend { font-size: var(--font-size-xs); font-weight: 700; padding: 0 var(--spacing-2); border-radius: var(--radius-full); border: var(--border-width) solid; }
+  .ct-legend.and { background: var(--color-background-blue); border-color: var(--color-border-blue); color: var(--color-text-blue); }
+  .ct-legend.or { background: var(--color-background-green); border-color: var(--color-border-green); color: var(--color-text-green); }
+  .ct-legend.xor { background: var(--color-background-purple); border-color: var(--color-border-purple); color: var(--color-text-purple); }
+  .ct-legend.then { background: var(--color-background-orange); border-color: var(--color-border-orange); color: var(--color-text-orange); }
+  .ct-legend.not { background: var(--color-background-red); border-color: var(--color-border-red); color: var(--color-text-red); }
+  .ct-legend.count { background: var(--color-background-teal); border-color: var(--color-border-teal); color: var(--color-text-teal); }
+
   /* ---------- Charts ---------- */
   .chart { width: 100%; height: auto; overflow: visible; }
   .chart text { fill: var(--color-text-secondary); font-size: var(--font-size-xs); font-family: var(--font-family-body); }

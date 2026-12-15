@@ -7,7 +7,7 @@ use crate::i18n::t;
 use crate::pages::dashboard::Card;
 use crate::pages::rules::state_label;
 use crate::pages::silences::SilenceDialog;
-use crate::ui::{Badge, Banner, Dialog, Dot, Icon, Spinner, Switch, ago, arr, dur, err_toast, f, num, ok_toast, s, when};
+use crate::ui::{Badge, Banner, Dialog, Dot, Icon, Segmented, Spinner, Switch, ago, arr, dur, err_toast, f, num, ok_toast, s, when};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::hooks::{use_location, use_navigate, use_query_map};
@@ -82,6 +82,11 @@ pub fn RuleEdit() -> impl IntoView {
     let folders: RwSignal<Vec<String>> = RwSignal::new(vec![]);
     // The template the editor started from; empty for a draft (Sigma conversion, import).
     let template = RwSignal::new(String::new());
+    // YAML text or form; both edit `content`.
+    let mode = RwSignal::new(crate::storage_get("ea3-rule-mode").unwrap_or_else(|| "yaml".into()));
+    Effect::new(move |_| crate::storage_set("ea3-rule-mode", &mode.get()));
+    let doc = Memo::new(move |_| content.with(|c| crate::rule_form::parse(c)));
+    let is_corr = Memo::new(move |_| doc.with(|d| d.as_ref().is_some_and(|d| d["type"].as_str() == Some("correlation"))));
 
     // Load the file, or start a new one from the draft or a template.
     Effect::new(move |_| {
@@ -285,11 +290,21 @@ pub fn RuleEdit() -> impl IntoView {
                                 None => view! { <span></span> }.into_any(),
                             }}
                             <span class="fill"></span>
+                            <Segmented options=vec![("gui", "form.gui"), ("yaml", "form.yaml")] value=mode/>
                             {move || dirty().then(|| view! { <Badge label=t("edit.unsaved").to_string() variant="warning".to_string()/> })}
                         </div>
-                        <Editor value=content error_line=error_line label=t("edit.editor").to_string() min_lines=20/>
+                        {move || if mode.get() == "gui" {
+                            view! { <crate::rule_form::RuleForm content=content doc=doc/> }.into_any()
+                        } else {
+                            view! { <Editor value=content error_line=error_line label=t("edit.editor").to_string() min_lines=20/> }.into_any()
+                        }}
                         {move || validation.get().filter(|v| v["ok"] != Value::Bool(true)).map(|v| view! { <Banner variant="error" text=s(&v, "error")/> })}
                     </Card>
+                    <Show when=move || is_corr.get()>
+                        <Card class="rule-corr" title=Signal::derive(|| t("corr.title").to_string()) sub=Signal::derive(|| t("corr.sub").to_string())>
+                            <crate::corr_tree::CorrTree doc=doc/>
+                        </Card>
+                    </Show>
                     <Card class="rule-test" title=Signal::derive(|| t("edit.tab_test").to_string()) sub=Signal::derive(|| t("edit.test_help").to_string())>
                         <TestPanel path=path content=content/>
                     </Card>
