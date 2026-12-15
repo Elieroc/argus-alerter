@@ -194,6 +194,8 @@ enum Shape {
 /// along which siblings are placed.
 struct Layout {
     down: bool,
+    /// Left to right: the distance between two levels, spread to fill the width.
+    col: f64,
     shapes: Vec<Shape>,
     w: f64,
     h: f64,
@@ -237,7 +239,7 @@ impl Layout {
 
     /// A box of `w` x `h` centred on `c` along the breadth axis, at `depth`.
     fn rect(&mut self, c: f64, depth: usize, w: f64, h: f64) -> Rect {
-        let r = if self.down { Rect { x: c - w / 2.0, y: PAD + depth as f64 * 132.0, w, h } } else { Rect { x: PAD + depth as f64 * 190.0, y: c - h / 2.0, w, h } };
+        let r = if self.down { Rect { x: c - w / 2.0, y: PAD + depth as f64 * 132.0, w, h } } else { Rect { x: PAD + depth as f64 * self.col, y: c - h / 2.0, w, h } };
         self.w = self.w.max(r.x + r.w + PAD);
         self.h = self.h.max(r.y + r.h + PAD);
         r
@@ -305,10 +307,21 @@ impl Layout {
     }
 }
 
+fn depth(n: &Node) -> usize {
+    match n {
+        Node::Leaf(_) => 0,
+        Node::Count(..) => 1,
+        Node::Not(c) => 1 + depth(c),
+        Node::Op(_, items) => 1 + items.iter().map(depth).max().unwrap_or(0),
+    }
+}
+
 fn layout(tree: &Node, max: f64) -> Layout {
-    let mut l = Layout { down: true, shapes: vec![], w: 0.0, h: 0.0 };
+    let mut l = Layout { down: true, col: 190.0, shapes: vec![], w: 0.0, h: 0.0 };
     if l.breadth(tree) + 2.0 * PAD > max {
         l.down = false;
+        let d = depth(tree).max(1) as f64;
+        l.col = ((max - 2.0 * PAD - LW) / d).clamp(190.0, 420.0);
     }
     l.place(tree, PAD, 0, false);
     l
@@ -545,6 +558,6 @@ mod tests {
     fn wide_trees_grow_down_the_page() {
         assert!(layout(&parse("a THEN b").unwrap(), MAX_WIDTH).down);
         let wide = layout(&parse("(a AND b AND c) OR (d AND e AND f)").unwrap(), MAX_WIDTH);
-        assert!(!wide.down && wide.w < MAX_WIDTH);
+        assert!(!wide.down && wide.w <= MAX_WIDTH + 0.5);
     }
 }
