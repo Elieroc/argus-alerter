@@ -165,95 +165,148 @@ pub fn rename(query: &str, old: &str, new: &str) -> String {
 
 const LW: f64 = 210.0;
 const LH: f64 = 74.0;
-const OW: f64 = 92.0;
 const OH: f64 = 34.0;
-const GAP: f64 = 48.0;
-const ROW: f64 = 132.0;
 const PAD: f64 = 16.0;
+/// Above this width the tree is laid out left to right, leaves stacked, so that it grows down the page.
+const MAX_WIDTH: f64 = 980.0;
+
+#[derive(Clone, Copy)]
+struct Rect {
+    x: f64,
+    y: f64,
+    w: f64,
+    h: f64,
+}
 
 enum Shape {
-    Op { cx: f64, y: f64, label: String, class: &'static str, tip: &'static str },
-    Leaf { x: f64, y: f64, name: String, neg: bool, count: Option<u64> },
-    Edge { x1: f64, y1: f64, x2: f64, y2: f64, neg: bool, step: Option<usize> },
-    Arrow { x1: f64, x2: f64, y: f64 },
+    Op { r: Rect, label: String, class: &'static str, tip: &'static str },
+    Leaf { r: Rect, name: String, neg: bool, count: Option<u64> },
+    Edge { x1: f64, y1: f64, x2: f64, y2: f64, down: bool, neg: bool, step: Option<usize> },
+    Arrow { x1: f64, y1: f64, x2: f64, y2: f64 },
 }
 
-fn width(n: &Node) -> f64 {
+/// `down`: root on top, children below; else root on the left, children to the right. Breadth is the axis
+/// along which siblings are placed.
+struct Layout {
+    down: bool,
+    shapes: Vec<Shape>,
+    w: f64,
+    h: f64,
+}
+
+fn op_label(n: &Node) -> (String, &'static str, &'static str) {
     match n {
-        Node::Leaf(_) => LW,
-        Node::Not(c) => width(c).max(OW),
-        Node::Count(_, l) => (l.len() as f64 * (LW + GAP) - GAP).max(OW),
-        Node::Op(_, items) => (items.iter().map(width).sum::<f64>() + GAP * (items.len() as f64 - 1.0)).max(OW),
+        Node::Not(_) => ("NOT".into(), "not", "corr.not"),
+        Node::Count(k, _) => (format!("COUNT ≥ {k}"), "count", "corr.count"),
+        Node::Op(o, _) => match *o {
+            "AND" => ("AND".into(), "and", "corr.and"),
+            "OR" => ("OR".into(), "or", "corr.or"),
+            "XOR" => ("XOR".into(), "xor", "corr.xor"),
+            _ => ("THEN".into(), "then", "corr.then"),
+        },
+        Node::Leaf(_) => (String::new(), "", ""),
     }
 }
 
-fn op_class(op: &str) -> (&'static str, &'static str) {
-    match op {
-        "AND" => ("and", "corr.and"),
-        "OR" => ("or", "corr.or"),
-        "XOR" => ("xor", "corr.xor"),
-        "THEN" => ("then", "corr.then"),
-        _ => ("", ""),
+impl Layout {
+    fn leaf_b(&self) -> f64 {
+        if self.down { LW } else { LH }
     }
-}
+    fn op_b(&self, label: &str) -> f64 {
+        if self.down { op_w(label) } else { OH }
+    }
+    fn gap(&self) -> f64 {
+        if self.down { 48.0 } else { 30.0 }
+    }
 
-/// Places `n` with its left edge at `x`; returns the centre and half width of its top node.
-fn place(n: &Node, x: f64, depth: usize, neg: bool, out: &mut Vec<Shape>, max_depth: &mut usize) -> (f64, f64) {
-    *max_depth = (*max_depth).max(depth);
-    let y = PAD + depth as f64 * ROW;
-    let w = width(n);
-    let leaf = |name: &str, lx: f64, count: Option<u64>, out: &mut Vec<Shape>| out.push(Shape::Leaf { x: lx, y, name: name.to_string(), neg, count });
-    match n {
-        Node::Leaf(name) => {
-            leaf(name, x, None, out);
-            (x + LW / 2.0, LW / 2.0)
+    /// Size of `n` along the breadth axis.
+    fn breadth(&self, n: &Node) -> f64 {
+        let own = self.op_b(&op_label(n).0);
+        match n {
+            Node::Leaf(_) => self.leaf_b(),
+            Node::Not(c) => self.breadth(c).max(own),
+            Node::Count(_, l) => (l.len() as f64 * (self.leaf_b() + self.gap()) - self.gap()).max(own),
+            Node::Op(_, items) => (items.iter().map(|i| self.breadth(i)).sum::<f64>() + self.gap() * (items.len() as f64 - 1.0)).max(own),
         }
-        _ => {
-            let (label, class, tip, kids): (String, &'static str, &'static str, Vec<&Node>) = match n {
-                Node::Not(c) => ("NOT".into(), "not", "corr.not", vec![c]),
-                Node::Count(k, _) => (format!("COUNT ≥ {k}"), "count", "corr.count", vec![]),
-                Node::Op(o, items) => {
-                    let (c, tip) = op_class(o);
-                    (o.to_string(), c, tip, items.iter().collect())
-                }
-                Node::Leaf(_) => unreachable!(),
-            };
-            let cx = x + w / 2.0;
-            let child_neg = neg || matches!(n, Node::Not(_));
-            let mut tops = Vec::new();
-            if let Node::Count(k, names) = n {
-                let total = names.len() as f64 * (LW + GAP) - GAP;
-                let mut lx = x + (w - total) / 2.0;
+    }
+
+    /// A box of `w` x `h` centred on `c` along the breadth axis, at `depth`.
+    fn rect(&mut self, c: f64, depth: usize, w: f64, h: f64) -> Rect {
+        let r = if self.down { Rect { x: c - w / 2.0, y: PAD + depth as f64 * 132.0, w, h } } else { Rect { x: PAD + depth as f64 * 190.0, y: c - h / 2.0, w, h } };
+        self.w = self.w.max(r.x + r.w + PAD);
+        self.h = self.h.max(r.y + r.h + PAD);
+        r
+    }
+
+    fn leaf(&mut self, name: &str, c: f64, depth: usize, neg: bool, count: Option<u64>) -> Rect {
+        let r = self.rect(c, depth, LW, LH);
+        self.shapes.push(Shape::Leaf { r, name: name.to_string(), neg, count });
+        r
+    }
+
+    /// Places `n` with its breadth starting at `start`; returns the box of its top node.
+    fn place(&mut self, n: &Node, start: f64, depth: usize, neg: bool) -> Rect {
+        let b = self.breadth(n);
+        let c = start + b / 2.0;
+        if let Node::Leaf(name) = n {
+            return self.leaf(name, c, depth, neg, None);
+        }
+        let (label, class, tip) = op_label(n);
+        let r = self.rect(c, depth, op_w(&label), OH);
+        let child_neg = neg || matches!(n, Node::Not(_));
+        let gap = self.gap();
+        let mut kids = Vec::new();
+        match n {
+            Node::Count(k, names) => {
+                let total = names.len() as f64 * (self.leaf_b() + gap) - gap;
+                let mut s = start + (b - total) / 2.0;
                 for name in names {
-                    *max_depth = (*max_depth).max(depth + 1);
-                    out.push(Shape::Leaf { x: lx, y: y + ROW, name: name.clone(), neg, count: Some(*k) });
-                    tops.push((lx + LW / 2.0, LW / 2.0));
-                    lx += LW + GAP;
-                }
-            } else {
-                let total = kids.iter().map(|k| width(k)).sum::<f64>() + GAP * (kids.len() as f64 - 1.0);
-                let mut kx = x + (w - total) / 2.0;
-                for k in &kids {
-                    tops.push(place(k, kx, depth + 1, child_neg, out, max_depth));
-                    kx += width(k) + GAP;
+                    kids.push(self.leaf(name, s + self.leaf_b() / 2.0, depth + 1, neg, Some(*k)));
+                    s += self.leaf_b() + gap;
                 }
             }
-            let then = class == "then";
-            for (i, (ccx, _)) in tops.iter().enumerate() {
-                out.push(Shape::Edge { x1: cx, y1: y + OH, x2: *ccx, y2: y + ROW, neg: child_neg, step: then.then_some(i + 1) });
-            }
-            if then {
-                for w2 in tops.windows(2) {
-                    let ((a, ha), (b, hb)) = (w2[0], w2[1]);
-                    let half = |h: f64| if h >= LW / 2.0 { LH / 2.0 } else { OH / 2.0 };
-                    out.push(Shape::Arrow { x1: a + ha + 4.0, x2: b - hb - 4.0, y: y + ROW + half(ha).min(half(hb)) });
+            Node::Not(x) => kids.push(self.place(x, start + (b - self.breadth(x)) / 2.0, depth + 1, child_neg)),
+            Node::Op(_, items) => {
+                let total = items.iter().map(|i| self.breadth(i)).sum::<f64>() + gap * (items.len() as f64 - 1.0);
+                let mut s = start + (b - total) / 2.0;
+                for i in items {
+                    kids.push(self.place(i, s, depth + 1, child_neg));
+                    s += self.breadth(i) + gap;
                 }
             }
-            let half = op_w(&label) / 2.0;
-            out.push(Shape::Op { cx, y, label, class, tip });
-            (cx, half)
+            Node::Leaf(_) => unreachable!(),
         }
+        let then = class == "then";
+        let down = self.down;
+        for (i, k) in kids.iter().enumerate() {
+            let (x1, y1, x2, y2) = if down { (r.x + r.w / 2.0, r.y + r.h, k.x + k.w / 2.0, k.y) } else { (r.x + r.w, r.y + r.h / 2.0, k.x, k.y + k.h / 2.0) };
+            self.shapes.push(Shape::Edge { x1, y1, x2, y2, down, neg: child_neg, step: then.then_some(i + 1) });
+        }
+        if then {
+            for p in kids.windows(2) {
+                let (a, z) = (p[0], p[1]);
+                let arrow = if down {
+                    let y = a.y + a.h.min(z.h) / 2.0;
+                    Shape::Arrow { x1: a.x + a.w + 4.0, y1: y, x2: z.x - 4.0, y2: y }
+                } else {
+                    let x = a.x + a.w.min(z.w) / 2.0;
+                    Shape::Arrow { x1: x, y1: a.y + a.h + 3.0, x2: x, y2: z.y - 3.0 }
+                };
+                self.shapes.push(arrow);
+            }
+        }
+        self.shapes.push(Shape::Op { r, label, class, tip });
+        r
     }
+}
+
+fn layout(tree: &Node) -> Layout {
+    let mut l = Layout { down: true, shapes: vec![], w: 0.0, h: 0.0 };
+    if l.breadth(tree) + 2.0 * PAD > MAX_WIDTH {
+        l.down = false;
+    }
+    l.place(tree, PAD, 0, false);
+    l
 }
 
 fn op_w(label: &str) -> f64 {
@@ -264,34 +317,62 @@ fn clip(s: &str, n: usize) -> String {
     if s.chars().count() > n { format!("{}…", s.chars().take(n - 1).collect::<String>()) } else { s.to_string() }
 }
 
-/// One line describing a leaf's filter: the Lucene query, the EQL / ES|QL query, or the first filter as JSON.
+/// One line describing a leaf's filter: the EQL / ES|QL query, or the Query DSL written the Lucene way.
 pub fn filter_summary(leaf: &Y) -> String {
     let f = &leaf["filter"];
-    if let Some(q) = f["eql"].as_str().or_else(|| f["esql"].as_str()) {
-        return q.to_string();
+    f["eql"].as_str().or_else(|| f["esql"].as_str()).map(String::from).unwrap_or_else(|| dsl(f))
+}
+
+fn one(y: &Y) -> Option<(&str, &Y)> {
+    y.as_mapping().filter(|m| m.len() == 1).and_then(|m| m.iter().next()).and_then(|(k, v)| Some((k.as_str()?, v)))
+}
+
+fn join(items: &[Y], op: &str) -> String {
+    let parts: Vec<String> = items.iter().map(dsl).filter(|p| !p.is_empty()).collect();
+    if parts.len() > 1 && op == " OR " { format!("({})", parts.join(op)) } else { parts.join(op) }
+}
+
+/// Query DSL as a Lucene-like line: `{term: {a: b}}` is `a: b`, `bool.should` an `OR`, `must_not` a `NOT`.
+fn dsl(y: &Y) -> String {
+    let show = crate::rule_form::show;
+    if let Y::Sequence(items) = y {
+        return join(items, " AND ");
     }
-    let list = f.as_sequence().cloned().unwrap_or_default();
-    let parts: Vec<String> = list
-        .iter()
-        .map(|x| {
-            if let Some(q) = x["query"]["query_string"]["query"].as_str() {
-                return q.to_string();
+    let Some((kind, body)) = one(y) else { return serde_json::to_string(y).unwrap_or_default() };
+    let field = one(body);
+    match (kind, field) {
+        ("query", _) | ("constant_score", _) => dsl(body.get("filter").unwrap_or(body)),
+        ("query_string", _) => show(&body["query"]),
+        ("bool", _) => {
+            let list = |k: &str| match &body[k] {
+                Y::Sequence(s) => s.clone(),
+                Y::Null => vec![],
+                v => vec![v.clone()],
+            };
+            let mut parts = vec![join(&list("must"), " AND "), join(&list("filter"), " AND "), join(&list("should"), " OR ")];
+            parts.extend(list("must_not").iter().map(|x| format!("NOT {}", dsl(x))));
+            parts.retain(|p| !p.is_empty());
+            parts.join(" AND ")
+        }
+        ("exists", _) => format!("_exists_:{}", show(&body["field"])),
+        ("terms", Some((f, Y::Sequence(v)))) => format!("{f}: ({})", v.iter().map(show).collect::<Vec<_>>().join(" OR ")),
+        ("range", Some((f, r))) => {
+            let b = |k: &str| show(&r[k]);
+            let (lo, hi) = (if r["gte"].is_null() { b("gt") } else { b("gte") }, if r["lte"].is_null() { b("lt") } else { b("lte") });
+            format!("{f}: [{} TO {}]", if lo.is_empty() { "*".into() } else { lo }, if hi.is_empty() { "*".into() } else { hi })
+        }
+        ("term" | "match" | "match_phrase" | "wildcard" | "prefix" | "regexp", Some((f, v))) => {
+            let v = if v.is_mapping() { ["value", "query", "wildcard"].iter().map(|k| &v[*k]).find(|x| !x.is_null()).cloned().unwrap_or(Y::Null) } else { v.clone() };
+            let v = show(&v);
+            match kind {
+                "prefix" => format!("{f}: {v}*"),
+                "regexp" => format!("{f}: /{v}/"),
+                "match_phrase" => format!("{f}: \"{v}\""),
+                _ => format!("{f}: {v}"),
             }
-            // `{term: {field: value}}` and its kin read as `field: value`.
-            let one = |y: &Y| y.as_mapping().filter(|m| m.len() == 1).and_then(|m| m.iter().next()).map(|(k, v)| (k.as_str().unwrap_or_default().to_string(), v.clone()));
-            match one(x) {
-                Some((kind, body)) if matches!(kind.as_str(), "term" | "terms" | "match" | "match_phrase" | "wildcard" | "prefix" | "range" | "exists") => match one(&body) {
-                    Some((field, v)) if kind == "exists" || field == "field" => format!("{} exists", crate::rule_form::show(&v)),
-                    Some((field, Y::Sequence(l))) => format!("{field}: [{}]", l.iter().map(crate::rule_form::show).collect::<Vec<_>>().join(", ")),
-                    Some((field, v)) if kind == "range" => format!("{field} {}", serde_json::to_string(&v).unwrap_or_default()),
-                    Some((field, v)) => format!("{field}: {}", crate::rule_form::show(&v).replace('\n', " ")),
-                    None => serde_json::to_string(x).unwrap_or_default(),
-                },
-                _ => serde_json::to_string(x).unwrap_or_default(),
-            }
-        })
-        .collect();
-    parts.join(" ∧ ")
+        }
+        _ => serde_json::to_string(y).unwrap_or_default(),
+    }
 }
 
 #[component]
@@ -308,11 +389,7 @@ pub fn CorrTree(#[prop(into)] doc: Signal<Option<Y>>) -> impl IntoView {
             Err(e) => return view! { <crate::ui::Banner variant="error" text=format!("correlation_query: {e}")/> }.into_any(),
         };
         // A top-level NOT is split off by the daemon: draw it like any other.
-        let mut shapes = Vec::new();
-        let mut depth = 0;
-        place(&tree, PAD, 0, false, &mut shapes, &mut depth);
-        let w = width(&tree) + 2.0 * PAD;
-        let h = depth as f64 * ROW + LH + 2.0 * PAD;
+        let Layout { shapes, w, h, .. } = layout(&tree);
         let pivot = match &d["query_key"] {
             Y::Sequence(s) => s.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(", "),
             v => v.as_str().unwrap_or_default().to_string(),
@@ -321,28 +398,27 @@ pub fn CorrTree(#[prop(into)] doc: Signal<Option<Y>>) -> impl IntoView {
         let (edges, rest): (Vec<_>, Vec<_>) = shapes.into_iter().partition(|s| matches!(s, Shape::Edge { .. } | Shape::Arrow { .. }));
         let draw = |s: Shape| -> AnyView {
             match s {
-                Shape::Edge { x1, y1, x2, y2, neg, step } => {
-                    let my = (y1 + y2) / 2.0;
-                    let d = format!("M{x1},{y1} C{x1},{my} {x2},{my} {x2},{y2}");
+                Shape::Edge { x1, y1, x2, y2, down, neg, step } => {
+                    let (mx, my) = ((x1 + x2) / 2.0, (y1 + y2) / 2.0);
+                    let d = if down { format!("M{x1},{y1} C{x1},{my} {x2},{my} {x2},{y2}") } else { format!("M{x1},{y1} C{mx},{y1} {mx},{y2} {x2},{y2}") };
                     let badge = step.map(|n| {
                         let (bx, by) = (x1 + (x2 - x1) * 0.62, y1 + (y2 - y1) * 0.62);
                         view! { <g class="ct-step"><circle cx=bx cy=by r="10"/><text x=bx y=by>{n}</text></g> }
                     });
                     view! { <path class=if neg { "ct-edge neg" } else { "ct-edge" } d=d/>{badge} }.into_any()
                 }
-                Shape::Arrow { x1, x2, y } => view! { <path class="ct-seq" d=format!("M{x1},{y} L{x2},{y}") marker-end="url(#ct-arrow)"/> }.into_any(),
-                Shape::Op { cx, y, label, class, tip } => {
-                    let ow = op_w(&label);
+                Shape::Arrow { x1, y1, x2, y2 } => view! { <path class="ct-seq" d=format!("M{x1},{y1} L{x2},{y2}") marker-end="url(#ct-arrow)"/> }.into_any(),
+                Shape::Op { r, label, class, tip } => {
                     view! {
                         <g class=format!("ct-op {class}")>
                             <title>{t(tip)}</title>
-                            <rect x=cx - ow / 2.0 y=y width=ow height=OH rx=OH / 2.0/>
-                            <text x=cx y=y + OH / 2.0>{label}</text>
+                            <rect x=r.x y=r.y width=r.w height=r.h rx=OH / 2.0/>
+                            <text x=r.x + r.w / 2.0 y=r.y + OH / 2.0>{label}</text>
                         </g>
                     }
                     .into_any()
                 }
-                Shape::Leaf { x, y, name, neg, count } => {
+                Shape::Leaf { r: Rect { x, y, .. }, name, neg, count } => {
                     let leaf = leaves.get(name.as_str()).cloned();
                     let missing = leaf.is_none();
                     let leaf = leaf.unwrap_or(Y::Null);
@@ -420,5 +496,21 @@ mod tests {
         assert!(parse("(a AND b").is_err());
         assert!(parse("COUNT{0}(a)").is_err());
         assert_eq!(rename("a THEN ab AND (a)", "a", "x"), "x THEN ab AND (x)");
+    }
+
+    #[test]
+    fn dsl_reads_like_lucene() {
+        let y = |s: &str| serde_yaml_ng::from_str::<Y>(s).unwrap();
+        assert_eq!(dsl(&y("[{term: {a: b}}, {terms: {c: [1, 2]}}]")), "a: b AND c: (1 OR 2)");
+        assert_eq!(dsl(&y("[{bool: {should: [{wildcard: {u: {value: '*x*'}}}, {match_phrase: {m: 'p q'}}], must_not: [{exists: {field: e}}]}}]")), "(u: *x* OR m: \"p q\") AND NOT _exists_:e");
+        assert_eq!(dsl(&y("[{range: {n: {gte: 5}}}]")), "n: [5 TO *]");
+        assert_eq!(dsl(&y("[{query: {query_string: {query: 'a:1'}}}]")), "a:1");
+    }
+
+    #[test]
+    fn wide_trees_grow_down_the_page() {
+        assert!(layout(&parse("a THEN b").unwrap()).down);
+        let wide = layout(&parse("(a AND b AND c) OR (d AND e AND f)").unwrap());
+        assert!(!wide.down && wide.w < MAX_WIDTH);
     }
 }
