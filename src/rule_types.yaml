@@ -29,7 +29,7 @@ whitelist:
     whitelist: [alice]
   required:
   - {name: compare_key, type: string, description: Field compared to the whitelist.}
-  - {name: ignore_null, type: boolean, description: When true, events without a compare_key field do not match.}
+  - {name: ignore_null, type: boolean, description: 'When true, events without a compare_key field do not match.'}
   - {name: whitelist, type: list, description: 'Whitelisted values, and/or paths of flat files holding them as "!file /path".'}
   optional: []
 
@@ -42,8 +42,8 @@ change:
     ignore_null: true
   required:
   - {name: compare_key, type: 'string|list', description: Fields to monitor. An alert triggers when any of them changes.}
-  - {name: ignore_null, type: boolean, description: When true, events without a compare_key field do not count as changed.}
-  - {name: query_key, type: 'string|list', description: The rule is applied per value of this field, which must be in every event checked.}
+  - {name: ignore_null, type: boolean, description: 'When true, events without a compare_key field do not count as changed.'}
+  - {name: query_key, type: 'string|list', description: 'The rule is applied per value of this field, which must be in every event checked.'}
   optional:
   - {name: timeframe, type: timedelta, description: Maximum time between changes. After it the old value of compare_key is forgotten.}
 
@@ -54,13 +54,13 @@ frequency:
     num_events: 5
     timeframe: {minutes: 10}
   required:
-  - {name: num_events, type: integer, description: Number of events that triggers an alert, inclusive. Must be positive.}
+  - {name: num_events, type: integer, description: 'Number of events that triggers an alert, inclusive. Must be positive.'}
   - {name: timeframe, type: timedelta, description: Time within which num_events must occur.}
   optional:
   - {name: query_key, type: 'string|list', description: Events are counted separately for each value of this field.}
   - {name: use_count_query, type: boolean, default: false, description: Use the count API instead of downloading the documents. For tens of thousands of hits or more.}
   - {name: use_terms_query, type: boolean, default: false, description: Count the documents per value of query_key with a terms aggregation. Needs query_key.}
-  - {name: terms_size, type: integer, default: 50, description: With use_terms_query, the maximum number of terms returned per query.}
+  - {name: terms_size, type: integer, default: 50, description: 'With use_terms_query, the maximum number of terms returned per query.'}
   - {name: attach_related, type: boolean, default: false, description: Attach the other events of the match under related_events.}
 
 spike:
@@ -78,10 +78,10 @@ spike:
   - {name: field_value, type: string, description: Compare the means of this field instead of the event counts; threshold_ref and threshold_cur are then ignored.}
   - {name: threshold_ref, type: integer, description: Minimum number of events in the reference window for an alert.}
   - {name: threshold_cur, type: integer, description: Minimum number of events in the current window for an alert.}
-  - {name: alert_on_new_data, type: boolean, default: false, description: With query_key, a new value may alert immediately instead of waiting for two timeframes of baseline.}
+  - {name: alert_on_new_data, type: boolean, default: false, description: 'With query_key, a new value may alert immediately instead of waiting for two timeframes of baseline.'}
   - {name: use_count_query, type: boolean, default: false, description: Use the count API instead of downloading the documents.}
   - {name: use_terms_query, type: boolean, default: false, description: Count per value of query_key with a terms aggregation. Needs query_key.}
-  - {name: terms_size, type: integer, default: 50, description: With use_terms_query, the maximum number of terms returned per query.}
+  - {name: terms_size, type: integer, default: 50, description: 'With use_terms_query, the maximum number of terms returned per query.'}
   - {name: query_key, type: 'string|list', description: Counts are kept separately for each value of this field.}
 
 flatline:
@@ -95,10 +95,10 @@ flatline:
   - {name: threshold, type: integer, description: Minimum number of events for an alert not to trigger.}
   optional:
   - {name: query_key, type: 'string|list', description: Alert when any value of the field was seen at least once and then falls below threshold. The value is available as key in the alert text.}
-  - {name: forget_keys, type: boolean, default: false, description: With query_key, forget the value that alerted until it is seen again.}
+  - {name: forget_keys, type: boolean, default: false, description: 'With query_key, forget the value that alerted until it is seen again.'}
   - {name: use_count_query, type: boolean, default: false, description: Use the count API instead of downloading the documents.}
   - {name: use_terms_query, type: boolean, default: false, description: Count per value of query_key with a terms aggregation. Needs query_key.}
-  - {name: terms_size, type: integer, default: 50, description: With use_terms_query, the maximum number of terms returned per query.}
+  - {name: terms_size, type: integer, default: 50, description: 'With use_terms_query, the maximum number of terms returned per query.'}
 
 new_term:
   summary: Matches when a value appears in a field that has not been seen in the history.
@@ -112,11 +112,11 @@ new_term:
   - {name: fields, type: list, description: 'Fields to monitor; an entry that is itself a list is a composite key. query_key is used when fields is not set.'}
   - {name: query_key, type: string, description: Used as the field to monitor when fields is not set. Required with use_terms_query.}
   - {name: terms_window_size, type: timedelta, default: {days: 30}, description: Window of the initial query for the known terms. No term seen in it alerts.}
-  - {name: max_occurrences, type: integer, default: 0, description: A term seen at most this many times in terms_window_size still alerts, once. New in ElastAlert 3.}
-  - {name: window_step_size, type: timedelta, default: {days: 1}, description: Ignored in ElastAlert 3, which gathers the known terms with one composite aggregation.}
+  - {name: max_occurrences, type: integer, default: 0, description: 'A term seen at most this many times in terms_window_size still alerts, once. New in ElastAlert 3.'}
+  - {name: window_step_size, type: timedelta, default: {days: 1}, description: 'Ignored in ElastAlert 3, which gathers the known terms with one composite aggregation.'}
   - {name: alert_on_missing_field, type: boolean, default: false, description: Alert when a field is missing from a document.}
-  - {name: use_terms_query, type: boolean, default: false, description: Get the terms with aggregation queries. One field only, which must also be query_key.}
-  - {name: terms_size, type: integer, default: 50, description: With use_terms_query, the number of buckets returned per query.}
+  - {name: use_terms_query, type: boolean, default: false, description: 'Get the terms with aggregation queries. One field only, which must also be query_key.'}
+  - {name: terms_size, type: integer, default: 50, description: 'With use_terms_query, the number of buckets returned per query.'}
   - {name: use_keyword_postfix, type: boolean, default: true, description: Add .keyword to the fields of the initial query.}
 
 cardinality:
@@ -133,7 +133,7 @@ cardinality:
   - [max_cardinality, min_cardinality]
   optional:
   - {name: max_cardinality, type: integer, description: Alert when the cardinality is greater than this. Each new event that raises it alerts.}
-  - {name: min_cardinality, type: integer, description: Alert when the cardinality is lower than this, once timeframe has elapsed since the first event.}
+  - {name: min_cardinality, type: integer, description: 'Alert when the cardinality is lower than this, once timeframe has elapsed since the first event.'}
   - {name: query_key, type: 'string|list', description: Cardinality is counted separately for each value of this field.}
 
 metric_aggregation:
@@ -144,7 +144,7 @@ metric_aggregation:
     metric_agg_type: sum
     max_threshold: 100
   required:
-  - {name: metric_agg_key, type: string, description: Field the metric is computed over, or the name of the scripted field when metric_agg_script is used.}
+  - {name: metric_agg_key, type: string, description: 'Field the metric is computed over, or the name of the scripted field when metric_agg_script is used.'}
   - {name: metric_agg_type, type: string, enum: [min, max, avg, sum, cardinality, value_count, percentiles], description: Metric aggregation to perform.}
   - {name: percentile_range, type: integer, required_if: 'metric_agg_type is percentiles', description: Percentage value to aggregate against.}
   one_of:
@@ -157,9 +157,9 @@ metric_aggregation:
   - {name: min_doc_count, type: integer, default: 1, description: Minimum number of events in the window for a query_key value to be considered.}
   - {name: use_run_every_query_size, type: boolean, default: false, description: Use run_every as the calculation window instead of buffer_time.}
   - {name: allow_buffer_time_overlap, type: boolean, default: false, description: Allow the window to overlap the end of the previous run.}
-  - {name: bucket_interval, type: timedelta, description: Divide the window into segments of this size, each judged on its own. buffer_time must be a multiple of it.}
-  - {name: sync_bucket_interval, type: boolean, default: false, description: With bucket_interval, align the window on the date_histogram bucket keys.}
-  - {name: metric_format_string, type: string, description: Python format string for the metric, added to the match as metric_<key>_formatted.}
+  - {name: bucket_interval, type: timedelta, description: 'Divide the window into segments of this size, each judged on its own. buffer_time must be a multiple of it.'}
+  - {name: sync_bucket_interval, type: boolean, default: false, description: 'With bucket_interval, align the window on the date_histogram bucket keys.'}
+  - {name: metric_format_string, type: string, description: 'Python format string for the metric, added to the match as metric_<key>_formatted.'}
 
 spike_aggregation:
   summary: Matches when a metric in the current window is spike_height times larger or smaller than in the reference window.
@@ -171,7 +171,7 @@ spike_aggregation:
     metric_agg_key: bytes
     metric_agg_type: sum
   required:
-  - {name: metric_agg_key, type: string, description: Field the metric is computed over, or the name of the scripted field when metric_agg_script is used.}
+  - {name: metric_agg_key, type: string, description: 'Field the metric is computed over, or the name of the scripted field when metric_agg_script is used.'}
   - {name: metric_agg_type, type: string, enum: [min, max, avg, sum, cardinality, value_count, percentiles], description: Metric aggregation to perform.}
   - {name: percentile_range, type: integer, required_if: 'metric_agg_type is percentiles', description: Percentage value to aggregate against.}
   - {name: spike_height, type: number, description: Ratio of the metric in the current window to the reference window that triggers an alert.}
@@ -183,7 +183,7 @@ spike_aggregation:
   - {name: threshold_ref, type: number, description: Minimum metric value in the reference window for an alert.}
   - {name: threshold_cur, type: number, description: Minimum metric value in the current window for an alert.}
   - {name: min_doc_count, type: integer, default: 1, description: Minimum number of events in the current window for a query_key value to be considered.}
-  - {name: alert_on_new_data, type: boolean, default: false, description: With query_key, a new value may alert immediately instead of waiting for two timeframes of baseline.}
+  - {name: alert_on_new_data, type: boolean, default: false, description: 'With query_key, a new value may alert immediately instead of waiting for two timeframes of baseline.'}
 
 percentage_match:
   summary: Matches when the percentage of documents that match a bucket filter, within buffer_time, is above or below a threshold.
@@ -202,9 +202,9 @@ percentage_match:
   - {name: min_denominator, type: integer, default: 0, description: Minimum number of documents for the percentage to apply.}
   - {name: use_run_every_query_size, type: boolean, default: false, description: Use run_every as the calculation window instead of buffer_time.}
   - {name: allow_buffer_time_overlap, type: boolean, default: false, description: Allow the window to overlap the end of the previous run.}
-  - {name: bucket_interval, type: timedelta, description: Divide the window into segments of this size, each judged on its own.}
-  - {name: sync_bucket_interval, type: boolean, default: false, description: With bucket_interval, align the window on the date_histogram bucket keys.}
-  - {name: percentage_format_string, type: string, description: Python format string for the percentage, added to the match as percentage_formatted.}
+  - {name: bucket_interval, type: timedelta, description: 'Divide the window into segments of this size, each judged on its own.'}
+  - {name: sync_bucket_interval, type: boolean, default: false, description: 'With bucket_interval, align the window on the date_histogram bucket keys.'}
+  - {name: percentage_format_string, type: string, description: 'Python format string for the percentage, added to the match as percentage_formatted.'}
 
 correlation:
   summary: Matches when events of several searches (the leaves) happen on the same query_key value within timeframe, combined with AND, OR, THEN, XOR, NOT. New in ElastAlert 3.
@@ -218,7 +218,7 @@ correlation:
       b: {filter: [{term: {k: b}}]}
   required:
   - {name: query_key, type: 'string|list', description: The pivot. Documents without a value for it are skipped.}
-  - {name: timeframe, type: timedelta, description: How long a chain stays open, measured from its first event.}
+  - {name: timeframe, type: timedelta, description: 'How long a chain stays open, measured from its first event.'}
   - {name: correlation_leaves, type: object, description: 'Map of leaf name to leaf: filter (non-empty list of Query DSL filters, or one eql / esql query), and optional num_events (default 1), index, query_key.'}
   - {name: correlation_query, type: string, description: 'How the leaves combine, with AND, OR, THEN, XOR, NOT, COUNT{n}(a OR b) and parentheses. Every leaf must appear in it.'}
   optional: []
@@ -264,15 +264,15 @@ baseline:
     bucket: {hours: 1}
     history: {weeks: 4}
   required:
-  - {name: bucket, type: timedelta, description: Width of the counting buckets, in whole seconds. Must divide history and, with a seasonality, the season.}
+  - {name: bucket, type: timedelta, description: 'Width of the counting buckets, in whole seconds. Must divide history and, with a seasonality, the season.'}
   - {name: history, type: timedelta, description: How far back the baseline is learned. At least 2 seasons.}
   optional:
-  - {name: query_key, type: string, description: One baseline per value of this field (a single field), else one for all events.}
+  - {name: query_key, type: string, description: 'One baseline per value of this field (a single field), else one for all events.'}
   - {name: seasonality, type: string, enum: [none, hour_of_day, hour_of_week], default: none, description: Which past buckets the current one is compared with.}
   - {name: method, type: string, enum: [zscore, mad], default: zscore, description: How the score is computed.}
   - {name: threshold, type: number, default: 4, description: Match when the absolute score reaches this. Must be above 0.}
   - {name: min_baseline_count, type: number, default: 20, description: A series is skipped when the samples of the bucket slot add up to fewer events than this.}
-  - {name: terms_size, type: integer, default: 50, description: Number of query_key values followed, the most frequent of the history.}
+  - {name: terms_size, type: integer, default: 50, description: 'Number of query_key values followed, the most frequent of the history.'}
 
 log_loss:
   summary: Matches a source that stopped sending logs for longer than it ever does at this time of the week. New in ElastAlert 3.
@@ -284,15 +284,15 @@ log_loss:
   - {name: query_key, type: 'string|list', description: What a source is. Every field must be aggregatable (keyword); compound keys allowed.}
   - {name: history, type: timedelta, description: Window read to learn the thresholds. At least 2 seasons and at least max_threshold.}
   optional:
-  - {name: resolution, type: timedelta, default: {minutes: 10}, description: A source is active in a bucket of this size when it has an event in it. Whole seconds, divides history and the season.}
+  - {name: resolution, type: timedelta, default: {minutes: 10}, description: 'A source is active in a bucket of this size when it has an event in it. Whole seconds, divides history and the season.'}
   - {name: seasonality, type: string, enum: [hour_of_week, hour_of_day, none], default: hour_of_week, description: Which past instants the current silence is compared with.}
   - {name: factor, type: number, default: 1.5, description: The threshold is factor times what is normal. Must be above 0.}
-  - {name: quantile, type: number, default: 0.99, description: With seasonality none, the quantile of the gaps taken as normal. Between 0 and 1.}
+  - {name: quantile, type: number, default: 0.99, description: 'With seasonality none, the quantile of the gaps taken as normal. Between 0 and 1.'}
   - {name: min_threshold, type: timedelta, default: {hours: 1}, description: Never alert before this silence.}
   - {name: max_threshold, type: timedelta, default: {days: 3}, description: Always lost beyond this silence.}
   - {name: learn_every, type: timedelta, default: {hours: 6}, description: How often the thresholds are learned again.}
-  - {name: group_field, type: string, description: One field of a compound query_key. With mass_loss_ratio, also matches a group of sources.}
-  - {name: mass_loss_ratio, type: number, description: Share of lost sources of a group, from 0 to 1, that makes a group match. Goes with group_field.}
+  - {name: group_field, type: string, description: 'One field of a compound query_key. With mass_loss_ratio, also matches a group of sources.'}
+  - {name: mass_loss_ratio, type: number, description: 'Share of lost sources of a group, from 0 to 1, that makes a group match. Goes with group_field.'}
   - {name: min_group_size, type: integer, default: 3, description: Minimum number of judged sources of a group for a group match.}
 
 outlier:
@@ -305,17 +305,17 @@ outlier:
     metric_agg_type: sum
     outlier_factor: 10
   required:
-  - {name: query_key, type: string, description: The entity, a single field.}
+  - {name: query_key, type: string, description: 'The entity, a single field.'}
   - {name: metric_agg_key, type: string, description: Field the metric is computed over.}
   - {name: metric_agg_type, type: string, enum: [min, max, avg, sum, cardinality, value_count], description: Metric aggregation to perform. percentiles is not supported.}
-  - {name: timeframe, type: timedelta, description: Window the metric is computed over, ending now.}
+  - {name: timeframe, type: timedelta, description: 'Window the metric is computed over, ending now.'}
   - {name: outlier_factor, type: number, description: An entity matches at value >= factor * reference. Must be above 0.}
   optional:
   - {name: min_population, type: integer, default: 10, description: With fewer entities nothing matches. At least 3.}
   - {name: outlier_reference, type: string, enum: [median, p99], default: median, description: The reference the factor applies to.}
-  - {name: peer_field, type: string, description: Compare each entity only with its group (value of this field). A single aggregatable field, different from query_key.}
+  - {name: peer_field, type: string, description: 'Compare each entity only with its group (value of this field). A single aggregatable field, different from query_key.'}
   - {name: metric_agg_script, type: 'string|object', description: Painless script computing the metric.}
-  - {name: terms_size, type: integer, default: 1000, description: Number of entities seen, the ones with the most documents.}
+  - {name: terms_size, type: integer, default: 1000, description: 'Number of entities seen, the ones with the most documents.'}
   - {name: min_doc_count, type: integer, default: 1, description: Minimum number of events for an entity to be considered.}
 
 risk:
@@ -333,4 +333,4 @@ risk:
   - {name: usual_hours, type: object, description: Same syntax as active_hours. An alert outside it adds off_hours_bonus. Goes with off_hours_bonus.}
   - {name: off_hours_bonus, type: number, description: Risk added to each entity of an alert raised outside usual_hours. Goes with usual_hours.}
   - {name: risk_ratio, type: number, description: Also require this many times the usual risk of the entity per timeframe. Above 1. Goes with risk_history.}
-  - {name: risk_history, type: timedelta, description: Window the usual risk is learned over; a multiple of timeframe, at least twice as long. Goes with risk_ratio.}
+  - {name: risk_history, type: timedelta, description: 'Window the usual risk is learned over; a multiple of timeframe, at least twice as long. Goes with risk_ratio.'}

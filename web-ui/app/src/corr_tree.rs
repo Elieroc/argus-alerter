@@ -167,7 +167,7 @@ const LW: f64 = 210.0;
 const LH: f64 = 74.0;
 const OW: f64 = 92.0;
 const OH: f64 = 34.0;
-const GAP: f64 = 22.0;
+const GAP: f64 = 48.0;
 const ROW: f64 = 132.0;
 const PAD: f64 = 16.0;
 
@@ -273,9 +273,22 @@ pub fn filter_summary(leaf: &Y) -> String {
     let list = f.as_sequence().cloned().unwrap_or_default();
     let parts: Vec<String> = list
         .iter()
-        .map(|x| match x["query"]["query_string"]["query"].as_str() {
-            Some(q) => q.to_string(),
-            None => serde_json::to_string(x).unwrap_or_default(),
+        .map(|x| {
+            if let Some(q) = x["query"]["query_string"]["query"].as_str() {
+                return q.to_string();
+            }
+            // `{term: {field: value}}` and its kin read as `field: value`.
+            let one = |y: &Y| y.as_mapping().filter(|m| m.len() == 1).and_then(|m| m.iter().next()).map(|(k, v)| (k.as_str().unwrap_or_default().to_string(), v.clone()));
+            match one(x) {
+                Some((kind, body)) if matches!(kind.as_str(), "term" | "terms" | "match" | "match_phrase" | "wildcard" | "prefix" | "range" | "exists") => match one(&body) {
+                    Some((field, v)) if kind == "exists" || field == "field" => format!("{} exists", crate::rule_form::show(&v)),
+                    Some((field, Y::Sequence(l))) => format!("{field}: [{}]", l.iter().map(crate::rule_form::show).collect::<Vec<_>>().join(", ")),
+                    Some((field, v)) if kind == "range" => format!("{field} {}", serde_json::to_string(&v).unwrap_or_default()),
+                    Some((field, v)) => format!("{field}: {}", crate::rule_form::show(&v).replace('\n', " ")),
+                    None => serde_json::to_string(x).unwrap_or_default(),
+                },
+                _ => serde_json::to_string(x).unwrap_or_default(),
+            }
         })
         .collect();
     parts.join(" ∧ ")
