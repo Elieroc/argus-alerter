@@ -274,6 +274,12 @@ pub fn RuleEdit() -> impl IntoView {
                     <Icon name="check" size=16/>{move || t("save")}
                 </button>
             </div>
+            // The tree takes the whole width of the page, above the two columns.
+            <Show when=move || is_corr.get()>
+                <Card class="rule-corr" title=Signal::derive(|| t("corr.title").to_string()) sub=Signal::derive(|| t("corr.sub").to_string())>
+                    <crate::corr_tree::CorrTree doc=doc/>
+                </Card>
+            </Show>
             <div class="rule-grid">
                 <div class="rule-col is-main">
                     <Show when=move || is_new.get() && !api::read_only()>
@@ -300,11 +306,6 @@ pub fn RuleEdit() -> impl IntoView {
                         }}
                         {move || validation.get().filter(|v| v["ok"] != Value::Bool(true)).map(|v| view! { <Banner variant="error" text=s(&v, "error")/> })}
                     </Card>
-                    <Show when=move || is_corr.get()>
-                        <Card class="rule-corr" title=Signal::derive(|| t("corr.title").to_string()) sub=Signal::derive(|| t("corr.sub").to_string())>
-                            <crate::corr_tree::CorrTree doc=doc/>
-                        </Card>
-                    </Show>
                     <Card class="rule-test" title=Signal::derive(|| t("edit.tab_test").to_string()) sub=Signal::derive(|| t("edit.test_help").to_string())>
                         <TestPanel path=path content=content/>
                     </Card>

@@ -163,12 +163,17 @@ pub fn rename(query: &str, old: &str, new: &str) -> String {
 
 // ---------- layout ----------
 
-const LW: f64 = 210.0;
+const LW: f64 = 260.0;
 const LH: f64 = 74.0;
 const OH: f64 = 34.0;
 const PAD: f64 = 16.0;
 /// Above this width the tree is laid out left to right, leaves stacked, so that it grows down the page.
 const MAX_WIDTH: f64 = 980.0;
+
+/// The width the card can give the tree: the window less the navigation and the card's padding.
+fn max_width() -> f64 {
+    window().inner_width().ok().and_then(|w| w.as_f64()).map(|w| w - 320.0).unwrap_or(MAX_WIDTH).max(MAX_WIDTH)
+}
 
 #[derive(Clone, Copy)]
 struct Rect {
@@ -300,9 +305,9 @@ impl Layout {
     }
 }
 
-fn layout(tree: &Node) -> Layout {
+fn layout(tree: &Node, max: f64) -> Layout {
     let mut l = Layout { down: true, shapes: vec![], w: 0.0, h: 0.0 };
-    if l.breadth(tree) + 2.0 * PAD > MAX_WIDTH {
+    if l.breadth(tree) + 2.0 * PAD > max {
         l.down = false;
     }
     l.place(tree, PAD, 0, false);
@@ -377,6 +382,15 @@ fn dsl(y: &Y) -> String {
 
 #[component]
 pub fn CorrTree(#[prop(into)] doc: Signal<Option<Y>>) -> impl IntoView {
+    // Holding the button down and moving pans the tree: (pointer x, y, scroll left, top) at the press.
+    let scroller = NodeRef::<leptos::html::Div>::new();
+    let drag = StoredValue::new(None::<(i32, i32, i32, i32)>);
+    let end = move || {
+        drag.set_value(None);
+        if let Some(el) = scroller.get_untracked() {
+            let _ = el.class_list().remove_1("is-dragging");
+        }
+    };
     move || {
         let Some(d) = doc.get() else { return view! { <div class="supporting secondary">{t("form.yaml_invalid")}</div> }.into_any() };
         let q = d["correlation_query"].as_str().unwrap_or_default().to_string();
@@ -389,7 +403,7 @@ pub fn CorrTree(#[prop(into)] doc: Signal<Option<Y>>) -> impl IntoView {
             Err(e) => return view! { <crate::ui::Banner variant="error" text=format!("correlation_query: {e}")/> }.into_any(),
         };
         // A top-level NOT is split off by the daemon: draw it like any other.
-        let Layout { shapes, w, h, .. } = layout(&tree);
+        let Layout { shapes, w, h, .. } = layout(&tree, max_width());
         let pivot = match &d["query_key"] {
             Y::Sequence(s) => s.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(", "),
             v => v.as_str().unwrap_or_default().to_string(),
@@ -434,7 +448,7 @@ pub fn CorrTree(#[prop(into)] doc: Signal<Option<Y>>) -> impl IntoView {
                     if let Some(k) = leaf["query_key"].as_str() {
                         meta.push(format!("⚷ {k}"));
                     }
-                    let line2 = if missing { t("corr.missing").to_string() } else { clip(&summary, 30) };
+                    let line2 = if missing { t("corr.missing").to_string() } else { clip(&summary, 33) };
                     let class = format!("ct-leaf{}{}", if neg { " neg" } else { "" }, if missing { " missing" } else { "" });
                     let band = leaves.as_mapping().and_then(|m| m.keys().position(|k| k.as_str() == Some(name.as_str()))).filter(|_| !neg).map(|i| format!("fill: {}", crate::ui::color(i))).unwrap_or_default();
                     let tip = format!("{name}\n{summary}");
@@ -443,9 +457,12 @@ pub fn CorrTree(#[prop(into)] doc: Signal<Option<Y>>) -> impl IntoView {
                             <title>{tip}</title>
                             <rect x=x y=y width=LW height=LH rx="10"/>
                             <rect class="ct-band" style=band x=x y=y width="6" height=LH rx="3"/>
-                            <text class="ct-name" x=x + 16.0 y=y + 20.0>{clip(&name, 24)}</text>
-                            <text class="ct-filter" x=x + 16.0 y=y + 41.0>{line2}</text>
-                            <text class="ct-meta" x=x + 16.0 y=y + 60.0>{clip(&meta.join(" · "), 32)}</text>
+                            // A nested svg clips any text longer than the card.
+                            <svg x=x + 14.0 y=y width=LW - 24.0 height=LH>
+                                <text class="ct-name" x="2" y="20">{clip(&name, 28)}</text>
+                                <text class="ct-filter" x="2" y="41">{line2}</text>
+                                <text class="ct-meta" x="2" y="60">{clip(&meta.join(" · "), 38)}</text>
+                            </svg>
                         </g>
                     }
                     .into_any()
@@ -460,7 +477,24 @@ pub fn CorrTree(#[prop(into)] doc: Signal<Option<Y>>) -> impl IntoView {
                 <span class="ct-legend and">"AND"</span><span class="ct-legend or">"OR"</span><span class="ct-legend xor">"XOR"</span>
                 <span class="ct-legend then">"THEN"</span><span class="ct-legend not">"NOT"</span><span class="ct-legend count">"COUNT"</span>
             </div>
-            <div class="ct-scroll">
+            <div class="ct-scroll" node_ref=scroller title=t("corr.drag")
+                on:pointerdown=move |e: leptos::ev::PointerEvent| {
+                    let Some(el) = scroller.get_untracked() else { return };
+                    if e.button() != 0 {
+                        return;
+                    }
+                    drag.set_value(Some((e.client_x(), e.client_y(), el.scroll_left(), el.scroll_top())));
+                    let _ = el.set_pointer_capture(e.pointer_id());
+                    let _ = el.class_list().add_1("is-dragging");
+                }
+                on:pointermove=move |e: leptos::ev::PointerEvent| {
+                    if let (Some((x, y, l, t)), Some(el)) = (drag.get_value(), scroller.get_untracked()) {
+                        el.set_scroll_left(l - (e.client_x() - x));
+                        el.set_scroll_top(t - (e.client_y() - y));
+                    }
+                }
+                on:pointerup=move |_| end()
+                on:pointercancel=move |_| end()>
                 <svg class="ct" width=w height=h viewBox=format!("0 0 {w} {h}") role="img" aria-label=format!("correlation_query: {q}")>
                     <defs>
                         <marker id="ct-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -509,8 +543,8 @@ mod tests {
 
     #[test]
     fn wide_trees_grow_down_the_page() {
-        assert!(layout(&parse("a THEN b").unwrap()).down);
-        let wide = layout(&parse("(a AND b AND c) OR (d AND e AND f)").unwrap());
+        assert!(layout(&parse("a THEN b").unwrap(), MAX_WIDTH).down);
+        let wide = layout(&parse("(a AND b AND c) OR (d AND e AND f)").unwrap(), MAX_WIDTH);
         assert!(!wide.down && wide.w < MAX_WIDTH);
     }
 }

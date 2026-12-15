@@ -352,8 +352,9 @@
   .leaf-name { font-weight: var(--font-weight-semibold); max-width: calc(var(--spacing-12) * 5); }
 
   /* Correlation tree */
-  .ct-scroll { overflow-x: auto; padding: var(--spacing-2) 0; border-radius: var(--radius-element); background:
+  .ct-scroll { overflow: auto; max-height: 75vh; cursor: grab; user-select: none; touch-action: none; padding: var(--spacing-2) 0; border-radius: var(--radius-element); background:
     radial-gradient(circle, var(--color-border) 1px, transparent 1px) 0 0 / 18px 18px, var(--color-background-surface); }
+  .ct-scroll.is-dragging { cursor: grabbing; }
   .ct { display: block; margin: 0 auto; font-family: var(--font-family-body, inherit); }
   .ct text { dominant-baseline: central; }
   .ct-edge { fill: none; stroke: var(--color-border-emphasized); stroke-width: 2; }
