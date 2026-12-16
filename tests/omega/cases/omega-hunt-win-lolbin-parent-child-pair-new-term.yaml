@@ -1,0 +1,111 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      parent:
+        name: AcroRd32.exe
+      name: cmd.exe
+      command_line: cmd /c whoami
+  match: true
+- id: new1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: process
+      type: start
+    process:
+      parent:
+        name: slack.exe
+      name: mshta.exe
+  match: true
+- id: known0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      parent:
+        name: explorer.exe
+      name: cmd.exe
+  match: true
+- id: known0-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      parent:
+        name: explorer.exe
+      name: cmd.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      parent:
+        name: explorer.exe
+      name: cmd.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      parent:
+        name: explorer.exe
+      name: cmd.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      parent:
+        name: AcroRd32.exe
+      name: notepad.exe
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: cmd.exe
+matches: 2

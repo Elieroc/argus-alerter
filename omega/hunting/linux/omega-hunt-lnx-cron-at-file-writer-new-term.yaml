@@ -1,0 +1,57 @@
+name: omega-hunt-lnx-cron-at-file-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1053.003, T1053.002]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.type: [creation, change, rename]
+- bool:
+    should:
+    - terms:
+        file.path: [/etc/crontab, /etc/cron.allow, /etc/cron.deny, /etc/anacrontab, /etc/at.allow, /etc/at.deny]
+    - wildcard: {file.path: /etc/cron.*/*}
+    - wildcard: {file.path: /var/spool/cron/*}
+    - wildcard: {file.path: /var/spool/anacron/*}
+    - wildcard: {file.path: /var/spool/at/*}
+    - wildcard: {file.path: /var/spool/fcron/*}
+    - wildcard: {file.path: /home/*/.tsp/*}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - terms:
+        process.name: [dpkg, apt, apt-get, unattended-upgr, rpm, yum, dnf, microdnf, zypper, pacman, pamac-daemon, apk, snapd, packagekitd, dockerd,
+          containerd, anacron]
+    - terms:
+        file.extension: [dpkg-new, dpkg-old, dpkg-remove, dpkg-tmp, rpmnew, rpmsave, swp, swx]
+    - wildcard: {file.name: tmp.*}
+fields:
+- [process.executable, file.path]
+terms_window_size: {days: 30}
+max_occurrences: 20
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Cron/at file {} written by {} on {} (new or rare writer in 30 days)'
+alert_subject_args: [file.path, process.executable, host.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker keeps access through a crontab, a cron.d drop-in or an at job written by something other than the package manager.
+  description: 'Every cron, anacron, at and fcron file created, changed or renamed outside package managers, keyed by (writing program, file): a pair seen 20 times or fewer in the 30 days before the hunt range is reported once, so the rare writers come first. The original host count (three hosts or fewer) is not expressible: a pair on many hosts is known through its volume.'
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the file at file.path on the host and the command lines of its entries; look for downloads (curl, wget), base64, /dev/tcp, /tmp or /dev/shm paths and @reboot entries.
+  - Pivot on process.executable around the match time on the same host to find the process tree that wrote the file (a shell of a web server or of an SSH session that is not an administrator is the strongest lead).
+  - Look for the job running afterwards (omega-hunt-lnx-scheduler-child-command-new-term) and for outbound connections of the processes it starts.
+  - When the writer is crontab, check user.name against the owner of the crontab file (/var/spool/cron/crontabs/<user>).
+  false_positives: 'Configuration management (Ansible, Puppet, Chef, Salt) and backup or monitoring agents installing their jobs:
+    add their process.executable to the excluded names once checked. Administrators running crontab -e show up with process
+    crontab; they stay in the results on purpose.'
+  related: [omega-rule-lnx-cron-job-modified, omega-rule-lnx-crontab-command-persistence, omega-rule-lnx-at-job-scheduled]
+  references: ['elastic-hunt: e1cffb7c-4acf-4e7a-8d72-b8b7657cf7b8', 'https://www.elastic.co/security-labs/primer-on-persistence-mechanisms',
+    'https://attack.mitre.org/techniques/T1053/003/', 'https://attack.mitre.org/techniques/T1053/002/']

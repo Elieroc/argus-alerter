@@ -1,0 +1,42 @@
+name: omega-hunt-win-network-logon-ntlm-share-percentage-match
+type: percentage_match
+index: winlogbeat-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1550.002, T1557.001]
+filter:
+- term: {event.code: '4624'}
+- terms: {winlog.logon.type: [Network, '3']}
+- bool:
+    must_not:
+    - wildcard: {user.name: {value: '*$', case_insensitive: true}}
+    - terms: {user.name: ['ANONYMOUS LOGON']}
+# Kerberos or NTLM: the authentication package of the logon
+match_bucket_filter:
+- term: {winlog.event_data.AuthenticationPackageName: NTLM}
+query_key: host.name
+buffer_time: {days: 1}
+max_percentage: 80
+min_denominator: 20
+alert: []
+alert_subject: 'Most network logons on {} use NTLM ({}%)'
+alert_subject_args: [host.name, percentage]
+omega:
+  tier: H
+  method: data
+  hypothesis: In a domain, network logons are Kerberos. A server where nearly all of them use NTLM is receiving relayed or
+    pass-the-hash authentication from tools that connect by IP address, or runs legacy clients worth removing.
+  description: Share of NTLM among the network logons (4624 type 3) of each host over one day, keeping the hosts where at least 80 %
+    of at least 20 non-anonymous logons use NTLM.
+  source: [auth]
+  lookback: {days: 7}
+  entities: {host: host.name}
+  investigation:
+  - Split the NTLM logons by source address and account; a few addresses doing everything are the leads (tools, relays, old
+    systems).
+  - Check the NTLM version and key length (LmPackageName, KeyLength 0 for pass-the-hash) of the logons.
+  - Decide per source whether it is a legacy application (fix it) or an attacker foothold (isolate it).
+  false_positives: Workgroup servers, appliances and storage, applications that connect by IP address, clients in other forests
+    without trust.
+  related: [omega-rule-win-pass-the-hash-logon, omega-rule-win-ad-ntlmv1-logon, omega-rule-win-ad-machine-account-ntlm-logon-from-new-source]
+  references: ['https://attack.mitre.org/techniques/T1550/002/', 'https://github.com/OTRF/ThreatHunter-Playbook']

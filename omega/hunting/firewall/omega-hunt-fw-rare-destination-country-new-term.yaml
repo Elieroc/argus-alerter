@@ -1,0 +1,49 @@
+name: omega-hunt-fw-rare-destination-country-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071, T1573, T1090]
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- exists: {field: destination.geo.country_iso_code}
+- bool:
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4]
+# A country that the network contacted at most 5 times in the 30 days before. No list of risky countries: what is rare for
+# this network is what is reported, whichever country it is.
+fields: [destination.geo.country_iso_code]
+terms_window_size: {days: 30}
+max_occurrences: 5
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Rare destination country {} reached by {} ({})'
+alert_subject_args: [destination.geo.country_iso_code, source.ip, destination.ip]
+include: ['@timestamp', source.ip, destination.ip, destination.port, destination.geo.country_iso_code, destination.as.organization.name, network.application, rule.name, source.bytes, destination.bytes]
+omega:
+  tier: H
+  method: data
+  hypothesis: A command-and-control server, an exfiltration target or a proxy exit chosen by an attacker sits in a country
+    where the organisation has no business, so the first connections to that country are rare in the network history.
+  description: Allowed outbound connections to a destination country contacted at most 5 times in the previous 30 days; each
+    rare country is reported once, with the host, the address, the port and the network operator.
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - Read destination.as.organization.name; a hosting provider or a residential ISP in a country with no business link weighs
+    more than a CDN node.
+  - List every connection to the address and country over the range (hosts, ports, bytes, periodicity) to tell a one-time
+    browse from a recurring channel.
+  - Check whether other internal hosts reach the same address, and look it up in threat intelligence.
+  - On the host, find the process that opened the connection (EDR, Sysmon event 3) and who was logged on.
+  false_positives: Travel and new suppliers, CDN and cloud edge nodes with a wrong geolocation, software updates fetched from
+    a mirror in another country, web browsing of a user to a foreign site.
+  related: [omega-rule-fw-threat-intelligence-indicator-traffic-allowed, omega-hunt-fw-rare-external-destination-new-term]
+  references: ['soc-hunting: i-susp-country-trafic', 'https://www.ncsc.gov.uk/news/disruptive-cyber-activity-highlights-risk-from-internet-exposed-systems-and-edge-devices',
+    'https://attack.mitre.org/techniques/T1071/']

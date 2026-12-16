@@ -1,0 +1,335 @@
+docs:
+- id: d1
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: alice
+    http:
+      request:
+        method: POST
+        bytes: 200000
+    url:
+      domain: api.openai.com
+    '@timestamp': '2026-01-01T10:00:01Z'
+  match: true
+- id: d2
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: alice
+    http:
+      request:
+        method: POST
+        bytes: 200000
+    url:
+      domain: api.openai.com
+    '@timestamp': '2026-01-01T10:00:02Z'
+  match: true
+- id: d3
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: alice
+    http:
+      request:
+        method: POST
+        bytes: 200000
+    url:
+      domain: api.openai.com
+    '@timestamp': '2026-01-01T10:00:03Z'
+  match: true
+- id: d4
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: bob
+    http:
+      request:
+        method: POST
+        bytes: 50000
+    url:
+      domain: claude.ai
+    '@timestamp': '2026-01-01T10:00:04Z'
+  match: true
+- id: d5
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: bob
+    http:
+      request:
+        method: POST
+        bytes: 50000
+    url:
+      domain: claude.ai
+    '@timestamp': '2026-01-01T10:00:05Z'
+  match: true
+- id: d6
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    http:
+      request:
+        method: PUT
+        bytes: 60000
+    url:
+      domain: chatgpt.com
+    '@timestamp': '2026-01-01T10:00:06Z'
+  match: true
+- id: d7
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    http:
+      request:
+        method: PUT
+        bytes: 60000
+    url:
+      domain: API.Anthropic.com
+    '@timestamp': '2026-01-01T10:00:07Z'
+  match: true
+- id: d8
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    http:
+      request:
+        method: PUT
+        bytes: 60000
+    url:
+      domain: x.ai
+    '@timestamp': '2026-01-01T10:00:08Z'
+  match: true
+- id: d9
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    http:
+      request:
+        method: PUT
+        bytes: 60000
+    url:
+      domain: chatgpt.com
+    '@timestamp': '2026-01-01T10:00:09Z'
+  match: true
+- id: d10
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    http:
+      request:
+        method: PUT
+        bytes: 60000
+    url:
+      domain: API.Anthropic.com
+    '@timestamp': '2026-01-01T10:00:10Z'
+  match: true
+- id: d11
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    http:
+      request:
+        method: PUT
+        bytes: 60000
+    url:
+      domain: x.ai
+    '@timestamp': '2026-01-01T10:00:11Z'
+  match: true
+- id: d12
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    http:
+      request:
+        method: PUT
+        bytes: 60000
+    url:
+      domain: chatgpt.com
+    '@timestamp': '2026-01-01T10:00:12Z'
+  match: true
+- id: d13
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    http:
+      request:
+        method: PUT
+        bytes: 60000
+    url:
+      domain: API.Anthropic.com
+    '@timestamp': '2026-01-01T10:00:13Z'
+  match: true
+- id: d14
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    http:
+      request:
+        method: PUT
+        bytes: 60000
+    url:
+      domain: x.ai
+    '@timestamp': '2026-01-01T10:00:14Z'
+  match: true
+- id: d15
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    http:
+      request:
+        method: PUT
+        bytes: 60000
+    url:
+      domain: chatgpt.com
+    '@timestamp': '2026-01-01T10:00:15Z'
+  match: true
+- id: d16
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: dave
+    http:
+      request:
+        method: GET
+        bytes: 900000
+    url:
+      domain: chatgpt.com
+    '@timestamp': '2026-01-01T10:00:16Z'
+- id: d17
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: erin
+    http:
+      request:
+        method: POST
+        bytes: 900000
+    url:
+      domain: files.example.com
+    '@timestamp': '2026-01-01T10:00:17Z'
+- id: d18
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: frank
+    http:
+      request:
+        method: POST
+        bytes: 250000
+    url:
+      domain: gemini.google.com
+    '@timestamp': '2026-01-01T10:00:18Z'
+  match: true
+- id: d19
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: frank
+    http:
+      request:
+        method: POST
+        bytes: 250000
+    url:
+      domain: gemini.google.com
+    '@timestamp': '2026-01-01T10:00:19Z'
+  match: true
+- id: d20
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: grace
+    http:
+      request:
+        method: POST
+        bytes: 499999
+    url:
+      domain: poe.com
+    '@timestamp': '2026-01-01T10:00:20Z'
+  match: true
+- id: d21
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.7
+    user:
+      name: heidi
+    http:
+      request:
+        method: POST
+        bytes: 900000
+    url:
+      domain: notopenai.com
+    '@timestamp': '2026-01-01T10:00:21Z'
+matches: 3

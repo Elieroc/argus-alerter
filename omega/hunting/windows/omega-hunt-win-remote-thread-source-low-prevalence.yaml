@@ -1,0 +1,40 @@
+name: omega-hunt-win-remote-thread-source-low-prevalence
+type: new_term
+index: logs-windows.sysmon_operational-*,winlogbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1055, T1055.001]
+filter:
+- term: {event.code: '8'}
+- exists: {field: process.executable}
+fields: [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 10
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Rare remote thread source {} on {}'
+alert_subject_args: [process.executable, host.name]
+alert_text: "Target: {}\nStart module: {}\nUser: {}"
+alert_text_args: [winlog.event_data.TargetImage, winlog.event_data.StartModule, user.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: An injector starts a thread in another process (CreateRemoteThread) from a binary that runs on almost no other host.
+  description: Sysmon CreateRemoteThread events (event 8) whose source executable was seen at most 10 times in the 30 days
+    before the hunted range, alerting once per source. The user profile folders are no longer folded together and the host count
+    is replaced by the occurrence count.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Read the target (winlog.event_data.TargetImage). A thread started in lsass, explorer, svchost, a browser or an Office process by a user-path or unsigned
+    binary is the classic injection pattern.
+  - Pull the hash and signature of the source binary (process start or image load events on the host) and look it up.
+  - On the host, take the process tree around the first/last timestamps (parent of the source, children of the target) and the
+    network connections of the target after the thread was started.
+  - Check the StartAddress / StartModule fields of the raw events; a start module that is empty or not a known DLL points to
+    shellcode.
+  false_positives: Security products, accessibility software, game overlays, debuggers and some installers inject threads.
+    Once reviewed, add them to exceptions.
+  related: [omega-rule-win-lsass-access-by-unusual-process, omega-rule-win-mavinject-dll-injection]
+  references: ['elastic-hunt: 4f878255-53b8-4914-9a7d-4b668bd2ea6a', 'https://attack.mitre.org/techniques/T1055/']

@@ -1,0 +1,51 @@
+name: omega-hunt-web-api-object-enumeration-cardinality
+type: cardinality
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1119, T1213, T1530]
+filter:
+- {term: {event.category: web}}
+- {term: {http.request.method: GET}}
+- range: {http.response.status_code: {gte: 200, lt: 300}}
+- bool:
+    should:
+    - wildcard: {url.path: {value: '*/api/*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/rest/*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/odata/*', case_insensitive: true}}
+    - regexp: {url.path: {value: '.*/v[0-9]+/.*'}}
+    minimum_should_match: 1
+- regexp: {url.path: {value: '.*/[0-9a-fA-F\-]*[0-9][0-9a-fA-F\-]*(/.*)?'}}
+query_key: source.ip
+cardinality_field: url.path
+max_cardinality: 200
+timeframe: {hours: 1}
+realert: {hours: 1}
+alert: []
+alert_subject: '{} read more than 200 distinct API objects in an hour'
+alert_subject_args: [source.ip]
+alert_text: 'Last object {} on {} (user {}, user agent {})'
+alert_text_args: [url.path, host.name, user.name, user_agent.original]
+include: ['@timestamp', host.name, source.ip, user.name, url.path, user_agent.original]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker with a valid session or token walks the identifiers of an API (broken object level authorisation,
+    IDOR) and reads hundreds of distinct objects that answer 200, where a real user opens a few dozen.
+  description: One source address successfully reads more than 200 distinct API object URLs (a path under api, rest, odata or
+    vN that carries a numeric or hexadecimal identifier) within one hour. The detection of content discovery counts errors;
+    this hunt counts objects that were actually served.
+  source: [web]
+  lookback: {days: 7}
+  entities: {ip: source.ip, user: user.name, host: host.name}
+  investigation:
+  - Stack the paths of source.ip - one resource type with sequential or iterated identifiers (/api/v1/invoices/1001, 1002...)
+    is enumeration, a mix of resources is a client application.
+  - Identify the account (user.name, or the token in the application logs) and check whether its role entitles it to every
+    object it read; objects of other tenants or customers mean a broken authorisation.
+  - Add up http.response.body.bytes of the series to size the data taken.
+  - Look for the same user agent and account on other addresses, and for an export or bulk download from the same source.
+  false_positives: Synchronisation jobs, ETL and BI connectors, mobile back-ends behind one NAT address, search engine crawlers
+    of public catalogues. Exclude the service accounts and their addresses.
+  related: [omega-rule-web-source-path-diversity-outlier, omega-rule-web-content-discovery-many-distinct-paths]
+  references: ['https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/', 'https://attack.mitre.org/techniques/T1119/']

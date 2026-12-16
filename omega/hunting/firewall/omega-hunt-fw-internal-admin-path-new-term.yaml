@@ -1,0 +1,47 @@
+name: omega-hunt-fw-internal-admin-path-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021.001, T1021.002, T1021.004, T1021.006, T1570]
+# Seen only when the firewall filters between internal zones (VLANs, server segments).
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- terms:
+    destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- terms:
+    destination.port: [22, 135, 445, 3389, 5900, 5985, 5986]
+# A source, target and admin protocol never seen together in the 30 days before.
+fields:
+- [source.ip, destination.ip, destination.port]
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'New admin path {} to {}:{}'
+alert_subject_args: [source.ip, destination.ip, destination.port]
+include: ['@timestamp', source.ip, destination.ip, destination.port, user.name, rule.name, observer.name, network.bytes]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker moving laterally opens RDP, SMB, WinRM, SSH or VNC sessions between hosts that never administered
+    each other, while administrators keep using the same paths.
+  description: Allowed internal connections on remote administration ports (SSH, RPC, SMB, RDP, VNC, WinRM) for a source,
+    target and port combination absent from the previous 30 days.
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - Group the results by source.ip; one source opening many new paths in a short time is the pattern of lateral movement.
+  - Check whether the source is an admin workstation, jump host or deployment server; a user workstation or a server that
+    never administers anything is the priority.
+  - On the target, read the logons at that time (4624 type 3 or 10, sshd) and the account used, then new services or
+    scheduled tasks (7045, 4698).
+  false_positives: New admin workstations, IT staff on a new laptop, vulnerability scanners, software deployment and backup
+    servers. Exclude their addresses once known.
+  related: [omega-rule-fw-internal-admin-protocol-sweep, omega-rule-fw-internal-blocked-probe-then-admin-connection-allowed]
+  references: ['soc-hunting: i-lateral-admin-ports', 'elastic-hunt: f7d2054f-b571-4cd0-b39e-a779576e9398',
+    'https://attack.mitre.org/techniques/T1021/']

@@ -1,0 +1,86 @@
+docs:
+- id: new0
+  doc:
+    event:
+      code: '17'
+    host:
+      name: w1
+    winlog:
+      event_data:
+        Image: C:\Users\bob\x.exe
+        PipeName: \evilsvc_ctl
+  match: true
+- id: known0
+  doc:
+    event:
+      code: '17'
+    host:
+      name: w1
+    winlog:
+      event_data:
+        Image: C:\Users\bob\x.exe
+        PipeName: \vendor_ipc
+  match: true
+- id: known0-h0
+  doc:
+    event:
+      code: '17'
+    host:
+      name: w1
+    winlog:
+      event_data:
+        Image: C:\Users\bob\x.exe
+        PipeName: \vendor_ipc
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h1
+  doc:
+    event:
+      code: '17'
+    host:
+      name: w1
+    winlog:
+      event_data:
+        Image: C:\Users\bob\x.exe
+        PipeName: \vendor_ipc
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    event:
+      code: '17'
+    host:
+      name: w1
+    winlog:
+      event_data:
+        Image: C:\Users\bob\x.exe
+        PipeName: \mojo.1234.5678.9
+- id: neg1
+  doc:
+    event:
+      code: '17'
+    host:
+      name: w1
+    winlog:
+      event_data:
+        Image: C:\Users\bob\x.exe
+        PipeName: \PSHost.1.2.3.4
+- id: neg2
+  doc:
+    event:
+      code: '17'
+    host:
+      name: w1
+    winlog:
+      event_data:
+        Image: C:\Users\bob\x.exe
+        PipeName: \Winsock2\CatalogChangeListener-abc-0
+- id: neg3
+  doc:
+    event:
+      code: '18'
+    host:
+      name: w1
+    winlog:
+      event_data:
+        Image: C:\Users\bob\x.exe
+        PipeName: \evilsvc_ctl2
+matches: 1

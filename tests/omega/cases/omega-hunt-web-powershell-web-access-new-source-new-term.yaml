@@ -1,0 +1,172 @@
+docs:
+- id: d1
+  doc:
+    event:
+      category: web
+    host:
+      name: iis1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 10.0.0.30
+    url:
+      path: /pswa/en-US/logon.aspx
+      original: /pswa/en-US/logon.aspx
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-30T10:00:00Z'
+- id: d2
+  doc:
+    event:
+      category: web
+    host:
+      name: iis1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 10.0.0.30
+    url:
+      path: /pswa/en-US/logon.aspx
+      original: /pswa/en-US/logon.aspx
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-29T10:00:00Z'
+- id: d3
+  doc:
+    event:
+      category: web
+    host:
+      name: iis1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 10.0.0.30
+    url:
+      path: /pswa/en-US/logon.aspx
+      original: /pswa/en-US/logon.aspx
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-28T10:00:00Z'
+- id: d4
+  doc:
+    event:
+      category: web
+    host:
+      name: iis1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 10.0.0.30
+    url:
+      path: /pswa/en-US/logon.aspx
+      original: /pswa/en-US/logon.aspx
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-27T10:00:00Z'
+- id: known
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: iis1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 10.0.0.30
+    url:
+      path: /pswa/en-US/logon.aspx
+      original: /pswa/en-US/logon.aspx
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: new
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: iis1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 198.51.100.195
+    url:
+      path: /pswa/en-US/logon.aspx
+      original: /pswa/en-US/logon.aspx
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: new-again
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: iis1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.195
+    url:
+      path: /pswa/en-US/console.aspx
+      original: /pswa/en-US/console.aspx
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: probe
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: iis2
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 404
+    source:
+      ip: 198.51.100.196
+    url:
+      path: /PSWA/
+      original: /PSWA/
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: other
+  doc:
+    event:
+      category: web
+    host:
+      name: iis1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.197
+    url:
+      path: /owa/
+      original: /owa/
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+matches: 2

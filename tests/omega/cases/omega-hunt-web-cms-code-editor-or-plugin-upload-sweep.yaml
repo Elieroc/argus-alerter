@@ -1,0 +1,158 @@
+docs:
+- id: wp-theme
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 198.51.100.120
+    url:
+      path: /wp-admin/theme-editor.php
+      original: /wp-admin/theme-editor.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: admin
+- id: wp-upload
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.120
+    url:
+      path: /wp-admin/update.php
+      original: /wp-admin/update.php?action=upload-plugin
+      query: action=upload-plugin
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: admin
+- id: joomla
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.120
+    url:
+      path: /administrator/index.php
+      original: /administrator/index.php?option=com_installer&view=install
+      query: option=com_installer&view=install
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: tomcat
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: tomcat1
+    http:
+      request:
+        method: PUT
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.120
+    url:
+      path: /manager/text/deploy
+      original: /manager/text/deploy?path=/x&war=file:/tmp/x.war
+      query: path=/x&war=file:/tmp/x.war
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: jenkins
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: ci1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 10.0.0.7
+    url:
+      path: /jenkins/scriptText
+      original: /jenkins/scriptText
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: get
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /wp-admin/theme-editor.php
+      original: /wp-admin/theme-editor.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: update
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /wp-admin/update.php
+      original: /wp-admin/update.php?action=upgrade-plugin
+      query: action=upgrade-plugin
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: refused
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 403
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /wp-admin/plugin-editor.php
+      original: /wp-admin/plugin-editor.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36

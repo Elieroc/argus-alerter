@@ -1,0 +1,108 @@
+docs:
+- id: drop
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      extension: exe
+      path: C:\Users\bob\AppData\Local\Temp\a.exe
+    process:
+      name: WINWORD.EXE
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: run
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Users\bob\AppData\Local\Temp\a.exe
+      name: a.exe
+    '@timestamp': '2026-01-01T10:05:00Z'
+  match: true
+- id: drop2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: file
+      type: creation
+    file:
+      extension: exe
+      path: C:\Users\amy\b.exe
+    process:
+      name: chrome.exe
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: run2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Users\amy\b.exe
+      name: b.exe
+    '@timestamp': '2026-01-01T10:05:00Z'
+  match: true
+- id: drop3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: file
+      type: creation
+    file:
+      extension: exe
+      path: C:\Users\cy\c.exe
+    process:
+      name: wscript.exe
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: drop4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: file
+      type: creation
+    file:
+      extension: exe
+      path: C:\Program Files\d.exe
+    process:
+      name: powershell.exe
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: run4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Program Files\d.exe
+      name: d.exe
+    '@timestamp': '2026-01-01T10:05:00Z'
+  match: true
+matches: 1

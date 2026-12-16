@@ -1,0 +1,61 @@
+name: omega-hunt-web-script-post-without-referrer-percentage
+type: percentage_match
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1505.003]
+filter:
+- {term: {event.category: web}}
+- {term: {http.request.method: POST}}
+- range: {http.response.status_code: {gte: 200, lt: 300}}
+- bool:
+    should:
+    - wildcard: {url.path: {value: '*.php', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*.phtml', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*.asp', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*.aspx', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*.ashx', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*.jsp', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*.jspx', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*.cgi', case_insensitive: true}}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - wildcard: {url.path: {value: '*/xmlrpc.php', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/wp-cron.php', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/admin-ajax.php', case_insensitive: true}}
+query_key: url.path
+match_bucket_filter:
+- bool:
+    must_not:
+    - {exists: {field: http.request.referrer}}
+max_percentage: 95
+min_denominator: 5
+percentage_format_string: '{:.0f}'
+realert: {minutes: 0}
+alert: []
+alert_subject: 'POSTs to {} carry no referrer ({} %)'
+alert_subject_args: [url.path, percentage_formatted]
+omega:
+  tier: H
+  method: data
+  hypothesis: A web shell is driven by a client that posts straight to the script, so nearly all the POSTs it receives have no
+    referrer, while a form of the application is posted from the page that holds it and carries one.
+  description: For each script path that answered successful POSTs at least 5 times over the lookback, the share of those POSTs
+    without a referrer; scripts above 95 % are listed. The referrer ratio is one of the access log signals of the NSA/ASD web
+    shell guidance.
+  source: [web]
+  lookback: {days: 30}
+  entities: {url: url.path}
+  investigation:
+  - Check that the access log format records the referrer (nginx combined, Apache combined, IIS cs(Referer)); without it every
+    script is listed and the hunt says nothing.
+  - Separate API endpoints (JSON clients send no referrer by design) from scripts that serve pages; the latter are the suspects.
+  - Stack the source addresses and user agents of the POSTs to the path - one or two operators and a scripting client point
+    to a web shell.
+  - Compare the file with the deployed release and read its content on the server.
+  false_positives: API endpoints, webhooks, payment callbacks and mobile backends (no referrer by design), XML-RPC and cron entry
+    points (the common WordPress ones are excluded). Exclude the known endpoints by url.path.
+  related: [omega-rule-web-new-script-path-receives-post, omega-rule-web-webshell-callback-beaconing]
+  references: ['https://github.com/nsacyber/Mitigating-Web-Shells', 'https://media.defense.gov/2020/Jun/09/2002313081/-1/-1/0/CSI-DETECT-AND-PREVENT-WEB-SHELL-MALWARE-20200422.PDF',
+    'https://attack.mitre.org/techniques/T1505/003/']

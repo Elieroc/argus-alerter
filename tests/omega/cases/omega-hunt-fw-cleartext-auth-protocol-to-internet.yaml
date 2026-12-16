@@ -1,0 +1,57 @@
+docs:
+- id: ftp
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 300000000, ip: 10.1.0.220}
+    destination: {bytes: 3000, ip: 198.51.100.220, port: 21}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: imap
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.221}
+    destination: {bytes: 3000, ip: 198.51.100.221, port: 143}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: imaps
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.222}
+    destination: {bytes: 3000, ip: 198.51.100.222, port: 993}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:00Z'
+- id: ftp-lan
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.223}
+    destination: {bytes: 3000, ip: 10.2.0.223, port: 21}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:00Z'
+- id: udp513
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.224}
+    destination: {bytes: 3000, ip: 198.51.100.224, port: 513}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:00Z'
+- id: ftp-denied
+  doc:
+    event: {category: network, type: denied}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.225}
+    destination: {bytes: 3000, ip: 198.51.100.225, port: 21}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:00Z'

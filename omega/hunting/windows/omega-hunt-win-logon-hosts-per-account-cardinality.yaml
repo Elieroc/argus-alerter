@@ -1,0 +1,41 @@
+name: omega-hunt-win-logon-hosts-per-account-cardinality
+type: cardinality
+index: winlogbeat-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021, T1078.002]
+filter:
+- term: {event.code: '4624'}
+- terms: {winlog.logon.type: [Network, '3', RemoteInteractive, '10']}
+- exists: {field: user.name}
+- bool:
+    must_not:
+    - wildcard: {user.name: {value: '*$', case_insensitive: true}}
+    - terms: {user.name: ['ANONYMOUS LOGON', 'LOCAL SERVICE', 'NETWORK SERVICE', SYSTEM]}
+query_key: user.name
+cardinality_field: host.name
+max_cardinality: 14
+timeframe: {days: 1}
+realert: {days: 1}
+alert: []
+alert_subject: 'Account {} logged on to 15 or more hosts in a day'
+alert_subject_args: [user.name]
+include: ['@timestamp', user.name, host.name, source.ip, winlog.logon.type]
+omega:
+  tier: H
+  method: data
+  hypothesis: A stolen account used for lateral movement reaches many machines in a short time, whereas an ordinary user logs on
+    to a handful of machines per day.
+  description: Network and remote-interactive logons (4624) per user account, keeping the accounts that logged on to 15 or more
+    distinct hosts within a day, machine accounts and service identities left out.
+  source: [auth]
+  lookback: {days: 7}
+  entities: {user: user.name, ip: source.ip}
+  investigation:
+  - Order the logons by time and look at the sources; a chain (logon on A from X, then on B from A) is movement from host to host.
+  - Check the account type (service, administrator, standard) and whether its target hosts form a pattern of a server farm.
+  - Review what ran under the logon ids on the targets (process starts, services, tasks).
+  false_positives: Monitoring and backup accounts, vulnerability scanners with credentials, software deployment, file server users
+    who mount shares everywhere. Exclude the service accounts.
+  related: [omega-rule-win-admin-share-access-fanout, omega-rule-win-pass-the-hash-logon, omega-hunt-win-remote-execution-origin-many-hosts-cardinality]
+  references: ['https://attack.mitre.org/techniques/T1021/', 'https://github.com/OTRF/ThreatHunter-Playbook']

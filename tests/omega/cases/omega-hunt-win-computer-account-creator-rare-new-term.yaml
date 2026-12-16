@@ -1,0 +1,50 @@
+docs:
+- id: new0
+  doc:
+    event:
+      code: '4741'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        SubjectUserName: bob
+        TargetUserName: WIN-ABCD$
+        SubjectDomainName: CORP
+        DnsHostName: WIN-ABCD.corp.local
+  match: true
+- id: known0
+  doc:
+    event:
+      code: '4741'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        SubjectUserName: svc-join
+        TargetUserName: PC1$
+        SubjectDomainName: CORP
+        DnsHostName: pc1.corp.local
+  match: true
+- id: known0-h0
+  doc:
+    event:
+      code: '4741'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        SubjectUserName: svc-join
+        TargetUserName: PC1$
+        SubjectDomainName: CORP
+        DnsHostName: pc1.corp.local
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    event:
+      code: '4742'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        SubjectUserName: bob
+matches: 1

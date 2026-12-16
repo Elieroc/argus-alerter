@@ -1,0 +1,51 @@
+name: omega-hunt-web-archive-downloaded-by-single-client-metric
+type: metric_aggregation
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1074.002, T1560, T1041, T1530]
+filter:
+- {term: {event.category: web}}
+- {term: {http.request.method: GET}}
+- {terms: {http.response.status_code: [200, 206]}}
+- regexp: {url.path: {value: '.*\.(zip|7z|rar|tar|tgz|gz|bz2|xz|sql|dump|bak|bkp|old|mdb|accdb|sqlite|db|csv|xlsx|pst|kdbx|pfx|p12|pem|key|jks)', case_insensitive: true}}
+# Per server and path, the number of distinct client addresses over the run; fewer than 2 means one client only.
+query_key: [host.name, url.path]
+metric_agg_key: source.ip
+metric_agg_type: cardinality
+min_threshold: 2
+min_doc_count: 1
+terms_size: 5000
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Archive {} on {} downloaded by a single client'
+alert_subject_args: [url.path, host.name]
+alert_text: '{} downloaded by {} client(s)'
+alert_text_args: [url.path, metric_source.ip_cardinality]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: data
+  hypothesis: An intruder who controls a web server stages the data he collected as an archive or a dump in the web root and fetches
+    it over HTTP - a file nobody else ever downloads.
+  description: 'Archives, database dumps, exports, mailbox and key stores (zip, 7z, rar, tar, gz, sql, bak, sqlite, csv, xlsx, pst,
+    kdbx, pfx, pem, key...) served with 200 or 206, counted per server and path over the run; the files downloaded by exactly one
+    client address are listed (host.name, url.path). The client address, the number of downloads and the bytes are not in the result:
+    search the path in the raw logs. The detection of dumps looks for backup names and sizes; this hunt looks for files with a single
+    consumer, whatever their name.'
+  source: [web]
+  lookback: {days: 30}
+  entities: {host: host.name, url: url.path}
+  investigation:
+  - Check whether the file belongs to a published download area; a file in a script, upload, temporary or hidden directory is suspect.
+  - Search url.path in the raw access logs of host.name for the client address, the number of downloads and the bytes sent.
+  - Look at the file on the server - creation time, owner, the process that wrote it (an archiver run by the web server account
+    is staging) - and delete it after collecting it.
+  - Pivot on the client address - did the same address use a script or web shell on the server before the download? Size what left
+    and identify the data in the archive for the impact assessment.
+  false_positives: Per-user exports and invoices (one client by design, usually under an application path with an identifier), a
+    single administrator fetching a backup, partner file drops. Exclude reviewed paths with exceptions on url.path.
+  related: [omega-rule-web-backup-or-database-dump-downloaded, omega-rule-web-sensitive-file-served]
+  references:
+  - https://github.com/nsacyber/Mitigating-Web-Shells
+  - https://attack.mitre.org/techniques/T1074/002/

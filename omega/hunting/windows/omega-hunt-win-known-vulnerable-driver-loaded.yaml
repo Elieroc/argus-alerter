@@ -1,0 +1,70 @@
+name: omega-hunt-win-known-vulnerable-driver-loaded
+type: any
+index: logs-endpoint.events.library*,logs-endpoint.events.file*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.system-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1068, T1685, T1014]
+filter:
+- bool:
+    should:
+    - term: {event.category: driver}
+    - term: {event.category: file}
+    - bool:
+        must:
+        - terms: {event.code: ['6', '11']}
+        - term: {event.provider: Microsoft-Windows-Sysmon}
+    - term: {event.code: '7045'}
+    minimum_should_match: 1
+- bool:
+    # driver file names of the LOLDrivers project used in BYOVD intrusions (EDR killers, ransomware precursors)
+    should:
+    - {terms: {dll.name: &drivers [RTCore64.sys, RTCore32.sys, gdrv.sys, dbutil_2_3.sys, DBUtilDrv2.sys, aswArPot.sys, zam64.sys, zamguard64.sys,
+        iqvw64e.sys, procexp152.sys, PROCEXP152.SYS, mhyprot2.sys, mhyprot3.sys, kprocesshacker.sys, ene.sys, WinRing0x64.sys, WinRing0.sys,
+        AsrDrv101.sys, AsrDrv106.sys, asio.sys, asio64.sys, AsIO3.sys, GLCKIO2.sys, HW.sys, HW64.sys, Gmer64.sys, gmer.sys, viragt64.sys,
+        Truesight.sys, rentdrv2.sys, wnBio.sys, ProcObsrvesx.sys, ksapi64.sys, TfSysMon.sys, NSecKrnl.sys, IObitUnlocker.sys, BdApiUtil64.sys,
+        HwRwDrv.sys, EneTechIo64.sys, AODDriver.sys, ATSZIO64.sys, cpuz141.sys, ALSysIO64.sys, MsIo64.sys, NTIOLib_X64.sys, PhyMemx64.sys,
+        Phymem64.sys, SysInfoDetector.sys, amp.sys, K7RKScan.sys, wsftprm.sys, ksapi64_del.sys, iQVW64.SYS, mimidrv.sys, CorMem.sys, ProcExpDriver.sys,
+        rwdrv.sys, superbmc.sys, stdcdrv64.sys, ThrottleStop.sys, zamguard32.sys]}}
+    - {terms: {file.name: *drivers}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\RTCore64.sys', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\gdrv.sys', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\dbutil_2_3.sys', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\aswArPot.sys', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\zam64.sys', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\iqvw64e.sys', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\procexp152.sys', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\mhyprot2.sys', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\kprocesshacker.sys', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\Truesight.sys', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\wsftprm.sys', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\ThrottleStop.sys', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\IObitUnlocker.sys', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\mimidrv.sys', case_insensitive: true}}}
+    minimum_should_match: 1
+alert: []
+alert_subject: 'Known vulnerable driver {}{}{} on {}'
+alert_subject_args: [dll.name, file.name, winlog.event_data.ImagePath, host.name]
+alert_text: "Event: {} {}\nPath: {}{}\nSHA256: {}{}\nWriter or loader: {}"
+alert_text_args: [event.category, event.code, dll.path, file.path, dll.hash.sha256, file.hash.sha256, process.executable]
+omega:
+  tier: H
+  method: cti
+  hypothesis: A ransomware or intrusion operator dropped a known vulnerable driver (BYOVD) to terminate the EDR or the antivirus
+    before encrypting.
+  description: Retro-hunt of the driver file names most used in BYOVD intrusions (LOLDrivers project), as a file written to disk,
+    a driver loaded or a kernel service installed.
+  source: [driver]
+  lookback: {days: 90}
+  entities: {host: host.name, user: user.name, file: file.path}
+  investigation:
+  - Match the hash against loldrivers.io; the file name alone also matches the fixed, non-vulnerable releases of some vendor
+    tools (MSI Afterburner RTCore64, Gigabyte gdrv, Dell dbutil).
+  - Find who wrote the file and from where (a driver in Temp, ProgramData or a user folder is not an installed product).
+  - Look for the kernel service created to load it (7045, sc create type= kernel) and for security services or EDR processes that
+    stopped right after.
+  - Treat a confirmed hit as an intrusion in progress; isolate the host and search the same hash fleet-wide.
+  false_positives: Overclocking, hardware monitoring and gaming software ship some of these drivers (RTCore64, WinRing0,
+    ThrottleStop, cpuz). Keep them out only after checking the version and the host owner.
+  related: [omega-rule-win-security-tool-killed-or-disabled]
+  references: ['https://www.loldrivers.io/', 'https://github.com/magicsword-io/LOLDrivers',
+    'https://attack.mitre.org/techniques/T1068/']

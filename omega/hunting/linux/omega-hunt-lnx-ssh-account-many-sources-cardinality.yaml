@@ -1,0 +1,37 @@
+name: omega-hunt-lnx-ssh-account-many-sources-cardinality
+type: cardinality
+index: logs-system.auth-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1078, T1021.004]
+filter:
+- term: {event.category: authentication}
+- term: {event.action: ssh_login}
+- term: {event.outcome: success}
+- exists: {field: user.name}
+query_key: user.name
+cardinality_field: source.ip
+max_cardinality: 4
+timeframe: {hours: 24}
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} logged in over SSH from 5 or more different addresses within 24 hours'
+alert_subject_args: [user.name]
+include: ['@timestamp', host.name, user.name, source.ip, system.auth.ssh.method]
+omega:
+  tier: H
+  method: data
+  hypothesis: An account used from many addresses at once is shared, leaked or used by several actors.
+  description: Accounts with successful SSH logins from five or more distinct source addresses in 24 hours. Shared service accounts (deploy, git)
+    and users behind rotating addresses come first; a personal account from five networks is a leaked credential.
+  source: [auth]
+  lookback: {days: 14}
+  entities: {user: user.name, host: host.name, ip: source.ip}
+  investigation:
+  - List the source addresses with their country and AS and compare with the owner location and VPN ranges.
+  - Check the authentication method for each (a password from a new address after a key-only history is suspect).
+  - Rotate the credential if the sources are unexplained.
+  false_positives: Shared accounts (git, deploy, backup) used by many hosts, users behind carrier-grade NAT or mobile networks, scanners that
+    authenticate with a service account.
+  related: [omega-rule-lnx-ssh-login-new-source-for-account, omega-rule-lnx-ssh-impossible-travel]
+  references: ['https://attack.mitre.org/techniques/T1078/']

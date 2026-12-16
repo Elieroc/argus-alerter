@@ -1,0 +1,41 @@
+name: omega-hunt-web-new-http-method-per-server-new-term
+type: new_term
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1190, T1505.003, T1485]
+filter:
+- {term: {event.category: web}}
+- range: {http.response.status_code: {gte: 200, lt: 400}}
+- {exists: {field: http.request.method}}
+fields: [[host.name, http.request.method]]
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Server {} accepts {} for the first time in 30 days'
+alert_subject_args: [host.name, http.request.method]
+alert_text: '{} {} answered {} to {}'
+alert_text_args: [http.request.method, url.original, http.response.status_code, source.ip]
+include: ['@timestamp', host.name, source.ip, user.name, http.request.method, url.original, http.response.status_code, user_agent.original]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker who found a write path (WebDAV, Tomcat or a REST API that trusts the caller) uses a method the server
+    normally never accepts - PUT, DELETE, PATCH, MOVE, PROPFIND - and the server answers it.
+  description: The first successful (2xx or 3xx) request of each HTTP method a server did not accept in the previous 30 days.
+    Unlike the detection of exotic methods, this one learns per server, so a PUT or DELETE on a site that only serves GET and
+    POST is listed too.
+  source: [web]
+  lookback: {days: 30}
+  entities: {host: host.name, ip: source.ip, url: url.original}
+  investigation:
+  - Check whether host.name exposes WebDAV or a REST API that should accept the method, and who is allowed to use it.
+  - Read url.original - a PUT or MOVE that creates a script, a DELETE on content or backups, a PROPFIND listing directories?
+  - List the requests of source.ip around the event and check whether the resource exists or changed on the server.
+  - A DELETE or PUT from outside the organisation on a server that never had any is an incident until explained.
+  false_positives: New API versions and admin features, CORS preflights (OPTIONS) after a front-end change, WebDAV clients of
+    a document management server.
+  related: [omega-rule-web-unusual-http-method, omega-rule-web-script-file-created-over-http-put]
+  references: ['https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/02-Configuration_and_Deployment_Management_Testing/06-Test_HTTP_Methods',
+    'https://attack.mitre.org/techniques/T1190/']

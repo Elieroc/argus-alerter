@@ -1,0 +1,301 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: AnyDesk.exe
+  match: true
+- id: new1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: process
+      type: start
+    process:
+      name: meshagent.exe
+  match: true
+- id: known0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+  match: true
+- id: known0-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h12
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h13
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h14
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h15
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h16
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h17
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h18
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h19
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h20
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: TeamViewer.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      name: notepad.exe
+matches: 2

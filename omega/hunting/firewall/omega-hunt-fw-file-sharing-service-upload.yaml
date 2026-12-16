@@ -1,0 +1,63 @@
+name: omega-hunt-fw-file-sharing-service-upload
+type: any
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1567.002, T1048, T1567]
+# Needs the domain of the session (url.domain or destination.domain: web filter, SNI or URL logging).
+# Sessions of 5 MB sent or more to anonymous file sharing and paste services, tools used by ransomware crews for exfiltration.
+filter:
+- term: {event.type: allowed}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- range:
+    source.bytes: {gte: 5242880}
+- bool:
+    should:
+    - terms:
+        url.domain: &share [mega.nz, mega.io, transfer.sh, gofile.io, file.io, temp.sh, catbox.moe, litterbox.catbox.moe, anonfiles.com,
+          bashupload.com, oshi.at, pixeldrain.com, sendspace.com, filetransfer.io, ufile.io, wetransfer.com, we.tl, limewire.com,
+          paste.ee, pastebin.com, ghostbin.cloud, transfer.it, swisstransfer.com, filebin.net, put.io, dropmefiles.com, uploadnow.io,
+          send.vis.ee, files.catbox.moe, tmpfiles.org, 0x0.st, krakenfiles.com, buzzheavier.com]
+    - terms:
+        destination.domain: *share
+    - wildcard:
+        url.domain: {value: '*.mega.nz', case_insensitive: true}
+    - wildcard:
+        destination.domain: {value: '*.mega.nz', case_insensitive: true}
+    - wildcard:
+        url.domain: {value: '*.gofile.io', case_insensitive: true}
+    - wildcard:
+        destination.domain: {value: '*.gofile.io', case_insensitive: true}
+    - wildcard:
+        url.domain: {value: '*.pixeldrain.com', case_insensitive: true}
+    - wildcard:
+        destination.domain: {value: '*.pixeldrain.com', case_insensitive: true}
+    minimum_should_match: 1
+query_key: [source.ip, destination.ip]
+realert: {hours: 1}
+alert: []
+alert_subject: 'Upload of {} bytes from {} to a file sharing service at {}'
+alert_subject_args: [source.bytes, source.ip, destination.ip]
+include: ['@timestamp', source.ip, user.name, destination.ip, destination.port, url.domain, destination.domain, source.bytes, destination.bytes, rule.name, observer.name]
+omega:
+  tier: H
+  method: cti
+  hypothesis: Before encrypting, a ransomware affiliate or an insider uploads stolen files to an anonymous file sharing or paste
+    service (MEGA, transfer.sh, gofile, temp.sh, catbox), often with rclone or a browser.
+  description: Allowed sessions that sent 5 MB or more to a known anonymous file sharing, transfer or paste service, grouped by
+    host and destination address over an hour.
+  source: [firewall]
+  lookback: {days: 14}
+  entities: {ip: source.ip, user: user.name}
+  investigation:
+  - Add up the bytes per host and service over the hunt range; gigabytes to MEGA from a server is the classic double-extortion
+    pattern.
+  - Find the process on the host (rclone, MEGAsync, curl, PowerShell, browser) and its command line; rclone config files
+    name the remote.
+  - Check what the host read just before (file server access, archive creation with 7-Zip or WinRAR).
+  - Ask the user when the service is used for work (WeTransfer to a partner) and keep the evidence otherwise.
+  false_positives: Legitimate exchanges with partners through WeTransfer or SwissTransfer, developers using paste services.
+    Remove the services your company allows from the list.
+  related: [omega-hunt-fw-upload-heavy-destination-metric, omega-rule-fw-outbound-volume-per-host]
+  references: ['https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-109a', 'https://attack.mitre.org/techniques/T1567/002/']

@@ -1,0 +1,281 @@
+docs:
+- id: kill
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli vm process kill --type=force --world-id=123
+  match: true
+- id: ssh
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: vim-cmd
+      command_line: vim-cmd hostsvc/enable_ssh
+  match: true
+- id: acct
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli system account list
+  match: true
+- id: ls
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: ls
+      command_line: ls /vmfs/volumes
+- id: bk0
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+  match: true
+- id: bk1
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx3
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+  match: true
+- id: bk2
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx4
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+  match: true
+- id: bk3
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx5
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+  match: true
+- id: bk4
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx6
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+  match: true
+- id: hbk0
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hbk1
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hbk2
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hbk3
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hbk4
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hbk5
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hbk6
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hbk7
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hbk8
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hbk9
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hbk10
+  doc:
+    host:
+      os:
+        type: linux
+      name: esx2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: esxcli
+      command_line: esxcli storage core device list
+    '@timestamp': '2025-12-20T08:00:10Z'
+matches: 3

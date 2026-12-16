@@ -1,0 +1,41 @@
+name: omega-hunt-lnx-compiler-on-host-first-seen-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1027.004, T1068]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- terms:
+    process.name: [gcc, cc, g++, c++, cc1, cc1plus, collect2, ld, as, tcc, clang, make, cmake, rustc, go, nasm]
+fields:
+- [host.name, process.name]
+terms_window_size: {days: 30}
+max_occurrences: 0
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} ran on {} for the first time in 30 days'
+alert_subject_args: [process.name, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: Production servers do not compile code; a compiler on one is used to build a local privilege escalation exploit, a rootkit module
+    or a miner from source.
+  description: (host, compiler or build tool) pairs seen during the hunt range and never in the 30 days before; each pair is reported once. Build
+    servers and developer hosts become known after the first run.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - 'Read the command line: the source file, output path (/tmp, /dev/shm, a home directory) and flags (-static, -shared, -fPIC for a library or
+    module).'
+  - Find what was run right after the build and who is logged in (auth logs); a compile followed by a root shell is an exploit.
+  - Check whether the host has a developer or CI role that explains it.
+  false_positives: Package builds triggered by apt/dkms (kernel module rebuilds run gcc and make on the host after a kernel update), pip or npm
+    native extensions, CI runners.
+  related: [omega-rule-lnx-root-shell-from-unprivileged-parent, omega-rule-lnx-kernel-module-load-suspicious]
+  references:
+  - https://attack.mitre.org/techniques/T1027/004/
+  - https://www.huntress.com/blog/evolving-linux-threat-landscape

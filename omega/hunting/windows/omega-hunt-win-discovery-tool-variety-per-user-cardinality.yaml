@@ -1,0 +1,57 @@
+name: omega-hunt-win-discovery-tool-variety-per-user-cardinality
+type: cardinality
+index: logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1033, T1016, T1082, T1087, T1057, T1049]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- bool:
+    should:
+    - {term: {process.name: {value: whoami.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: net.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: net1.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: nltest.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: ipconfig.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: systeminfo.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: tasklist.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: arp.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: nslookup.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: quser.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: netstat.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: hostname.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: route.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: dsquery.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: setspn.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: klist.exe, case_insensitive: true}}}
+    minimum_should_match: 1
+query_key: [host.name, user.name]
+cardinality_field: process.name
+max_cardinality: 7
+timeframe: {days: 1}
+realert: {days: 1}
+alert: []
+alert_subject: '{} ran 8 or more different discovery tools on {} in a day'
+alert_subject_args: [user.name, host.name]
+include: ['@timestamp', host.name, user.name, process.name, process.command_line, process.parent.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: After landing on a machine an operator profiles it and the domain with a set of built-in tools, spread over hours to
+    stay under the burst rules, so the number of different discovery tools one account runs in a day separates it from admins.
+  description: Distinct built-in discovery programs (whoami, net, nltest, ipconfig, systeminfo, tasklist, arp, nslookup, quser,
+    netstat, hostname, route, dsquery, setspn, klist) run by one user on one host within a day, keeping 8 or more.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the commands in order and the parent; a shell or script host as parent, or commands from a service or a web server
+    account, is the lead.
+  - Check the logon that started the session (type, source) and what followed the discovery (credential access, lateral movement).
+  - Compare with the same account on previous days.
+  false_positives: Administrators and help desk staff troubleshooting, inventory scripts, logon scripts. Exclude by account or by
+    parent process.
+  related: [omega-rule-win-discovery-command-burst, omega-rule-win-active-directory-reconnaissance-command]
+  references: ['https://thedfirreport.com/', 'https://attack.mitre.org/techniques/T1082/']

@@ -1,0 +1,104 @@
+docs:
+- id: h3
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.10}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /_layouts/15/start.aspx, original: /_layouts/15/start.aspx, extension: aspx}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2025-12-29T10:00:00Z'
+- id: h8
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.10}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /_layouts/15/start.aspx, original: /_layouts/15/start.aspx, extension: aspx}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2025-12-24T10:00:00Z'
+- id: h15
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.10}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /_layouts/15/start.aspx, original: /_layouts/15/start.aspx, extension: aspx}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2025-12-17T10:00:00Z'
+- id: known
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.11}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /_layouts/15/start.aspx, original: /_layouts/15/start.aspx, extension: aspx}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:01:00Z'
+  match: true
+- id: shell
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /_layouts/15/spinstall0.aspx, original: /_layouts/15/spinstall0.aspx, extension: aspx}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:02:00Z'
+  match: true
+- id: shell2
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /owa/auth/errorFE.aspx, original: /owa/auth/errorFE.aspx, extension: aspx}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:03:00Z'
+  match: true
+- id: other-dir
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /app/new-page.aspx, original: /app/new-page.aspx, extension: aspx}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:04:00Z'
+- id: static-in-dir
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /_layouts/15/images/logo.png, original: /_layouts/15/images/logo.png, extension: png}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:05:00Z'
+- id: failed
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 404}
+    url: {path: /_layouts/15/other.aspx, original: /_layouts/15/other.aspx, extension: aspx}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:06:00Z'
+matches: 2

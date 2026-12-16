@@ -1,0 +1,101 @@
+docs:
+- id: h2
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.20}
+    user: {name: alice}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {domain: api.example.com, original: 'https://api.example.com/'}
+    user_agent: {original: curl/8.7.1}
+    '@timestamp': '2025-12-30T10:00:00Z'
+- id: h6
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.20}
+    user: {name: alice}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {domain: api.example.com, original: 'https://api.example.com/'}
+    user_agent: {original: curl/8.7.1}
+    '@timestamp': '2025-12-26T10:00:00Z'
+- id: h11
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.20}
+    user: {name: alice}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {domain: api.example.com, original: 'https://api.example.com/'}
+    user_agent: {original: curl/8.7.1}
+    '@timestamp': '2025-12-21T10:00:00Z'
+- id: known
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.20}
+    user: {name: alice}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {domain: api.example.com, original: 'https://api.example.com/'}
+    user_agent: {original: curl/8.7.1}
+    '@timestamp': '2026-01-01T10:01:00Z'
+  match: true
+- id: newtool
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.60}
+    user: {name: mallory}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {domain: c2.example.net, original: 'https://c2.example.net/'}
+    user_agent: {original: Go-http-client/1.1}
+    '@timestamp': '2026-01-01T10:02:00Z'
+  match: true
+- id: other-user-same-ua
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.21}
+    user: {name: bob}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {domain: api.example.com, original: 'https://api.example.com/'}
+    user_agent: {original: curl/8.7.1}
+    '@timestamp': '2026-01-01T10:03:00Z'
+  match: true
+- id: browser
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.22}
+    user: {name: carol}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {domain: www.example.com, original: 'https://www.example.com/'}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:04:00Z'
+- id: ff
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.22}
+    user: {name: carol}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {domain: www.example.com, original: 'https://www.example.com/'}
+    user_agent: {original: 'Mozilla/5.0 (X11; Linux x86_64; rv:130.0) Gecko/20100101 Firefox/130.0'}
+    '@timestamp': '2026-01-01T10:05:00Z'
+matches: 2

@@ -1,0 +1,57 @@
+name: omega-hunt-win-rundll32-command-line-rare
+type: new_term
+index: logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1218.011]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- bool:
+    should:
+    - {term: {process.name: {value: rundll32.exe, case_insensitive: true}}}
+    - {term: {process.pe.original_file_name: {value: RUNDLL32.EXE, case_insensitive: true}}}
+    minimum_should_match: 1
+- exists: {field: process.command_line}
+exceptions:
+- name: windows_and_vendor_exports
+  reason: exports that Windows and common software call all the time
+  match:
+    process.command_line|contains: [zzzzInvokeManagedCustomActionOutOfProc, 'GeneralTel.dll,RunInUserCxt', ShOpenVerbApplication,
+      'davclnt.dll,DavSetCookie', FileProtocolHandler, 'FirewallControlPanel.dll,ShowNotificationDialog', 'printui.dll,PrintUIEntry',
+      SHCreateLocalServerRunDll, ImageView_Fullscreen, StatusMonitorEntryPoint, Control_RunDLL, HotPlugSafeRemovalDriveNotification,
+      AppxDeploymentClient.dll, 'acproxy.dll,PerformAutochkOperations', CapabilityAccessManagerDoStoreMaintenance, dfshim.dll,
+      'display.dll,ShowAdapterSettings', ForceProxyDetectionOnNextRun, PfSvWsSwapAssessmentTask, 'acmigration.dll,ApplyMigrationShims',
+      '-localserver', DriverStore, DeferredDelete, DeviceProperties_RunDLL, 'spool\DRIVERS', 'cryptext.dll,CryptExt', WininetPlugin.dll,
+      ClearMyTracksByProcess, SusRunTask, 'url.dll,OpenURL', CleanupTemporaryState, 'Program Files']
+fields: [process.command_line]
+terms_window_size: {days: 30}
+max_occurrences: 1
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Rare rundll32 command line on {}: {}'
+alert_subject_args: [host.name, process.command_line]
+alert_text: "User: {}\nParent: {}\nParent command line: {}"
+alert_text_args: [user.name, process.parent.executable, process.parent.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: rundll32 proxies the execution of a malicious DLL or script (export by ordinal, DLL in a user folder, javascript:,
+    comsvcs MiniDump) with a command line that nothing else in the fleet uses.
+  description: rundll32 starts (also when renamed, by original file name), minus the exports Windows and common software call,
+    keeping the command lines seen at most once in the 30 days before the hunted range.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Split the command line into DLL and export. An ordinal (#1), a DLL in AppData, Temp, Public, ProgramData or a share, a DLL
+    with a non-DLL extension, or no export at all are the leads.
+  - Look the DLL up (hash, signer, creation time, who wrote it) and check the network connections of the rundll32 process.
+  - Read the parent; Office, a script host, a browser or an archive tool as parent points to initial access.
+  false_positives: Vendor software calling its own DLL exports from user folders (printer, VPN, collaboration tools). Add the
+    export or the DLL name to the exception list.
+  related: [omega-rule-win-rundll32-script-or-user-path-dll, omega-rule-win-rundll32-lolbin-library-export-execution]
+  references: ['elastic-hunt: 44e6adc6-e183-4bfa-b06d-db41669641fa',
+    'https://github.com/SigmaHQ/sigma/blob/master/rules-threat-hunting/windows/process_creation/proc_creation_win_rundll32_by_ordinal.yml',
+    'https://attack.mitre.org/techniques/T1218/011/']

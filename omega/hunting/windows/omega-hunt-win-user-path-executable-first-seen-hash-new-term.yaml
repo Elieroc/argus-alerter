@@ -1,0 +1,54 @@
+name: omega-hunt-win-user-path-executable-first-seen-hash-new-term
+type: new_term
+index: logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1204.002, T1036]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- exists: {field: process.hash.sha256}
+- bool:
+    should:
+    - {wildcard: {process.executable: {value: '?:\\Users\\Public\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\ProgramData\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\Windows\\Temp\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\Users\\*\\AppData\\Local\\Temp\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\Users\\*\\AppData\\Roaming\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\Users\\*\\Downloads\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\Users\\*\\Desktop\\*', case_insensitive: true}}}
+    minimum_should_match: 1
+exceptions:
+- name: signed_vendors_with_per_user_installs
+  reason: per-user installs of common software whose hash changes with each release
+  match:
+    process.code_signature.subject_name|contains: [Microsoft, Google, Mozilla, Zoom, Slack, Dropbox, Spotify, Adobe]
+    process.code_signature.trusted: [true]
+fields: [process.hash.sha256]
+terms_window_size: {days: 30}
+max_occurrences: 0
+use_keyword_postfix: false
+alert: []
+alert_subject: 'First-seen executable in a user-writable folder on {}: {}'
+alert_subject_args: [host.name, process.executable]
+alert_text: "Command line: {}\nParent: {}\nUser: {}\nSigner: {} (trusted: {})"
+alert_text_args: [process.command_line, process.parent.executable, user.name, process.code_signature.subject_name, process.code_signature.trusted]
+omega:
+  tier: H
+  method: data
+  hypothesis: Initial-access payloads and second stage tools run from folders that users can write, as binaries that no
+    other machine of the fleet has ever run.
+  description: Process starts from the Users (Public, Downloads, Desktop, AppData Roaming and Temp), ProgramData and Windows Temp
+    folders, minus trusted vendor signatures, keeping the SHA-256 hashes never seen in the 30 days before the hunted range.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Look the hash up and read the signature; unsigned or a signer no other host has is the lead.
+  - Find how the file arrived (browser download, archive extraction, mail attachment cache, remote copy) and the parent that ran it.
+  - Check what the process does next: network connections, child processes, persistence entries pointing to its path.
+  false_positives: Every new build of a per-user tool the company has not allowed yet, developer builds, portable tools. Plan for
+    volume on a first run and add a baseline of hashes first.
+  related: [omega-rule-win-executable-from-unusual-writable-path, omega-hunt-win-user-path-executable-many-hashes-cardinality]
+  references: ['https://attack.mitre.org/techniques/T1204/002/', 'https://thedfirreport.com/']

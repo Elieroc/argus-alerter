@@ -1,0 +1,377 @@
+docs:
+- id: hiddenfile
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process: {executable: /tmp/.x, name: .x, command_line: ./.x}
+  match: true
+- id: hiddendir
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /dev/shm/.k/agent
+      name: agent
+      command_line: agent
+  match: true
+- id: dots
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process: {executable: /usr/bin/..., name: '...', command_line: '...'}
+  match: true
+- id: upper
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /opt/app/KDEVTMPFSI
+      name: KDEVTMPFSI
+      command_line: KDEVTMPFSI
+  match: true
+- id: trailing
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process: {executable: '/tmp/ls ', name: 'ls ', command_line: 'ls '}
+  match: true
+- id: leading
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process: {executable: /tmp/ sh, name: ' sh', command_line: sh}
+  match: true
+- id: nonascii
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/lѕ
+      name: lѕ
+      command_line: ls
+  match: true
+- id: vscode-common
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.vscode-server/bin/abc/node
+      name: node
+      command_line: node
+  match: true
+- id: vscode-common-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.vscode-server/bin/abc/node
+      name: node
+      command_line: node
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: vscode-common-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.vscode-server/bin/abc/node
+      name: node
+      command_line: node
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: vscode-common-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.vscode-server/bin/abc/node
+      name: node
+      command_line: node
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: vscode-common-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.vscode-server/bin/abc/node
+      name: node
+      command_line: node
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: vscode-common-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.vscode-server/bin/abc/node
+      name: node
+      command_line: node
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: vscode-common-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.vscode-server/bin/abc/node
+      name: node
+      command_line: node
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: vscode-common-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.vscode-server/bin/abc/node
+      name: node
+      command_line: node
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: vscode-common-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.vscode-server/bin/abc/node
+      name: node
+      command_line: node
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: vscode-common-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.vscode-server/bin/abc/node
+      name: node
+      command_line: node
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: vscode-common-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.vscode-server/bin/abc/node
+      name: node
+      command_line: node
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: vscode-common-h10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.vscode-server/bin/abc/node
+      name: node
+      command_line: node
+    '@timestamp': '2025-12-06T06:00:00Z'
+- id: rare-hist
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.local/bin/tool
+      name: tool
+      command_line: tool
+  match: true
+- id: rare-hist-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.local/bin/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: rare-hist-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.local/bin/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: rare-hist-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.local/bin/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: rare-hist-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.local/bin/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: rare-hist-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.local/bin/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: rare-hist-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.local/bin/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: rare-hist-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.local/bin/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: rare-hist-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.local/bin/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: rare-hist-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.local/bin/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: rare-hist-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /home/bob/.local/bin/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: normal
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process: {executable: /usr/bin/ls, name: ls, command_line: ls}
+- id: dotted
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/lib/python3.11/site.py
+      name: site.py
+      command_line: python
+- id: upper-1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process: {executable: /usr/bin/X, name: X, command_line: X}
+matches: 8

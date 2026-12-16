@@ -1,0 +1,44 @@
+name: omega-hunt-web-new-host-header-per-server-new-term
+type: new_term
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1190, T1090.004]
+filter:
+- {term: {event.category: web}}
+- range: {http.response.status_code: {gte: 200, lt: 400}}
+- {exists: {field: url.domain}}
+- bool:
+    must_not:
+    - regexp: {url.domain: '[0-9.:\[\]]+'}
+fields: [[host.name, url.domain]]
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Server {} accepted host name {} for the first time in 30 days'
+alert_subject_args: [host.name, url.domain]
+alert_text: '{} {} from {} answered {} ({})'
+alert_text_args: [http.request.method, url.original, source.ip, http.response.status_code, user_agent.original]
+include: ['@timestamp', host.name, source.ip, http.request.method, url.domain, url.original, http.response.status_code, user_agent.original]
+omega:
+  tier: H
+  method: data
+  hypothesis: A server only answers (2xx or 3xx) the host names it serves. A new name that gets an answer is a new virtual host
+    nobody announced, a host header injection or cache poisoning attempt reaching a default site, a domain fronted to the
+    server, or a name an attacker pointed at the server to abuse it.
+  description: First successful or redirected request of each (server, requested host name) pair not seen in the previous 30 days,
+    bare IP addresses excluded. Scanners that send random names are answered 404 and do not appear.
+  source: [web]
+  lookback: {days: 30}
+  entities: {host: host.name, ip: source.ip, domain: url.domain}
+  investigation:
+  - Decide whether the name belongs to the organisation (a new site, a renamed alias, a staging copy) or is foreign.
+  - For a foreign name, read the request (path, headers if logged) and the response - a redirect to another site is an open
+    redirect or a poisoned cache entry, a 200 is a default virtual host leaking an application.
+  - Check who resolves the name to the server (passive DNS) and the TLS certificate it was issued.
+  - Pivot on source.ip for scanning behaviour against other servers.
+  false_positives: New sites and aliases announced late, load balancer health checks that use the instance name, CDN edge nodes
+    calling with their own host name, wildcard virtual hosts that answer every name.
+  related: [omega-rule-web-virtual-host-scan, omega-rule-web-remote-file-inclusion-or-ssrf-url-parameter]
+  references: ['https://portswigger.net/web-security/host-header', 'https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Input_Validation_Testing/17-Testing_for_Host_Header_Injection', 'https://attack.mitre.org/techniques/T1190/']

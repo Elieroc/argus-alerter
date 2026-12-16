@@ -1,0 +1,65 @@
+docs:
+- id: serial
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000, protocol: tls}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.5}
+    destination: {bytes: 3000, ip: 198.51.100.7, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:00Z'
+    tls:
+      server:
+        x509: {serial_number: fece5b954e69b2c6a8d0a1029631a0d7}
+  match: true
+- id: port7443
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000, protocol: tls}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.6}
+    destination: {bytes: 3000, ip: 198.51.100.8, port: 7443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: port31337
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000, protocol: tls}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.6}
+    destination: {bytes: 3000, ip: 198.51.100.8, port: 31337}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:00Z'
+  match: true
+- id: internal7443
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000, protocol: tls}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.7}
+    destination: {bytes: 3000, ip: 10.2.0.8, port: 7443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:00Z'
+- id: other-serial
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000, protocol: tls}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.8}
+    destination: {bytes: 3000, ip: 198.51.100.9, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:00Z'
+    tls:
+      server:
+        x509: {serial_number: 0123456789}
+- id: plain4445
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000, protocol: smb}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.9}
+    destination: {bytes: 3000, ip: 198.51.100.9, port: 4445}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:00Z'
+matches: 3

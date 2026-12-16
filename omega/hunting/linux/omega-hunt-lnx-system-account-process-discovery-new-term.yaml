@@ -1,0 +1,45 @@
+name: omega-hunt-lnx-system-account-process-discovery-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1057, T1082]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- terms: {process.name: [ps, pgrep, pstree, top, htop, atop, pidof, lsof, ss, netstat]}
+- regexp: {user.id: '[1-9][0-9]{0,2}'}
+fields: [[user.name, process.name]]
+max_occurrences: 30
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'System account {} ran {} on {}'
+alert_subject_args: [user.name, process.name, host.name]
+alert_text: "Parent: {}\nCommand line: {}"
+alert_text_args: [process.parent.executable, process.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: A web shell, a database or a service account running ps or top after compromise looks for security tools and competing malware.
+  description: Process discovery commands (ps, pgrep, pstree, top, htop, pidof, lsof, ss, netstat) run by system accounts (UID 1 to 999), reported
+    once per (account, command) pair seen at most 30 times in the 30 days before the hunted range (new_term with max_occurrences; the original
+    stack kept (account, parent program, command) combinations on five hosts or fewer, the host count is not used and the parent is in the result
+    but no longer in the key). The Sigma hunting rule lists the commands for everybody and is too wide; the account class makes the list readable.
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - 'Look at the parent: a web server, interpreter, java or database parent for ps -ef is post-exploitation recon (see omega-rule-lnx-webserver-child-recon-or-download).'
+  - Read the surrounding commands of the same user and parent within a minute (id, uname, cat /etc/passwd, curl), then the network connections
+    of the parent.
+  - Check whether the account normally has an interactive login at all.
+  false_positives: Monitoring agents (zabbix, nagios, node_exporter wrappers), health checks and init scripts that call ps. They run often and
+    on many hosts, so they fall out of the thresholds; exclude the rest by parent.
+  related:
+  - omega-rule-lnx-process-service-and-software-discovery-command
+  - omega-rule-lnx-webserver-child-recon-or-download
+  references:
+  - 'sigma: proc_creation_lnx_susp_running_process_discovery (authors: Omer Gunal, oscd.community, CheraaghiMilad)'
+  - https://github.com/SigmaHQ/sigma/tree/master/rules-threat-hunting/linux

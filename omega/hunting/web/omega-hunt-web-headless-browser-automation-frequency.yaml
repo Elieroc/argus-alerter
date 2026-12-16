@@ -1,0 +1,57 @@
+name: omega-hunt-web-headless-browser-automation-frequency
+type: frequency
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1110.004, T1595, T1119]
+filter:
+- {term: {event.category: web}}
+- bool:
+    should:
+    - wildcard: {user_agent.original: {value: '*headlesschrome*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*phantomjs*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*puppeteer*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*playwright*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*selenium*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*webdriver*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*slimerjs*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*htmlunit*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*nightmare*', case_insensitive: true}}
+    minimum_should_match: 1
+# 10 requests in a day from the same address with the same headless user agent; one match per pair and day.
+query_key: [source.ip, user_agent.original]
+num_events: 10
+timeframe: {days: 1}
+realert: {days: 1}
+alert: []
+alert_subject: 'Headless browser from {}: {}'
+alert_subject_args: [source.ip, user_agent.original]
+alert_text: 'Last request {} {} on {} at {}'
+alert_text_args: [http.request.method, url.path, host.name, '@timestamp']
+alert_text_type: alert_text_only
+include: ['@timestamp', host.name, source.ip, http.request.method, url.path, user_agent.original]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Account takeover, fake account creation, card testing and scraping bots drive a real browser engine (headless Chrome,
+    Puppeteer, Playwright, Selenium) to pass JavaScript checks, and the default build of these tools still says so in its
+    user agent.
+  description: Source addresses that send 10 requests or more in a day with a headless or automated browser user agent (HeadlessChrome,
+    PhantomJS, Puppeteer, Playwright, Selenium, WebDriver, HtmlUnit...), one match per address, user agent and day. OWASP calls
+    these automated threats (OAT-008 credential stuffing, OAT-019 account creation, OAT-011 scraping). The match carries the
+    last request only; the split between login, registration and checkout pages, the distinct path and POST counts and the list
+    of servers of the earlier stack are not kept.
+  source: [web]
+  lookback: {days: 14}
+  entities: {ip: source.ip, host: host.name}
+  investigation:
+  - Separate the organisation's own automation (end-to-end tests, synthetic monitoring, PDF rendering) by address; everything
+    else is a bot.
+  - Search the address and user agent in the raw logs; for a bot that hits login, registration, password and checkout pages, check
+    the outcomes - successful logins (accounts to secure), new accounts created (to review), payment attempts (card testing).
+  - Look for the same source address under a normal browser user agent (the operator fixing his fingerprint).
+  - Tell the application owner which flows are automated against, for bot protection on them.
+  false_positives: QA and end-to-end test suites, uptime and synthetic monitoring, SEO audits, server-side rendering and PDF services
+    calling the site.
+  related: [omega-rule-web-user-agent-rotation-on-login, omega-rule-web-scripting-client-on-sensitive-path]
+  references: ['https://owasp.org/www-project-automated-threats-to-web-applications/', 'https://attack.mitre.org/techniques/T1110/004/']

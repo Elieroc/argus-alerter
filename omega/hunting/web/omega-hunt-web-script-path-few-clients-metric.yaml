@@ -1,0 +1,52 @@
+name: omega-hunt-web-script-path-few-clients-metric
+type: metric_aggregation
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1505.003, T1190]
+filter:
+- {term: {event.category: web}}
+- range: {http.response.status_code: {gte: 200, lt: 300}}
+- regexp: {url.path: {value: '.*\.(php[0-9]?|phtml|phar|asp|aspx|ashx|asmx|axd|jsp|jspx|cgi|pl|cfm)', case_insensitive: true}}
+# Per server and script, the number of distinct client addresses over the run; fewer than 3 means at most two.
+query_key: [host.name, url.path]
+metric_agg_key: source.ip
+metric_agg_type: cardinality
+min_threshold: 3
+min_doc_count: 1
+terms_size: 5000
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Script {} on {} served to {} client(s)'
+alert_subject_args: [url.path, host.name, metric_source.ip_cardinality]
+alert_text: '{} answered 2xx to {} client(s)'
+alert_text_args: [url.path, metric_source.ip_cardinality]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: data
+  hypothesis: A web shell is reached only by the operator who planted it, so its path is answered successfully to one or two client
+    addresses while every legitimate script of the site is used by many.
+  description: 'Every server-side script (php, asp, aspx, ashx, jsp, cgi, pl, cfm) answered 2xx, counted per server and path over
+    the run; the scripts reached by at most two distinct client addresses are listed (host.name, url.path, number of clients). The
+    addresses, methods and request counts are not in the result: search the path in the raw logs. Least-frequency stacking of URIs
+    from the NSA/ASD web shell guidance and Sentinel''s "URI requests from single client". With more than 5000 scripts on a server,
+    raise terms_size.'
+  source: [web]
+  lookback: {days: 30}
+  entities: {host: host.name, url: url.path}
+  investigation:
+  - Check whether the file is part of the deployed application (package, repository, deployment manifest); a script absent from
+    the release is a web shell until proven otherwise.
+  - Read the file on the server (host.name, url.path under the web root), its owner and creation time, and compare with the deployment
+    date.
+  - 'Search url.path in the raw logs of host.name: client addresses, methods, referrer and user agent - many POSTs and few GETs
+    with no referrer is the web shell pattern. Pivot on the addresses over the whole lookback, all servers included.'
+  - Look for the same addresses on upload endpoints just before the first request of the script.
+  false_positives: Administration and maintenance scripts used by one operator (cron over HTTP, health checks, installers), callbacks
+    of a payment provider or a partner from fixed addresses, newly deployed scripts; record them as exceptions on url.path.
+  related: [omega-rule-web-new-script-path-receives-post, omega-rule-web-script-executed-from-upload-directory, omega-rule-web-webshell-access-or-command-parameter]
+  references:
+  - https://github.com/nsacyber/Mitigating-Web-Shells
+  - https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/W3CIISLog/RareClientFileAccess.yaml
+  - https://attack.mitre.org/techniques/T1505/003/

@@ -1,0 +1,43 @@
+name: omega-hunt-fw-permissive-policy-rule-usage-cardinality
+type: cardinality
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1685, T1571, T1090]
+# What the traffic says about each policy: a rule that lets many sources reach many destinations on many ports is an
+# any/any in practice, whatever its name says. Kept: 25 or more distinct destination ports within 30 days.
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- exists: {field: rule.name}
+query_key: [observer.name, rule.name]
+cardinality_field: destination.port
+max_cardinality: 24
+timeframe: {days: 30}
+realert: {days: 30}
+alert: []
+alert_subject: 'Policy {} on {} allows 25 or more ports'
+alert_subject_args: [rule.name, observer.name]
+include: ['@timestamp', observer.name, rule.name, source.ip, destination.ip, destination.port, network.application]
+omega:
+  tier: H
+  method: data
+  hypothesis: Attackers who reach the firewall add or reuse a wide-open policy to move data or tools through it, and over the years
+    administrators leave temporary any/any rules in place; the traffic they carry shows the real width of each rule.
+  description: 'Allowed traffic stacked per device and policy rule, keeping the rules that carried 25 or more distinct destination
+    ports within 30 days, the widest ones. The counts of sessions, sources, destinations, applications and bytes of the ES|QL stack
+    are not kept: search the rule for them.'
+  source: [firewall]
+  lookback: {days: 30}
+  entities: {observer: observer.name, rule: rule.name}
+  investigation:
+  - Read each rule in the policy and ask whether its definition (services, addresses) justifies the ports seen. A rule defined
+    as specific but carrying every port is a shadowing or object group problem.
+  - Look for who created or last changed the rule (omega-hunt-fw-config-change-by-admin-new-term) and when it first carried traffic.
+  - Stack the destination ports of the rule and keep the unusual ones for review (omega-hunt-fw-nonstandard-port-usage-frequency).
+  - Tighten the rule to the services in use and put logging on the ones that cannot be tightened yet.
+  false_positives: Outbound internet access rules for users (web browsing hits many ports legitimately), guest networks, lab and
+    test segments. Exclude them by rule.name.
+  related: [omega-rule-fw-allow-any-any-policy-created, omega-hunt-fw-dormant-policy-rule-new-term]
+  references: ['https://lantern.splunk.com/Security_Use_Cases/Security_Monitoring/Managing_firewall_rules/Rarely_used_firewall_rules',
+    'https://www.ncsc.gov.uk/guidance/internet-edge-device-security', 'https://attack.mitre.org/techniques/T1685/']

@@ -1,0 +1,45 @@
+name: omega-hunt-win-rmm-tool-rare-in-fleet-new-term
+type: new_term
+index: logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1219]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+# names of the tools, case-insensitive (the file name keeps the case the sensor wrote)
+- regexp:
+    process.name:
+      value: '(anydesk|teamviewer|screenconnect\.clientservice|screenconnect\.windowsclient|connectwisecontrol\.client|ateraagent|agentpackagemonitoring|srservice|strwinclt|rustdesk|meshagent|tacticalrmm|ninjarmmagent|action1_agent|action1_remote|level|rutserv|rfusclient|supremo|ultraviewer_service|aeroadmin|anyviewer|gotohttp|lmiguardiansvc|bomgar-scc|dwrcs|radmin|winvnc|tvnserver|zohomeeting|zohoassist|nxservice|fleetdeck_agent_svc|pcmonitorsrv|remotepc|syncro\.overmind\.service|kaseyaendpoint|agentmon)\.exe'
+      case_insensitive: true
+fields: [process.name]
+terms_window_size: {days: 30}
+max_occurrences: 20
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Remote management tool rare in the fleet: {} on {}'
+alert_subject_args: [process.name, host.name]
+alert_text: "Executable: {}\nCommand line: {}\nUser: {}\nParent: {}\nSHA256: {}\nSigner: {}"
+alert_text_args: [process.executable, process.command_line, user.name, process.parent.executable, process.hash.sha256, process.code_signature.subject_name]
+omega:
+  tier: H
+  method: cti
+  hypothesis: Ransomware and access-broker crews install commercial remote support and monitoring tools (RMM) for persistence and
+    hands-on-keyboard access, tools the company does not use and that therefore appear on few machines.
+  description: Starts of remote support, remote monitoring and remote desktop tools (AnyDesk, TeamViewer, ScreenConnect, Atera,
+    Splashtop, RustDesk, MeshAgent, Tactical RMM, NinjaOne, Action1, Level, RMS, Supremo, UltraViewer, LogMeIn, BeyondTrust,
+    VNC, Zoho Assist, Kaseya and others), keeping the tool names that ran at most 20 times in the 30 days before the hunted
+    range, so the tools of the sanctioned IT stack drop out and the others stay.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Ask IT whether the tool is sanctioned and who installed it; a tool no team owns is the lead.
+  - Check the installation (portable copy in Downloads or ProgramData, silent MSI, a script) and the account that ran it; it is
+    often a tool set up with an access ID of the attacker's tenant.
+  - Look at the connections of the process (relay domains), the host's other new tools, and the logons around the first run.
+  false_positives: Employees using a support or meeting tool for a one-off session, vendors with remote access to a machine.
+  related: [omega-rule-win-remote-access-tool-execution, omega-rule-win-screenconnect-server-spawns-shell, omega-rule-win-tunneling-or-proxy-tool-execution]
+  references: ['https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a', 'https://thedfirreport.com/',
+    'https://attack.mitre.org/techniques/T1219/']

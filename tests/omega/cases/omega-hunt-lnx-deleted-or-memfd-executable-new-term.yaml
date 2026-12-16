@@ -1,0 +1,392 @@
+docs:
+- id: memfd
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      executable: /memfd:x (deleted)
+      parent:
+        executable: /usr/bin/python3
+  match: true
+- id: del
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      executable: /tmp/.a/agent (deleted)
+      parent:
+        executable: /usr/bin/bash
+  match: true
+- id: fd
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      executable: /proc/1234/fd/5
+      parent:
+        executable: /usr/bin/perl
+  match: true
+- id: runc
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      executable: /memfd:runc_cloned:/proc/self/exe (deleted)
+      parent:
+        executable: /usr/bin/runc
+- id: self
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      executable: /proc/self/exe
+      parent:
+        name: containerd-shim
+        executable: /usr/bin/containerd-shim
+- id: selfodd
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      executable: /proc/self/exe
+      parent:
+        name: bash
+        executable: /usr/bin/bash
+  match: true
+- id: normal
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      executable: /usr/bin/ls
+      parent:
+        executable: /usr/bin/bash
+- id: upd
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+  match: true
+- id: hupd0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hupd1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hupd2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hupd3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hupd4
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hupd5
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hupd6
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hupd7
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hupd8
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hupd9
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hupd10
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-20T08:00:10Z'
+- id: hupd11
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-21T08:00:11Z'
+- id: hupd12
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-22T08:00:12Z'
+- id: hupd13
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-23T08:00:13Z'
+- id: hupd14
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-24T08:00:14Z'
+- id: hupd15
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-25T08:00:15Z'
+- id: hupd16
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-26T08:00:16Z'
+- id: hupd17
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-27T08:00:17Z'
+- id: hupd18
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-28T08:00:18Z'
+- id: hupd19
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-29T08:00:19Z'
+- id: hupd20
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      executable: /usr/lib/app/updater (deleted)
+      parent:
+        executable: /usr/lib/app/app-service
+    '@timestamp': '2025-12-10T08:00:20Z'
+matches: 4

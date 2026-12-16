@@ -1,0 +1,44 @@
+name: omega-hunt-lnx-segfault-burst-per-host-frequency
+type: frequency
+index: logs-system.syslog-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1203, T1068, T1499.004]
+filter:
+- term: {process.name: kernel}
+- match_phrase: {message: 'segfault at'}
+query_key: host.name
+num_events: 5
+timeframe: {hours: 1}
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Burst of kernel segmentation faults on {}'
+alert_subject_args: [host.name]
+alert_text: "{} segfaults within one hour. Last message: {}"
+alert_text_args: [num_hits, message]
+omega:
+  tier: H
+  method: data
+  hypothesis: Memory-corruption exploitation (a network daemon, a setuid binary, a kernel-adjacent service) leaves repeated segmentation faults
+    while the attacker tunes offsets.
+  description: 'Kernel segfault messages (process.name kernel, ''segfault at'' in the message) counted per host: five or more within one hour.
+    The original parsed the message (GROK) into crashing program, module and fault address and counted per (program, module), five crashes or
+    more over the whole range; the program and the fault addresses are not fields in the index, so the count is per host and over a sliding hour,
+    which keeps the ASLR brute-forcing pattern (a burst on one host) and drops the slow trickle. Read the program and the addresses in the message
+    of the result and the events of the host.'
+  source: [syslog]
+  lookback: {days: 7}
+  entities: {host: host.name}
+  investigation:
+  - 'List the crash messages of the host in that hour: the same program with growing or varying fault addresses points to an exploit loop, a steady
+    trickle of one address to a bug.'
+  - Check which user ran the crashing program at those times (process events) and whether a privileged shell or a new process followed the last
+    crash.
+  - Correlate with network events of the program (an exposed daemon receiving connections from one source during the crashes).
+  false_positives: Buggy applications and browsers, out-of-memory conditions and hardware faults. Programs that always crash the same way show
+    one address.
+  related: []
+  references:
+  - 'elastic-hunt: 3f3fd2b9-940c-4310-adb1-d8b7d726e281'
+  - https://attack.mitre.org/techniques/T1068/
+  - https://attack.mitre.org/techniques/T1203/

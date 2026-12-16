@@ -1,0 +1,910 @@
+docs:
+- id: kit0
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.1}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u0}
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: kit1
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.2}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u1}
+    '@timestamp': '2026-01-01T10:00:20Z'
+  match: true
+- id: kit2
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.3}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u2}
+    '@timestamp': '2026-01-01T10:01:00Z'
+  match: true
+- id: kit3
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.4}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u3}
+    '@timestamp': '2026-01-01T10:01:20Z'
+  match: true
+- id: kit4
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.5}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u4}
+    '@timestamp': '2026-01-01T10:02:00Z'
+  match: true
+- id: kit5
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.6}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u5}
+    '@timestamp': '2026-01-01T10:02:20Z'
+  match: true
+- id: kit6
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.7}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u6}
+    '@timestamp': '2026-01-01T10:03:00Z'
+  match: true
+- id: kit7
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.8}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u7}
+    '@timestamp': '2026-01-01T10:03:20Z'
+  match: true
+- id: kit8
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u8}
+    '@timestamp': '2026-01-01T10:04:00Z'
+  match: true
+- id: kit9
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.10}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u9}
+    '@timestamp': '2026-01-01T10:04:20Z'
+  match: true
+- id: kit10
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.11}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u10}
+    '@timestamp': '2026-01-01T10:05:00Z'
+  match: true
+- id: kit11
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.12}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u11}
+    '@timestamp': '2026-01-01T10:05:20Z'
+  match: true
+- id: kit12
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.13}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u12}
+    '@timestamp': '2026-01-01T10:06:00Z'
+  match: true
+- id: kit13
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.14}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u13}
+    '@timestamp': '2026-01-01T10:06:20Z'
+  match: true
+- id: kit14
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.15}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u14}
+    '@timestamp': '2026-01-01T10:07:00Z'
+  match: true
+- id: kit15
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.16}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u15}
+    '@timestamp': '2026-01-01T10:07:20Z'
+  match: true
+- id: kit16
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.17}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u16}
+    '@timestamp': '2026-01-01T10:08:00Z'
+  match: true
+- id: kit17
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.18}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u17}
+    '@timestamp': '2026-01-01T10:08:20Z'
+  match: true
+- id: kit18
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.19}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u18}
+    '@timestamp': '2026-01-01T10:09:00Z'
+  match: true
+- id: kit19
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.20}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u19}
+    '@timestamp': '2026-01-01T10:09:20Z'
+  match: true
+- id: kit20
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.21}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u20}
+    '@timestamp': '2026-01-01T10:10:00Z'
+  match: true
+- id: kit21
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.22}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u21}
+    '@timestamp': '2026-01-01T10:10:20Z'
+  match: true
+- id: kit22
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.23}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u22}
+    '@timestamp': '2026-01-01T10:11:00Z'
+  match: true
+- id: kit23
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.24}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u23}
+    '@timestamp': '2026-01-01T10:11:20Z'
+  match: true
+- id: kit24
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.25}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u24}
+    '@timestamp': '2026-01-01T10:12:00Z'
+  match: true
+- id: kit25
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.26}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u25}
+    '@timestamp': '2026-01-01T10:12:20Z'
+  match: true
+- id: kit26
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.27}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u26}
+    '@timestamp': '2026-01-01T10:13:00Z'
+  match: true
+- id: kit27
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.28}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u27}
+    '@timestamp': '2026-01-01T10:13:20Z'
+  match: true
+- id: kit28
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.29}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u28}
+    '@timestamp': '2026-01-01T10:14:00Z'
+  match: true
+- id: kit29
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.30}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u29}
+    '@timestamp': '2026-01-01T10:14:20Z'
+  match: true
+- id: kit30
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.31}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: python-requests/2.31}
+    user: {name: u30}
+    '@timestamp': '2026-01-01T10:15:00Z'
+  match: true
+- id: ok0
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.1}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:00:40Z'
+- id: ok1
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.2}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:00:40Z'
+- id: ok2
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.3}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:01:40Z'
+- id: ok3
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.4}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:01:40Z'
+- id: ok4
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.5}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:02:40Z'
+- id: ok5
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.6}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:02:40Z'
+- id: ok6
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.7}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:03:40Z'
+- id: ok7
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.8}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:03:40Z'
+- id: ok8
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.9}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:04:40Z'
+- id: ok9
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.10}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:04:40Z'
+- id: ok10
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.11}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:05:40Z'
+- id: ok11
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.12}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:05:40Z'
+- id: ok12
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.13}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:06:40Z'
+- id: ok13
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.14}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:06:40Z'
+- id: ok14
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.15}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:07:40Z'
+- id: ok15
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.16}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:07:40Z'
+- id: ok16
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.17}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:08:40Z'
+- id: ok17
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.18}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:08:40Z'
+- id: ok18
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.19}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:09:40Z'
+- id: ok19
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.20}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:09:40Z'
+- id: ok20
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.21}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:10:40Z'
+- id: ok21
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.22}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:10:40Z'
+- id: ok22
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.23}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:11:40Z'
+- id: ok23
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.24}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:11:40Z'
+- id: ok24
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.25}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:12:40Z'
+- id: ok25
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.26}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:12:40Z'
+- id: ok26
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.27}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:13:40Z'
+- id: ok27
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.28}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:13:40Z'
+- id: ok28
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.29}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:14:40Z'
+- id: ok29
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.30}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:14:40Z'
+- id: ok30
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.31}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:15:40Z'
+- id: ok31
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.32}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:15:40Z'
+- id: ok32
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.33}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:16:40Z'
+- id: ok33
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.34}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:16:40Z'
+- id: ok34
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.35}
+    http:
+      request: {method: POST}
+      response: {status_code: 302}
+    url: {path: /login, original: /login}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:17:40Z'
+- id: few0
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 192.0.2.1}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: Few/1.0}
+    '@timestamp': '2026-01-01T10:00:50Z'
+  match: true
+- id: few1
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 192.0.2.2}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: Few/1.0}
+    '@timestamp': '2026-01-01T10:01:50Z'
+  match: true
+- id: few2
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 192.0.2.3}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: Few/1.0}
+    '@timestamp': '2026-01-01T10:02:50Z'
+  match: true
+- id: few3
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 192.0.2.4}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: Few/1.0}
+    '@timestamp': '2026-01-01T10:03:50Z'
+  match: true
+- id: few4
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 192.0.2.5}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: Few/1.0}
+    '@timestamp': '2026-01-01T10:04:50Z'
+  match: true
+- id: few5
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 192.0.2.6}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: Few/1.0}
+    '@timestamp': '2026-01-01T10:05:50Z'
+  match: true
+- id: few6
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 192.0.2.7}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: Few/1.0}
+    '@timestamp': '2026-01-01T10:06:50Z'
+  match: true
+- id: few7
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 192.0.2.8}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: Few/1.0}
+    '@timestamp': '2026-01-01T10:07:50Z'
+  match: true
+- id: few8
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 192.0.2.9}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: Few/1.0}
+    '@timestamp': '2026-01-01T10:08:50Z'
+  match: true
+- id: few9
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 192.0.2.10}
+    http:
+      request: {method: POST}
+      response: {status_code: 401}
+    url: {path: /login, original: /login}
+    user_agent: {original: Few/1.0}
+    '@timestamp': '2026-01-01T10:09:50Z'
+  match: true
+matches: 1

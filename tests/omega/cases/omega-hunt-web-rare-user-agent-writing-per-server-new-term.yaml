@@ -1,0 +1,228 @@
+docs:
+- id: d1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 201
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/orders
+      original: /api/orders
+    user_agent:
+      original: okhttp/4.12.0
+    '@timestamp': '2025-12-29T10:00:00Z'
+- id: d2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 201
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/orders
+      original: /api/orders
+    user_agent:
+      original: okhttp/4.12.0
+    '@timestamp': '2025-12-28T10:00:00Z'
+- id: d3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 201
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/orders
+      original: /api/orders
+    user_agent:
+      original: okhttp/4.12.0
+    '@timestamp': '2025-12-27T10:00:00Z'
+- id: d4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 201
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/orders
+      original: /api/orders
+    user_agent:
+      original: okhttp/4.12.0
+    '@timestamp': '2025-12-26T10:00:00Z'
+- id: d5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 201
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/orders
+      original: /api/orders
+    user_agent:
+      original: okhttp/4.12.0
+    '@timestamp': '2025-12-25T10:00:00Z'
+- id: d6
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /upload.php
+      original: /upload.php
+    user_agent:
+      original: Go-http-client/1.1
+    '@timestamp': '2025-12-28T10:00:00Z'
+- id: known
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 201
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/orders
+      original: /api/orders
+    user_agent:
+      original: okhttp/4.12.0
+- id: rare
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.9
+    url:
+      path: /upload.php
+      original: /upload.php
+    user_agent:
+      original: Go-http-client/1.1
+- id: new
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.9
+    url:
+      path: /images/x.php
+      original: /images/x.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 6.1) Gecko
+- id: new-other-server
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web2
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.9
+    url:
+      path: /images/x.php
+      original: /images/x.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 6.1) Gecko
+- id: get
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /
+      original: /
+    user_agent:
+      original: curl/8.0
+- id: refused
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 401
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /login
+      original: /login
+    user_agent:
+      original: curl/8.0
+matches: 3

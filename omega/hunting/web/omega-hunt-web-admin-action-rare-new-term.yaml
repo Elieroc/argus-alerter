@@ -1,0 +1,62 @@
+name: omega-hunt-web-admin-action-rare-new-term
+type: new_term
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1078, T1505.003, T1098]
+filter:
+- {term: {event.category: web}}
+- {terms: {http.request.method: [POST, PUT, PATCH, DELETE]}}
+- range: {http.response.status_code: {gte: 200, lt: 400}}
+- bool:
+    should:
+    - wildcard: {url.path: {value: '*/admin*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/wp-admin/*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/administrator/*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/manager/*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/backoffice*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/console*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/settings*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/config*', case_insensitive: true}}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - wildcard: {url.path: {value: '*/admin-ajax.php', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/heartbeat*', case_insensitive: true}}
+# An administration action seen at most twice in the 30 days before the run is rare; it is listed once, at its first request of the run.
+fields: [[host.name, url.path]]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Rare admin action {} on {}'
+alert_subject_args: [url.path, host.name]
+alert_text: '{} {} answered {} to {} ({}) at {}'
+alert_text_args: [http.request.method, url.path, http.response.status_code, source.ip, user.name, '@timestamp']
+alert_text_type: alert_text_only
+include: ['@timestamp', host.name, source.ip, user.name, http.request.method, url.path, http.response.status_code, user_agent.original]
+omega:
+  tier: H
+  method: data
+  hypothesis: An intruder with an administrator session uses the back-office for what administrators rarely do - create an account,
+    install a plugin, edit a template, change the mail or payment settings - so the action path is rare in the history of the site.
+  description: Every state-changing request (POST, PUT, PATCH, DELETE) that succeeded on an administration path, per server and
+    path; the actions seen at most twice in the 30 days before the run are listed once each, at their first request of the run,
+    with the account and address that made it. Counts requests, not distinct days.
+  source: [web]
+  lookback: {days: 30}
+  entities: {host: host.name, ip: source.ip, url: url.path, user: user.name}
+  investigation:
+  - Read each path as an action (user-new, plugin upload, theme or template edit, settings, users, api keys, webhooks) and ask the
+    site owner whether it was planned.
+  - For an unexplained action, take the account (user.name) and source.ip and review the whole session - login, MFA, what was read
+    before, what changed after.
+  - Check the application (users list, installed plugins, modified files, scheduled tasks) for the result of the action.
+  - Compare the source address with the usual administration addresses of the site.
+  false_positives: Real but rare administration (yearly settings, staff changes), deployments that call admin endpoints, newly added
+    admin features. The first weeks of a new site are all rare. Exclude reviewed paths with exceptions on url.path.
+  related: [omega-rule-web-admin-area-write-off-hours, omega-rule-web-admin-access-from-new-network]
+  references:
+  - https://github.com/nsacyber/Mitigating-Web-Shells
+  - https://attack.mitre.org/techniques/T1098/

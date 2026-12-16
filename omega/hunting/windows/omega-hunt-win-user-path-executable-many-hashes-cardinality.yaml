@@ -1,0 +1,45 @@
+name: omega-hunt-win-user-path-executable-many-hashes-cardinality
+type: cardinality
+index: logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1027.001, T1027.002, T1036]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- exists: {field: process.hash.sha256}
+- bool:
+    should:
+    - {wildcard: {process.executable: {value: '?:\\Users\\Public\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\ProgramData\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\Windows\\Temp\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\Users\\*\\AppData\\*', case_insensitive: true}}}
+    minimum_should_match: 1
+query_key: [host.name, process.executable]
+cardinality_field: process.hash.sha256
+max_cardinality: 3
+timeframe: {days: 7}
+realert: {days: 7}
+alert: []
+alert_subject: 'Same path, 4 or more different binaries on {}: {}'
+alert_subject_args: [host.name, process.executable]
+include: ['@timestamp', host.name, user.name, process.executable, process.hash.sha256, process.command_line, process.parent.executable]
+omega:
+  tier: H
+  method: data
+  hypothesis: A dropper, a packer-as-a-service or a self-updating loader rewrites the file it runs from a user-writable path
+    again and again (new build, new stub), so the same path runs with a stream of different hashes.
+  description: Executables in user, ProgramData, Public or Windows Temp folders that ran with 4 or more distinct SHA-256 values
+    from the same path on the same host within 7 days.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Order the hashes by first run time and compare size, signer and compile time; a signer that disappears or changes is a lead.
+  - Look up the hashes; a family seen elsewhere gives the campaign, a never-seen stream gives a custom loader.
+  - Trace the parent and the downloads that replaced the file, and look for persistence pointing at the path.
+  false_positives: Self-updating applications installed per user that overwrite one executable (chat, video, VPN clients), build
+    and test folders of developers. Exclude the paths.
+  related: [omega-rule-win-executable-from-unusual-writable-path, omega-hunt-win-user-path-executable-first-seen-hash-new-term]
+  references: ['https://attack.mitre.org/techniques/T1027/']

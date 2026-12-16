@@ -1,0 +1,40 @@
+name: omega-hunt-win-rdp-client-many-destinations-cardinality
+type: cardinality
+index: logs-endpoint.events.network*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021.001]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: network}
+- term: {network.direction: egress}
+- term: {destination.port: 3389}
+# ephemeral source port: keeps the connections the host opened, not replies
+- range: {source.port: {gte: 49152}}
+query_key: [host.name, user.name]
+cardinality_field: destination.ip
+max_cardinality: 9
+timeframe: {days: 7}
+realert: {days: 7}
+alert: []
+alert_subject: 'RDP from {} by {} to 10 or more addresses'
+alert_subject_args: [host.name, user.name]
+include: ['@timestamp', host.name, user.name, destination.ip, process.executable]
+omega:
+  tier: H
+  method: data
+  hypothesis: After a first foothold, an operator moves from workstation to workstation over Remote Desktop, so one source host
+    and account reaches many different RDP servers in a week while administrators and jump hosts are the only expected ones.
+  description: Windows hosts (with the logged-in account) that opened outbound RDP connections to 10 or more distinct addresses
+    within 7 days.
+  source: [network]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - List the destinations in time order; a sweep of one subnet or a chain from host to host is lateral movement, a short
+    fixed list of servers is administration.
+  - Check whether the account is meant to administer these systems (group membership, ticket, jump host role).
+  - Pull the logons (4624 type 10) on the destinations and what ran in those sessions.
+  false_positives: Administrators, help desk and jump hosts. Exclude them with exceptions on host.name or user.name.
+  related: [omega-rule-win-rdp-logon-new-source-for-account, omega-rule-win-rdp-logon-from-public-address]
+  references: ['elastic-hunt: f7d2054f-b571-4cd0-b39e-a779576e9398', 'https://attack.mitre.org/techniques/T1021/001/']

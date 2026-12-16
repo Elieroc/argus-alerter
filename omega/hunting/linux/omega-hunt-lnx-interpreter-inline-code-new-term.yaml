@@ -1,0 +1,79 @@
+name: omega-hunt-lnx-interpreter-inline-code-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1059.006, T1059.004, T1059.007]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- bool:
+    should:
+    - bool:
+        filter:
+        - wildcard: {process.name: python*}
+        - wildcard: {process.command_line: '* -c *'}
+    - bool:
+        filter:
+        - wildcard: {process.name: perl*}
+        - bool:
+            should:
+            - wildcard: {process.command_line: '* -e *'}
+            - wildcard: {process.command_line: '* -E *'}
+            minimum_should_match: 1
+    - bool:
+        filter:
+        - wildcard: {process.name: ruby*}
+        - wildcard: {process.command_line: '* -e *'}
+    - bool:
+        filter:
+        - wildcard: {process.name: php*}
+        - wildcard: {process.command_line: '* -r *'}
+    - bool:
+        filter:
+        - terms:
+            process.name: [node, nodejs, deno, bun]
+        - bool:
+            should:
+            - wildcard: {process.command_line: '* -e *'}
+            - wildcard: {process.command_line: '*--eval*'}
+            minimum_should_match: 1
+    - bool:
+        filter:
+        - wildcard: {process.name: lua*}
+        - wildcard: {process.command_line: '* -e *'}
+    - bool:
+        filter:
+        - terms:
+            process.name: [awk, gawk, mawk, nawk, busybox]
+        - bool:
+            should:
+            - wildcard: {process.command_line: '*system(*'}
+            - wildcard: {process.command_line: '*/inet/*'}
+            minimum_should_match: 1
+    minimum_should_match: 1
+fields:
+- [process.name, process.parent.name, user.name]
+terms_window_size: {days: 30}
+max_occurrences: 20
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Inline {} code by {} under {} on {} (rare in 30 days): {}'
+alert_subject_args: [process.name, user.name, process.parent.name, host.name, process.command_line]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker runs code passed on the command line of an interpreter (python -c, perl -e, php -r, node -e, awk system) to spawn shells, decode payloads or open sockets without writing a file.
+  description: 'Interpreter one-liners keyed by (interpreter, parent, user): a combination seen 20 times or fewer in the 30 days before the hunt range is reported once, with its command line. Read the code for sockets, subprocesses, PTYs, eval, base64, HTTP or ctypes first (the original ranked these groups first with a regular expression, which a native rule cannot do). The host count of the original (three hosts or fewer) is not expressible: a combination on many hosts is known through its volume, and starts without a parent name are skipped.'
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the command line; pty.spawn, socket.connect, fsockopen, /dev/tcp and /inet/ are interactive shells, base64/zlib/marshal are staged payloads.
+  - Check the parent; a web server, a database or a service account running one-liners is post-exploitation.
+  - Look for network connections from the interpreter process and for files it wrote.
+  false_positives: 'Configuration management and installers (Ansible modules run python -c, package scripts call perl -e), and
+    developers. Exclude stable (parent, user) pairs.'
+  related: [omega-rule-lnx-interpreter-inline-decode-exec, omega-rule-lnx-interpreter-pty-spawn, omega-rule-lnx-reverse-shell-commandline]
+  references: ['https://gtfobins.github.io/', 'https://attack.mitre.org/techniques/T1059/006/', 'https://attack.mitre.org/techniques/T1059/004/']

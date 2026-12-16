@@ -1,0 +1,87 @@
+name: omega-hunt-fw-tunnel-or-dynamic-dns-domain
+type: any
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1572, T1568, T1090.002, T1219]
+# Needs the domain of the session (url.domain or destination.domain: web filter, SNI or URL logging).
+# Reverse tunnel services (ngrok, Cloudflare quick tunnels, localtunnel, serveo, pinggy, bore, Microsoft dev tunnels)
+# and free dynamic DNS zones, used for C2 and to expose internal services without opening the firewall.
+filter:
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    should:
+    - wildcard: {url.domain: {value: '*ngrok.io', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*ngrok-free.app', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*ngrok.app', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*trycloudflare.com', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*.loca.lt', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*serveo.net', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*pinggy.link', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*pinggy.io', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*bore.pub', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*devtunnels.ms', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*playit.gg', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*portmap.io', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*.duckdns.org', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*.ddns.net', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*.hopto.org', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*.no-ip.org', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*.zapto.org', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*.servebeer.com', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*.dynu.net', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*.freedns.afraid.org', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*.mooo.com', case_insensitive: true}}
+    - wildcard: {url.domain: {value: '*.dynv6.net', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*ngrok.io', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*ngrok-free.app', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*ngrok.app', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*trycloudflare.com', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*.loca.lt', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*serveo.net', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*pinggy.link', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*pinggy.io', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*bore.pub', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*devtunnels.ms', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*playit.gg', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*portmap.io', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*.duckdns.org', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*.ddns.net', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*.hopto.org', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*.no-ip.org', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*.zapto.org', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*.servebeer.com', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*.dynu.net', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*.freedns.afraid.org', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*.mooo.com', case_insensitive: true}}
+    - wildcard: {destination.domain: {value: '*.dynv6.net', case_insensitive: true}}
+    minimum_should_match: 1
+query_key: [source.ip, destination.ip]
+realert: {hours: 24}
+alert: []
+alert_subject: 'Tunnel or dynamic DNS service reached from {} ({}, {})'
+alert_subject_args: [source.ip, destination.ip, event.type]
+include: ['@timestamp', source.ip, user.name, destination.ip, destination.port, url.domain, destination.domain, event.type, source.bytes, destination.bytes, rule.name]
+omega:
+  tier: H
+  method: cti
+  hypothesis: An attacker exposes an internal host through a reverse tunnel service, or reaches C2 on a free dynamic DNS name,
+    so that the traffic goes to reputable infrastructure (Cloudflare, Microsoft) or to names that change address at will.
+  description: Sessions, allowed or denied, from internal hosts to reverse tunnelling services (ngrok, Cloudflare quick
+    tunnels, localtunnel, serveo, pinggy, bore, Microsoft dev tunnels, playit) and free dynamic DNS zones, once a day per
+    host and address.
+  source: [firewall]
+  lookback: {days: 14}
+  entities: {ip: source.ip, user: user.name}
+  investigation:
+  - Read the domain; a random subdomain of a tunnel service from a server is the priority, a dynamic DNS name of a known
+    home NAS is usually personal use.
+  - Look for the tunnel client on the host (ngrok, cloudflared, code tunnel, ssh -R) and how it was installed and started.
+  - Check the bytes and the duration of the sessions; a tunnel open for hours with traffic both ways is in active use.
+  - Resolve the dynamic DNS name history (passive DNS) and check the addresses against threat intelligence.
+  false_positives: Developers testing webhooks with ngrok or dev tunnels, home routers on dynamic DNS reached by staff,
+    vendor support tools. Agree on an allowed list with the development teams.
+  related: [omega-rule-fw-remote-access-or-tunnel-application-allowed]
+  references: ['https://github.com/splunk/security_content/blob/develop/detections/network/detect_hosts_connecting_to_dynamic_domain_providers.yml',
+    'https://attack.mitre.org/techniques/T1572/', 'https://attack.mitre.org/techniques/T1568/']

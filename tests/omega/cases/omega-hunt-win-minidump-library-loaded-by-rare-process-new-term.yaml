@@ -1,0 +1,119 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+    user:
+      name: bob
+    dll:
+      name: comsvcs.dll
+    process:
+      executable: C:\Users\bob\AppData\Local\Temp\dump.exe
+  match: true
+- id: new1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+    user:
+      name: bob
+    file:
+      name: dbgcore.dll
+    process:
+      executable: C:\Users\Public\d2.exe
+  match: true
+- id: known0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+    user:
+      name: bob
+    dll:
+      name: dbgcore.dll
+    process:
+      executable: C:\Tools\procdump64.exe
+  match: true
+- id: known0-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+    user:
+      name: bob
+    dll:
+      name: dbgcore.dll
+    process:
+      executable: C:\Tools\procdump64.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+    user:
+      name: bob
+    dll:
+      name: dbgcore.dll
+    process:
+      executable: C:\Tools\procdump64.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+    user:
+      name: bob
+    dll:
+      name: comsvcs.dll
+    process:
+      executable: C:\Windows\System32\dllhost.exe
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+    user:
+      name: bob
+    dll:
+      name: comsvcs.dll
+    process:
+      executable: C:\Program Files\V\v.exe
+- id: neg2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+    user:
+      name: bob
+    dll:
+      name: kernel32.dll
+    process:
+      executable: C:\Users\bob\x.exe
+matches: 2

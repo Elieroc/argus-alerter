@@ -1,0 +1,45 @@
+name: omega-hunt-win-dns-txt-lookups-by-process-frequency
+type: frequency
+index: logs-endpoint.events.network*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071.004, T1568]
+filter:
+- term: {host.os.type: windows}
+- bool:
+    should:
+    - term: {event.action: lookup_requested}
+    - term: {event.code: '22'}
+    minimum_should_match: 1
+- bool:
+    should:
+    - term: {dns.question.type: TXT}
+    - term: {dns.answers.type: TXT}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - {wildcard: {process.executable: {value: '?:\\Windows\\System32\\svchost.exe', case_insensitive: true}}}
+query_key: process.entity_id
+num_events: 50
+timeframe: {days: 1}
+realert: {days: 1}
+alert: []
+alert_subject: '50 or more TXT lookups by one process on {}'
+alert_subject_args: [host.name]
+include: ['@timestamp', host.name, user.name, process.executable, dns.question.name, dns.question.type]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: DNS tunnelling and DNS-based command channels ask TXT records over and over, because the record carries the
+    commands or the stolen data, while few programs query TXT at all.
+  description: Processes (one instance) that sent 50 or more TXT lookups within a day, the shared svchost DNS client left out.
+  source: [dns]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Read the queried names; many different random subdomains of one domain is tunnelling, a few repeated names is a poll.
+  - Identify the process (path, signer, parent) and check whether it also opens ordinary connections to the same domain.
+  - Look up the domain (registration age, authoritative servers, passive DNS).
+  false_positives: Mail security and SPF/DKIM checkers, some VPN and licensing clients, security software. Exclude by process.
+  related: [omega-rule-win-dns-tunneling-many-subdomains, omega-rule-win-c2-or-exfil-service-dns-lookup-by-script-process]
+  references: ['elastic-hunt: 7a2c8397-d219-47ad-a8e2-93562e568d08', 'https://attack.mitre.org/techniques/T1071/004/']

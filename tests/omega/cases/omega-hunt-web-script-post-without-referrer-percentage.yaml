@@ -1,0 +1,346 @@
+docs:
+- id: d1
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.66
+    url:
+      path: /images/cache.php
+      original: /images/cache.php
+    user_agent:
+      original: python-requests/2.32.3
+    '@timestamp': '2026-01-01T10:00:00Z'
+- id: d2
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.66
+    url:
+      path: /images/cache.php
+      original: /images/cache.php
+    user_agent:
+      original: python-requests/2.32.3
+    '@timestamp': '2026-01-01T10:01:00Z'
+- id: d3
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.66
+    url:
+      path: /images/cache.php
+      original: /images/cache.php
+    user_agent:
+      original: python-requests/2.32.3
+    '@timestamp': '2026-01-01T10:02:00Z'
+- id: d4
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.66
+    url:
+      path: /images/cache.php
+      original: /images/cache.php
+    user_agent:
+      original: python-requests/2.32.3
+    '@timestamp': '2026-01-01T10:03:00Z'
+- id: d5
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.66
+    url:
+      path: /images/cache.php
+      original: /images/cache.php
+    user_agent:
+      original: python-requests/2.32.3
+    '@timestamp': '2026-01-01T10:04:00Z'
+- id: d6
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.66
+    url:
+      path: /images/cache.php
+      original: /images/cache.php
+    user_agent:
+      original: python-requests/2.32.3
+    '@timestamp': '2026-01-01T10:05:00Z'
+- id: d7
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+        referrer: https://www.example.com/contact.php
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.1
+    url:
+      path: /contact.php
+      original: /contact.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:10:00Z'
+- id: d8
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+        referrer: https://www.example.com/contact.php
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.2
+    url:
+      path: /contact.php
+      original: /contact.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:11:00Z'
+- id: d9
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+        referrer: https://www.example.com/contact.php
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.3
+    url:
+      path: /contact.php
+      original: /contact.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:12:00Z'
+- id: d10
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+        referrer: https://www.example.com/contact.php
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.4
+    url:
+      path: /contact.php
+      original: /contact.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:13:00Z'
+- id: d11
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+        referrer: https://www.example.com/contact.php
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.5
+    url:
+      path: /contact.php
+      original: /contact.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:14:00Z'
+- id: d12
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+        referrer: https://www.example.com/contact.php
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.6
+    url:
+      path: /contact.php
+      original: /contact.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:15:00Z'
+- id: d13
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /rare.php
+      original: /rare.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:20:00Z'
+- id: d14
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /rare.php
+      original: /rare.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:21:00Z'
+- id: d15
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /rare.php
+      original: /rare.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:22:00Z'
+- id: d16
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /wp-cron.php
+      original: /wp-cron.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:30:00Z'
+- id: d17
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /images/cache.php
+      original: /images/cache.php
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:31:00Z'
+matches: 1

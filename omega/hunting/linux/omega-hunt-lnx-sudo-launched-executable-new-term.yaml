@@ -1,0 +1,38 @@
+name: omega-hunt-lnx-sudo-launched-executable-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1548.003, T1059.004]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- term: {process.parent.name: sudo}
+- exists: {field: process.executable}
+fields: [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 3
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: sudo started {} for {} on {} (rare in the last 30 days)
+alert_subject_args: [process.executable, user.name, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: 'After a foothold, the first thing run with sudo is an uncommon program: a shell copy, a downloaded binary, a script in a writable
+    path.'
+  description: Programs started directly by sudo that were started three times or fewer across the fleet in the 30 days before the hunt range;
+    each program is reported once, with the account and host of its first run. Package tools, service managers and editors become known.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the command line and the working directory; a sudo of a file under /tmp, /home or /dev/shm is privilege use of untrusted code.
+  - 'Find the sudo entry (authentication logs: sudoers rule, TTY, PWD, COMMAND) and the session it came from.'
+  - Compare with what the same user ran with sudo before.
+  false_positives: Administrators running a rarely used tool for the first time and new maintenance scripts. Each program is reported once.
+  related: [omega-rule-lnx-sudo-su-authentication-failures, omega-rule-lnx-sudoers-modified]
+  references:
+  - https://research.splunk.com/endpoint/4b00f134-6d6a-11ec-a90c-acde48001122
+  - https://attack.mitre.org/techniques/T1548/003/

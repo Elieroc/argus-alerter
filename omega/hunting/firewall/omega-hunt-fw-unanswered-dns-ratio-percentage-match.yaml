@@ -1,0 +1,42 @@
+name: omega-hunt-fw-unanswered-dns-ratio-percentage-match
+type: percentage_match
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1568.002, T1071.004]
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- term: {destination.port: 53}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- exists: {field: destination.bytes}
+# A DNS session with no byte back is a query without an answer (dropped, timed out or never resolved).
+match_bucket_filter:
+- term: {destination.bytes: 0}
+query_key: source.ip
+max_percentage: 40
+min_denominator: 50
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Unanswered DNS from {}: {} of its DNS sessions got no reply'
+alert_subject_args: [source.ip, percentage]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Malware running a domain generation algorithm, or an implant whose C2 domain was taken down, sends many DNS
+    queries that never get an answer, unlike a healthy host.
+  description: Internal hosts with 50 DNS sessions or more over the hunt range of which more than 40 % got no byte back
+    (destination.bytes 0).
+  source: [firewall]
+  lookback: {days: 1}
+  entities: {ip: source.ip}
+  investigation:
+  - Check that the resolver answered other hosts at the same time; if every host has the problem it is an outage, not malware.
+  - Pull the names the host queried from the resolver logs or Sysmon event 22; random-looking names under many TLDs are a DGA.
+  - Look at the timing of the failures; a steady pace is a program retrying its C2.
+  - Find the process on the host and check it against EDR telemetry.
+  false_positives: Resolver outages, hosts pointing at a decommissioned resolver, IoT devices, firewalls that log the request
+    before the reply (destination.bytes always 0 for UDP on some vendors; check your data first).
+  related: [omega-hunt-fw-external-dns-resolver-use-metric]
+  references: ['soc-hunting: i-dns-no-response', 'https://attack.mitre.org/techniques/T1568/002/']

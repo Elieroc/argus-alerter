@@ -1,0 +1,90 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Windows\System32\rundll32.exe
+      command_line: rundll32.exe C:\Users\bob\AppData\Roaming\{3F2504E0-4F89-11D3-9A0C-0305E82C3301}\a.dll,Run
+  match: true
+- id: known0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Local\Temp\setup.exe
+      command_line: setup.exe /d C:\Users\bob\AppData\Local\Temp\{3F2504E0-4F89-11D3-9A0C-0305E82C3302}\x
+  match: true
+- id: known0-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Local\Temp\setup.exe
+      command_line: setup.exe /d C:\Users\bob\AppData\Local\Temp\{3F2504E0-4F89-11D3-9A0C-0305E82C3302}\x
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Local\Temp\setup.exe
+      command_line: setup.exe /d C:\Users\bob\AppData\Local\Temp\{3F2504E0-4F89-11D3-9A0C-0305E82C3302}\x
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Windows\System32\msiexec.exe
+      command_line: msiexec C:\Users\bob\AppData\Local\Temp\{3F2504E0-4F89-11D3-9A0C-0305E82C3303}\p.msi
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Windows\System32\cmd.exe
+      command_line: cmd /c dir C:\Users\bob\AppData\Roaming\plain\
+matches: 1

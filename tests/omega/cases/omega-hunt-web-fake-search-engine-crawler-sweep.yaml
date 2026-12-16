@@ -1,0 +1,109 @@
+docs:
+- id: fake
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 404
+    source:
+      ip: 198.51.100.160
+      as:
+        organization:
+          name: DIGITALOCEAN-ASN
+        number: 14061
+    url:
+      path: /.env
+      original: /.env
+    user_agent:
+      original: Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
+- id: fake-bing
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.161
+      as:
+        organization:
+          name: OVH SAS
+    url:
+      path: /
+      original: /
+    user_agent:
+      original: Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)
+- id: real
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 66.249.66.1
+      as:
+        organization:
+          name: GOOGLE
+    url:
+      path: /
+      original: /
+    user_agent:
+      original: Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)
+- id: real-bing
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 40.77.167.1
+      as:
+        organization:
+          name: MICROSOFT-CORP-MSN-AS-BLOCK
+    url:
+      path: /
+      original: /
+    user_agent:
+      original: Mozilla/5.0 (compatible; bingbot/2.0)
+- id: browser
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.162
+      as:
+        organization:
+          name: OVH SAS
+    url:
+      path: /
+      original: /
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36

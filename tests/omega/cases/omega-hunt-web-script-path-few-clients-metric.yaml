@@ -1,0 +1,209 @@
+docs:
+- id: shell-0-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /uploads/c99.PHP
+    '@timestamp': '2026-01-01T09:01:14Z'
+  match: true
+- id: shell-0-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /uploads/c99.PHP
+    '@timestamp': '2026-01-01T09:01:15Z'
+  match: true
+- id: shell-0-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /uploads/c99.PHP
+    '@timestamp': '2026-01-01T09:01:16Z'
+  match: true
+- id: shell-0-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /uploads/c99.PHP
+    '@timestamp': '2026-01-01T09:01:17Z'
+  match: true
+- id: admin-0-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /tmp/x.aspx
+    '@timestamp': '2026-01-01T09:01:18Z'
+  match: true
+- id: admin-1-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.11
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /tmp/x.aspx
+    '@timestamp': '2026-01-01T09:01:19Z'
+  match: true
+- id: app-0-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /index.php
+    '@timestamp': '2026-01-01T09:01:20Z'
+  match: true
+- id: app-1-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.11
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /index.php
+    '@timestamp': '2026-01-01T09:01:21Z'
+  match: true
+- id: app-2-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.12
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /index.php
+    '@timestamp': '2026-01-01T09:01:22Z'
+  match: true
+- id: html
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /index.html
+    '@timestamp': '2026-01-01T09:01:23Z'
+- id: script-404
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 404
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /probe.php
+    '@timestamp': '2026-01-01T09:01:24Z'
+matches: 2

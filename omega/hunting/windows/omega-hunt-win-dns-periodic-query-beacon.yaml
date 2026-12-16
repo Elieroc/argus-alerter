@@ -1,0 +1,48 @@
+name: omega-hunt-win-dns-periodic-query-beacon
+type: beacon
+index: logs-endpoint.events.network*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071.004, T1568, T1029]
+filter:
+- term: {host.os.type: windows}
+- bool:
+    should:
+    - term: {event.action: lookup_requested}
+    - term: {event.code: '22'}
+    minimum_should_match: 1
+- exists: {field: dns.question.name}
+exceptions:
+- name: windows_and_cloud_background_names
+  reason: names that Windows and common clouds query on a timer all day
+  match:
+    dns.question.name|endswith: [.microsoft.com, .windowsupdate.com, .msftncsi.com, .msedge.net, .office.com, .office365.com, .live.com, .azure.com,
+      .windows.com, .bing.com, .digicert.com, .akamaiedge.net, .trafficmanager.net, .local, .arpa, .lan, .internal]
+query_key: [host.name, dns.question.name]
+timeframe: {days: 1}
+min_events: 20
+max_jitter: 0.15
+min_interval: {minutes: 1}
+realert: {days: 1}
+alert: []
+alert_subject: 'Regular DNS lookups of {} from {}'
+alert_subject_args: [dns.question.name, host.name]
+include: ['@timestamp', host.name, user.name, dns.question.name, dns.question.type, process.executable]
+omega:
+  tier: H
+  method: data
+  hypothesis: An implant that finds its server through DNS (a domain it resolves at every check-in) asks for the same name at a
+    steady rhythm, which people's lookups do not follow.
+  description: Hosts that look up the same DNS name at least 20 times in a day at intervals of at least one minute with a
+    jitter under 15 % (coefficient of variation), after removal of Windows and cloud background names.
+  source: [dns]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Read the name and the interval; a young or algorithmic domain asked every N seconds is a beacon, a vendor's licence server is not.
+  - Identify the process asking (DNS events from the sensor carry it) and the answers (changing addresses, TXT, very short TTL).
+  - Compare with other hosts asking for the same name and with the connections that follow each lookup.
+  false_positives: Monitoring agents, mail clients, VPN keepalives, update checks of third-party software. Exclude the names and
+    domains of your own tooling.
+  related: [omega-rule-win-outbound-beaconing, omega-rule-win-dns-tunneling-many-subdomains, omega-hunt-win-unsigned-process-periodic-connection-beacon]
+  references: ['https://github.com/activecm/rita', 'https://attack.mitre.org/techniques/T1071/004/']

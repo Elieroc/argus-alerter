@@ -1,0 +1,36 @@
+name: omega-hunt-win-wmi-event-consumer-destination-rare-new-term
+type: new_term
+index: winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1546.003]
+filter:
+- term: {event.code: '20'}
+- exists: {field: winlog.event_data.Destination}
+fields: [winlog.event_data.Destination]
+terms_window_size: {days: 30}
+max_occurrences: 0
+use_keyword_postfix: false
+alert: []
+alert_subject: 'New WMI event consumer on {}: {}'
+alert_subject_args: [host.name, winlog.event_data.Destination]
+alert_text: "Consumer: {} ({})\nCreated by: {}\nUser: {}"
+alert_text_args: [winlog.event_data.Name, winlog.event_data.Type, winlog.event_data.Operation, user.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: WMI permanent event subscriptions persist across reboots with a consumer that runs a command or a script, and the
+    command or script in them is specific to the intruder.
+  description: Sysmon WMI consumer events (event 20) keeping the destinations (command line or script text) never seen in the
+    30 days before the hunted range, fleet-wide.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the destination (a command line, an ActiveScript consumer or a path in a user folder is a lead; the consumers of
+    management and monitoring agents are expected).
+  - Find the filter bound to it (event 19 and 21) to see the trigger (logon, uptime, a timer).
+  - Look for the process that created the subscription and for the file the consumer runs.
+  false_positives: Hardware management and monitoring software (vendor agents) that register subscriptions.
+  related: [omega-rule-win-wmi-event-subscription-created, omega-rule-win-ps-wmi-persistence-or-remote-exec]
+  references: ['https://attack.mitre.org/techniques/T1546/003/', 'https://github.com/OTRF/ThreatHunter-Playbook']

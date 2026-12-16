@@ -1,0 +1,117 @@
+docs:
+- id: h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {executable: /usr/bin/vim}
+    file: {path: /home/bob/.ssh/authorized_keys, name: authorized_keys}
+    '@timestamp': '2025-12-10T10:00:00Z'
+- id: h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {executable: /usr/bin/vim}
+    file: {path: /home/bob/.ssh/authorized_keys, name: authorized_keys}
+    '@timestamp': '2025-12-11T10:00:00Z'
+- id: h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {executable: /usr/bin/vim}
+    file: {path: /home/bob/.ssh/authorized_keys, name: authorized_keys}
+    '@timestamp': '2025-12-12T10:00:00Z'
+- id: vim
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {executable: /usr/bin/vim}
+    file: {path: /home/bob/.ssh/authorized_keys, name: authorized_keys}
+  match: true
+- id: php
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {executable: /usr/sbin/php-fpm8.2}
+    file: {path: /var/www/.ssh/authorized_keys, name: authorized_keys}
+  match: true
+- id: sshd
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {executable: /usr/bin/bash}
+    file: {path: /etc/ssh/sshd_config.d/99-root.conf, name: 99-root.conf}
+  match: true
+- id: rc
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {executable: /usr/bin/python3}
+    file: {path: /home/bob/.ssh/rc, name: rc}
+  match: true
+- id: dpkg
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {executable: /usr/bin/dpkg}
+    file: {path: /etc/ssh/sshd_config.dpkg-new, name: sshd_config.dpkg-new}
+- id: swp
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {executable: /usr/bin/vim}
+    file: {path: /home/bob/.ssh/authorized_keys.swp, name: authorized_keys.swp}
+- id: docker
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {executable: /usr/bin/runc}
+    file: {path: /var/lib/docker/overlay2/x/etc/ssh/sshd_config, name: sshd_config}
+- id: other
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {executable: /usr/bin/vim}
+    file: {path: /home/bob/.bashrc, name: .bashrc}
+- id: read
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: access}
+    user: {name: root}
+    process: {executable: /usr/bin/cat}
+    file: {path: /home/bob/.ssh/authorized_keys, name: authorized_keys}
+matches: 3

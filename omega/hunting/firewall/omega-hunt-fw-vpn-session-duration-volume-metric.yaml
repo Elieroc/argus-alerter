@@ -1,0 +1,68 @@
+name: omega-hunt-fw-vpn-session-duration-volume-metric
+type: metric_aggregation
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1133, T1078, T1048]
+# One result per VPN account and client address from the end-of-session events (tunnel down, logout: they carry the totals of
+# the session, do not use the periodic statistics events). Kept: more than 1 GB moved (out plus in) over the range (7 days).
+filter:
+- term: {observer.type: firewall}
+- exists: {field: user.name}
+- exists: {field: event.duration}
+- bool:
+    should:
+    - wildcard:
+        event.action: {value: '*tunnel-down*', case_insensitive: true}
+    - wildcard:
+        event.action: {value: '*vpn-logout*', case_insensitive: true}
+    - wildcard:
+        event.action: {value: '*session-end*', case_insensitive: true}
+    - wildcard:
+        event.action: {value: '*disconnect*', case_insensitive: true}
+    minimum_should_match: 1
+- bool:
+    should:
+    - wildcard:
+        event.action: {value: '*vpn*', case_insensitive: true}
+    - wildcard:
+        event.action: {value: '*tunnel*', case_insensitive: true}
+    - wildcard:
+        event.dataset: {value: '*vpn*', case_insensitive: true}
+    minimum_should_match: 1
+query_key: [user.name, source.ip]
+metric_agg_key: vpn_bytes
+metric_agg_type: sum
+metric_agg_script:
+  script:
+    lang: painless
+    source: "long o = doc['source.bytes'].size() == 0 ? 0 : doc['source.bytes'].value; long i = doc['destination.bytes'].size() == 0 ? 0 : doc['destination.bytes'].value; return o + i;"
+max_threshold: 999999999
+buffer_time: {days: 7}
+terms_size: 10000
+realert: {minutes: 0}
+alert: []
+alert_subject: 'VPN sessions of {} from {}: {} bytes'
+alert_subject_args: [user.name, source.ip, metric_agg_value]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker holding a stolen VPN account pulls a
+    file server's content through it, so the volume moved is far above the account's normal remote work.
+  description: 'VPN accounts and client addresses that moved more than 1 GB (out plus in) over the range, from the end-of-session
+    events; the match carries the total in metric_agg_value. The original also kept 8 hours of cumulated connected time and showed
+    the session count, the longest session and the split out and in: a native rule judges one metric, so the duration criterion is
+    lost, search the account for it (event.duration of the end-of-session events).'
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {user: user.name, ip: source.ip}
+  investigation:
+  - Compare each account with its own previous weeks; a tenfold jump matters more than the absolute value.
+  - Check source.ip (country, ASN) against the usual ones of the account, and the hour when the tunnel was opened.
+  - Read the internal traffic of the VPN address during the session (file servers on 445, databases, jump hosts).
+  - Site-to-site tunnels named after a peer instead of a user are structural traffic; exclude them by user.name.
+  false_positives: Teleworkers on a fixed workstation that never disconnects, software deployment and backup over the VPN,
+    technical accounts of monitoring. Exclude them once identified.
+  related: [omega-rule-fw-vpn-account-from-many-addresses, omega-hunt-fw-vpn-client-internal-admin-access-cardinality, omega-hunt-fw-upload-heavy-destination-metric]
+  references: ['soc-hunting: i-vpn-high-volume-session', 'soc-hunting: i-vpn-long-session',
+    'https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-239a', 'https://attack.mitre.org/techniques/T1133/']

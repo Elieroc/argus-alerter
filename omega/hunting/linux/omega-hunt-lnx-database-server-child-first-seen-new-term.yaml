@@ -1,0 +1,55 @@
+name: omega-hunt-lnx-database-server-child-first-seen-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1190, T1059.004, T1505]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- terms:
+    process.parent.name:
+    - mysqld
+    - mariadbd
+    - postgres
+    - postmaster
+    - redis-server
+    - mongod
+    - mongos
+    - memcached
+    - couchdb
+    - clickhouse-server
+    - influxd
+    - cassandra
+- exists: {field: process.executable}
+fields:
+- [process.parent.name, process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} started {} on {} (new for this database in 30 days)'
+alert_subject_args: [process.parent.name, process.executable, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A database or cache server is used for code execution (a UDF library, COPY ... FROM PROGRAM, a Redis module or replication trick)
+    and so starts a program it never started before.
+  description: Programs started by database and cache servers (MySQL, MariaDB, PostgreSQL, Redis, MongoDB, ...) whose (server, program) pair was
+    seen twice or fewer in the 30 days before; reported once each. Exposed PostgreSQL and Redis are a main entry point of cryptojacking campaigns.
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - 'Read the command line: a shell, curl, wget, base64 or a binary in /tmp started by the server is code execution through the database.'
+  - Check the database logs and the server exposure (is the port reachable from the Internet, are there default credentials, an unknown superuser
+    or a recent CREATE FUNCTION / COPY PROGRAM).
+  - Look for the dropped file and the miner or loader it runs.
+  false_positives: Database maintenance scripts, backups run by the server (pg_dump wrappers, mysqldump hooks), new extensions. Each pair is reported
+    once.
+  related: [omega-rule-lnx-webserver-new-child-process]
+  references:
+  - https://wiz.io/blog/postgresql-cryptomining
+  - https://www.akamai.com/blog/security-research/2025/sep/new-malware-targeting-docker-apis-akamai-hunt
+  - https://attack.mitre.org/techniques/T1190/

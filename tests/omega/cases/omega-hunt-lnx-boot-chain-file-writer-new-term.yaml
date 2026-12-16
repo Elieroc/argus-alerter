@@ -1,0 +1,287 @@
+docs:
+- id: grub
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: change
+      action: creation
+    user:
+      name: root
+    file:
+      path: /etc/default/grub
+      name: grub
+    process:
+      name: sed
+      executable: /usr/bin/sed
+  match: true
+- id: hook
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /etc/initramfs-tools/scripts/init-premount/net
+      name: net
+    process:
+      name: cp
+      executable: /usr/bin/cp
+  match: true
+- id: efi
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /boot/efi/EFI/ubuntu/grubx64.efi
+      name: grubx64.efi
+    process:
+      name: cp
+      executable: /usr/bin/cp
+  match: true
+- id: upd
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /boot/initrd.img-6.1.0
+      name: initrd.img-6.1.0
+    process:
+      name: mkinitramfs
+      executable: /usr/sbin/mkinitramfs
+- id: pkg
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /boot/vmlinuz-6.1.0
+      name: vmlinuz-6.1.0
+    process:
+      name: dpkg
+      executable: /usr/bin/dpkg
+- id: host0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /boot/loader/entries/ostree.conf
+    process:
+      name: ostree
+      executable: /usr/bin/ostree
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: host1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /boot/loader/entries/ostree.conf
+    process:
+      name: ostree
+      executable: /usr/bin/ostree
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: host2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /boot/loader/entries/ostree.conf
+    process:
+      name: ostree
+      executable: /usr/bin/ostree
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: host3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /boot/loader/entries/ostree.conf
+    process:
+      name: ostree
+      executable: /usr/bin/ostree
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: host4
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /boot/loader/entries/ostree.conf
+    process:
+      name: ostree
+      executable: /usr/bin/ostree
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: host5
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /boot/loader/entries/ostree.conf
+    process:
+      name: ostree
+      executable: /usr/bin/ostree
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: host6
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /boot/loader/entries/ostree.conf
+    process:
+      name: ostree
+      executable: /usr/bin/ostree
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: host7
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /boot/loader/entries/ostree.conf
+    process:
+      name: ostree
+      executable: /usr/bin/ostree
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: host8
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /boot/loader/entries/ostree.conf
+    process:
+      name: ostree
+      executable: /usr/bin/ostree
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: host9
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /boot/loader/entries/ostree.conf
+    process:
+      name: ostree
+      executable: /usr/bin/ostree
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: host10
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /boot/loader/entries/ostree.conf
+    process:
+      name: ostree
+      executable: /usr/bin/ostree
+    '@timestamp': '2025-12-20T08:00:10Z'
+- id: ostree
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /boot/loader/entries/ostree.conf
+    process:
+      name: ostree
+      executable: /usr/bin/ostree
+  match: true
+matches: 3

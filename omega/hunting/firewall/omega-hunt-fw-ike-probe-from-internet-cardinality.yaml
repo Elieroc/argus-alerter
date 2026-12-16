@@ -1,0 +1,55 @@
+name: omega-hunt-fw-ike-probe-from-internet-cardinality
+type: cardinality
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1595.001, T1133, T1190]
+# IKE (UDP 500, 4500) arriving from the Internet. A site-to-site peer shows up as one address talking to one gateway: kept are the
+# sources that touched 2 or more gateway addresses within 14 days.
+filter:
+- term: {event.category: network}
+- terms: {destination.port: [500, 4500]}
+- bool:
+    must:
+    - exists: {field: source.ip}
+    must_not:
+    - terms:
+        source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32]
+query_key: source.ip
+cardinality_field: destination.ip
+max_cardinality: 1
+timeframe: {days: 14}
+realert: {days: 14}
+alert: []
+alert_subject: 'IKE probe from {} on several gateways'
+alert_subject_args: [source.ip]
+include: ['@timestamp', source.ip, destination.ip, destination.port, event.type, observer.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: Scanners and attackers enumerate IPsec VPN gateways (ike-scan, internet-wide surveys) before exploiting the gateway
+    or guessing its pre-shared key, and the same addresses come back for the vulnerable ones.
+  description: 'Internet sources sending IKE traffic (UDP 500 and 4500) to 2 or more public gateway addresses of the firewalls
+    within 14 days. The sources that probe a single gateway and are never allowed in, and the allowed and device counts of the
+    ES|QL stack, are not kept (the ES|QL also listed them): search the IKE sessions of the gateway for them.'
+  source: [firewall]
+  lookback: {days: 14}
+  entities: {ip: source.ip}
+  investigation:
+  - A source that probes several gateways is a scanner unless it is a known peer of several sites; check whether it later appears
+    in the VPN or admin login logs (omega-hunt-fw-vpn-failure-then-success-source-correlation).
+  - A source that is allowed on one gateway and nothing else should be a known site-to-site peer; compare with the list of peers,
+    a new one is a configuration change to read.
+  - Look at what the same address did on TCP 443, 8443 and 10443 (SSL VPN and admin portals) in the same days.
+  - Patch levels first, then restrict the exposed interface to the known peers if the gateway is site-to-site only.
+  false_positives: Roaming IPsec clients on mobile carriers, remote branch routers with a dynamic address, internet census projects
+    (Shodan, Censys) that are harmless but noisy.
+  related: [omega-rule-fw-port-scan-from-internet, omega-rule-fw-network-sweep-from-internet, omega-rule-fw-exposed-database-or-admin-port-allowed-from-internet]
+  references: ['soc-hunting: i-vpn-ipsec-negotiate-error', 'https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-239a',
+    'https://attack.mitre.org/techniques/T1595/001/']

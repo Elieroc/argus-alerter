@@ -1,0 +1,43 @@
+name: omega-hunt-web-api-bulk-extraction-parameter-sweep
+type: any
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1119, T1213, T1567]
+filter:
+- {term: {event.category: web}}
+- range: {http.response.status_code: {gte: 200, lt: 300}}
+- bool:
+    should:
+    - regexp: {url.query: {value: '(.*[&;])?(limit|per_?page|page_?size|size|count|max|max_?results|rows|take|top|\$top|%24top|first|last|batch_?size)=[0-9]{4,}([&;].*)?',
+        case_insensitive: true}}
+    - regexp: {url.query: {value: '(.*[&;])?(\$expand|%24expand)=.*', case_insensitive: true}}
+    - regexp: {url.query: {value: '(.*[&;])?(export|dump|download_?all|all_?records)=(1|true|yes|all|csv|xlsx|json)([&;].*)?', case_insensitive: true}}
+    minimum_should_match: 1
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Bulk extraction parameters on {} from {}'
+alert_subject_args: [host.name, source.ip]
+alert_text: '{} answered {} ({} bytes), user {}'
+alert_text_args: [url.original, http.response.status_code, http.response.body.bytes, user.name]
+include: ['@timestamp', host.name, source.ip, user.name, url.original, http.response.status_code, http.response.body.bytes, user_agent.original]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Someone who reached an API or an application with a valid session raises the page size (limit=10000, $top=5000),
+    expands every relation or asks for a full export, to take the data in a few requests instead of thousands.
+  description: Successful requests with a page size of 1000 or more, an OData $expand, or an export or dump switch in the query
+    string. Stack the results by source.ip, user.name and url.path - the hunt is the list of who pulled large pages and from
+    where, read against the business use of the API.
+  source: [web]
+  lookback: {days: 30}
+  entities: {ip: source.ip, user: user.name, host: host.name}
+  investigation:
+  - Stack by user.name and source.ip - integrations show the same caller every day; a new caller or a new address is the lead.
+  - Add up http.response.body.bytes per caller and compare with the size of a normal page.
+  - Check whether the application caps the page size; a capped API answers the same size whatever the parameter.
+  - For an unknown caller, read its other requests (authentication, token issuance, admin endpoints) in the same session.
+  false_positives: BI tools, report exports, back-office grids that load everything, synchronisation jobs. They are stable callers
+    - exclude them by account or address.
+  related: [omega-rule-web-bulk-download-per-source, omega-rule-web-source-download-volume-outlier]
+  references: ['https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/', 'https://attack.mitre.org/techniques/T1119/']

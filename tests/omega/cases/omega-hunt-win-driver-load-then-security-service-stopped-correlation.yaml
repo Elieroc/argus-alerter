@@ -1,0 +1,81 @@
+docs:
+- id: drv
+  doc:
+    event:
+      category: driver
+    host:
+      name: w1
+    dll:
+      path: C:\ProgramData\x\evil.sys
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: sysmon6
+  doc:
+    event:
+      code: '6'
+    host:
+      name: w9
+    winlog:
+      event_data:
+        ImageLoaded: C:\Users\bob\k.sys
+    '@timestamp': '2026-01-01T10:00:30Z'
+  match: true
+- id: stop
+  doc:
+    event:
+      code: '7036'
+    host:
+      name: w1
+    winlog:
+      event_data:
+        param1: Windows Defender Antivirus Service
+        param2: stopped
+    '@timestamp': '2026-01-01T10:10:00Z'
+  match: true
+- id: stop-before
+  doc:
+    event:
+      code: '7036'
+    host:
+      name: w9
+    winlog:
+      event_data:
+        param1: Sophos Endpoint Defense Service
+        param2: stopped
+    '@timestamp': '2026-01-01T09:50:00Z'
+  match: true
+- id: stop-other
+  doc:
+    event:
+      code: '7036'
+    host:
+      name: w5
+    winlog:
+      event_data:
+        param1: Print Spooler
+        param2: stopped
+    '@timestamp': '2026-01-01T10:10:00Z'
+  match: true
+- id: drv-system
+  doc:
+    event:
+      category: driver
+    host:
+      name: w5
+    dll:
+      path: C:\Windows\System32\drivers\ok.sys
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: stop-running
+  doc:
+    event:
+      code: '7036'
+    host:
+      name: w5
+    winlog:
+      event_data:
+        param1: Windows Defender Antivirus Service
+        param2: running
+    '@timestamp': '2026-01-01T10:10:00Z'
+  match: true
+matches: 1

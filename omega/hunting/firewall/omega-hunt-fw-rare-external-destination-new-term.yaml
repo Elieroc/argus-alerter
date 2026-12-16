@@ -1,0 +1,55 @@
+name: omega-hunt-fw-rare-external-destination-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1071, T1571, T1095]
+# Web, mail, DNS, NTP and ICMP are left out: there every destination is rare. What remains is the long tail of the other services.
+# An external address and port pair reached 5 times or fewer in the 30 days before alerts once, at its first connection of the range.
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32]
+- bool:
+    must_not:
+    - terms: {destination.port: [0, 25, 53, 80, 123, 443, 465, 587, 993, 995, 3478, 5223, 5228, 8080, 8443]}
+fields:
+- [destination.ip, destination.port]
+terms_window_size: {days: 30}
+max_occurrences: 5
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Rare external destination {}:{} reached by {}'
+alert_subject_args: [destination.ip, destination.port, source.ip]
+include: ['@timestamp', source.ip, destination.ip, destination.port, source.bytes, destination.bytes, observer.name, rule.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A compromised host reaches its own infrastructure (stager, reverse shell, C2 on a custom port) that no other host
+    of the network ever contacts, and only a few times.
+  description: 'External address and port pairs, outside web, mail, DNS and NTP, that internal hosts reached 5 times or fewer in
+    the 30 days before (least frequency of occurrence), one result per pair at its first connection of the range, with the bytes
+    of that connection. The single-host condition and the totals of the ES|QL stack are not kept: check the hosts with a search
+    on the pair.'
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - Start with the rows that moved bytes in both directions on an unusual port; a pure SYN with no reply is less urgent.
+  - Count the pair's connections and the hosts that reached it with a search on destination.ip and destination.port; a pair reached
+    by several hosts is shared software, one host is the lead.
+  - Look up destination.ip (ASN, hosting provider, reputation, passive DNS) and destination.port against known tool defaults.
+  - Check the internal host for other rare destinations at the same time; several on one host is a cluster worth opening.
+  - Find the process behind the connection on the host (EDR, Sysmon event 3).
+  false_positives: Peer-to-peer and gaming clients, VoIP and WebRTC media ports, one-off vendor support sessions. Narrow the ports
+    in the WHERE clause to the services your network actually uses.
+  related: [omega-rule-fw-backdoor-port-connection, omega-hunt-fw-rare-destination-port-new-term]
+  references: ['elastic-hunt: ecd84bc7-32ae-474b-93a8-d1d9736c3464', 'soc-hunting: i-offensive-port-trafic', 'https://attack.mitre.org/techniques/T1571/']

@@ -1,0 +1,49 @@
+name: omega-hunt-fw-internal-host-first-internet-access-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1041, T1200, T1071]
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4]
+- bool:
+    must_not:
+    - terms:
+        destination.port: [53, 123]
+# An internal address with no allowed Internet connection (other than DNS and NTP) in the 30 days before.
+fields: [source.ip]
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'First Internet access from {} to {}:{}'
+alert_subject_args: [source.ip, destination.ip, destination.port]
+include: ['@timestamp', source.ip, destination.ip, destination.port, network.application, rule.name, observer.name, source.bytes, destination.bytes]
+omega:
+  tier: H
+  method: data
+  hypothesis: A server that never talks to the Internet suddenly does (download of a tool, C2 after exploitation, data
+    staging), or an unknown device appears on an internal segment and starts calling out.
+  description: Internal addresses whose first allowed Internet connection (DNS and NTP aside) in 30 days falls in the hunt
+    range, with the first destination they reached.
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - Identify the address (CMDB, DHCP lease, hostname) and its role; a database or domain controller going out is the priority.
+  - List what it reached next (all destinations and ports over the following hours) and the bytes moved.
+  - Check the policy that allowed it (rule.name); servers usually sit behind a narrower rule than workstations.
+  - For an unknown device, find the switch port and the owner (MAC address in DHCP or NAC logs).
+  false_positives: New machines, DHCP addresses reused by laptops, servers patched once a month. A recurring monthly
+    update run appears each time it falls after the 30-day window; widen terms_window_size to 45 days if so.
+  related: [omega-rule-fw-new-service-exposed-to-internet]
+  references: ['https://attack.mitre.org/techniques/T1200/', 'https://attack.mitre.org/techniques/T1105/']

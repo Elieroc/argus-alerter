@@ -1,0 +1,53 @@
+name: omega-hunt-web-post-to-static-file-metric
+type: metric_aggregation
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1505.003, T1036.008]
+filter:
+- {term: {event.category: web}}
+- {terms: {http.request.method: [POST, PUT]}}
+- range: {http.response.status_code: {gte: 200, lt: 400}}
+- regexp: {url.path: {value: '.*\.(jpe?g|png|gif|ico|svg|css|txt|pdf|woff2?|ttf|map|html?|xml|json|bak|tmp|dat)', case_insensitive: true}}
+# Per server and path, the number of distinct client addresses over the run; fewer than 4 means at most three.
+query_key: [host.name, url.path]
+metric_agg_key: source.ip
+metric_agg_type: cardinality
+min_threshold: 4
+min_doc_count: 1
+terms_size: 5000
+realert: {minutes: 0}
+alert: []
+alert_subject: 'POST to static file {} on {} from {} client(s)'
+alert_subject_args: [url.path, host.name, metric_source.ip_cardinality]
+alert_text: '{} received successful POST or PUT requests from {} client(s)'
+alert_text_args: [url.path, metric_source.ip_cardinality]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A web shell renamed or configured to look like an image, a stylesheet or a text file (a handler mapping that runs
+    the file, a polyglot, a .htaccess that makes .jpg executable) still receives POST requests with commands, which no genuine static
+    file ever receives.
+  description: 'Successful POST or PUT requests to paths ending in a static file extension, counted per server and path over the
+    run; the paths written to by at most three distinct client addresses are listed (host.name, url.path, number of clients). The
+    addresses, request count and user agents are not in the result: search the path in the raw logs. Complements the script-path
+    hunts, which only look at executable extensions.'
+  source: [web]
+  lookback: {days: 30}
+  entities: {host: host.name, url: url.path}
+  investigation:
+  - Open the file on the server - a real image has an image header, a disguised shell has script code after a few bytes of header
+    or sits in a directory with a handler override (.htaccess, web.config).
+  - Check the file's creation time and the upload request that put it there.
+  - 'Search url.path in the raw logs of host.name: client addresses, user agents and response sizes - a static file answering POST
+    with varying sizes returns command output.'
+  - Pivot on the client addresses for other requests to the same server.
+  false_positives: 'Upload endpoints whose path ends in a document name by design, WebDAV and file synchronisation clients that
+    PUT files, analytics beacons posted to /pixel.gif or /beacon.json (many clients: not listed). Exclude reviewed paths with exceptions
+    on url.path.'
+  related: [omega-rule-web-script-file-created-over-http-put, omega-rule-web-webshell-access-or-command-parameter]
+  references:
+  - https://github.com/nsacyber/Mitigating-Web-Shells
+  - https://attack.mitre.org/techniques/T1505/003/
+  - https://attack.mitre.org/techniques/T1036/008/

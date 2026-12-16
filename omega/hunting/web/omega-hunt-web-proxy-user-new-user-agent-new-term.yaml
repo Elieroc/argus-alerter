@@ -1,0 +1,45 @@
+name: omega-hunt-web-proxy-user-new-user-agent-new-term
+type: new_term
+index: logs-squid.log-*,logs-zscaler_zia.web-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071.001, T1036]
+filter:
+- {term: {event.category: web}}
+- {exists: {field: user_agent.original}}
+- {exists: {field: user.name}}
+- bool:
+    must_not:
+    - wildcard: {user_agent.original: {value: '*AppleWebKit*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*Firefox/*', case_insensitive: true}}
+fields: [[user.name, user_agent.original]]
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} sends a new non-browser user agent'
+alert_subject_args: [user.name]
+alert_text: '{} used {} to reach {} ({})'
+alert_text_args: [source.ip, user_agent.original, url.original, http.request.method]
+include: ['@timestamp', source.ip, user.name, http.request.method, url.domain, url.original, user_agent.original]
+omega:
+  tier: H
+  method: data
+  hypothesis: A new program that talks to the Internet for a user - a tool the attacker runs, a dropped implant, a script - sends
+    a user agent that this user never sent, and it is not one of the browsers.
+  description: The first request of each (user, user agent) pair in 30 days, for user agent strings that do not look like a
+    browser (no AppleWebKit and no Firefox). Browser updates, which change the string every few weeks for everyone, are
+    left out so that the list stays short enough to read.
+  source: [proxy]
+  lookback: {days: 30}
+  entities: {user: user.name, ip: source.ip, domain: url.domain}
+  investigation:
+  - Read the string and the first request - a known application (updater, package manager, office add-in) or a library and
+    tool name (curl, python-requests, Go-http-client, WinHttp, a PowerShell string)?
+  - Check the destination (age, reputation, prevalence in your proxy logs; see the single-client domain hunt).
+  - Find the process behind it on the client (EDR network events) and its signature and parent.
+  - Check whether the user is a developer or administrator for whom such tools are routine.
+  false_positives: Software installed or updated for the user, developer and administrator tooling, new corporate agents rolled
+    out to everybody (a burst of the same string for many users is a deployment, exclude it by prefix).
+  related: [omega-rule-web-proxy-non-browser-client-rare-domain, omega-rule-web-proxy-scripting-client-downloads-payload, omega-rule-web-user-new-browser-or-system]
+  references: ['https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/W3CIISLog/RareUserAgentStrings.yaml', 'https://attack.mitre.org/techniques/T1071/001/']

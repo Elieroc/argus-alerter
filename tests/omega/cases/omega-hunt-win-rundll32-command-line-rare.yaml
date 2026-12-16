@@ -1,0 +1,110 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: rundll32.exe
+      command_line: rundll32.exe C:\Users\Public\p.dat,#1
+      executable: C:\Windows\System32\rundll32.exe
+  match: true
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: rundll32.exe
+      command_line: rundll32.exe C:\Windows\System32\shell32.dll,SHHelpShortcuts_RunDLL Connect
+      executable: C:\Windows\System32\rundll32.exe
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: rundll32.exe
+      command_line: rundll32.exe C:\Windows\System32\shell32.dll,SHHelpShortcuts_RunDLL Connect
+      executable: C:\Windows\System32\rundll32.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: rundll32.exe
+      command_line: rundll32.exe C:\Windows\System32\shell32.dll,SHHelpShortcuts_RunDLL Connect
+      executable: C:\Windows\System32\rundll32.exe
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: rundll32.exe
+      command_line: rundll32.exe shell32.dll,Control_RunDLL desk.cpl
+      executable: C:\Windows\System32\rundll32.exe
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: rundll32.exe
+      command_line: '"C:\Program Files\V\x.exe"'
+      executable: C:\Windows\System32\rundll32.exe
+- id: neg2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      command_line: cmd /c x
+matches: 1

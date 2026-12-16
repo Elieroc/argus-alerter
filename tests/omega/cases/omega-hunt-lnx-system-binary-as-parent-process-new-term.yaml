@@ -1,0 +1,351 @@
+docs:
+- id: cat-sh
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/sh
+      name: sh
+      command_line: sh
+      parent: {name: cat, executable: /usr/bin/cat}
+  match: true
+- id: ls-nc
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: root}
+    process:
+      executable: /tmp/nc
+      name: nc
+      command_line: nc
+      parent: {name: ls, executable: /usr/bin/ls}
+  match: true
+- id: cp-busybox
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/sh
+      name: sh
+      command_line: sh
+      parent: {name: cp, executable: /bin/busybox2}
+  match: true
+- id: cp-busybox-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/sh
+      name: sh
+      command_line: sh
+      parent: {name: cp, executable: /bin/busybox2}
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: cp-busybox-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/sh
+      name: sh
+      command_line: sh
+      parent: {name: cp, executable: /bin/busybox2}
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: cp-busybox-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/sh
+      name: sh
+      command_line: sh
+      parent: {name: cp, executable: /bin/busybox2}
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: cp-busybox-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/sh
+      name: sh
+      command_line: sh
+      parent: {name: cp, executable: /bin/busybox2}
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: cp-busybox-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/sh
+      name: sh
+      command_line: sh
+      parent: {name: cp, executable: /bin/busybox2}
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: cp-busybox-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/sh
+      name: sh
+      command_line: sh
+      parent: {name: cp, executable: /bin/busybox2}
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: cp-busybox-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/sh
+      name: sh
+      command_line: sh
+      parent: {name: cp, executable: /bin/busybox2}
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: cp-busybox-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/sh
+      name: sh
+      command_line: sh
+      parent: {name: cp, executable: /bin/busybox2}
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: cp-busybox-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/sh
+      name: sh
+      command_line: sh
+      parent: {name: cp, executable: /bin/busybox2}
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: cp-busybox-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/sh
+      name: sh
+      command_line: sh
+      parent: {name: cp, executable: /bin/busybox2}
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: cp-busybox-h10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/sh
+      name: sh
+      command_line: sh
+      parent: {name: cp, executable: /bin/busybox2}
+    '@timestamp': '2025-12-06T06:00:00Z'
+- id: rare-hist
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/logger
+      name: logger
+      command_line: logger
+      parent: {name: date, executable: /usr/bin/date}
+  match: true
+- id: rare-hist-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/logger
+      name: logger
+      command_line: logger
+      parent: {name: date, executable: /usr/bin/date}
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: rare-hist-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/logger
+      name: logger
+      command_line: logger
+      parent: {name: date, executable: /usr/bin/date}
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: rare-hist-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/logger
+      name: logger
+      command_line: logger
+      parent: {name: date, executable: /usr/bin/date}
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: rare-hist-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/logger
+      name: logger
+      command_line: logger
+      parent: {name: date, executable: /usr/bin/date}
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: rare-hist-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/logger
+      name: logger
+      command_line: logger
+      parent: {name: date, executable: /usr/bin/date}
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: rare-hist-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/logger
+      name: logger
+      command_line: logger
+      parent: {name: date, executable: /usr/bin/date}
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: rare-hist-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/logger
+      name: logger
+      command_line: logger
+      parent: {name: date, executable: /usr/bin/date}
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: rare-hist-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/logger
+      name: logger
+      command_line: logger
+      parent: {name: date, executable: /usr/bin/date}
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: rare-hist-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/logger
+      name: logger
+      command_line: logger
+      parent: {name: date, executable: /usr/bin/date}
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: rare-hist-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/logger
+      name: logger
+      command_line: logger
+      parent: {name: date, executable: /usr/bin/date}
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: bash-parent
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /bin/ls
+      name: ls
+      command_line: ls
+      parent: {name: bash, executable: /bin/bash}
+- id: end
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: end}
+    user: {name: bob}
+    process:
+      executable: /bin/zz
+      name: zz
+      command_line: zz
+      parent: {name: cat, executable: /usr/bin/cat}
+matches: 3

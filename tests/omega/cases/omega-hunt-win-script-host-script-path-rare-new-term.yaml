@@ -1,0 +1,104 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: wscript.exe
+      command_line: wscript.exe "D:\invoice.js"
+  match: true
+- id: known0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cscript.exe
+      command_line: cscript //nologo C:\Scripts\inv.vbs
+  match: true
+- id: known0-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cscript.exe
+      command_line: cscript //nologo C:\Scripts\inv.vbs
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cscript.exe
+      command_line: cscript //nologo C:\Scripts\inv.vbs
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cscript.exe
+      command_line: cscript //nologo C:\Windows\System32\slmgr.vbs /dli
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: wscript.exe
+      command_line: wscript.exe C:\Program Files\V\a.vbs
+- id: neg2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: wscript.exe
+      command_line: wscript.exe /?
+matches: 1

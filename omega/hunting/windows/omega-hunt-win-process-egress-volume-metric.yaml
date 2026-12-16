@@ -1,0 +1,43 @@
+name: omega-hunt-win-process-egress-volume-metric
+type: metric_aggregation
+index: logs-endpoint.events.network*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1041, T1048]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: network}
+# Elastic Defend closes a connection with disconnect_received and carries the byte counters (Sysmon event 3 and 5156 do not)
+- term: {event.action: disconnect_received}
+- exists: {field: source.bytes}
+- bool:
+    must_not:
+    - terms: {destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 100.64.0.0/10]}
+buffer_time: {hours: 8}
+query_key: process.entity_id
+metric_agg_key: source.bytes
+metric_agg_type: sum
+max_threshold: 1073741824
+min_doc_count: 1
+realert: {hours: 8}
+alert: []
+alert_subject: 'A process sent over 1 GB to the Internet in 8 hours'
+include: ['@timestamp', host.name, user.name, process.executable, process.entity_id, destination.ip, destination.domain]
+omega:
+  tier: H
+  method: data
+  hypothesis: Data staged on a host is sent out in bulk by one process (a cloud client, a custom uploader, rclone, a browser
+    or a stolen-session tool), well above what the same host normally uploads.
+  description: Windows processes (one instance, process.entity_id) whose outbound bytes to public addresses add up to more than
+    1 GiB over 8 hours, from closing-connection events with byte counters.
+  source: [network]
+  lookback: {days: 1}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Read the executable and the destinations (domain, ASN, country); a backup or sync product the company runs is expected.
+  - Compare with the host's usual volume over previous days and with the time of day.
+  - Look for archive creation and file collection (7z, rar, tar, copy to a staging folder) in the hours before.
+  false_positives: Backup, sync and video-conferencing clients, software that uploads crash dumps, build agents. Exclude by
+    process.executable or by destination.
+  related: [omega-rule-win-rclone-or-cloud-exfiltration-tool, omega-rule-win-cloud-storage-upload-cli-command, omega-hunt-win-egress-bytes-per-host-outlier]
+  references: ['elastic-hunt: 24925575-defd-4581-bfda-a8753dcfb46e', 'https://attack.mitre.org/techniques/T1041/']

@@ -1,0 +1,246 @@
+docs:
+- id: setuid-py
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/python3.11
+      name: python3.11
+      thread:
+        capabilities:
+          effective: [CAP_SETUID]
+          permitted: [CAP_SETUID]
+  match: true
+- id: sysadmin-perm
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /opt/x/tool
+      name: tool
+      thread:
+        capabilities:
+          permitted: [CAP_NET_RAW, CAP_SYS_ADMIN]
+  match: true
+- id: rare-hist
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/perl
+      name: perl
+      thread:
+        capabilities:
+          effective: &id001 [CAP_DAC_READ_SEARCH]
+  match: true
+- id: rare-hist-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/perl
+      name: perl
+      thread:
+        capabilities:
+          effective: *id001
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: rare-hist-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/perl
+      name: perl
+      thread:
+        capabilities:
+          effective: *id001
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: rare-hist-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/perl
+      name: perl
+      thread:
+        capabilities:
+          effective: *id001
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: rare-hist-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/perl
+      name: perl
+      thread:
+        capabilities:
+          effective: *id001
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: common
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/vendor-agent
+      name: vendor-agent
+      thread:
+        capabilities:
+          effective: &id002 [CAP_NET_ADMIN]
+  match: true
+- id: common-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/vendor-agent
+      name: vendor-agent
+      thread:
+        capabilities:
+          effective: *id002
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: common-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/vendor-agent
+      name: vendor-agent
+      thread:
+        capabilities:
+          effective: *id002
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: common-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/vendor-agent
+      name: vendor-agent
+      thread:
+        capabilities:
+          effective: *id002
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: common-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/vendor-agent
+      name: vendor-agent
+      thread:
+        capabilities:
+          effective: *id002
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: common-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/vendor-agent
+      name: vendor-agent
+      thread:
+        capabilities:
+          effective: *id002
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: ping
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/ping
+      name: ping
+      thread:
+        capabilities:
+          effective: [CAP_NET_RAW]
+          permitted: [CAP_NET_RAW]
+- id: wake
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /usr/bin/gnome-shell
+      name: gnome-shell
+      thread:
+        capabilities:
+          permitted: [CAP_WAKE_ALARM]
+- id: root
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/bin/python3.9
+      name: python3.9
+      thread:
+        capabilities:
+          effective: [CAP_SETUID]
+- id: docker
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process:
+      executable: /var/lib/docker/overlay2/x/bin/app
+      name: app
+      thread:
+        capabilities:
+          effective: [CAP_SYS_ADMIN]
+- id: nocaps
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1000'}
+    process: {executable: /usr/bin/ls, name: ls}
+matches: 3

@@ -1,0 +1,49 @@
+name: omega-hunt-win-service-binary-path-rare
+type: new_term
+index: winlogbeat-*,logs-system.system-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1543.003, T1569.002]
+filter:
+# System 7045, Security 4697: service installed
+- terms: {event.code: ['7045', '4697']}
+- bool:
+    must_not:
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*?:\\Program Files*', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ServiceFileName: {value: '*?:\\Program Files*', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\DriverStore\\FileRepository\\*', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ServiceFileName: {value: '*\\DriverStore\\FileRepository\\*', case_insensitive: true}}}
+    # Defender platform updates install a new versioned folder each month
+    - {wildcard: {winlog.event_data.ImagePath: {value: '*\\Microsoft\\Windows Defender\\Platform\\*', case_insensitive: true}}}
+    - {wildcard: {winlog.event_data.ServiceFileName: {value: '*\\Microsoft\\Windows Defender\\Platform\\*', case_insensitive: true}}}
+fields: [winlog.event_data.ImagePath, winlog.event_data.ServiceFileName]
+terms_window_size: {days: 30}
+max_occurrences: 1
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Rare service binary on {}: {}{}'
+alert_subject_args: [host.name, winlog.event_data.ImagePath, winlog.event_data.ServiceFileName]
+alert_text: "Service: {}\nRuns as: {}{}\nInstalled by: {}"
+alert_text_args: [winlog.event_data.ServiceName, winlog.event_data.AccountName, winlog.event_data.ServiceAccount, winlog.event_data.SubjectUserName]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker installs a service to run a payload as SYSTEM (PsExec-like remote execution, persistence), with a
+    binary path that is new to the fleet.
+  description: Service image paths from System 7045 and Security 4697, minus Program Files, DriverStore and Defender platform
+    folders, keeping the paths seen at most once in the 30 days before the hunted range. Per fleet, where the detection rule
+    omega-rule-win-new-service-on-host works per host and service name.
+  source: [auth]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the path; cmd /c, %COMSPEC%, powershell, rundll32, a share, a random name or ADMIN$ / C:\Windows\Temp are remote execution
+    or persistence tooling.
+  - Find who installed it (4697 SubjectUserName, the network logon just before 7045).
+  - Check whether the service started, ran once and was removed, and whether the binary is still present.
+  false_positives: Software installed outside Program Files (agents in ProgramData, drivers in System32\drivers with versioned
+    names). Exclude by folder once reviewed.
+  related: [omega-rule-win-new-service-on-host, omega-rule-win-service-installed-with-unusual-command, omega-rule-win-service-imagepath-set-to-unusual-command]
+  references: ['elastic-hunt: 48b75e53-3c73-40bd-873d-569dd8d7d925',
+    'https://github.com/SigmaHQ/sigma/blob/master/rules-threat-hunting/windows/registry/registry_set/registry_set_service_image_path_user_controlled_folder.yml',
+    'https://attack.mitre.org/techniques/T1543/003/']

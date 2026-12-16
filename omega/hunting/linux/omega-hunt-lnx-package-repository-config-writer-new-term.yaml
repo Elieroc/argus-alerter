@@ -1,0 +1,68 @@
+name: omega-hunt-lnx-package-repository-config-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1195.002, T1554, T1072]
+filter:
+- term: {host.os.type: linux}
+- terms: {event.type: [creation, change, rename]}
+- bool:
+    should:
+    - terms: {file.path: [/etc/apt/sources.list, /etc/pacman.conf, /etc/apk/repositories, /etc/pip.conf, /etc/npmrc]}
+    - prefix: {file.path: /etc/apt/sources.list.d/}
+    - prefix: {file.path: /etc/apt/trusted.gpg.d/}
+    - prefix: {file.path: /etc/apt/keyrings/}
+    - prefix: {file.path: /usr/share/keyrings/}
+    - prefix: {file.path: /etc/apt/auth.conf.d/}
+    - prefix: {file.path: /etc/yum.repos.d/}
+    - prefix: {file.path: /etc/zypp/repos.d/}
+    - prefix: {file.path: /etc/pki/rpm-gpg/}
+    - prefix: {file.path: /etc/pacman.d/}
+    - wildcard: {file.path: '*/.config/pip/pip.conf'}
+    - wildcard: {file.path: '*/.npmrc'}
+    minimum_should_match: 1
+exceptions:
+- name: package managers and installers
+  reason: they maintain repository definitions and keys
+  match:
+    process.name: [dpkg, apt, apt-get, aptitude, unattended-upgr, rpm, yum, dnf, microdnf, zypper, pacman, apk, packagekitd, snapd, cloud-init, ubuntu-advantage, pro, do-release-upgrade, update-manager]
+- name: temporary and backup files
+  reason: editor and package manager leftovers
+  match:
+    file.extension: [dpkg-new, dpkg-old, swp, swx, save]
+fields: [[process.executable, file.path]]
+max_occurrences: 20
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} changed package source {} on {}'
+alert_subject_args: [process.executable, file.path, host.name]
+alert_text: "User: {}\nAction: {}"
+alert_text_args: [user.name, event.type]
+omega:
+  tier: H
+  method: data
+  hypothesis: A supply-chain foothold points the host at a malicious package repository (or adds a trusted signing key) so that the next update
+    installs attacker code; the same applies to pip and npm registries.
+  description: Writes to apt, yum, zypper, pacman and apk repository definitions, trusted keys and keyrings, and to pip and npm registry configuration,
+    by programs other than the package managers and cloud-init, reported once per (writer, file) pair seen at most 20 times in the 30 days before
+    the hunted range (new_term with max_occurrences; the original stack kept pairs on five hosts or fewer, the host count is not used here). Reports
+    of hijacked community repositories and packages in 2026 make the source list as important as the packages.
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name, file: file.path}
+  investigation:
+  - 'Read the new source or key: an unknown domain or IP, an http repository, a [trusted=yes] option, a key added without a known vendor.'
+  - Check the packages installed from that source afterwards (apt-cache policy, dnf history, pacman log) and their post-install scripts.
+  - Search the fleet for the same repository host and for the writer program.
+  false_positives: Vendor installers adding their repository (Docker, Elastic, HashiCorp, NodeSource), add-apt-repository, configuration management.
+    Verify the vendor and exclude the writer.
+  related:
+  - omega-rule-lnx-package-install-from-temp-directory
+  - omega-rule-lnx-package-script-downloads-or-encodes
+  references:
+  - https://www.huntress.com/blog/evolving-linux-threat-landscape
+  - https://www.elastic.co/security-labs/continuation-on-persistence-mechanisms
+  - https://attack.mitre.org/techniques/T1195/002/

@@ -1,0 +1,43 @@
+name: omega-hunt-lnx-kernel-module-load-first-seen-new-term
+type: new_term
+index: logs-auditd_manager.auditd-*,logs-auditd.log-*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1547.006, T1014]
+filter:
+- term: {host.os.type: linux}
+- term: {event.category: driver}
+- term: {event.action: loaded-kernel-module}
+- terms:
+    auditd.data.syscall: [init_module, finit_module]
+fields: [auditd.data.name]
+terms_window_size: {days: 30}
+max_occurrences: 3
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} loaded kernel module {} on {} (rare in the last 30 days)'
+alert_subject_args: [process.executable, auditd.data.name, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A rootkit or a backdoor driver is loaded into the kernel under a module name that the fleet has hardly ever loaded.
+  description: Kernel modules loaded through init_module or finit_module (auditd) during the hunt range whose module name was loaded three times
+    or fewer in the 30 days before; one result per module. Elastic asks for a single host and a year of history; here the rarity is counted over
+    the fleet and 30 days.
+  source: [auditd]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Find the module file (find / -name <module>.ko*, modinfo, /sys/module/<name>) and check its package owner, signature and build time against
+    the running kernel.
+  - 'Look at what loaded it (process.executable, parent): modprobe or insmod launched from a shell in /tmp or by a web server is not a driver
+    update.'
+  - Compare lsmod and /proc/modules with a peer host, and look for hidden modules (a module absent from lsmod but present in /sys/module).
+  false_positives: Hardware drivers on a new machine type, VPN and virtualization modules (wireguard, vboxdrv, nvidia) after an update, first
+    boot of a new host. They repeat across the fleet.
+  related: [omega-rule-lnx-kernel-module-load-suspicious]
+  references:
+  - 'elastic-hunt: e1f59c9a-7a2a-4eb8-a524-97b16a041a4a'
+  - https://www.elastic.co/security-labs/illuminating-voidlink
+  - https://attack.mitre.org/techniques/T1547/006/

@@ -1,0 +1,43 @@
+name: omega-hunt-win-rdp-logon-account-host-pair-new-term
+type: new_term
+index: winlogbeat-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021.001, T1078]
+filter:
+- term: {event.code: '4624'}
+- terms: {winlog.logon.type: [RemoteInteractive, '10']}
+- exists: {field: user.name}
+- bool:
+    must_not:
+    - wildcard: {user.name: {value: '*$', case_insensitive: true}}
+fields:
+- [user.name, host.name]
+terms_window_size: {days: 30}
+max_occurrences: 0
+use_keyword_postfix: false
+alert: []
+alert_subject: 'First RDP logon of {} on {}'
+alert_subject_args: [user.name, host.name]
+alert_text: "Source address: {}\nLogon process: {}"
+alert_text_args: [source.ip, winlog.event_data.LogonProcessName]
+omega:
+  tier: H
+  method: data
+  hypothesis: An intruder with a stolen account moves from machine to machine over RDP, so the account logs on to machines where
+    it has never opened a session, whatever address it comes from.
+  description: Successful remote-interactive logons (4624, type 10) of user accounts on a host, keeping the account and host
+    pairs not seen in the 30 days before the hunted range. The view per target host, where omega-rule-win-rdp-logon-new-source-for-account
+    looks at the source address.
+  source: [auth]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, ip: source.ip}
+  investigation:
+  - Decide if the account has a reason to be on this host (role, ticket, change window); administrators moving between servers
+    are the main benign case.
+  - Look at the source address and the previous logon of the same account within the hour on the source (a chain of hops).
+  - Review what the session ran (process starts for that logon id) and any logoff time.
+  false_positives: Administrators and support staff reaching a new server, new employees, role changes. Exclude jump hosts and
+    admin groups.
+  related: [omega-rule-win-rdp-logon-new-source-for-account, omega-rule-win-rdp-logon-from-public-address, omega-hunt-win-rdp-client-many-destinations-cardinality]
+  references: ['https://attack.mitre.org/techniques/T1021/001/', 'https://github.com/OTRF/ThreatHunter-Playbook']

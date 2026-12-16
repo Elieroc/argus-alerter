@@ -1,0 +1,46 @@
+name: omega-hunt-lnx-long-shell-command-line-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1027, T1059.004, T1140]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- terms:
+    process.name: [bash, sh, dash, zsh, ksh, busybox, python, python2, python3, perl, php, ruby, node, awk, base64, openssl, xxd, echo, printf]
+- regexp: {process.command_line: '.{600,}'}
+fields: [[process.name, process.parent.executable]]
+max_occurrences: 5
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Long {} command line under {} on {}'
+alert_subject_args: [process.name, process.parent.executable, host.name]
+alert_text: "User: {}\nCommand line: {}"
+alert_text_args: [user.name, process.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: Staged payloads are passed inline as long encoded strings (base64, hex escapes) to a shell or interpreter, which keeps the payload
+    off disk.
+  description: Shells, interpreters and encoding tools started with a command line of 600 characters or more, reported once per (tool, parent
+    executable) pair that ran at most five times in the 30 days before the hunted range (new_term with max_occurrences; the original stack kept
+    groups on three hosts or fewer, the host count is not used here). The command line is in the result; the original ranking of base64 or hex-escape
+    payloads first is lost, read the command line for a long encoded run. Events without a parent executable are not reported.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Decode the encoded part of the command line (base64 -d, printf with the escapes) in a sandbox and read what it does.
+  - Check the parent (web server, cron, sshd, a container runtime) and what ran right after on the host.
+  - Search the fleet for the same encoded blob (the first 40 characters are enough) to find other victims.
+  false_positives: Configuration management pushing scripts inline (Ansible, Salt, cloud-init user data), CI runners and monitoring checks. They
+    repeat and fall under the history; exclude stable (parent, tool) pairs.
+  related:
+  - omega-rule-lnx-base64-decode-pipe-shell
+  - omega-rule-lnx-decoded-payload-piped-to-shell
+  references:
+  - https://attack.mitre.org/techniques/T1027/
+  - https://attack.mitre.org/techniques/T1140/

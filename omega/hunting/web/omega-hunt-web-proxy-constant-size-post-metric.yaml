@@ -1,0 +1,48 @@
+name: omega-hunt-web-proxy-constant-size-post-metric
+type: metric_aggregation
+index: logs-squid.log-*,logs-zscaler_zia.web-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071.001, T1029, T1573]
+filter:
+- {term: {event.category: web}}
+- {term: {http.request.method: POST}}
+- range: {http.request.bytes: {gt: 0}}
+- {exists: {field: url.domain}}
+# Per client and domain with at least 30 POSTs over the run, the number of distinct body sizes; fewer than 3 means one or two.
+query_key: [source.ip, url.domain]
+metric_agg_key: http.request.bytes
+metric_agg_type: cardinality
+min_threshold: 3
+min_doc_count: 30
+terms_size: 5000
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} posts requests of one or two sizes to {}'
+alert_subject_args: [source.ip, url.domain]
+alert_text: '{} to {}, at least 30 POST requests with {} distinct body size(s)'
+alert_text_args: [source.ip, url.domain, metric_http.request.bytes_cardinality]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: data
+  hypothesis: A check-in is a fixed-format message, so the many POSTs of an implant to its server are nearly the same size, while
+    form posts, uploads and API calls of a person or an application vary. Interval-based detection misses a beacon that sleeps
+    at random; size does not depend on timing.
+  description: Client and domain pairs with at least 30 POST requests whose bodies have only one or two distinct sizes over the run
+    (source.ip, url.domain, number of sizes). Size-uniformity analysis of HTTP posts, independent of the interval and the jitter used
+    by the beacon rules. The earlier stack accepted sizes within 32 bytes of each other, which a native rule cannot express
+    (it counts exact sizes), so a check-in whose size varies by a few bytes is missed. The request count, users, user agents
+    and first and last request are not in the result, so search the pair in the raw proxy logs.
+  source: [proxy]
+  lookback: {days: 7}
+  entities: {ip: source.ip, domain: url.domain}
+  investigation:
+  - Search the pair in the raw logs for the users and user agents. Exclude telemetry and heartbeat services quickly by domain (OS, security agents, monitoring, analytics).
+  - Look at the timing of what remains - regular intervals (see the beaconing hunts) or only while the user works.
+  - Check the response sizes of the same requests; a tasking channel answers with a varying size.
+  - Find the process on the client and its signature.
+  false_positives: Telemetry, heartbeats and keep-alive posts of security and monitoring agents, chat and presence services,
+    health checks.
+  related: [omega-rule-web-proxy-beaconing, omega-hunt-web-proxy-slow-beacon, omega-hunt-web-proxy-single-client-domain-metric]
+  references: ['https://github.com/activecm/rita', 'https://www.elastic.co/security-labs/identifying-beaconing-malware-using-elastic', 'https://attack.mitre.org/techniques/T1029/']

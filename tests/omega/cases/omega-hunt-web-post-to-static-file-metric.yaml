@@ -1,0 +1,246 @@
+docs:
+- id: shell-0-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /images/logo.jpg
+    '@timestamp': '2026-01-01T09:01:01Z'
+  match: true
+- id: shell-0-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /images/logo.jpg
+    '@timestamp': '2026-01-01T09:01:02Z'
+  match: true
+- id: shell-0-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /images/logo.jpg
+    '@timestamp': '2026-01-01T09:01:03Z'
+  match: true
+- id: put-0-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: PUT
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /notes/readme.TXT
+    '@timestamp': '2026-01-01T09:01:04Z'
+  match: true
+- id: put-1-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: PUT
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.11
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /notes/readme.TXT
+    '@timestamp': '2026-01-01T09:01:05Z'
+  match: true
+- id: put-2-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: PUT
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.12
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /notes/readme.TXT
+    '@timestamp': '2026-01-01T09:01:06Z'
+  match: true
+- id: beacon-0-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /pixel.gif
+    '@timestamp': '2026-01-01T09:01:07Z'
+  match: true
+- id: beacon-1-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.11
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /pixel.gif
+    '@timestamp': '2026-01-01T09:01:08Z'
+  match: true
+- id: beacon-2-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.12
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /pixel.gif
+    '@timestamp': '2026-01-01T09:01:09Z'
+  match: true
+- id: beacon-3-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.13
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /pixel.gif
+    '@timestamp': '2026-01-01T09:01:10Z'
+  match: true
+- id: get-image
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /images/logo.jpg
+    '@timestamp': '2026-01-01T09:01:11Z'
+- id: post-script
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /index.php
+    '@timestamp': '2026-01-01T09:01:12Z'
+- id: post-denied
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 404
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /images/other.png
+    '@timestamp': '2026-01-01T09:01:13Z'
+matches: 2

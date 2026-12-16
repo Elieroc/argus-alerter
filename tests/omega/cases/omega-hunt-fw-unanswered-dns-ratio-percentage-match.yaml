@@ -1,0 +1,1402 @@
+docs:
+- id: dga0
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: dga1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:10Z'
+  match: true
+- id: dga2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:20Z'
+  match: true
+- id: dga3
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:30Z'
+  match: true
+- id: dga4
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:40Z'
+  match: true
+- id: dga5
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:50Z'
+  match: true
+- id: dga6
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: dga7
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:10Z'
+  match: true
+- id: dga8
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:20Z'
+  match: true
+- id: dga9
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:30Z'
+  match: true
+- id: dga10
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:40Z'
+  match: true
+- id: dga11
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:50Z'
+  match: true
+- id: dga12
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:00Z'
+  match: true
+- id: dga13
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:10Z'
+  match: true
+- id: dga14
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:20Z'
+  match: true
+- id: dga15
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:30Z'
+  match: true
+- id: dga16
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:40Z'
+  match: true
+- id: dga17
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:50Z'
+  match: true
+- id: dga18
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:00Z'
+  match: true
+- id: dga19
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:10Z'
+  match: true
+- id: dga20
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:20Z'
+  match: true
+- id: dga21
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:30Z'
+  match: true
+- id: dga22
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:40Z'
+  match: true
+- id: dga23
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:50Z'
+  match: true
+- id: dga24
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:00Z'
+  match: true
+- id: dga25
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:10Z'
+  match: true
+- id: dga26
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:20Z'
+  match: true
+- id: dga27
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:30Z'
+  match: true
+- id: dga28
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:40Z'
+  match: true
+- id: dga29
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:50Z'
+  match: true
+- id: dga30
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:00Z'
+  match: true
+- id: dga31
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:10Z'
+  match: true
+- id: dga32
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:20Z'
+  match: true
+- id: dga33
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:30Z'
+  match: true
+- id: dga34
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:40Z'
+  match: true
+- id: dga35
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:50Z'
+  match: true
+- id: dga36
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:16:00Z'
+  match: true
+- id: dga37
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:16:10Z'
+  match: true
+- id: dga38
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:16:20Z'
+  match: true
+- id: dga39
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:16:30Z'
+  match: true
+- id: dga40
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:16:40Z'
+  match: true
+- id: dga41
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:16:50Z'
+  match: true
+- id: dga42
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:17:00Z'
+  match: true
+- id: dga43
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:17:10Z'
+  match: true
+- id: dga44
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:17:20Z'
+  match: true
+- id: dga45
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:17:30Z'
+  match: true
+- id: dga46
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:17:40Z'
+  match: true
+- id: dga47
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:17:50Z'
+  match: true
+- id: dga48
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:18:00Z'
+  match: true
+- id: dga49
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:18:10Z'
+  match: true
+- id: dga50
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:18:20Z'
+  match: true
+- id: dga51
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:18:30Z'
+  match: true
+- id: dga52
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:18:40Z'
+  match: true
+- id: dga53
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:18:50Z'
+  match: true
+- id: dga54
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:19:00Z'
+  match: true
+- id: dga55
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:19:10Z'
+  match: true
+- id: dga56
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:19:20Z'
+  match: true
+- id: dga57
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:19:30Z'
+  match: true
+- id: dga58
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:19:40Z'
+  match: true
+- id: dga59
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.130}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:19:50Z'
+  match: true
+- id: ok0
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:20:00Z'
+  match: true
+- id: ok1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:20:10Z'
+  match: true
+- id: ok2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:20:20Z'
+  match: true
+- id: ok3
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:20:30Z'
+  match: true
+- id: ok4
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:20:40Z'
+  match: true
+- id: ok5
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:20:50Z'
+  match: true
+- id: ok6
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:21:00Z'
+  match: true
+- id: ok7
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:21:10Z'
+  match: true
+- id: ok8
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:21:20Z'
+  match: true
+- id: ok9
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:21:30Z'
+  match: true
+- id: ok10
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:21:40Z'
+  match: true
+- id: ok11
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:21:50Z'
+  match: true
+- id: ok12
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:22:00Z'
+  match: true
+- id: ok13
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:22:10Z'
+  match: true
+- id: ok14
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:22:20Z'
+  match: true
+- id: ok15
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:22:30Z'
+  match: true
+- id: ok16
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:22:40Z'
+  match: true
+- id: ok17
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:22:50Z'
+  match: true
+- id: ok18
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:23:00Z'
+  match: true
+- id: ok19
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:23:10Z'
+  match: true
+- id: ok20
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:23:20Z'
+  match: true
+- id: ok21
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:23:30Z'
+  match: true
+- id: ok22
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:23:40Z'
+  match: true
+- id: ok23
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:23:50Z'
+  match: true
+- id: ok24
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:24:00Z'
+  match: true
+- id: ok25
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:24:10Z'
+  match: true
+- id: ok26
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:24:20Z'
+  match: true
+- id: ok27
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:24:30Z'
+  match: true
+- id: ok28
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:24:40Z'
+  match: true
+- id: ok29
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:24:50Z'
+  match: true
+- id: ok30
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:25:00Z'
+  match: true
+- id: ok31
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:25:10Z'
+  match: true
+- id: ok32
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:25:20Z'
+  match: true
+- id: ok33
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:25:30Z'
+  match: true
+- id: ok34
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:25:40Z'
+  match: true
+- id: ok35
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:25:50Z'
+  match: true
+- id: ok36
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:26:00Z'
+  match: true
+- id: ok37
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:26:10Z'
+  match: true
+- id: ok38
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:26:20Z'
+  match: true
+- id: ok39
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:26:30Z'
+  match: true
+- id: ok40
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:26:40Z'
+  match: true
+- id: ok41
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:26:50Z'
+  match: true
+- id: ok42
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:27:00Z'
+  match: true
+- id: ok43
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:27:10Z'
+  match: true
+- id: ok44
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:27:20Z'
+  match: true
+- id: ok45
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:27:30Z'
+  match: true
+- id: ok46
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:27:40Z'
+  match: true
+- id: ok47
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:27:50Z'
+  match: true
+- id: ok48
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:28:00Z'
+  match: true
+- id: ok49
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:28:10Z'
+  match: true
+- id: ok50
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:28:20Z'
+  match: true
+- id: ok51
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:28:30Z'
+  match: true
+- id: ok52
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:28:40Z'
+  match: true
+- id: ok53
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:28:50Z'
+  match: true
+- id: ok54
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:29:00Z'
+  match: true
+- id: ok55
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:29:10Z'
+  match: true
+- id: ok56
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:29:20Z'
+  match: true
+- id: ok57
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:29:30Z'
+  match: true
+- id: ok58
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:29:40Z'
+  match: true
+- id: ok59
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.131}
+    destination: {bytes: 120, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:29:50Z'
+  match: true
+- id: few0
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:30:00Z'
+  match: true
+- id: few1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:30:10Z'
+  match: true
+- id: few2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:30:20Z'
+  match: true
+- id: few3
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:30:30Z'
+  match: true
+- id: few4
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:30:40Z'
+  match: true
+- id: few5
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:30:50Z'
+  match: true
+- id: few6
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:31:00Z'
+  match: true
+- id: few7
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:31:10Z'
+  match: true
+- id: few8
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:31:20Z'
+  match: true
+- id: few9
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:31:30Z'
+  match: true
+- id: few10
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:31:40Z'
+  match: true
+- id: few11
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:31:50Z'
+  match: true
+- id: few12
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:32:00Z'
+  match: true
+- id: few13
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:32:10Z'
+  match: true
+- id: few14
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:32:20Z'
+  match: true
+- id: few15
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:32:30Z'
+  match: true
+- id: few16
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:32:40Z'
+  match: true
+- id: few17
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:32:50Z'
+  match: true
+- id: few18
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:33:00Z'
+  match: true
+- id: few19
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.132}
+    destination: {bytes: 0, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:33:10Z'
+  match: true
+matches: 1

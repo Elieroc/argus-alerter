@@ -1,0 +1,50 @@
+name: omega-hunt-lnx-setuid-execution-rare-executable-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1548.001]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- term: {user.id: '0'}
+- exists: {field: process.real_user.id}
+- bool:
+    must_not:
+    - term: {process.real_user.id: '0'}
+fields: [process.executable]
+max_occurrences: 10
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} ran as root for a non-root caller on {}'
+alert_subject_args: [process.executable, host.name]
+alert_text: "Real user: {} (uid {})\nParent: {}\nCommand line: {}"
+alert_text_args: [process.real_user.name, process.real_user.id, process.parent.executable, process.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: A planted or abused setuid binary (a copy of a shell, a custom helper, a vulnerable SUID program) runs with the rights of its owner.
+  description: 'Process starts that run as root (user.id 0) while the real user is not root (the mark of a setuid-root execution), reported once
+    per executable that did it at most ten times in the 30 days before the hunted range (new_term with max_occurrences; the original stack kept
+    programs on three hosts or fewer and ten runs or fewer, the host count is not used here). The original compared the real and effective user
+    ids of any pair, which a query cannot do without a script: setuid to a non-root owner (a program that runs as another service account) is
+    no longer listed. It turns the OSQuery suid_bin inventory into a view of the setuid programs that actually ran. Needs process.real_user.id
+    and user.id (Elastic Defend fills both).'
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: process.real_user.name}
+  investigation:
+  - 'Check the file: owner, mode (ls -l, stat), package owner (dpkg -S, rpm -qf) and whether the path is outside /usr, /bin and /sbin.'
+  - Compare with GTFOBins SUID entries (find, vim, cp, bash -p, env, nmap, python) and with the known-vulnerable setuid programs of the distribution.
+  - 'Read the parent and the command line: a setuid shell started by an unprivileged parent is a privilege escalation (see omega-rule-lnx-root-shell-from-unprivileged-parent).'
+  false_positives: Rare but genuine setuid helpers (vendor tools, ping variants, fusermount, VPN clients), and newly installed software. Exclude
+    package-owned executables once verified.
+  related:
+  - omega-rule-lnx-setuid-bit-set-on-risky-file
+  - omega-rule-lnx-root-shell-from-unprivileged-parent
+  references:
+  - 'elastic-hunt: 2db642d2-621a-4183-88b5-b2659dc2c940'
+  - https://gtfobins.github.io/#+suid
+  - https://attack.mitre.org/techniques/T1548/001/

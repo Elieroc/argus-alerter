@@ -1,0 +1,46 @@
+name: omega-hunt-lnx-python-pth-file-name-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1546, T1059.006]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.type: [creation, change, rename]
+- bool:
+    should:
+    - wildcard: {file.path: '*/site-packages/*.pth'}
+    - wildcard: {file.path: '*/dist-packages/*.pth'}
+    minimum_should_match: 1
+fields: [file.name]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} written by {} on {} (path configuration file new to the fleet)'
+alert_subject_args: [file.path, process.executable, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A .pth file whose import line runs code at every Python start gives persistence and stealth; its name is new to the fleet because
+    only a handful of packages ship one.
+  description: Python path configuration files (.pth) in site-packages and dist-packages whose name was seen twice or fewer in the 30 days before
+    the hunt range; each name is reported once, with its writer. Packages that ship a .pth (distutils-precedence, easy-install, matplotlib) become
+    known; a new name does not.
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - 'Read the file: a line starting with import (or exec) is code, a plain path is only a search path.'
+  - 'Check which package owns it (pip show -f, dpkg -S) and the writer: a .pth written by a shell, curl or a web server process is a plant.'
+  - Look for Python processes launched afterwards that load unexpected modules (the .pth runs in every interpreter of that environment).
+  false_positives: Installing a new Python package that ships a .pth. Developer virtual environments (a site-packages in a home directory) are
+    the main noise; exclude them or narrow the path.
+  related: [omega-rule-lnx-python-pth-file-dropped]
+  references:
+  - 'sigma: file_event_lnx_python_path_configuration_files (author: Andreas Braathen, mnemonic.io)'
+  - https://docs.python.org/3/library/site.html
+  - https://www.volexity.com/blog/2024/04/12/zero-day-exploitation-of-unauthenticated-remote-code-execution-vulnerability-in-globalprotect-cve-2024-3400/
+  - https://github.com/SigmaHQ/sigma/tree/master/rules-threat-hunting/linux

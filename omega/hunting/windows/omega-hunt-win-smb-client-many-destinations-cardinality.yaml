@@ -1,0 +1,43 @@
+name: omega-hunt-win-smb-client-many-destinations-cardinality
+type: cardinality
+index: logs-endpoint.events.network*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021.002, T1135]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: network}
+- term: {network.direction: egress}
+- term: {network.transport: tcp}
+- term: {destination.port: 445}
+- range: {source.port: {gte: 49152}}
+# process id 4 is the kernel SMB client: the host itself reaching out for shares
+- term: {process.pid: 4}
+query_key: host.name
+cardinality_field: destination.ip
+max_cardinality: 19
+timeframe: {days: 7}
+realert: {days: 7}
+alert: []
+alert_subject: 'SMB client {} contacted 20 or more addresses'
+alert_subject_args: [host.name]
+include: ['@timestamp', host.name, destination.ip, user.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A host that suddenly talks SMB with a large part of the network is spreading (worm, ransomware staging,
+    share and file collection) or mapping shares.
+  description: Windows hosts whose system process (pid 4) opened SMB connections to 20 or more distinct addresses within
+    7 days.
+  source: [network]
+  lookback: {days: 7}
+  entities: {host: host.name}
+  investigation:
+  - Compare with the host role; file servers, domain controllers, backup and software distribution hosts talk to many peers.
+  - For a workstation, read the destination list (a full subnet is a sweep) and the 5140/5145 events on the targets for the
+    shares and accounts used.
+  - Look for the process that triggered the sweep just before (net.exe, PowerShell, a renamed tool) and for new files copied
+    to the targets.
+  false_positives: Servers, backup agents, patching and inventory tools. Exclude by host.name.
+  related: [omega-rule-win-admin-share-access-fanout, omega-rule-win-network-share-discovery-command, omega-rule-win-shared-drive-mass-file-read]
+  references: ['elastic-hunt: 8a95f552-f149-4c71-888e-f2690f5add15', 'https://attack.mitre.org/techniques/T1021/002/']

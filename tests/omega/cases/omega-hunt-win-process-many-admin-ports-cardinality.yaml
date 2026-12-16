@@ -1,0 +1,150 @@
+docs:
+- id: p0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    user:
+      name: bob
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      entity_id: ent-1
+      executable: C:\Users\bob\AppData\Local\Temp\scan.exe
+      pid: 3000
+    destination:
+      ip: 10.0.1.5
+      port: 445
+    source:
+      port: 50000
+  match: true
+- id: p1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    user:
+      name: bob
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      entity_id: ent-1
+      executable: C:\Users\bob\AppData\Local\Temp\scan.exe
+      pid: 3000
+    destination:
+      ip: 10.0.1.5
+      port: 3389
+    source:
+      port: 50001
+  match: true
+- id: p2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    user:
+      name: bob
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      entity_id: ent-1
+      executable: C:\Users\bob\AppData\Local\Temp\scan.exe
+      pid: 3000
+    destination:
+      ip: 10.0.1.5
+      port: 5985
+    source:
+      port: 50002
+  match: true
+- id: two0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      entity_id: ent-2
+      pid: 3100
+    destination:
+      ip: 10.0.1.6
+      port: 445
+    source:
+      port: 50100
+  match: true
+- id: two1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      entity_id: ent-2
+      pid: 3100
+    destination:
+      ip: 10.0.1.6
+      port: 445
+    source:
+      port: 50101
+  match: true
+- id: two2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      entity_id: ent-2
+      pid: 3100
+    destination:
+      ip: 10.0.1.6
+      port: 3389
+    source:
+      port: 50102
+  match: true
+- id: kernel
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      entity_id: ent-3
+      pid: 4
+    destination:
+      ip: 10.0.1.7
+      port: 22
+    source:
+      port: 50200
+matches: 1

@@ -1,0 +1,315 @@
+docs:
+- id: load
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool prog load x.o /sys/fs/bpf/x
+  match: true
+- id: tc
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: tc
+      executable: /usr/sbin/tc
+      command_line: tc filter add dev eth0 ingress bpf da obj x.o
+  match: true
+- id: xdp
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: ip
+      executable: /usr/sbin/ip
+      command_line: ip link set dev eth0 xdp obj x.o
+  match: true
+- id: show
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool prog show
+- id: ipaddr
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: ip
+      executable: /usr/sbin/ip
+      command_line: ip addr show
+- id: cil0
+  doc:
+    host:
+      os:
+        type: linux
+      name: n0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+  match: true
+- id: cil1
+  doc:
+    host:
+      os:
+        type: linux
+      name: n1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+  match: true
+- id: cil2
+  doc:
+    host:
+      os:
+        type: linux
+      name: n2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+  match: true
+- id: cil3
+  doc:
+    host:
+      os:
+        type: linux
+      name: n3
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+  match: true
+- id: cil4
+  doc:
+    host:
+      os:
+        type: linux
+      name: n4
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+  match: true
+- id: hcil0
+  doc:
+    host:
+      os:
+        type: linux
+      name: n0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hcil1
+  doc:
+    host:
+      os:
+        type: linux
+      name: n0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hcil2
+  doc:
+    host:
+      os:
+        type: linux
+      name: n0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hcil3
+  doc:
+    host:
+      os:
+        type: linux
+      name: n0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hcil4
+  doc:
+    host:
+      os:
+        type: linux
+      name: n0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hcil5
+  doc:
+    host:
+      os:
+        type: linux
+      name: n0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hcil6
+  doc:
+    host:
+      os:
+        type: linux
+      name: n0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hcil7
+  doc:
+    host:
+      os:
+        type: linux
+      name: n0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hcil8
+  doc:
+    host:
+      os:
+        type: linux
+      name: n0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hcil9
+  doc:
+    host:
+      os:
+        type: linux
+      name: n0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hcil10
+  doc:
+    host:
+      os:
+        type: linux
+      name: n0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: bpftool
+      executable: /usr/sbin/bpftool
+      command_line: bpftool net attach xdp id 4 dev eth0
+    '@timestamp': '2025-12-20T08:00:10Z'
+matches: 3

@@ -1,0 +1,55 @@
+name: omega-hunt-fw-daily-upload-peak-vs-host-baseline-spike
+type: spike_aggregation
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1048, T1567, T1041]
+# Each host is compared with its own previous day: bytes sent to the Internet per day, at least 10 times those of the day before
+# and at least 1 GB. Run it over the whole range with the daemon replay (--start and --end), which cuts it in days.
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- exists: {field: source.bytes}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32]
+query_key: source.ip
+metric_agg_key: source.bytes
+metric_agg_type: sum
+timeframe: {days: 1}
+buffer_time: {days: 1}
+spike_height: 10
+spike_type: up
+threshold_cur: 1000000000
+threshold_ref: 1
+realert: {days: 1}
+alert: []
+alert_subject: 'Upload peak of {} bytes from {} (day before: {})'
+alert_subject_args: [spike_count, source.ip, reference_count]
+omega:
+  tier: H
+  method: data
+  hypothesis: Staged data leaves in a few days of very high volume, a bulk upload that no weekly baseline of the same host contains,
+    whichever destination or protocol the attacker picked.
+  description: Internal hosts whose bytes sent to the Internet over a day are at least 10 times those of the day before and at
+    least 1 GB. The reference is the previous day, not the median day of the range, and the minimum of 5 active days and the destination
+    count of the ES|QL stack are not kept.
+  source: [firewall]
+  lookback: {days: 30}
+  entities: {ip: source.ip}
+  investigation:
+  - 'The match carries the day of the spike: list the host''s sessions of that day and the destinations (omega-hunt-fw-upload-heavy-destination-metric
+    gives the pairs).'
+  - Check whether the host is a server that backs up or publishes data on a schedule, and whether this day fits one.
+  - On the host, list the processes that were active and the file reads before the upload (compression, archive tools, rclone,
+    cloud clients).
+  - A single destination taking most of the bytes at night or on a weekend raises the priority.
+  false_positives: Backup, replication and sync servers on a new schedule, software release days, video conferencing equipment,
+    a migration to the cloud; the first big day after a quiet day always matches.
+  related: [omega-rule-fw-outbound-volume-outlier, omega-rule-fw-outbound-volume-per-host, omega-rule-fw-periodic-large-upload-automated-exfiltration]
+  references: ['https://github.com/activecm/rita', 'https://attack.mitre.org/techniques/T1048/']

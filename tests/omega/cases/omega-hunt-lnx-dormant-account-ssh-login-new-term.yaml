@@ -1,0 +1,78 @@
+docs:
+- id: old
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: alice}
+    system:
+      auth:
+        ssh: {method: password}
+    host: {name: h1}
+    source: {ip: 198.51.100.1}
+    '@timestamp': '2025-10-20T10:00:00Z'
+- id: recent
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: bob}
+    system:
+      auth:
+        ssh: {method: password}
+    host: {name: h1}
+    source: {ip: 198.51.100.1}
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: alice
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: alice}
+    system:
+      auth:
+        ssh: {method: password}
+    host: {name: h1}
+    source: {ip: 198.51.100.2}
+  match: true
+- id: alice2
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: alice}
+    system:
+      auth:
+        ssh: {method: password}
+    host: {name: h2}
+    source: {ip: 198.51.100.2}
+  match: true
+- id: bob
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: bob}
+    system:
+      auth:
+        ssh: {method: password}
+    host: {name: h1}
+    source: {ip: 198.51.100.2}
+  match: true
+- id: ancient
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: carol}
+    system:
+      auth:
+        ssh: {method: password}
+    host: {name: h1}
+    '@timestamp': '2025-08-01T10:00:00Z'
+- id: carol
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: carol}
+    system:
+      auth:
+        ssh: {method: password}
+    host: {name: h1}
+    source: {ip: 198.51.100.3}
+  match: true
+- id: fail
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: failure}
+    user: {name: zed}
+    system:
+      auth:
+        ssh: {method: password}
+matches: 2

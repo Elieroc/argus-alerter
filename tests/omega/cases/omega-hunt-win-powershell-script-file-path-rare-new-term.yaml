@@ -1,0 +1,66 @@
+docs:
+- id: new0
+  doc:
+    event:
+      code: '4104'
+    host:
+      name: w1
+    user:
+      name: bob
+    file:
+      path: C:\Users\bob\Downloads\run.ps1
+  match: true
+- id: known0
+  doc:
+    event:
+      code: '4104'
+    host:
+      name: w1
+    user:
+      name: bob
+    file:
+      path: C:\ProgramData\corp\logon.ps1
+  match: true
+- id: known0-h0
+  doc:
+    event:
+      code: '4104'
+    host:
+      name: w1
+    user:
+      name: bob
+    file:
+      path: C:\ProgramData\corp\logon.ps1
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known0-h1
+  doc:
+    event:
+      code: '4104'
+    host:
+      name: w1
+    user:
+      name: bob
+    file:
+      path: C:\ProgramData\corp\logon.ps1
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    event:
+      code: '4104'
+    host:
+      name: w1
+    user:
+      name: bob
+    file:
+      path: C:\Program Files\V\v.ps1
+- id: neg1
+  doc:
+    event:
+      code: '4103'
+    host:
+      name: w1
+    user:
+      name: bob
+    file:
+      path: C:\Users\bob\x.ps1
+matches: 1

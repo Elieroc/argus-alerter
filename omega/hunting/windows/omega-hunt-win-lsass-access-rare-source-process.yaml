@@ -1,0 +1,54 @@
+name: omega-hunt-win-lsass-access-rare-source-process
+type: new_term
+index: logs-endpoint.events.api*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1003.001]
+filter:
+- term: {host.os.type: windows}
+- bool:
+    should:
+    # Elastic Defend API events (OpenProcess, ReadProcessMemory... on LSASS)
+    - bool:
+        must:
+        - term: {event.category: api}
+        - term: {Target.process.name: {value: lsass.exe, case_insensitive: true}}
+    # Sysmon ProcessAccess (event 10)
+    - bool:
+        must:
+        - term: {event.code: '10'}
+        - wildcard: {winlog.event_data.TargetImage: {value: '*\\lsass.exe', case_insensitive: true}}
+    minimum_should_match: 1
+- exists: {field: process.executable}
+fields: [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 10
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Rare process {} opened LSASS on {}'
+alert_subject_args: [process.executable, host.name]
+alert_text: "User: {}\nGrantedAccess: {}\nAPI: {}\nCall trace: {}"
+alert_text_args: [user.name, winlog.event_data.GrantedAccess, process.Ext.api.name, winlog.event_data.CallTrace]
+omega:
+  tier: H
+  method: data
+  hypothesis: A credential theft tool opens the LSASS process from an executable that, unlike the usual readers (antivirus,
+    EDR, backup, Windows), almost never touches LSASS in this environment.
+  description: Every process that opens LSASS (Elastic Defend API events, Sysmon event 10), whatever the access mask and the
+    folder, keeping the executables seen at most 10 times in the 30 days before the hunted range. Wider than the detection
+    rule, which only looks at dumping access masks from outside the Windows and security product folders.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Read the access mask (GrantedAccess 0x1010, 0x1410, 0x1fffff and any mask with 0x10 PROCESS_VM_READ can read memory) and
+    the call trace; a trace through dbghelp/dbgcore (MiniDumpWriteDump) or an UNKNOWN module is a dump or shellcode.
+  - Look for a .dmp file written by the same process or by its children (file events) within minutes.
+  - Check the signature and hash of the executable and how it arrived on the host (file creation, parent process).
+  - If credentials may have been read, list the accounts with sessions on the host at that time (4624 events) and plan resets.
+  false_positives: New security agents, backup or monitoring software and Windows components after an upgrade appear once per
+    deployment. Taskmgr and Process Explorer open LSASS when an administrator inspects it.
+  related: [omega-rule-win-lsass-access-by-unusual-process, omega-rule-win-lsass-memory-dump-command, omega-rule-win-signed-tool-memory-dump-of-process]
+  references: ['elastic-hunt: d0aed6f5-f84c-4da8-bb2a-b5ca0fbb55e0',
+    'https://github.com/SigmaHQ/sigma/blob/master/rules-threat-hunting/windows/process_access/proc_access_win_lsass_uncommon_access_flag.yml',
+    'https://attack.mitre.org/techniques/T1003/001/']

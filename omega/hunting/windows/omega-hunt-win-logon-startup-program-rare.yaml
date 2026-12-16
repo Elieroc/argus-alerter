@@ -1,0 +1,54 @@
+name: omega-hunt-win-logon-startup-program-rare
+type: new_term
+index: logs-endpoint.events.process*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1547.001, T1037.001]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- term: {process.parent.executable: {value: 'C:\Windows\explorer.exe', case_insensitive: true}}
+# started in the first 100 s of the user session: Run keys and Startup folder items
+- range: {process.Ext.session_info.relative_logon_time: {lte: 100}}
+- bool:
+    must_not:
+    - {wildcard: {process.executable: {value: '?:\\Program Files\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\Program Files (x86)\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\Windows\\System32\\DriverStore\\FileRepository\\*', case_insensitive: true}}}
+    # signed by a third-party vendor: the hunt keeps unsigned binaries and Microsoft-signed LOLBins
+    - bool:
+        must:
+        - term: {process.code_signature.trusted: true}
+        must_not:
+        - prefix: {process.code_signature.subject_name: Microsoft}
+fields:
+- [process.hash.sha256, process.command_line]
+terms_window_size: {days: 30}
+max_occurrences: 1
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Rare program started at logon on {} for {}: {}'
+alert_subject_args: [host.name, user.name, process.executable]
+alert_text: "Command line: {}\nSHA256: {}\nSigner: {}"
+alert_text_args: [process.command_line, process.hash.sha256, process.code_signature.subject_name]
+omega:
+  tier: H
+  method: data
+  hypothesis: Malware persists through a Run key or the Startup folder and starts at every logon, from a binary or a LOLBin
+    command line that the rest of the fleet does not start.
+  description: Programs started by explorer.exe in the first 100 seconds of a user session (Elastic Defend session information),
+    outside Program Files and not signed by a third-party vendor, keeping the hash + command line pairs seen at most once in
+    the 30 days before the hunted range.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Find the autostart entry behind it (Run/RunOnce keys of the user and the machine, Startup folders) and when and by which
+    process it was written (registry and file events).
+  - For a LOLBin (rundll32, regsvr32, mshta, powershell, wscript) read the command line arguments and the file they point to.
+  - Look up the hash; check the folder (AppData, Temp, ProgramData, Public) and the file creation time.
+  false_positives: Per-user installs of collaboration tools (Teams, Zoom, OneDrive updates live in AppData) and portable tools;
+    a new version changes the hash, so the first logon after an update shows it.
+  related: [omega-rule-win-run-key-pointing-to-unusual-command, omega-rule-win-startup-folder-executable-or-script-dropped]
+  references: ['elastic-hunt: 52a958e8-0368-4e74-bd4b-a64faf397bf4', 'https://attack.mitre.org/techniques/T1547/001/']

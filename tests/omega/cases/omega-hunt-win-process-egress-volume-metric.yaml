@@ -1,0 +1,97 @@
+docs:
+- id: big0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: disconnect_received
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\x.exe
+    source:
+      bytes: 500000000
+    destination:
+      ip: 203.0.113.9
+  match: true
+- id: big1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: disconnect_received
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\x.exe
+    source:
+      bytes: 500000000
+    destination:
+      ip: 203.0.113.9
+  match: true
+- id: big2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: disconnect_received
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\x.exe
+    source:
+      bytes: 500000000
+    destination:
+      ip: 203.0.113.9
+  match: true
+- id: small
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+      action: disconnect_received
+    process:
+      entity_id: e2
+    source:
+      bytes: 50000000
+    destination:
+      ip: 203.0.113.9
+  match: true
+- id: private
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+      action: disconnect_received
+    process:
+      entity_id: e3
+    source:
+      bytes: 5000000000
+    destination:
+      ip: 10.0.0.9
+- id: nobytes
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+      action: connection_attempted
+    process:
+      entity_id: e4
+    destination:
+      ip: 203.0.113.9
+matches: 1

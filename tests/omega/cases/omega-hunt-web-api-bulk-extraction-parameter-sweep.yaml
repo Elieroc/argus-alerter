@@ -1,0 +1,140 @@
+docs:
+- id: limit
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 48000000
+    source:
+      ip: 198.51.100.40
+    url:
+      path: /api/v2/customers
+      original: /api/v2/customers?limit=10000&offset=0
+      query: limit=10000&offset=0
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: top
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.40
+    url:
+      path: /odata/Orders
+      original: /odata/Orders?$top=5000
+      query: $top=5000
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: expand
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.40
+    url:
+      path: /odata/Orders
+      original: /odata/Orders?%24expand=Customer,Lines
+      query: '%24expand=Customer,Lines'
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: export
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.40
+    url:
+      path: /admin/users
+      original: /admin/users?export=csv
+      query: export=csv
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: small-page
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/v2/customers
+      original: /api/v2/customers?limit=50&page=3
+      query: limit=50&page=3
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: refused
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 403
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/v2/customers
+      original: /api/v2/customers?limit=10000
+      query: limit=10000
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: in-value
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /search
+      original: /search?q=limit=10000
+      query: q=limit=10000
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36

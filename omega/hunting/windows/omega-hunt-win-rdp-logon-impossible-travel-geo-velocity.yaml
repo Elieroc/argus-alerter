@@ -1,0 +1,39 @@
+name: omega-hunt-win-rdp-logon-impossible-travel-geo-velocity
+type: geo_velocity
+index: winlogbeat-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1078, T1021.001]
+filter:
+- term: {event.code: '4624'}
+- terms: {winlog.logon.type: [RemoteInteractive, '10']}
+- exists: {field: source.geo.location}
+- bool:
+    must_not:
+    - wildcard: {user.name: {value: '*$', case_insensitive: true}}
+query_key: user.name
+geo_field: source.geo.location
+timeframe: {days: 1}
+max_speed_kmh: 900
+alert: []
+alert_subject: 'RDP logons of {} from places too far apart for the time between them'
+alert_subject_args: [user.name]
+include: ['@timestamp', user.name, host.name, source.ip, source.geo.country_iso_code, source.geo.city_name, source.geo.location]
+omega:
+  tier: H
+  method: data
+  hypothesis: A remote desktop session opened from a public address (an exposed RDP service, a gateway with stolen credentials)
+    follows the real user's session from another country faster than any plane could connect them.
+  description: Successful remote-interactive logons (4624, type 10) of the same account whose GeoIP locations imply a speed above
+    900 km/h between two consecutive logons within a day.
+  source: [auth]
+  lookback: {days: 7}
+  entities: {user: user.name, ip: source.ip, host: host.name}
+  investigation:
+  - Read both addresses (owner, VPN or hosting provider, ASN); VPN exits and cloud gateways explain most pairs.
+  - Check the second logon: the host reached, whether it was a first for the account, and what the session started.
+  - Call the user; reset the credentials and review exposure of RDP to the Internet.
+  false_positives: VPN and proxy switching, mobile carriers with distant exit points, shared accounts. The source.geo fields must be
+    added at ingest (GeoIP processor) or the hunt finds nothing.
+  related: [omega-rule-win-rdp-logon-from-public-address, omega-rule-win-rdp-logon-new-source-for-account, omega-rule-fw-vpn-impossible-travel-login]
+  references: ['https://attack.mitre.org/techniques/T1078/']

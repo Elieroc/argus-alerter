@@ -1,0 +1,74 @@
+name: omega-hunt-lnx-session-and-ipc-config-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1547.013, T1543, T1548]
+filter:
+- term: {host.os.type: linux}
+- terms: {event.type: [creation, change, rename]}
+- bool:
+    should:
+    - prefix: {file.path: /etc/xdg/autostart/}
+    - prefix: {file.path: /usr/share/autostart/}
+    - prefix: {file.path: /usr/share/dbus-1/}
+    - prefix: {file.path: /usr/local/share/dbus-1/}
+    - prefix: {file.path: /etc/dbus-1/}
+    - prefix: {file.path: /etc/polkit-1/}
+    - prefix: {file.path: /usr/share/polkit-1/}
+    - prefix: {file.path: /var/lib/polkit-1/}
+    - prefix: {file.path: /root/.config/autostart}
+    - wildcard: {file.path: '/home/*/.config/autostart/*'}
+    - wildcard: {file.path: '/home/*/.config/autostart-scripts/*'}
+    - wildcard: {file.path: '/home/*/.local/share/autostart/*'}
+    - wildcard: {file.path: '/home/*/.local/share/dbus-1/*'}
+    minimum_should_match: 1
+exceptions:
+- name: package managers, container runtimes and software centres
+  reason: they install autostart entries, D-Bus and polkit files by design
+  match:
+    process.name: [dpkg, apt, apt-get, unattended-upgr, rpm, yum, dnf, microdnf, zypper, pacman, pamac-daemon, apk, snapd, packagekitd, dockerd, containerd, podman, flatpak, gnome-software]
+- name: package and editor leftovers
+  reason: temporary files
+  match:
+    file.extension: [dpkg-new, dpkg-old, dpkg-remove, dpkg-tmp, rpmnew, rpmsave, swp, swx]
+fields: [[process.executable, file.path]]
+max_occurrences: 20
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} wrote session or IPC file {} on {}'
+alert_subject_args: [process.executable, file.path, host.name]
+alert_text: "User: {}\nAction: {}"
+alert_text_args: [user.name, event.type]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker persists or escalates through the desktop and IPC layer, an XDG autostart entry, a D-Bus service activated on demand
+    or a polkit rule granting rights without a password.
+  description: 'Writes outside package managers to XDG autostart entries (run at graphical login), D-Bus service and policy files (a system service
+    activated by a message runs as root) and polkit rules and local authority files (who may do what without authentication), reported once per
+    (writer, file) pair seen at most 20 times in the 30 days before the hunted range (new_term with max_occurrences; the original stack kept pairs
+    on three hosts or fewer, the host count is not used here). The mechanism is no longer a field: read it from file.path (autostart, dbus-1,
+    polkit-1).'
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name, file: file.path}
+  investigation:
+  - For autostart, read the Exec= line of the .desktop file; for D-Bus, the Exec= and User= of the .service file under system-services; for polkit,
+    look for rules returning polkit.Result.YES or .pkla files with ResultAny=yes.
+  - A polkit rule that grants YES to a group or to all users is a privilege escalation path; check who is in that group and who used pkexec since
+    the result time.
+  - Check processes later started by dbus-daemon or by the session manager on the host (omega-hunt-lnx-shell-parent-first-seen-new-term).
+  - Rebuild the writer's process tree around the result time.
+  false_positives: Desktop applications adding their own autostart entry (chat, sync, VPN clients), Flatpak and Snap exports, and administrators
+    writing polkit rules for a support group. Servers without a desktop should produce almost nothing.
+  related: []
+  references:
+  - 'elastic-hunt: 8dcc2161-65e0-4448-a03a-1c4e0cbc9330'
+  - 'elastic-hunt: 2223bbda-b931-4f33-aeb4-0e0732a370dd'
+  - 'elastic-hunt: 4e8a17d3-9139-4b45-86d5-79e8d1eba71e'
+  - https://www.elastic.co/security-labs/continuation-on-persistence-mechanisms
+  - https://attack.mitre.org/techniques/T1547/013/
+  - https://attack.mitre.org/techniques/T1543/

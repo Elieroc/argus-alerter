@@ -1,0 +1,42 @@
+name: omega-hunt-web-powershell-web-access-new-source-new-term
+type: new_term
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1133, T1059.001, T1021]
+filter:
+- {term: {event.category: web}}
+- wildcard: {url.path: {value: '/pswa*', case_insensitive: true}}
+- range: {http.response.status_code: {lt: 500}}
+fields: [[host.name, source.ip]]
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'New source {} on PowerShell Web Access of {}'
+alert_subject_args: [source.ip, host.name]
+alert_text: '{} {} answered {} (account {}, {})'
+alert_text_args: [http.request.method, url.original, http.response.status_code, user.name, user_agent.original]
+include: ['@timestamp', host.name, source.ip, source.geo.country_iso_code, source.as.organization.name, user.name, http.request.method,
+  url.original, http.response.status_code, user_agent.original]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An intruder enables or finds Windows PowerShell Web Access on an IIS server and uses it as a browser-based remote
+    shell, from addresses that never reached that console before.
+  description: The first request of each source address to the PowerShell Web Access gateway (/pswa) of a server in 30 days,
+    whatever the answer. PSWA gives a full PowerShell session over HTTPS and has been enabled by intruders for persistence; on
+    most estates the list is short or empty.
+  source: [web]
+  lookback: {days: 30}
+  entities: {host: host.name, ip: source.ip, user: user.name}
+  investigation:
+  - Check whether PSWA is supposed to be installed on host.name at all (Install-PswaWebApplication, the PowerShellWebAccess feature);
+    if not, it was enabled by someone - find when and by whom in the Windows logs.
+  - For each new address, classify the network and look at the answers - a 200 on /pswa/en-US/console.aspx is a working session.
+  - Review the PSWA authorisation rules (Get-PswaAuthorizationRule) and the PowerShell logs (4104) of the target computers.
+  - Disable PSWA if it is not part of a documented administration path.
+  false_positives: Administrators who use PSWA from a new location, vulnerability scanners that probe /pswa.
+  related: [omega-rule-web-exposed-admin-or-management-interface]
+  references: ['https://github.com/splunk/security_content/blob/develop/detections/web/windows_iis_server_pswa_console_access.yml',
+    'https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2012-r2-and-2012/hh831611(v=ws.11)', 'https://attack.mitre.org/techniques/T1133/']

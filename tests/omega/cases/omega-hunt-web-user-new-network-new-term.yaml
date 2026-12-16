@@ -1,0 +1,268 @@
+docs:
+- id: d1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+      geo:
+        country_iso_code: FR
+      as:
+        number: 3215
+        organization:
+          name: Orange
+    url:
+      path: /app/home
+      original: /app/home
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: alice
+    '@timestamp': '2025-12-30T10:00:00Z'
+- id: d2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+      geo:
+        country_iso_code: FR
+      as:
+        number: 3215
+        organization:
+          name: Orange
+    url:
+      path: /app/home
+      original: /app/home
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: alice
+    '@timestamp': '2025-12-29T10:00:00Z'
+- id: d3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+      geo:
+        country_iso_code: FR
+      as:
+        number: 3215
+        organization:
+          name: Orange
+    url:
+      path: /app/home
+      original: /app/home
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: alice
+    '@timestamp': '2025-12-28T10:00:00Z'
+- id: d4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+      geo:
+        country_iso_code: FR
+      as:
+        number: 3215
+        organization:
+          name: Orange
+    url:
+      path: /app/home
+      original: /app/home
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: alice
+    '@timestamp': '2025-12-27T10:00:00Z'
+- id: d5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+      geo:
+        country_iso_code: FR
+      as:
+        number: 3215
+        organization:
+          name: Orange
+    url:
+      path: /app/home
+      original: /app/home
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: alice
+    '@timestamp': '2025-12-26T10:00:00Z'
+- id: known
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+      geo:
+        country_iso_code: FR
+      as:
+        number: 3215
+        organization:
+          name: Orange
+    url:
+      path: /app/home
+      original: /app/home
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: alice
+- id: new-as
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.80
+      geo:
+        country_iso_code: NL
+      as:
+        number: 60781
+        organization:
+          name: LeaseWeb
+    url:
+      path: /app/export
+      original: /app/export
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: alice
+- id: new-user
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.81
+      geo:
+        country_iso_code: FR
+      as:
+        number: 3215
+        organization:
+          name: Orange
+    url:
+      path: /app/home
+      original: /app/home
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: bob
+- id: anonymous
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.82
+      geo:
+        country_iso_code: FR
+      as:
+        number: 3215
+        organization:
+          name: Orange
+    url:
+      path: /app/home
+      original: /app/home
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: refused
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 401
+    source:
+      ip: 198.51.100.83
+      geo:
+        country_iso_code: US
+      as:
+        number: 14061
+        organization:
+          name: DigitalOcean
+    url:
+      path: /app/home
+      original: /app/home
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: alice
+matches: 2

@@ -1,0 +1,50 @@
+name: omega-hunt-fw-rare-application-prevalence-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1071, T1219, T1572]
+# Application that the firewall identifies in allowed outbound traffic and that carried at most 10 sessions in the previous 30
+# days across the whole network: the rare ones, reported once each. Needs the application identification (App-ID, FortiGuard
+# application control).
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- exists: {field: network.application}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- bool:
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32]
+fields: [network.application]
+terms_window_size: {days: 30}
+max_occurrences: 10
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Rare application {} from {}'
+alert_subject_args: [network.application, source.ip]
+include: ['@timestamp', network.application, source.ip, destination.ip, destination.port, source.bytes, destination.bytes, rule.name, observer.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: Remote access tools, tunnels, proxies and file transfer clients that an attacker installs are applications that
+    one to three hosts of the network use, while the applications of the business are used by hundreds.
+  description: 'Applications identified by the firewall in allowed outbound traffic that carried at most 10 sessions in the previous
+    30 days across the whole network (never seen included); each rare application is reported once, with the host and destination
+    of its first session in the range. The original counted the internal hosts using each application (3 or fewer) and their
+    destinations, ports and bytes: a native rule counts sessions, not hosts, so an application that one host uses all day is no
+    longer reported once it passes 10 sessions.'
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {application: network.application, ip: source.ip, destination: destination.ip}
+  investigation:
+  - Sort the results by risk (remote administration, anonymizers, proxies, peer-to-peer, file sharing, tunnelling).
+  - Search the sessions of each remaining application (its hosts, destinations, ports and bytes) and ask the owners; a tool used by one administrator is
+    normal, the same tool on a server that nobody administers remotely is not.
+  - Compare with the approved software list and with endpoint telemetry of the same hosts.
+  false_positives: Niche business applications, software that only a team uses, new SaaS tools in trial, mislabelled traffic
+    of the application identification engine.
+  related: [omega-rule-fw-remote-access-or-tunnel-application-allowed, omega-hunt-fw-application-port-mismatch, omega-hunt-fw-ai-api-use-by-host-new-term]
+  references: ['https://lottunnels.github.io/', 'https://attack.mitre.org/techniques/T1219/']

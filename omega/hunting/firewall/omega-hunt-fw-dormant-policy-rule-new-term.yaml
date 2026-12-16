@@ -1,0 +1,40 @@
+name: omega-hunt-fw-dormant-policy-rule-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1686, T1133]
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- exists: {field: rule.name}
+# A firewall policy that allowed traffic at most 5 times in the 30 days before, per device.
+fields:
+- [observer.name, rule.name]
+terms_window_size: {days: 30}
+max_occurrences: 5
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Policy {} on {} starts allowing traffic: {} to {}:{}'
+alert_subject_args: [rule.name, observer.name, source.ip, destination.ip, destination.port]
+include: ['@timestamp', observer.name, rule.name, rule.id, source.ip, destination.ip, destination.port, network.transport, user.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: After taking over a firewall or its management, an attacker adds a policy (or wakes up a forgotten one) to open
+    a path in or out, and that policy starts matching traffic for the first time.
+  description: Allowed connections matched by a policy that allowed traffic no more than 5 times on the same device in the
+    previous 30 days; each policy is reported once with the first flow it let through.
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {device: observer.name, ip: source.ip, destination: destination.ip}
+  investigation:
+  - Find when the policy was created or last changed (configuration events of observer.name, change management ticket).
+  - Read the flow it allowed; an inbound flow from the Internet or a policy with any source or any service is the priority.
+  - Check who changed the configuration recently and from which address (admin logins on the device).
+  - If nobody owns the policy, disable it and review all traffic it has matched since its creation.
+  false_positives: New policies of planned changes, seasonal flows (yearly audit, disaster recovery test). Match them with
+    the change calendar.
+  related: [omega-rule-fw-allow-any-any-policy-created, omega-rule-fw-config-change-off-hours, omega-rule-fw-new-service-exposed-to-internet]
+  references: ['https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-239a', 'https://attack.mitre.org/techniques/T1686/']

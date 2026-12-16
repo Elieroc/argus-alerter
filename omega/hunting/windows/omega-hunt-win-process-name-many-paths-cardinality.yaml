@@ -1,0 +1,71 @@
+name: omega-hunt-win-process-name-many-paths-cardinality
+type: cardinality
+index: logs-endpoint.events.process*,logs-windows.sysmon_operational-*,winlogbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1036.005, T1036.003]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- exists: {field: process.executable}
+- bool:
+    should:
+    # native: a Windows system binary, in System32 or SysWOW64, with a trusted Microsoft signature
+    - bool:
+        must:
+        - {term: {process.code_signature.trusted: true}}
+        - {wildcard: {process.code_signature.subject_name: {value: 'Microsoft*', case_insensitive: true}}}
+        - bool:
+            should:
+            - {wildcard: {process.executable: {value: '?:\\Windows\\System32\\*', case_insensitive: true}}}
+            - {wildcard: {process.executable: {value: '?:\\Windows\\SysWOW64\\*', case_insensitive: true}}}
+            minimum_should_match: 1
+    # foreign: the same name without a trusted signature
+    - bool:
+        must_not:
+        - {term: {process.code_signature.trusted: true}}
+    minimum_should_match: 1
+exceptions:
+- name: windowsapps_and_driverstore
+  reason: packaged apps and driver packages repeat system names by design
+  query:
+    bool:
+      should:
+      - {wildcard: {process.executable: {value: '?:\\Program Files\\WindowsApps\\*', case_insensitive: true}}}
+      - {wildcard: {process.executable: {value: '?:\\Windows\\System32\\DriverStore\\*', case_insensitive: true}}}
+- name: generic_installer_names
+  reason: installers and updaters share these names across vendors
+  match:
+    process.name: [setup.exe, install.exe, installer.exe, update.exe, updater.exe, uninstall.exe, unins000.exe]
+query_key: process.name
+cardinality_field: process.executable
+max_cardinality: 1
+timeframe: {days: 7}
+realert: {days: 7}
+alert: []
+alert_subject: 'Process name {} runs from several paths'
+alert_subject_args: [process.name]
+include: ['@timestamp', host.name, user.name, process.name, process.executable, process.command_line, process.code_signature.subject_name, process.code_signature.trusted]
+omega:
+  tier: H
+  method: data
+  hypothesis: Malware takes the name of a Windows system binary (svchost, lsass, taskhostw, SearchIndexer) and runs from another
+    folder or without the Microsoft signature, so the same file name shows up both as the genuine binary and as an imposter.
+  description: Process names that start from 2 or more different executable paths within 7 days, counting the Microsoft-signed
+    binaries of System32 and SysWOW64 and the unsigned or untrusted binaries anywhere else (trusted programs under Program Files,
+    WindowsApps and DriverStore left out). The engine cannot join the two populations, so a Windows name that runs only
+    from a foreign folder is not seen, and a name with two foreign paths is returned without a native copy.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - List the executables of the process name (a search on process.name over the range) and read the paths and signers of the
+    imposter side; a user-writable folder or an unsigned file is the lead, an old Windows
+    copy in WinSxS or a vendor with a clashing name is usually benign.
+  - Hash the file and compare with the genuine one (OriginalFileName, size, compile time), then follow its parent and children.
+  - Check persistence entries (services, tasks, Run keys) that name the imposter path.
+  false_positives: Third-party software that reuses a system file name (some vendor tools, portable apps), WinSxS and servicing
+    copies, enrichment gaps where the signature is missing. Add reviewed names to exceptions. Sources without code signature fields (Sysmon, Winlogbeat) count every unsigned path, which is wider.
+  related: [omega-rule-win-system-process-name-from-wrong-path, omega-rule-win-renamed-system-utility-execution]
+  references: ['elastic-hunt: a2006c66-d6ab-43ee-871e-d650e38f7972', 'https://attack.mitre.org/techniques/T1036/005/']

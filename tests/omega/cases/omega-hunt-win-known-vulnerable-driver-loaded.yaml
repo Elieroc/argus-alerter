@@ -1,0 +1,59 @@
+docs:
+- id: load
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: driver
+    dll:
+      name: RTCore64.sys
+      path: C:\Temp\RTCore64.sys
+  match: true
+- id: file
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      name: aswArPot.sys
+      path: C:\Users\a\aswArPot.sys
+  match: true
+- id: svc
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      code: '7045'
+    winlog:
+      event_data:
+        ImagePath: C:\Windows\Temp\TRUESIGHT.SYS
+  match: true
+- id: other-driver
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: driver
+    dll:
+      name: nvlddmkm.sys
+- id: other-svc
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      code: '7045'
+    winlog:
+      event_data:
+        ImagePath: C:\Windows\System32\drivers\ok.sys

@@ -1,0 +1,58 @@
+docs:
+- id: modbus-in
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 185.220.1.5}
+    destination: {bytes: 3000, ip: 10.50.0.5, port: 502}
+    rule: {name: nat-plc}
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: s7-out
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.50.0.6}
+    destination: {bytes: 3000, ip: 198.51.100.230, port: 102}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: mqtt
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.60.0.7}
+    destination: {bytes: 3000, ip: 198.51.100.231, port: 8883}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:00Z'
+  match: true
+- id: modbus-lan
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.50.0.8}
+    destination: {bytes: 3000, ip: 10.50.0.5, port: 502}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:00Z'
+- id: modbus-denied
+  doc:
+    event: {category: network, type: denied}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 185.220.1.6}
+    destination: {bytes: 3000, ip: 10.50.0.5, port: 502}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:00Z'
+- id: bacnet-mcast
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.50.0.9}
+    destination: {bytes: 3000, ip: 224.0.0.5, port: 47808}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:00Z'

@@ -1,0 +1,50 @@
+name: omega-hunt-fw-ai-api-use-by-host-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1102, T1071.001, T1567]
+# Needs url.domain (web filter, SNI or URL logging). API endpoints of LLM providers, not their chat web sites: a person
+# chats in the browser, a program calls the API. A host and endpoint pair that was used 5 times or fewer in the 30 days
+# before alerts once, at its first session in the range; the pairs used every day are the known baseline.
+filter:
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- regexp:
+    url.domain: {value: 'api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.mistral\.ai|api\.deepseek\.com|api\.groq\.com|api\.together\.xyz|api\.cohere\.com|api\.cohere\.ai|openrouter\.ai|api-inference\.huggingface\.co|router\.huggingface\.co|api\.x\.ai|api\.perplexity\.ai|api\.fireworks\.ai|dashscope\.aliyuncs\.com|api\.moonshot\.cn|open\.bigmodel\.cn', case_insensitive: true}
+fields:
+- [source.ip, url.domain]
+terms_window_size: {days: 30}
+max_occurrences: 5
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'LLM API {} called from {}'
+alert_subject_args: [url.domain, source.ip]
+include: ['@timestamp', source.ip, url.domain, destination.ip, source.bytes, destination.bytes, observer.name, rule.name, event.type]
+omega:
+  tier: H
+  method: cti
+  hypothesis: Malware that asks a language model for its next commands or to rewrite itself (LameHug through the Hugging Face API,
+    PROMPTFLUX through Gemini) calls an LLM API from a host where no developer tool should.
+  description: 'Internal hosts calling the API endpoints of large language model providers: one result per host and endpoint pair
+    whose use is rare (5 sessions or fewer in the 30 days before), at its first session of the range. The totals per pair and the
+    ranking by use of the ES|QL stack are not kept.'
+  source: [firewall]
+  lookback: {days: 14}
+  entities: {ip: source.ip}
+  investigation:
+  - Map each source.ip to its role; a server, a domain controller or a kiosk calling an LLM API is the priority, a developer workstation
+    is expected.
+  - On the host, find the process making the calls (EDR, Sysmon event 3 or 22) and whether it is a known application or a script
+    in a user or temporary folder.
+  - 'Count the sessions and bytes of the host and endpoint pair with a search on source.ip and url.domain: the result carries one
+    session only.'
+  - Check when the calls started and what ran just before (downloads, new scheduled tasks).
+  - Large source.bytes to an API from a host that handles sensitive data may also be data sent to a third party; involve the data
+    protection officer.
+  false_positives: Developers and data teams, approved AI-enabled applications (IDE assistants, office add-ins), security tools.
+    Keep a list of approved hosts and exclude them.
+  related: [omega-hunt-fw-rare-external-destination-new-term]
+  references: ['https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/CommonSecurityLog/AIModelApiTrafficFromServers.yaml',
+    'https://cloud.google.com/blog/topics/threat-intelligence/threat-actor-usage-of-ai-tools', 'https://attack.mitre.org/techniques/T1102/']

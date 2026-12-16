@@ -1,0 +1,57 @@
+name: omega-hunt-web-jwt-forgery-in-url-sweep
+type: any
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1606, T1550.001, T1190]
+filter:
+- {term: {event.category: web}}
+- bool:
+    should:
+    # header {"alg":"none"} in its spellings, alone or after {"typ":"JWT",
+    - wildcard: {url.original: '*eyJhbGciOiJub25l*'}
+    - wildcard: {url.original: '*eyJhbGciOiJOb25l*'}
+    - wildcard: {url.original: '*eyJhbGciOiJOT05F*'}
+    - wildcard: {url.original: '*eyJhbGciOiIi*'}
+    - wildcard: {url.original: '*eyJ0eXAiOiJKV1QiLCJhbGciOiJub25l*'}
+    - wildcard: {url.original: '*eyJ0eXAiOiJKV1QiLCJhbGciOiJOb25l*'}
+    # a decoded header in the URL with alg none, a kid path traversal, or a key URL of the attacker
+    - wildcard: {url.original: {value: '*alg%22%3a%22none*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*kid%22%3a%22..%2f*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*kid%22%3a%22%2fdev%2fnull*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*jku%22%3a%22http*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*x5u%22%3a%22http*', case_insensitive: true}}
+    # a token with an empty signature: header.payload. at the end of a parameter
+    - regexp: {url.original: '.*[=/]eyJ[A-Za-z0-9_\-]+\.eyJ[A-Za-z0-9_\-]+\.([&#;].*)?'}
+    minimum_should_match: 1
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Forged-looking JWT sent to {} from {}'
+alert_subject_args: [host.name, source.ip]
+alert_text: '{} {} answered {}'
+alert_text_args: [http.request.method, url.original, http.response.status_code]
+include: ['@timestamp', host.name, source.ip, user.name, http.request.method, url.original, http.response.status_code, user_agent.original]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker tampers with a JSON Web Token passed in the URL - algorithm none, an empty signature, a kid that points
+    to /dev/null or a traversal, a jku or x5u that points to his own key - to get a token the application accepts without the
+    signing key.
+  description: Tokens in the URL whose header declares alg none (every spelling, base64url or decoded), whose signature part is
+    empty, or whose header carries a traversal kid or a remote jku/x5u. Only tokens passed in the query string or the path are
+    visible in access logs; the Authorization header is not logged.
+  source: [web]
+  lookback: {days: 30}
+  entities: {ip: source.ip, host: host.name, user: user.name}
+  investigation:
+  - Decode the header and payload of the token (base64url) - alg, kid, jku, and the claims (sub, role, exp) it asks for.
+  - A 2xx answer means the application accepted it - treat as an authentication bypass, find the account it impersonated and
+    everything source.ip did after.
+  - A 401 or 403 is a test of the library; check whether other tamper attempts from the same source succeeded on other endpoints.
+  - Report the endpoint to the application owner - a library that accepts alg none or a remote jku must be fixed even if this
+    attempt failed.
+  false_positives: Security scanners and penetration tests (known addresses and dates). Legitimate unsigned tokens have no use
+    in production.
+  related: [omega-rule-web-multi-class-injection-campaign]
+  references: ['https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html', 'https://portswigger.net/web-security/jwt',
+    'https://attack.mitre.org/techniques/T1606/']

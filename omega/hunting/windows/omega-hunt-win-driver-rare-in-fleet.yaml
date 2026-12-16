@@ -1,0 +1,53 @@
+name: omega-hunt-win-driver-rare-in-fleet
+type: new_term
+index: logs-endpoint.events.library*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.system-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1068, T1014, T1543.003, T1685]
+filter:
+- bool:
+    should:
+    # Elastic Defend driver load
+    - term: {event.category: driver}
+    # Sysmon driver loaded (event 6)
+    - bool:
+        must:
+        - term: {event.code: '6'}
+        - term: {event.provider: Microsoft-Windows-Sysmon}
+    # System log: kernel driver service installed (7045)
+    - bool:
+        must:
+        - term: {event.code: '7045'}
+        - term: {winlog.event_data.ServiceType: {value: kernel mode driver, case_insensitive: true}}
+    minimum_should_match: 1
+fields: [dll.hash.sha256, file.hash.sha256, winlog.event_data.ImagePath]
+terms_window_size: {days: 30}
+max_occurrences: 1
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Driver rare in the fleet loaded on {}: {}{}{}'
+alert_subject_args: [host.name, dll.path, file.path, winlog.event_data.ImagePath]
+alert_text: "SHA256: {}{}\nSigner: {}{}\nService: {}"
+alert_text_args: [dll.hash.sha256, file.hash.sha256, dll.code_signature.subject_name, file.code_signature.subject_name, winlog.event_data.ServiceName]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker brings a signed but vulnerable driver (BYOVD) or a rootkit driver to kill security tools or run code
+    in the kernel; that driver hash or service path is new to the fleet.
+  description: Kernel drivers loaded (Elastic Defend, Sysmon event 6) or installed as a kernel-mode service (System 7045),
+    keeping the driver hashes and service image paths seen at most once in the 30 days before the hunted range.
+  source: [driver]
+  lookback: {days: 15}
+  entities: {host: host.name, file: dll.path, hash: dll.hash.sha256}
+  investigation:
+  - Look the hash up in LOLDrivers (loldrivers.io) and the Microsoft vulnerable driver blocklist; a hit is an incident.
+  - Check the signer and the signing date, and whether the .sys file was written shortly before by a user process (file events)
+    and from which folder (a driver outside System32\drivers or DriverStore is suspect).
+  - Look on the same host, right after the load, for security services stopping or EDR processes ending.
+  - Find the service created for the driver (7045 / registry Services key) and the account that created it.
+  false_positives: Hardware and peripheral drivers, VPN, anti-cheat, virtualization and security products after an install or
+    update. A new version of a known driver changes its hash; compare the path and signer with the previous one.
+  related: [omega-rule-win-pnputil-driver-added-from-user-path, omega-rule-win-security-tool-killed-or-disabled]
+  references: ['elastic-hunt: cebfbb4d-5b2a-44d8-b763-5512b654fb26', 'https://www.loldrivers.io/',
+    'https://learn.microsoft.com/en-us/windows/security/application-security/application-control/app-control-for-business/design/microsoft-recommended-driver-block-rules',
+    'https://attack.mitre.org/techniques/T1068/']

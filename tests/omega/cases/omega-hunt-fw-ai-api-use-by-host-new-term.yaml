@@ -1,0 +1,167 @@
+docs:
+- id: old-dev-0
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.191}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-20T10:00:00Z'
+    url: {domain: api.openai.com}
+- id: old-dev-1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.191}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-21T10:00:00Z'
+    url: {domain: api.openai.com}
+- id: old-dev-2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.191}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-22T10:00:00Z'
+    url: {domain: api.openai.com}
+- id: old-dev-3
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.191}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-23T10:00:00Z'
+    url: {domain: api.openai.com}
+- id: old-dev-4
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.191}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-24T10:00:00Z'
+    url: {domain: api.openai.com}
+- id: old-dev-5
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.191}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-25T10:00:00Z'
+    url: {domain: api.openai.com}
+- id: old-few-0
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.195}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-20T11:00:00Z'
+    url: {domain: api.groq.com}
+- id: old-few-1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.195}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-21T11:00:00Z'
+    url: {domain: api.groq.com}
+- id: srv1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.3.0.190}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:00Z'
+    url: {domain: router.huggingface.co}
+  match: true
+- id: srv2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.3.0.190}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:00Z'
+    url: {domain: router.huggingface.co}
+  match: true
+- id: dev
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.191}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:00Z'
+    url: {domain: api.openai.com}
+  match: true
+- id: few
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.195}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:00Z'
+    url: {domain: api.groq.com}
+  match: true
+- id: upper
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.4.0.1}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:00Z'
+    url: {domain: API.Anthropic.COM}
+  match: true
+- id: chat
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.192}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:00Z'
+    url: {domain: chatgpt.com}
+- id: other
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.193}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:16:00Z'
+    url: {domain: www.example.com}
+- id: outside
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 203.0.113.9}
+    destination: {bytes: 3000, ip: 198.51.100.190, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:17:00Z'
+    url: {domain: api.openai.com}
+matches: 3

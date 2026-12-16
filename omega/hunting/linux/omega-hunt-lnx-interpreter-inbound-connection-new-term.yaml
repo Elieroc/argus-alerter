@@ -1,0 +1,50 @@
+name: omega-hunt-lnx-interpreter-inbound-connection-new-term
+type: new_term
+index: logs-endpoint.events.network*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1505.003, T1059.004, T1571]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.action: [connection_accepted, disconnect_received, accepted-connection-from]
+- bool:
+    should:
+    - terms:
+        process.name: [bash, sh, dash, zsh, ksh, nc, ncat, netcat, nc.openbsd, nc.traditional, socat, busybox, telnetd, openssl]
+    - wildcard: {process.name: python*}
+    - wildcard: {process.name: perl*}
+    - wildcard: {process.name: ruby*}
+    - wildcard: {process.name: php*}
+    - wildcard: {process.name: lua*}
+    minimum_should_match: 1
+- exists: {field: source.ip}
+- bool:
+    must_not:
+    - terms:
+        source.ip: [127.0.0.0/8, '::1']
+fields:
+- [process.executable, user.name]
+terms_window_size: {days: 30}
+max_occurrences: 20
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} run by {} accepted an inbound connection from {} on {} (rare program and user in 30 days)'
+alert_subject_args: [process.executable, user.name, source.ip, host.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A bind shell or a script-based backdoor listens on a port and receives connections, something a shell or an interpreter does not do in normal operation.
+  description: 'Inbound connections accepted (or closed by the peer) by shells, netcat-like tools and script interpreters, keyed by (program, user): a pair seen 20 times or fewer in the 30 days before the hunt range is reported once, with the remote source. Python, PHP or Ruby application servers will show up the first time; a plain shell, nc or socat never should. The host count of the original (three hosts or fewer) is not expressible: a pair on many hosts is known through its volume.'
+  source: [network]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name, ip: source.ip}
+  investigation:
+  - Find the listening socket and its command line on the host (ss -ltnp) and in the process events of the same executable.
+  - Check the remote sources; public addresses reaching a shell or nc are an active backdoor session.
+  - For interpreters, confirm the application is expected to listen (gunicorn, uvicorn, php -S, a Ruby app server) and on that port.
+  false_positives: 'Application servers written in Python, PHP, Ruby or Lua, debugging servers (python -m http.server) and
+    monitoring agents in Python. Exclude the stable (program, user) pairs of your services.'
+  related: [omega-rule-lnx-socat-or-netcat-relay, omega-rule-lnx-reverse-shell-commandline]
+  references: ['elastic-hunt: e2e4a1ad-5e03-4968-927c-9ef13c49a3b8', 'elastic-hunt: 7422faf1-ba51-49c3-b8ba-13759e6bcec4', 'https://attack.mitre.org/techniques/T1505/003/']

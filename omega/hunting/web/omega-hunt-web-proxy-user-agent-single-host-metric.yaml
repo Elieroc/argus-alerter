@@ -1,0 +1,48 @@
+name: omega-hunt-web-proxy-user-agent-single-host-metric
+type: metric_aggregation
+index: logs-squid.log-*,logs-zscaler_zia.web-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071.001, T1036]
+filter:
+- {term: {event.category: web}}
+- exists: {field: user_agent.original}
+# Per user agent with at least 10 requests over the run, the number of distinct clients; fewer than 2 means exactly one.
+query_key: user_agent.original
+metric_agg_key: source.ip
+metric_agg_type: cardinality
+min_threshold: 2
+min_doc_count: 10
+terms_size: 20000
+realert: {minutes: 0}
+alert: []
+alert_subject: 'User agent used by one host only: {}'
+alert_subject_args: [user_agent.original]
+alert_text: '{} was sent by {} client'
+alert_text_args: [user_agent.original, metric_source.ip_cardinality]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: data
+  hypothesis: Implants and attacker tools send a user agent of their own (or a hand-typed browser string with a typo or an old version)
+    that no other machine of the fleet sends, and they send it to few destinations.
+  description: 'User agent strings sent by exactly one internal client over the run, with at least 10 requests (user_agent.original).
+    Least-frequency stacking of user agents across the fleet (Sentinel and NSA/ASD stacking method), complementary to the lists
+    of known malicious user agents. The client, the destinations and the request count are not in the result: search the string
+    in the raw proxy logs.'
+  source: [proxy]
+  lookback: {days: 30}
+  entities: {user_agent: user_agent.original}
+  investigation:
+  - Search the string (user_agent.original) in the raw proxy logs for the client (source.ip), the user and the destination domains
+    - one unknown domain reached many times is the strongest lead.
+  - Read the string - a library or a tool name, a browser version that the fleet does not run, a malformed or truncated browser
+    string, or a known application?
+  - Find the process behind it on the client (EDR network events) and its signature and install path.
+  - Search the string on the Internet and in threat intelligence; some families are known by their user agent.
+  false_positives: Software installed on a single machine (a CAD tool, a scanner driver, a developer's tools), browsers updated
+    ahead of the fleet. Exclude reviewed strings by prefix.
+  related: [omega-rule-web-proxy-malware-user-agent, omega-rule-web-proxy-base64-or-malformed-user-agent, omega-rule-web-proxy-hacktool-user-agent]
+  references:
+  - https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/W3CIISLog/RareUserAgentStrings.yaml
+  - https://attack.mitre.org/techniques/T1071/001/

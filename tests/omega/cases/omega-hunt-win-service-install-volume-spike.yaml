@@ -1,0 +1,147 @@
+start: '2026-01-01T07:00:00Z'
+end: '2026-01-01T11:00:00Z'
+docs:
+- id: ref0
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: a0
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: ref1
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: a1
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: cur0
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b0
+    '@timestamp': '2026-01-01T10:10:00Z'
+  match: true
+- id: cur1
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b1
+    '@timestamp': '2026-01-01T10:11:00Z'
+  match: true
+- id: cur2
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b2
+    '@timestamp': '2026-01-01T10:12:00Z'
+  match: true
+- id: cur3
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b3
+    '@timestamp': '2026-01-01T10:13:00Z'
+  match: true
+- id: cur4
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b4
+    '@timestamp': '2026-01-01T10:14:00Z'
+  match: true
+- id: cur5
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b5
+    '@timestamp': '2026-01-01T10:15:00Z'
+  match: true
+- id: cur6
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b6
+    '@timestamp': '2026-01-01T10:16:00Z'
+  match: true
+- id: cur7
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b7
+    '@timestamp': '2026-01-01T10:17:00Z'
+  match: true
+- id: cur8
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b8
+    '@timestamp': '2026-01-01T10:18:00Z'
+  match: true
+- id: cur9
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b9
+    '@timestamp': '2026-01-01T10:19:00Z'
+  match: true
+- id: cur10
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b10
+    '@timestamp': '2026-01-01T10:20:00Z'
+  match: true
+- id: cur11
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b11
+    '@timestamp': '2026-01-01T10:21:00Z'
+  match: true
+- id: cur12
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b12
+    '@timestamp': '2026-01-01T10:22:00Z'
+  match: true
+- id: cur13
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: b13
+    '@timestamp': '2026-01-01T10:23:00Z'
+  match: true
+- id: early
+  doc:
+    event:
+      code: '7045'
+    host:
+      name: e0
+    '@timestamp': '2026-01-01T07:30:00Z'
+  match: true
+- id: other
+  doc:
+    event:
+      code: '7036'
+    host:
+      name: x
+    '@timestamp': '2026-01-01T10:20:00Z'
+matches: 1

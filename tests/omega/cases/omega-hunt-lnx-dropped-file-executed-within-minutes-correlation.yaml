@@ -1,0 +1,146 @@
+docs:
+- id: w
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    user:
+      name: www
+    event:
+      category: file
+      type: creation
+    process:
+      name: curl
+      executable: /usr/bin/curl
+    file:
+      path: /tmp/payload
+    '@timestamp': '2026-01-01T09:50:00Z'
+  match: true
+- id: x
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    user:
+      name: www
+    event:
+      category: process
+      type: start
+    process:
+      name: payload
+      executable: /tmp/payload
+      parent:
+        executable: /usr/bin/bash
+    '@timestamp': '2026-01-01T09:53:00Z'
+  match: true
+- id: pw
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    user:
+      name: www
+    event:
+      category: file
+      type: creation
+    process:
+      name: dpkg
+      executable: /usr/bin/dpkg
+    file:
+      path: /tmp/pkgtool
+    '@timestamp': '2026-01-01T09:50:00Z'
+  match: true
+- id: px
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    user:
+      name: www
+    event:
+      category: process
+      type: start
+    process:
+      name: pkgtool
+      executable: /tmp/pkgtool
+      parent:
+        executable: /usr/bin/bash
+    '@timestamp': '2026-01-01T09:51:00Z'
+  match: true
+- id: lw
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    user:
+      name: www
+    event:
+      category: file
+      type: creation
+    process:
+      name: bash
+      executable: /usr/bin/bash
+    file:
+      path: /tmp/late
+    '@timestamp': '2026-01-01T09:20:00Z'
+  match: true
+- id: lx
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    user:
+      name: www
+    event:
+      category: process
+      type: start
+    process:
+      name: late
+      executable: /tmp/late
+      parent:
+        executable: /usr/bin/bash
+    '@timestamp': '2026-01-01T09:40:00Z'
+  match: true
+- id: mw
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    user:
+      name: www
+    event:
+      category: file
+      type: creation
+    process:
+      name: bash
+      executable: /usr/bin/bash
+    file:
+      path: /tmp/only-file
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: ox
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    user:
+      name: www
+    event:
+      category: process
+      type: start
+    process:
+      name: other
+      executable: /usr/bin/other
+      parent:
+        executable: /usr/bin/bash
+    '@timestamp': '2026-01-01T10:01:00Z'
+  match: true
+matches: 1

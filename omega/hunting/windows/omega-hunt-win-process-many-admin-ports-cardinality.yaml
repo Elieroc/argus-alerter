@@ -1,0 +1,44 @@
+name: omega-hunt-win-process-many-admin-ports-cardinality
+type: cardinality
+index: logs-endpoint.events.network*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1046, T1021]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: network}
+- term: {network.direction: egress}
+- term: {network.transport: tcp}
+- terms: {destination.port: [22, 88, 389, 445, 3389, 5985, 5986, 9389]}
+- range: {source.port: {gte: 49152}}
+- bool:
+    must_not:
+    - term: {process.pid: 4}
+    - term: {process.pid: 0}
+query_key: process.entity_id
+cardinality_field: destination.port
+max_cardinality: 2
+timeframe: {days: 1}
+realert: {days: 7}
+alert: []
+alert_subject: 'One process touched 3 or more admin ports on {}'
+alert_subject_args: [host.name]
+include: ['@timestamp', host.name, user.name, process.executable, process.entity_id, destination.ip, destination.port]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A scanner, an implant or a pass-the-hash tool probes the remote administration ports (SSH, Kerberos, LDAP, SMB,
+    RDP, WinRM, AD Web Services) of other hosts from a single process, which no ordinary application does.
+  description: A single process instance (process.entity_id) opening outbound connections to 3 or more of the ports 22, 88, 389,
+    445, 3389, 5985, 5986, 9389 within a day, the kernel SMB client left out.
+  source: [network]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Identify the executable (path, signer, hash, parent). Well-known remote tools (mstsc, mmc, PowerShell remoting) are expected.
+  - Read the destination list: many hosts on the same few ports is a sweep; one host on several ports is targeted access.
+  - Check whether the process was started from a user-writable folder or by a remote execution mechanism.
+  false_positives: Remote administration consoles, management agents, vulnerability scanners and some security clients. Exclude
+    by process.executable.
+  related: [omega-rule-win-ad-ipc-pipe-enumeration-of-many-hosts, omega-rule-win-offensive-tool-execution]
+  references: ['elastic-hunt: 386f9cec-bb44-4dd2-8368-45e6fa0a425b', 'https://attack.mitre.org/techniques/T1046/']

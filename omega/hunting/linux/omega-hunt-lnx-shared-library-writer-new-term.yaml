@@ -1,0 +1,67 @@
+name: omega-hunt-lnx-shared-library-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1574.006, T1014]
+filter:
+- term: {host.os.type: linux}
+- terms: {event.type: [creation, rename]}
+- bool:
+    should:
+    - term: {file.extension: so}
+    - wildcard: {file.name: '*.so.*'}
+    - terms: {file.path: [/etc/ld.so.preload, /etc/ld.so.conf]}
+    - prefix: {file.path: /etc/ld.so.conf.d/}
+    minimum_should_match: 1
+exceptions:
+- name: initramfs, container layers, snaps and procfs
+  reason: libraries copied there by system tooling
+  match:
+    file.path|startswith: [/run/initramfs/, /var/tmp/mkinitramfs, /var/lib/docker/, /var/lib/containerd/, /snap/, /proc/]
+- name: user caches
+  reason: JIT and plugin caches under a home directory
+  query:
+    wildcard: {file.path: '/home/*/.cache/*'}
+- name: package managers, container runtimes and build tools
+  reason: they install and cache libraries by design
+  match:
+    process.name: [dpkg, apt, apt-get, unattended-upgr, rpm, yum, dnf, microdnf, zypper, pacman, pamac-daemon, apk, snapd, packagekitd, dockerd, containerd, podman, ldconfig, pip, pip3, dracut, update-initramfs, mkinitramfs, cpio]
+fields: [[process.executable, file.path]]
+max_occurrences: 10
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} wrote shared library or loader configuration {} on {}'
+alert_subject_args: [process.executable, file.path, host.name]
+alert_text: "User: {}\nAction: {}"
+alert_text_args: [user.name, event.type]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A userland rootkit or credential stealer is dropped as a shared object, then loaded through ld.so.preload, LD_PRELOAD or a library
+    path (VoidLink falls back to LD_PRELOAD on old kernels).
+  description: 'Shared objects (.so) created or renamed outside package managers and build tools, plus changes to the dynamic loader configuration
+    (/etc/ld.so.preload, ld.so.conf, ld.so.conf.d), reported once per (writer, file) pair seen at most ten times in the 30 days before the hunted
+    range (new_term with max_occurrences; the original stack kept pairs on three hosts or fewer, the host count is not used here). The place class
+    of the original (writable location, loader configuration, system) is no longer a field: read it from file.path (/tmp, /dev/shm, /home, /var/www
+    for writable locations).'
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name, file: file.path}
+  investigation:
+  - Check whether a package owns the library (dpkg -S / rpm -qf); hash it and look it up; list its exported symbols (a library that hooks readdir,
+    open, accept or pam_* functions is a rootkit or a stealer).
+  - Read /etc/ld.so.preload and the ld.so.conf.d files on the host; any line there outside a known security product deserves a full investigation.
+  - Look for processes started with LD_PRELOAD pointing to the library (omega-hunt-lnx-ld-environment-variable-new-term).
+  false_positives: 'Developers compiling libraries in their home directory, language package managers (pip wheels, npm native modules, cargo),
+    JIT and plugin caches, and security agents installing a preload library. The writable locations carry most of the noise: filter on file.path
+    when the fleet is large.'
+  related:
+  - omega-rule-lnx-ld-so-preload-modified
+  - omega-rule-lnx-ld-preload-from-writable-directory
+  references:
+  - 'elastic-hunt: 664d65ec-029e-4746-bf97-7bf3a0113e6a'
+  - https://www.elastic.co/security-labs/illuminating-voidlink
+  - https://attack.mitre.org/techniques/T1574/006/

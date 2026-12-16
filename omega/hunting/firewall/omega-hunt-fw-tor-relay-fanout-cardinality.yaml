@@ -1,0 +1,52 @@
+name: omega-hunt-fw-tor-relay-fanout-cardinality
+type: cardinality
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1090.003, T1573, T1048]
+filter:
+- term: {event.category: network}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- bool:
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4]
+- bool:
+    should:
+    - terms:
+        destination.port: [9001, 9030, 9101, 9130]
+    - term: {network.application: {value: tor, case_insensitive: true}}
+    minimum_should_match: 1
+# A Tor client opens connections to many relays (the OR and directory ports, or the application identified by the firewall);
+# a service on port 9001 or 9030 gives one destination. Distinct external addresses per host is the discriminant.
+query_key: source.ip
+cardinality_field: destination.ip
+max_cardinality: 2
+timeframe: {hours: 24}
+realert: {hours: 24}
+alert: []
+alert_subject: 'Host {} contacted 3 or more Tor-like relays in a day'
+alert_subject_args: [source.ip]
+include: ['@timestamp', source.ip, destination.ip, destination.port, network.application, event.type, rule.name, observer.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: Malware and operators use Tor for command and control and for exfiltration to hide the destination; the client
+    builds circuits through relays that listen on 9001 and 9030 by default, so one host talks to several unrelated addresses
+    on those ports.
+  description: Internal hosts that sent traffic to 3 or more distinct public addresses on Tor relay ports (9001, 9030, 9101,
+    9130) or that the firewall identified as Tor, within 24 hours, allowed or denied.
+  source: [firewall]
+  lookback: {days: 14}
+  entities: {ip: source.ip}
+  investigation:
+  - Compare the destination addresses with the public list of Tor relays and exit nodes; a majority of matches confirms Tor.
+  - Check allowed against denied connections; denied ones show an attempt that the policy stopped, allowed ones a working
+    circuit.
+  - On the host, find the process (tor.exe, a browser bundle, an unknown binary) and its parent, and the user session.
+  - Tor on a server, or from a host that never browses, is the priority.
+  false_positives: Authorised use by researchers or privacy-focused staff, Tor relays or bridges operated by the organisation,
+    unrelated services that listen on 9001 (some web, proxy and cluster software).
+  related: [omega-rule-fw-outbound-irc-or-tor-port-allowed, omega-rule-fw-remote-access-or-tunnel-application-allowed]
+  references: ['soc-hunting: i-tor-trafic', 'https://attack.mitre.org/techniques/T1090/003/']

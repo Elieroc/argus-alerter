@@ -1,0 +1,64 @@
+name: omega-hunt-fw-vpn-failure-then-success-source-correlation
+type: correlation
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1110, T1078, T1133]
+# One result per Internet address that failed 3 VPN logins and then succeeded within 7 days, whatever the pace (the brute force
+# rules need a burst; this hunt also reads the slow ones). The match is the successful login.
+filter:
+- term: {event.category: authentication}
+- exists: {field: user.name}
+- bool:
+    should:
+    - wildcard:
+        event.dataset: {value: '*vpn*', case_insensitive: true}
+    - wildcard:
+        event.action: {value: '*vpn*', case_insensitive: true}
+    minimum_should_match: 1
+- bool:
+    must:
+    - exists: {field: source.ip}
+    must_not:
+    - terms:
+        source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+query_key: source.ip
+timeframe: {days: 7}
+correlation_leaves:
+  failures:
+    num_events: 3
+    filter:
+    - term: {event.outcome: failure}
+  success:
+    filter:
+    - term: {event.outcome: success}
+correlation_query: failures THEN success
+realert: {minutes: 0}
+alert: []
+alert_subject: 'VPN failures then success from {} as {}'
+alert_subject_args: [source.ip, user.name]
+include: ['@timestamp', source.ip, user.name, event.action, event.outcome, event.reason, observer.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A password spray or a credential stuffing run against the VPN portal finds one valid account, and the attacker
+    logs in from the same address, slowly enough to stay under every burst threshold.
+  description: 'Internet addresses that failed 3 VPN logins and then succeeded within 7 days; the match is the successful login
+    and carries the account. The original kept any address with one failure and one success and ranked it by the number of distinct
+    failed accounts: the account count is not expressible, so 3 failures stand in for it and the success must come after them.'
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {ip: source.ip, user: user.name}
+  investigation:
+  - A single account with a few failures then a success is most often a user with a typo or a late MFA; one address failing
+    on several accounts then logging in is the case to work (search the failures of source.ip and count the accounts).
+  - Check the account in user.name (the one that succeeded) and whether the user normally connects from this address, country and network (see
+    omega-hunt-fw-vpn-login-new-asn-new-term)?
+  - Read what the session reached after the login (internal admin ports, file shares) and whether the account then
+    authenticated elsewhere (mail, SSO).
+  - Block the address, reset the credentials of the successful account and check the failed ones for reuse.
+  false_positives: Users behind a shared NAT or a mobile carrier gateway, where several people mistype from one address;
+    penetration tests and vulnerability scanners (exclude their ranges).
+  related: [omega-rule-fw-vpn-bruteforce-then-successful-login, omega-rule-fw-vpn-password-spray, omega-rule-fw-vpn-login-bruteforce]
+  references: ['soc-hunting: i-vpn-fail-then-success', 'https://www.sentinelone.com/blog/fortigate-edge-intrusions/',
+    'https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-239a', 'https://attack.mitre.org/techniques/T1110/003/']

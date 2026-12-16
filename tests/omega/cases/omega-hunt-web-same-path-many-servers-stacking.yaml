@@ -1,0 +1,268 @@
+docs:
+- id: d1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 404
+    source:
+      ip: 198.51.100.140
+    url:
+      path: /mifs/aad/api/v2/admin/session
+      original: /mifs/aad/api/v2/admin/session
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:01:00Z'
+- id: d2
+  doc:
+    event:
+      category: web
+    host:
+      name: web2
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 404
+    source:
+      ip: 198.51.100.140
+    url:
+      path: /mifs/aad/api/v2/admin/session
+      original: /mifs/aad/api/v2/admin/session
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:01:00Z'
+- id: d3
+  doc:
+    event:
+      category: web
+    host:
+      name: web3
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 404
+    source:
+      ip: 198.51.100.140
+    url:
+      path: /mifs/aad/api/v2/admin/session
+      original: /mifs/aad/api/v2/admin/session
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:01:00Z'
+- id: d4
+  doc:
+    event:
+      category: web
+    host:
+      name: web4
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 404
+    source:
+      ip: 198.51.100.140
+    url:
+      path: /mifs/aad/api/v2/admin/session
+      original: /mifs/aad/api/v2/admin/session
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:01:00Z'
+- id: d5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.1
+    url:
+      path: /static/site.css
+      original: /static/site.css
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:02:00Z'
+- id: d6
+  doc:
+    event:
+      category: web
+    host:
+      name: web2
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.2
+    url:
+      path: /static/site.css
+      original: /static/site.css
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:02:00Z'
+- id: d7
+  doc:
+    event:
+      category: web
+    host:
+      name: web3
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.3
+    url:
+      path: /static/site.css
+      original: /static/site.css
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:02:00Z'
+- id: d8
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.4
+    url:
+      path: /static/site.css
+      original: /static/site.css
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:02:00Z'
+- id: d9
+  doc:
+    event:
+      category: web
+    host:
+      name: web2
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.5
+    url:
+      path: /static/site.css
+      original: /static/site.css
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:02:00Z'
+- id: d10
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 66.249.66.1
+    url:
+      path: /robots.txt
+      original: /robots.txt
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:03:00Z'
+- id: d11
+  doc:
+    event:
+      category: web
+    host:
+      name: web2
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 66.249.66.1
+    url:
+      path: /robots.txt
+      original: /robots.txt
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:03:00Z'
+- id: d12
+  doc:
+    event:
+      category: web
+    host:
+      name: web3
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 66.249.66.1
+    url:
+      path: /robots.txt
+      original: /robots.txt
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:03:00Z'
+- id: d13
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.141
+    url:
+      path: /only-two
+      original: /only-two
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:04:00Z'
+- id: d14
+  doc:
+    event:
+      category: web
+    host:
+      name: web2
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.141
+    url:
+      path: /only-two
+      original: /only-two
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:04:00Z'
+matches: 1

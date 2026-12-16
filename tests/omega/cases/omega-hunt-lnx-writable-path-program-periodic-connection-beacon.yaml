@@ -1,0 +1,814 @@
+docs:
+- id: b0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T06:00:00Z'
+  match: true
+- id: b1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T06:10:00Z'
+  match: true
+- id: b2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T06:20:00Z'
+  match: true
+- id: b3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T06:30:00Z'
+  match: true
+- id: b4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T06:40:00Z'
+  match: true
+- id: b5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T06:50:00Z'
+  match: true
+- id: b6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T07:00:00Z'
+  match: true
+- id: b7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T07:10:00Z'
+  match: true
+- id: b8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T07:20:00Z'
+  match: true
+- id: b9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T07:30:00Z'
+  match: true
+- id: b10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T07:40:00Z'
+  match: true
+- id: b11
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T07:50:00Z'
+  match: true
+- id: b12
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T08:00:00Z'
+  match: true
+- id: b13
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T08:10:00Z'
+  match: true
+- id: b14
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T08:20:00Z'
+  match: true
+- id: b15
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T08:30:00Z'
+  match: true
+- id: b16
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T08:40:00Z'
+  match: true
+- id: b17
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T08:50:00Z'
+  match: true
+- id: irr0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/other}
+    destination: {ip: 203.0.113.6}
+    '@timestamp': '2026-01-01T06:03:00Z'
+  match: true
+- id: irr1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/other}
+    destination: {ip: 203.0.113.6}
+    '@timestamp': '2026-01-01T06:44:00Z'
+  match: true
+- id: irr2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/other}
+    destination: {ip: 203.0.113.6}
+    '@timestamp': '2026-01-01T06:49:00Z'
+  match: true
+- id: irr3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/other}
+    destination: {ip: 203.0.113.6}
+    '@timestamp': '2026-01-01T07:49:00Z'
+  match: true
+- id: irr4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/other}
+    destination: {ip: 203.0.113.6}
+    '@timestamp': '2026-01-01T07:51:00Z'
+  match: true
+- id: irr5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/other}
+    destination: {ip: 203.0.113.6}
+    '@timestamp': '2026-01-01T08:08:00Z'
+  match: true
+- id: irr6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/other}
+    destination: {ip: 203.0.113.6}
+    '@timestamp': '2026-01-01T08:41:00Z'
+  match: true
+- id: irr7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/other}
+    destination: {ip: 203.0.113.6}
+    '@timestamp': '2026-01-01T08:49:00Z'
+  match: true
+- id: irr8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/other}
+    destination: {ip: 203.0.113.6}
+    '@timestamp': '2026-01-01T09:39:00Z'
+  match: true
+- id: irr9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/other}
+    destination: {ip: 203.0.113.6}
+    '@timestamp': '2026-01-01T09:43:00Z'
+  match: true
+- id: irr10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/other}
+    destination: {ip: 203.0.113.6}
+    '@timestamp': '2026-01-01T10:12:00Z'
+  match: true
+- id: irr11
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/other}
+    destination: {ip: 203.0.113.6}
+    '@timestamp': '2026-01-01T10:24:00Z'
+  match: true
+- id: cur0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T06:00:00Z'
+- id: cur1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T06:10:00Z'
+- id: cur2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T06:20:00Z'
+- id: cur3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T06:30:00Z'
+- id: cur4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T06:40:00Z'
+- id: cur5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T06:50:00Z'
+- id: cur6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T07:00:00Z'
+- id: cur7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T07:10:00Z'
+- id: cur8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T07:20:00Z'
+- id: cur9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T07:30:00Z'
+- id: cur10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T07:40:00Z'
+- id: cur11
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T07:50:00Z'
+- id: cur12
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T08:00:00Z'
+- id: cur13
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T08:10:00Z'
+- id: cur14
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T08:20:00Z'
+- id: cur15
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T08:30:00Z'
+- id: cur16
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T08:40:00Z'
+- id: cur17
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T08:50:00Z'
+- id: cur18
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T09:00:00Z'
+- id: cur19
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T09:10:00Z'
+- id: cur20
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T09:20:00Z'
+- id: cur21
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T09:30:00Z'
+- id: cur22
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T09:40:00Z'
+- id: cur23
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 203.0.113.7}
+    '@timestamp': '2026-01-01T09:50:00Z'
+- id: int0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T06:00:00Z'
+- id: int1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T06:10:00Z'
+- id: int2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T06:20:00Z'
+- id: int3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T06:30:00Z'
+- id: int4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T06:40:00Z'
+- id: int5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T06:50:00Z'
+- id: int6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T07:00:00Z'
+- id: int7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T07:10:00Z'
+- id: int8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T07:20:00Z'
+- id: int9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T07:30:00Z'
+- id: int10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T07:40:00Z'
+- id: int11
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T07:50:00Z'
+- id: int12
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T08:00:00Z'
+- id: int13
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T08:10:00Z'
+- id: int14
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T08:20:00Z'
+- id: int15
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T08:30:00Z'
+- id: int16
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T08:40:00Z'
+- id: int17
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T08:50:00Z'
+- id: int18
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T09:00:00Z'
+- id: int19
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T09:10:00Z'
+- id: int20
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T09:20:00Z'
+- id: int21
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T09:30:00Z'
+- id: int22
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T09:40:00Z'
+- id: int23
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/.u/agent}
+    destination: {ip: 10.0.0.7}
+    '@timestamp': '2026-01-01T09:50:00Z'
+matches: 1
+start: '2026-01-01T05:00:00Z'
+end: '2026-01-01T11:00:00Z'

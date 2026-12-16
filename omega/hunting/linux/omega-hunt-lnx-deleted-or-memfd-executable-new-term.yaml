@@ -1,0 +1,58 @@
+name: omega-hunt-lnx-deleted-or-memfd-executable-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1620, T1070.004, T1055]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- bool:
+    should:
+    - wildcard: {process.executable: '*(deleted)'}
+    - wildcard: {process.executable: '/memfd:*'}
+    - wildcard: {process.executable: '/proc/*/fd/*'}
+    - wildcard: {process.executable: '/dev/fd/*'}
+    - term: {process.executable: /proc/self/exe}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - wildcard: {process.executable: '/memfd:runc*'}
+    - bool:
+        filter:
+        - bool:
+            should:
+            - term: {process.executable: /proc/self/exe}
+            - wildcard: {process.executable: '/proc/self/fd/*'}
+            minimum_should_match: 1
+        - terms:
+            process.parent.name: [runc, containerd-shim, containerd-shim-runc-v2, crun, dockerd, conmon]
+fields:
+- [process.executable, process.parent.executable]
+terms_window_size: {days: 30}
+max_occurrences: 20
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} ran from memory or a deleted file on {}, started by {}'
+alert_subject_args: [process.executable, host.name, process.parent.executable]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A payload runs without a file on disk, from a memfd or from a binary its parent deleted after launch, which is the signature of
+    loaders that avoid scanning.
+  description: 'Process starts whose executable path is a memfd, a /proc/<pid>/fd or /dev/fd entry, or ends with (deleted), keyed by (executable, parent executable): a pair seen 20 times or fewer in the 30 days before the hunt range is reported once. The container runtime re-exec trick (runc) is excluded. Few legitimate programs run this way, so the whole result is worth reading. Starts without a parent executable are skipped, and the original host count (three hosts or fewer) is not expressible.'
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - 'If the process still runs, recover the binary: cp /proc/<pid>/exe /root/evidence.bin, and read /proc/<pid>/cmdline, environ and maps.'
+  - Find the parent that created the memfd (python, perl, a shell one-liner or a dropper) and where it came from (network connection just before).
+  - Check the persistence that restarts the loader (cron, systemd, profile) with the other hunts of this pack.
+  false_positives: Some packaging runtimes (Flatpak, AppImage, snap helpers), JIT-style launchers and software updated while it runs (the old
+    binary shows as deleted). Exclude by parent once verified.
+  related: [omega-rule-lnx-fileless-memfd-create, omega-rule-lnx-fileless-exec-o-tempfile, omega-rule-lnx-implant-self-deletion]
+  references:
+  - https://sandflysecurity.com/blog/deleted-process-binary-attack-on-linux
+  - https://sandflysecurity.com/blog/detecting-linux-memfd-create-fileless-malware-with-command-line-forensics
+  - https://attack.mitre.org/techniques/T1620/

@@ -1,0 +1,60 @@
+name: omega-hunt-web-account-failures-then-success-correlation
+type: correlation
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1110.001, T1110.003, T1078]
+filter:
+- {term: {event.category: web}}
+- {term: {http.request.method: POST}}
+- bool:
+    should:
+    - wildcard: {url.original: {value: '*/login*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/signin*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/sign-in*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/wp-login.php*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/auth/*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/session*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/j_security_check*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/oauth/token*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/owa/auth.owa*', case_insensitive: true}}
+    minimum_should_match: 1
+- {exists: {field: user.name}}
+query_key: user.name
+timeframe: {hours: 24}
+correlation_leaves:
+  login_fail:
+    num_events: 5
+    filter:
+    - {terms: {http.response.status_code: [401, 403]}}
+  login_success:
+    filter:
+    - {terms: {http.response.status_code: [302, 303]}}
+correlation_query: login_fail THEN login_success
+realert: {hours: 24}
+alert: []
+alert_subject: 'Account {} logged in after 5 or more failures within 24 hours'
+alert_subject_args: [user.name]
+alert_text: 'Successful login from {} ({}, AS {}) with {}'
+alert_text_args: [source.ip, source.geo.country_iso_code, source.as.organization.name, user_agent.original]
+include: ['@timestamp', host.name, user.name, source.ip, source.geo.country_iso_code, source.as.organization.name, url.original, user_agent.original]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A slow or distributed guessing attack on one account eventually succeeds, possibly from another address than the
+    failures, which the per-source brute force chain cannot link.
+  description: An account collects 5 or more failed logins and then logs in successfully within 24 hours, whatever the source
+    addresses. The detection chain pivots on the source address within 15 minutes; this hunt pivots on the account over a day.
+  source: [web]
+  lookback: {days: 14}
+  entities: {user: user.name, ip: source.ip}
+  investigation:
+  - Compare the source addresses of the failures and of the success - the same corporate address is the user, failures from
+    many networks then a success from yet another one is a successful attack.
+  - Check the user agent and the network of the success against the account's history.
+  - Review what the session did after the login and whether MFA was passed (identity provider logs).
+  - If in doubt, reset the password, revoke the sessions and ask the user.
+  false_positives: Users who forget their password and then remember it or reset it (the success then follows a reset request).
+    Needs user.name in the access logs of the login requests.
+  related: [omega-rule-web-bruteforce-then-successful-login, omega-rule-web-login-bruteforce]
+  references: ['https://attack.mitre.org/techniques/T1110/', 'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html']

@@ -1,0 +1,67 @@
+name: omega-hunt-web-cms-code-editor-or-plugin-upload-sweep
+type: any
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1505.003, T1505, T1059]
+filter:
+- {term: {event.category: web}}
+- {terms: {http.request.method: [POST, PUT]}}
+- range: {http.response.status_code: {gte: 200, lt: 400}}
+- bool:
+    should:
+    # WordPress theme / plugin file editors and zip uploads
+    - wildcard: {url.path: {value: '*/wp-admin/theme-editor.php', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/wp-admin/plugin-editor.php', case_insensitive: true}}
+    - bool:
+        must:
+        - wildcard: {url.path: {value: '*/wp-admin/update.php', case_insensitive: true}}
+        - wildcard: {url.query: {value: '*action=upload-*', case_insensitive: true}}
+    # Joomla extension installer and template file editor
+    - bool:
+        must:
+        - wildcard: {url.path: {value: '*/administrator/index.php', case_insensitive: true}}
+        - bool:
+            should:
+            - wildcard: {url.query: {value: '*option=com_installer*', case_insensitive: true}}
+            - wildcard: {url.query: {value: '*option=com_templates*', case_insensitive: true}}
+            minimum_should_match: 1
+    # Drupal module and theme installers
+    - wildcard: {url.path: {value: '*/admin/modules/install*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/admin/theme/install*', case_insensitive: true}}
+    # Tomcat manager deploy, Jenkins script console, Atlassian plugin upload (UPM)
+    - wildcard: {url.path: {value: '*/manager/html/upload*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/manager/text/deploy*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/script', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/scripttext', case_insensitive: true}}
+    - wildcard: {url.path: {value: '*/rest/plugins/1.0/*', case_insensitive: true}}
+    minimum_should_match: 1
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Code-running admin feature used on {}: {}'
+alert_subject_args: [host.name, url.path]
+alert_text: '{} {} answered {} to {} (account {}, {})'
+alert_text_args: [http.request.method, url.original, http.response.status_code, source.ip, user.name, user_agent.original]
+include: ['@timestamp', host.name, source.ip, user.name, http.request.method, url.original, http.response.status_code, user_agent.original]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: With an administrator account (guessed, stolen or created through a flaw), an attacker turns the application's
+    own features into code execution - the theme or plugin editor, a plugin or module upload, a WAR deploy in the Tomcat
+    manager, the Jenkins script console - which leaves no exploit payload in the URL.
+  description: Successful POST or PUT requests to the code-editing and extension-install features of WordPress, Joomla, Drupal,
+    Tomcat manager, Jenkins and Atlassian products. Each one is a code change on a production site; the hunt lists them for
+    review against the change calendar.
+  source: [web]
+  lookback: {days: 30}
+  entities: {host: host.name, ip: source.ip, user: user.name}
+  investigation:
+  - Match each event with a planned change (ticket, release, maintenance window) and an expected administrator.
+  - For an unplanned one, list the files changed or added on the server at that time (theme and plugin directories, webapps,
+    Jenkins jobs) and read them for a web shell or a backdoor.
+  - Review the session of the account - login source, failed logins before, MFA - and the other admin actions it made.
+  - Look for new requests to newly created scripts right after the event (the planted shell being used).
+  false_positives: Legitimate plugin and theme updates by administrators, CI pipelines that deploy through the Tomcat manager,
+    Jenkins administrators using the script console.
+  related: [omega-rule-web-cms-and-framework-exploit-request, omega-rule-web-exposed-admin-or-management-interface, omega-rule-web-new-script-path-receives-post]
+  references: ['https://wordpress.org/documentation/article/hardening-wordpress/#disable-file-editing', 'https://attack.mitre.org/techniques/T1505/003/']

@@ -1,0 +1,57 @@
+name: omega-hunt-lnx-kernel-module-file-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1547.006, T1014]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.type: [creation, rename, change]
+- bool:
+    should:
+    - bool:
+        filter:
+        - terms:
+            file.extension: [ko, xz, zst, gz]
+        - wildcard: {file.name: '*.ko*'}
+    - wildcard: {file.path: /etc/modules-load.d/*}
+    - wildcard: {file.path: /etc/modprobe.d/*}
+    - term: {file.path: /etc/modules}
+    - wildcard: {file.path: /usr/lib/modules-load.d/*}
+    - wildcard: {file.path: /lib/modules-load.d/*}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - wildcard: {file.path: /run/initramfs/*}
+    - wildcard: {file.path: /var/tmp/mkinitramfs*}
+    - wildcard: {file.path: /var/tmp/dracut*}
+    - terms:
+        process.name: [dpkg, apt, apt-get, unattended-upgr, rpm, yum, dnf, microdnf, zypper, pacman, pamac-daemon, apk, snapd, packagekitd, dkms,
+          depmod, kmod, dracut, update-initramfs, mkinitramfs, cpio]
+fields:
+- [process.executable, file.path]
+terms_window_size: {days: 30}
+max_occurrences: 20
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Kernel module file {} written by {} on {} (new or rare writer in 30 days)'
+alert_subject_args: [file.path, process.executable, host.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A kernel rootkit (Diamorphine, Reptile, PumaKit, VoidLink) is dropped as a .ko file and set to load at boot through modules-load.d or modprobe.d.
+  description: 'Kernel module files (.ko, also compressed) and module autoload or option files (modules-load.d, modprobe.d, /etc/modules) written outside package managers, DKMS and initramfs builders, keyed by (writer, file): a pair seen 20 times or fewer in the 30 days before the hunt range is reported once. The kind (module or autoload-config) is read from the path; its label and the original host count (three hosts or fewer) are not expressible.'
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Run modinfo on the file and check its signer, vermagic and whether a package owns it; an unsigned module outside /lib/modules/<release>/updates or extra built by DKMS is suspicious.
+  - Check whether it was loaded afterwards (omega-hunt-lnx-kernel-module-load-first-seen-new-term) and whether the kernel was tainted (dmesg, /proc/sys/kernel/tainted).
+  - An autoload line (modules-load.d, /etc/modules) naming an unknown module is persistence; a modprobe.d install line runs a command at load time.
+  false_positives: 'Out-of-tree drivers installed by hand (GPU, storage, VirtualBox, VMware tools, security agents) and kernel
+    developers. Exclude the writer once verified.'
+  related: [omega-rule-lnx-kernel-module-load-suspicious]
+  references: ['elastic-hunt: d667d328-fadc-4a52-9b46-f42b1a83181c', 'https://www.elastic.co/security-labs/declawing-pumakit',
+    'https://www.elastic.co/security-labs/illuminating-voidlink', 'https://attack.mitre.org/techniques/T1547/006/']

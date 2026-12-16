@@ -1,0 +1,65 @@
+docs:
+- id: u1a
+  doc:
+    event: {category: network, action: tunnel-down, duration: 18000000000000, dataset: fortinet_fortigate.log}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 203.0.113.20, bytes: 1000}
+    destination: {bytes: 1000}
+    user: {name: u1}
+    '@timestamp': '2026-01-01T09:01:00Z'
+  match: true
+- id: u1b
+  doc:
+    event: {category: network, action: tunnel-down, duration: 18000000000000, dataset: fortinet_fortigate.log}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 203.0.113.20, bytes: 1000}
+    destination: {bytes: 1000}
+    user: {name: u1}
+    '@timestamp': '2026-01-01T09:30:00Z'
+  match: true
+- id: u2
+  doc:
+    event: {category: network, action: tunnel-down, duration: 600000000000, dataset: fortinet_fortigate.log}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 198.51.100.20, bytes: 700000000}
+    destination: {bytes: 500000000}
+    user: {name: u2}
+    '@timestamp': '2026-01-01T09:40:00Z'
+  match: true
+- id: u3
+  doc:
+    event: {category: network, action: tunnel-down, duration: 3600000000000, dataset: fortinet_fortigate.log}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 198.51.100.21, bytes: 1000}
+    destination: {bytes: 1000}
+    user: {name: u3}
+    '@timestamp': '2026-01-01T09:41:00Z'
+  match: true
+- id: stats
+  doc:
+    event: {category: network, action: tunnel-stats, duration: 90000000000000, dataset: fortinet_fortigate.log}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 198.51.100.22, bytes: 5000000000}
+    destination: {bytes: 5000000000}
+    user: {name: u4}
+    '@timestamp': '2026-01-01T09:42:00Z'
+- id: nouser
+  doc:
+    event: {category: network, action: tunnel-down, duration: 90000000000000, dataset: fortinet_fortigate.log}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 198.51.100.23, bytes: 1}
+    destination: {bytes: 1}
+    '@timestamp': '2026-01-01T09:43:00Z'
+- id: login-action
+  doc:
+    event: {category: network, action: login, duration: 90000000000000, dataset: fortinet_fortigate.log}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 198.51.100.24, bytes: 1}
+    destination: {bytes: 1}
+    user: {name: u5}
+    '@timestamp': '2026-01-01T09:44:00Z'
+matches: 1
+mappings:
+  event:
+    properties:
+      duration: {type: long}

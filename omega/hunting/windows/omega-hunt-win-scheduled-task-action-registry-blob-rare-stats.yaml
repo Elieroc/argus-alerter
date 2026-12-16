@@ -1,0 +1,43 @@
+name: omega-hunt-win-scheduled-task-action-registry-blob-rare-stats
+type: any
+index: logs-endpoint.events.registry*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1053.005]
+filter:
+- esql: |
+    FROM logs-endpoint.events.registry*, winlogbeat-*, logs-windows.sysmon_operational-*
+    | WHERE host.os.type == "windows" AND event.category == "registry" AND registry.data.bytes IS NOT NULL
+    | WHERE TO_LOWER(registry.path) RLIKE """hk(lm|ey_local_machine)\\software\\microsoft\\windows nt\\currentversion\\schedule\\taskcache\\tasks\\[^\\]+\\actions"""
+    // the action of a task is stored as a binary blob (UTF-16): decode it and drop the padding zeros
+    | EVAL action = REPLACE(TO_LOWER(FROM_BASE64(registry.data.bytes)), """\u0000""", "")
+    // programs that attackers use as the task action, or unusual places and URLs
+    | WHERE action RLIKE """.*(users\\public\\|\\appdata\\roaming|programdata|powershell|rundll32|regsvr32|mshta|cscript|wscript|cmd\.exe|forfiles|msiexec|wmic|msbuild|http|cmstp|msxsl|ie4uinit).*"""
+    | STATS hosts = COUNT_DISTINCT(host.name), host_list = VALUES(host.name), first_seen = MIN(@timestamp), @timestamp = MAX(@timestamp) BY action
+    | WHERE hosts == 1
+    | SORT first_seen DESC
+alert: []
+alert_subject: 'Scheduled task action seen on one host: {}'
+alert_subject_args: [action]
+alert_text: "Host: {}\nFirst seen {}, last {}"
+alert_text_args: [host_list, first_seen, '@timestamp']
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A scheduled task created without the Task Scheduler tools (direct registry writes, COM, or by a tool that hides
+    its command line) still leaves its action in the TaskCache registry, and a malicious action points to a script host, a
+    LOLBin or a user folder on a single machine.
+  description: Writes to the Actions value of a task in the TaskCache registry, base64 decoded, keeping the actions that call
+    a script host, a LOLBin, a URL or a public, roaming or ProgramData folder, and that appear on a single host.
+  source: [registry]
+  lookback: {days: 7}
+  entities: {host: host_list}
+  investigation:
+  - Read the decoded action (program and arguments) and find the task name from the registry path.
+  - Look for the creator: the process that wrote the key, and task creation events (4698, TaskScheduler 106) around the time.
+  - Check the program the action runs and when it last ran (TaskScheduler 200/201, process starts).
+  false_positives: Software updaters that create tasks running cmd.exe or PowerShell from ProgramData, IT scripts. Add reviewed
+    actions to the WHERE clause.
+  related: [omega-rule-win-scheduled-task-created-event-with-unusual-action, omega-rule-win-scheduled-task-file-created-by-unusual-process]
+  references: ['elastic-hunt: df50f65e-e820-47f4-a039-671611582f51', 'https://attack.mitre.org/techniques/T1053/005/']

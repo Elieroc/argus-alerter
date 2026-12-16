@@ -1,0 +1,47 @@
+name: omega-hunt-lnx-container-run-command-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1610, T1611, T1609]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- terms:
+    process.name: [docker, podman, nerdctl, ctr, crictl]
+- bool:
+    should:
+    - wildcard: {process.command_line: '* run *'}
+    - wildcard: {process.command_line: '* create *'}
+    - wildcard: {process.command_line: '* exec *'}
+    minimum_should_match: 1
+fields:
+- [process.command_line]
+terms_window_size: {days: 30}
+max_occurrences: 5
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Container command rarely seen on {}: {}'
+alert_subject_args: [host.name, user.name, process.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: An intruder with Docker or Podman access starts containers that mount the host, share its namespaces or run an unknown image (miner,
+    reverse shell, escape tool).
+  description: 'docker, podman, nerdctl, ctr and crictl run, create and exec command lines keyed by exact command: a command seen 5 times or fewer in the 30 days before the hunt range is reported once. Host-access options (--privileged, a / mount, host PID or network, the Docker socket, --cap-add, --security-opt) are read in process.command_line; the original flag (host access or plain) and host count (three hosts or fewer) are not expressible, so read the host-access commands first. Image names are in the command line, so unknown images stand out.'
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Look at the image (registry, tag or digest, age, pulls from an unknown registry or a typosquatted name) and what it runs.
+  - For host-access options, check what the container could reach (a / mount, the Docker socket, the host PID namespace) and whether it created
+    files on the host.
+  - Find who ran the command and from where (user, parent, SSH session) and whether the same image runs on other hosts.
+  false_positives: Developers and CI runners testing images, one-off debug containers (docker run --rm -it ubuntu bash), operators using nsenter-style
+    debug pods.
+  related: [omega-rule-lnx-container-risky-deploy, omega-rule-lnx-container-escape-technique, omega-rule-lnx-container-exec-shell]
+  references:
+  - https://www.akamai.com/blog/security-research/2025/sep/new-malware-targeting-docker-apis-akamai-hunt
+  - https://securelist.com/dero-miner-infects-containers-through-docker-api/116546/
+  - https://attack.mitre.org/techniques/T1610/

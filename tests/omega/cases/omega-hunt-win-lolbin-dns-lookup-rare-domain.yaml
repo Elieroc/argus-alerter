@@ -1,0 +1,165 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: lookup_requested
+    process:
+      name: powershell.exe
+    dns:
+      question:
+        name: evil-cdn.top
+  match: true
+- id: new1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: lookup_requested
+    process:
+      name: MSHTA.EXE
+    dns:
+      question:
+        name: payload.example.net
+  match: true
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: lookup_requested
+    process:
+      name: curl.exe
+    dns:
+      question:
+        name: downloads.vendor.com
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: lookup_requested
+    process:
+      name: curl.exe
+    dns:
+      question:
+        name: downloads.vendor.com
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: lookup_requested
+    process:
+      name: curl.exe
+    dns:
+      question:
+        name: downloads.vendor.com
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: known-h2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: lookup_requested
+    process:
+      name: curl.exe
+    dns:
+      question:
+        name: downloads.vendor.com
+    '@timestamp': '2025-12-20T10:02:00Z'
+- id: rare
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: lookup_requested
+    process:
+      name: certutil.exe
+    dns:
+      question:
+        name: files.example.org
+  match: true
+- id: rare-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: lookup_requested
+    process:
+      name: certutil.exe
+    dns:
+      question:
+        name: files.example.org
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: rare-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: lookup_requested
+    process:
+      name: certutil.exe
+    dns:
+      question:
+        name: files.example.org
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: lookup_requested
+    process:
+      name: chrome.exe
+    dns:
+      question:
+        name: evil-cdn.top
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: lookup_requested
+    process:
+      name: powershell.exe
+    dns:
+      question:
+        name: www.microsoft.com
+matches: 3

@@ -1,0 +1,40 @@
+name: omega-hunt-lnx-ssh-client-destination-fanout-cardinality
+type: cardinality
+index: logs-endpoint.events.network*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021.004, T1078.003]
+filter:
+- term: {host.os.type: linux}
+- term: {event.category: network}
+- term: {network.transport: tcp}
+- term: {destination.port: 22}
+- range:
+    source.port: {gte: 49152}
+query_key: [host.name, user.name]
+cardinality_field: destination.ip
+max_cardinality: 9
+timeframe: {days: 7}
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} on {} opened SSH connections to 10 or more different addresses'
+alert_subject_args: [user.name, host.name]
+include: ['@timestamp', host.name, user.name, destination.ip, destination.port, process.name, process.executable]
+omega:
+  tier: H
+  method: data
+  hypothesis: A compromised account or host uses SSH to move through the network, reaching far more servers than any normal workflow.
+  description: Linux hosts where one user opened SSH client connections (TCP port 22 from an ephemeral port) to ten or more distinct addresses
+    within 7 days. Jump hosts and automation concentrators come first; the rest is lateral movement or discovery.
+  source: [network]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - List the destination addresses and compare with the servers this user administers; a sweep over a whole subnet is discovery, a few new servers
+    is lateral movement.
+  - 'Read the process that connected (process.executable, command line): ssh run by a script or a shell one-liner (for ... do ssh) is a worm or
+    a sweep, not an administrator.'
+  - Check the authentication logs of the destinations for logins from this host around the same time (see omega-hunt-lnx-auth-source-failures-then-success-correlation).
+  false_positives: Bastions, Ansible/Salt/Rundeck controllers, backup and monitoring servers. Exclude them by host.name once confirmed.
+  related: [omega-rule-lnx-ssh-outbound-fanout]
+  references: ['elastic-hunt: 223f812c-a962-4d58-961d-134d8f8b15da', 'https://attack.mitre.org/techniques/T1021/004/']

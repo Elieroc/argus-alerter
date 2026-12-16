@@ -1,0 +1,202 @@
+docs:
+- id: dga-digits-0-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: a8f3k29d7x1q0z.top
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:01Z'
+  match: true
+- id: dga-digits-0-1
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: a8f3k29d7x1q0z.top
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:02Z'
+  match: true
+- id: dga-digits-0-2
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: a8f3k29d7x1q0z.top
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:03Z'
+  match: true
+- id: dga-consonants-0-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: qxzvbnmwrtplk.xyz
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:04Z'
+  match: true
+- id: dga-consonants-1-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: qxzvbnmwrtplk.xyz
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:05Z'
+  match: true
+- id: saas-0-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: x8k2m9q4w7p1z6.vendor.io
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:06Z'
+  match: true
+- id: saas-1-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: x8k2m9q4w7p1z6.vendor.io
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:07Z'
+  match: true
+- id: saas-2-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.12
+    user:
+      name: alice
+    url:
+      domain: x8k2m9q4w7p1z6.vendor.io
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:08Z'
+  match: true
+- id: cdn
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.5
+    user:
+      name: alice
+    url:
+      domain: d111111abcdef8.cloudfront.net
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:09Z'
+- id: hyphens
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.5
+    user:
+      name: alice
+    url:
+      domain: intl-conference.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:10Z'
+- id: short
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.5
+    user:
+      name: alice
+    url:
+      domain: www.example.org
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:11Z'
+- id: few-digits
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.5
+    user:
+      name: alice
+    url:
+      domain: longhostname-12.example.org
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:12Z'
+matches: 2

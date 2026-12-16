@@ -1,0 +1,1139 @@
+docs:
+- id: f0
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: admin
+  match: true
+- id: f1
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: test
+  match: true
+- id: f2
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: oracle
+  match: true
+- id: f3
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: deploy
+  match: true
+- id: f4
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: admin
+  match: true
+- id: f5
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: test
+  match: true
+- id: f6
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: oracle
+  match: true
+- id: f7
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: deploy
+  match: true
+- id: f8
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: admin
+  match: true
+- id: f9
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: test
+  match: true
+- id: f10
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: oracle
+  match: true
+- id: f11
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: deploy
+  match: true
+- id: f12
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: admin
+  match: true
+- id: f13
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: test
+  match: true
+- id: f14
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: oracle
+  match: true
+- id: f15
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: deploy
+  match: true
+- id: f16
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: admin
+  match: true
+- id: f17
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: test
+  match: true
+- id: f18
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: oracle
+  match: true
+- id: f19
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: deploy
+  match: true
+- id: f20
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: admin
+  match: true
+- id: f21
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: test
+  match: true
+- id: f22
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: oracle
+  match: true
+- id: f23
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: deploy
+  match: true
+- id: f24
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.60
+    user:
+      name: admin
+  match: true
+- id: ok
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: success
+    source:
+      ip: 198.51.100.60
+    user:
+      name: deploy
+  match: true
+- id: g0
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: a
+  match: true
+- id: g1
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: b
+  match: true
+- id: g2
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: c
+  match: true
+- id: g3
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: a
+  match: true
+- id: g4
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: b
+  match: true
+- id: g5
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: c
+  match: true
+- id: g6
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: a
+  match: true
+- id: g7
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: b
+  match: true
+- id: g8
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: c
+  match: true
+- id: g9
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: a
+  match: true
+- id: g10
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: b
+  match: true
+- id: g11
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: c
+  match: true
+- id: g12
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: a
+  match: true
+- id: g13
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: b
+  match: true
+- id: g14
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: c
+  match: true
+- id: g15
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: a
+  match: true
+- id: g16
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: b
+  match: true
+- id: g17
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: c
+  match: true
+- id: g18
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: a
+  match: true
+- id: g19
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: b
+  match: true
+- id: g20
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: c
+  match: true
+- id: g21
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: a
+  match: true
+- id: g22
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: b
+  match: true
+- id: g23
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: c
+  match: true
+- id: g24
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: a
+  match: true
+- id: g25
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: b
+  match: true
+- id: g26
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: c
+  match: true
+- id: g27
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: a
+  match: true
+- id: g28
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: b
+  match: true
+- id: g29
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 198.51.100.61
+    user:
+      name: c
+  match: true
+- id: u0
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: success
+    source:
+      ip: 10.0.0.8
+    user:
+      name: alice
+  match: true
+- id: u1
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: success
+    source:
+      ip: 10.0.0.8
+    user:
+      name: alice
+  match: true
+- id: u2
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: success
+    source:
+      ip: 10.0.0.8
+    user:
+      name: alice
+  match: true
+- id: lo0
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x0
+- id: lo1
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x1
+- id: lo2
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x2
+- id: lo3
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x3
+- id: lo4
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x0
+- id: lo5
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x1
+- id: lo6
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x2
+- id: lo7
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x3
+- id: lo8
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x0
+- id: lo9
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x1
+- id: lo10
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x2
+- id: lo11
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x3
+- id: lo12
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x0
+- id: lo13
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x1
+- id: lo14
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x2
+- id: lo15
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x3
+- id: lo16
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x0
+- id: lo17
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x1
+- id: lo18
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x2
+- id: lo19
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: failure
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x3
+- id: lok
+  doc:
+    host:
+      name: srv1
+    event:
+      category: authentication
+      action: ssh_login
+      outcome: success
+    source:
+      ip: 127.0.0.1
+    user:
+      name: x0
+matches: 1

@@ -1,0 +1,58 @@
+name: omega-hunt-fw-edge-device-outbound-connection-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1071, T1105, T1573]
+# Connections that the firewall opens itself (the source address is one of the device's own addresses, observer.ip: local-out
+# traffic on FortiGate, management plane traffic elsewhere) to a public address. Needs observer.ip; the comparison of two fields
+# is a painless script (the one script of the pack: the Query DSL has no other way to compare two fields).
+# A device, address and port triple seen twice or fewer in the 30 days before alerts once, at its first session of the range:
+# the vendor update and time servers are the known baseline.
+filter:
+- term: {event.category: network}
+- term: {observer.type: firewall}
+- script:
+    script:
+      lang: painless
+      source: "doc['source.ip'].size() > 0 && doc['observer.ip'].size() > 0 && doc['observer.ip'].contains(doc['source.ip'].value)"
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32]
+fields:
+- [observer.name, destination.ip, destination.port]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Firewall {} talks to {}:{}'
+alert_subject_args: [observer.name, destination.ip, destination.port]
+include: ['@timestamp', observer.name, observer.ip, destination.ip, destination.port, event.type, source.bytes, destination.bytes]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A backdoor planted on a firewall (the 2025 and 2026 implants of Cisco ASA and Firepower devices) calls an operator
+    server or downloads a payload from the device itself, a path that no endpoint sensor watches.
+  description: 'Public addresses and ports that the firewalls themselves connect to (source address equal to observer.ip): one
+    result per device, address and port triple seen twice or fewer in the 30 days before, at its first session of the range; the
+    vendor update and time servers form the known baseline. The session, allowed and byte totals of the ES|QL stack are not kept.
+    The filter compares two fields with a painless script.'
+  source: [firewall]
+  lookback: {days: 30}
+  entities: {observer: observer.name, destination: destination.ip, port: destination.port}
+  investigation:
+  - Remove the expected destinations that were not in the history yet (vendor update and licence servers, NTP, DNS, syslog, SD-WAN
+    controllers); a rare address on an unusual port is the lead.
+  - Look up the address (hosting provider, first seen) and check whether the same address reached other devices.
+  - On the device, review the configuration and running processes against the vendor guidance for the advisory in force, and capture
+    memory before any reboot or patch.
+  - Read the administrator logins and configuration changes of the same days (omega-hunt-fw-device-admin-login-source-new-term).
+  false_positives: Cloud-managed firewalls calling their management platform, threat feeds and DNS filtering services, email and
+    webhook notifications sent by the device.
+  related: [omega-rule-fw-config-erased-or-factory-reset, omega-rule-fw-logging-or-protection-disabled, omega-rule-fw-outbound-beaconing]
+  references: ['https://www.waterisac.org/?p=65789', 'https://cyber.gc.ca/en/alerts-advisories/al25-012-vulnerabilities-impacting-cisco-asa-ftd-devices-cve-2025-20333-cve-2025-20362-cve-2025-20363',
+    'https://www.ncsc.gov.uk/guidance/internet-edge-device-security', 'https://attack.mitre.org/techniques/T1071/']

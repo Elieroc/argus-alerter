@@ -1,0 +1,85 @@
+docs:
+- id: old-0
+  doc:
+    event: {category: configuration, action: edit-policy}
+    observer: {name: fw1, type: firewall}
+    user: {name: netadmin}
+    source: {ip: 10.9.0.5}
+    '@timestamp': '2025-12-10T10:00:00Z'
+- id: old-1
+  doc:
+    event: {category: configuration, action: edit-policy}
+    observer: {name: fw1, type: firewall}
+    user: {name: netadmin}
+    source: {ip: 10.9.0.5}
+    '@timestamp': '2025-12-11T10:00:00Z'
+- id: old-2
+  doc:
+    event: {category: configuration, action: edit-policy}
+    observer: {name: fw1, type: firewall}
+    user: {name: netadmin}
+    source: {ip: 10.9.0.5}
+    '@timestamp': '2025-12-12T10:00:00Z'
+- id: old-3
+  doc:
+    event: {category: configuration, action: edit-policy}
+    observer: {name: fw1, type: firewall}
+    user: {name: netadmin}
+    source: {ip: 10.9.0.5}
+    '@timestamp': '2025-12-13T10:00:00Z'
+- id: old-dl
+  doc:
+    event: {category: configuration, action: download-config}
+    observer: {name: fw1, type: firewall}
+    user: {name: netadmin}
+    source: {ip: 10.9.0.5}
+    '@timestamp': '2025-12-15T10:00:00Z'
+- id: daily
+  doc:
+    event: {category: configuration, action: edit-policy}
+    observer: {name: fw1, type: firewall}
+    user: {name: netadmin}
+    source: {ip: 10.9.0.5}
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: newadmin
+  doc:
+    event: {category: configuration, action: add-admin}
+    observer: {name: fw1, type: firewall}
+    user: {name: support}
+    source: {ip: 10.9.0.5}
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: newadmin2
+  doc:
+    event: {category: configuration, action: add-admin}
+    observer: {name: fw1, type: firewall}
+    user: {name: support}
+    source: {ip: 10.9.0.5}
+    '@timestamp': '2026-01-01T09:12:00Z'
+  match: true
+- id: download
+  doc:
+    event: {category: configuration, action: download-config}
+    observer: {name: fw1, type: firewall}
+    user: {name: netadmin}
+    source: {ip: 10.9.0.5}
+    '@timestamp': '2026-01-01T09:13:00Z'
+  match: true
+- id: nouser
+  doc:
+    event: {category: configuration, action: edit-policy}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.9.0.5}
+    '@timestamp': '2026-01-01T09:14:00Z'
+  match: true
+- id: traffic
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.5}
+    destination: {bytes: 3000, ip: 198.51.100.9, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:00Z'
+matches: 2

@@ -1,0 +1,54 @@
+name: omega-hunt-web-login-failures-same-user-agent-many-sources-cardinality
+type: cardinality
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1110.004, T1110.003]
+filter:
+- {term: {event.category: web}}
+- {term: {http.request.method: POST}}
+- bool:
+    should:
+    - wildcard: {url.original: {value: '*/login*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/signin*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/sign-in*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/wp-login.php*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/auth/*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/session*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/j_security_check*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/oauth/token*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/owa/auth.owa*', case_insensitive: true}}
+    minimum_should_match: 1
+- {terms: {http.response.status_code: [401, 403]}}
+- {exists: {field: user_agent.original}}
+query_key: user_agent.original
+cardinality_field: source.ip
+max_cardinality: 30
+timeframe: {hours: 1}
+realert: {hours: 12}
+alert: []
+alert_subject: 'One user agent failed to log in from more than 30 addresses in an hour'
+alert_subject_args: [user_agent.original]
+alert_text: 'Last failure from {} on {} ({})'
+alert_text_args: [source.ip, url.original, user.name]
+include: ['@timestamp', host.name, user.name, source.ip, source.geo.country_iso_code, source.as.organization.name, url.original, user_agent.original]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A credential-stuffing run spreads over a pool of residential or proxy addresses so that no address fails often, but
+    the tool keeps the same (often unusual or very specific) user agent string on every request.
+  description: One user agent string fails to log in (401 or 403 on a login path) from more than 30 distinct addresses within an
+    hour. The per-address and per-account hunts see nothing when both are spread; this one pivots on the client software.
+  source: [web]
+  lookback: {days: 14}
+  entities: {url: url.original}
+  investigation:
+  - Read the string - an old browser, a library, an exact browser build that your genuine users do not run, or a mainstream
+    current browser (then raise the threshold, since on a large public site many users share it).
+  - List the accounts targeted and any success from the same string, and the countries and AS of the addresses.
+  - Compare with the same string on non-login paths - a stuffing kit sends only login posts.
+  - Add the string and the address ranges to the WAF or rate-limit rules, and force password reset on accounts that succeeded.
+  false_positives: A very common current browser string on a large public site (raise max_cardinality or exclude the string), a
+    mobile app release with a bug that sends a stale password, a single-sign-on partner. Scale the threshold to the site.
+  related: [omega-rule-web-credential-stuffing-many-accounts, omega-hunt-web-account-failures-many-sources-cardinality, omega-rule-web-user-agent-rotation-on-login]
+  references: ['https://owasp.org/www-community/attacks/Credential_stuffing', 'https://owasp.org/www-project-automated-threats-to-web-applications/', 'https://attack.mitre.org/techniques/T1110/004/']

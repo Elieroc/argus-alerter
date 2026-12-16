@@ -1,0 +1,51 @@
+name: omega-hunt-fw-sdwan-c2-tls-certificate-or-port-cti
+type: any
+index: packetbeat-*,logs-network_traffic.*,logs-zeek.ssl-*,logs-suricata.eve-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1071.001, T1573.002]
+# Mythic C2 of the Cisco Catalyst SD-WAN Manager intrusions of 2026: the static certificate serial, and TLS toward the
+# default and alternate listener ports of the same cluster (7443, 4445, 31337) on a public address.
+filter:
+- terms:
+    event.category: [network, network_traffic]
+- bool:
+    should:
+    - term: {tls.server.x509.serial_number: fece5b954e69b2c6a8d0a1029631a0d7}
+    - bool:
+        must:
+        - term: {network.protocol: tls}
+        - terms:
+            destination.port: [7443, 4445, 31337]
+        must_not:
+        - terms:
+            destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4]
+    minimum_should_match: 1
+realert: {minutes: 0}
+alert: []
+alert_subject: 'TLS to a Mythic C2 profile: {} to {}:{}'
+alert_subject_args: [source.ip, destination.ip, destination.port]
+include: ['@timestamp', source.ip, destination.ip, destination.port, tls.server.x509.serial_number, tls.server.x509.subject.common_name, tls.server.x509.issuer.common_name, tls.client.ja3, network.transport]
+omega:
+  tier: H
+  method: cti
+  hypothesis: The actors that exploited Cisco Catalyst SD-WAN Manager (CVE-2026-20122, CVE-2026-20128, CVE-2026-20133) ran a
+    Mythic C2 server with one static TLS certificate and listeners on a few fixed ports, so the certificate serial and the
+    ports find the implants even after the addresses change.
+  description: TLS sessions whose server certificate has the serial number published for the Mythic C2 of the SD-WAN
+    campaign, and TLS sessions from the network to public addresses on ports 7443, 4445 and 31337.
+  source: [network]
+  lookback: {days: 90}
+  entities: {ip: source.ip, destination: destination.ip, port: destination.port}
+  investigation:
+  - A hit on the certificate serial is high confidence command and control (the serial is static until the operator
+    regenerates it); isolate the source host and review its movement.
+  - A hit on the ports alone needs the certificate and the destination (hosting providers named in the report, an address
+    with no other users) to be told from a custom service.
+  - Check the SD-WAN Manager itself, its logs and its patch state against the Cisco and CISA advisories.
+  - Pivot on the same destination in the firewall logs (omega-hunt-fw-rare-external-destination-new-term).
+  false_positives: The port clause matches any TLS service on those ports (7443 is used by several management products).
+    The serial clause has no known legitimate use.
+  related: [omega-rule-fw-threat-intelligence-indicator-traffic-allowed, omega-rule-fw-ips-c2-or-malware-signature-allowed]
+  references: ['elastic-hunt: d15e4732-114b-40fe-bb9c-8fb37e3c94bb', 'https://blog.talosintelligence.com/sd-wan-ongoing-exploitation/',
+    'https://www.cisa.gov/news-events/alerts/2026/04/20/cisa-adds-eight-known-exploited-vulnerabilities-catalog']

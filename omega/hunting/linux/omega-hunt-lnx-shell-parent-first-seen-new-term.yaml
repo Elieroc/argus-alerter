@@ -1,0 +1,41 @@
+name: omega-hunt-lnx-shell-parent-first-seen-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1059.004, T1190, T1505.003]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- terms:
+    process.name: [bash, sh, dash, zsh, ksh, ash, fish, csh, tcsh]
+- exists: {field: process.parent.executable}
+fields: [process.parent.executable]
+terms_window_size: {days: 30}
+max_occurrences: 5
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} started a shell on {} (rare parent in the last 30 days)'
+alert_subject_args: [process.parent.executable, host.name, user.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A new program that spawns shells is a web shell, an exploited service, a reverse shell wrapper or a backdoor, wherever it sits in
+    the process tree.
+  description: Parents of shell processes whose executable started shells five times or fewer in the 30 days before the hunt range; each parent
+    is reported once, with the shell command line. It maps what launches shells without naming the services in advance (sshd, cron, terminals
+    and package tools are learned).
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - 'Read the shell command line (-c payload) and what the parent is: a service binary, an interpreter, a file in a writable directory.'
+  - Check the parent file (package owner, path, creation time) and the connections it holds (omega-hunt-lnx-interpreter-inbound-connection-new-term).
+  - Walk up the tree to the first network-facing process.
+  false_positives: New software that shells out (installers, backup agents, CI runners, monitoring plugins). Each parent is reported once, so
+    the list shrinks after the first review.
+  related: [omega-rule-lnx-webserver-new-child-process, omega-rule-lnx-reverse-shell-commandline]
+  references:
+  - https://attack.mitre.org/techniques/T1059/004/
+  - https://www.elastic.co/security-labs/linux-detection-engineering-with-auditd

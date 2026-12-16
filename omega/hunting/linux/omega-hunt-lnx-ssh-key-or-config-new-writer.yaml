@@ -1,0 +1,54 @@
+name: omega-hunt-lnx-ssh-key-or-config-new-writer
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1098.004, T1556]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.type: [creation, change, rename]
+- bool:
+    should:
+    - wildcard: {file.path: '*/.ssh/authorized_keys*'}
+    - wildcard: {file.path: '*/.ssh/rc'}
+    - wildcard: {file.path: '*/.ssh/environment'}
+    - term: {file.path: /etc/ssh/sshrc}
+    - wildcard: {file.path: /etc/ssh/sshd_config*}
+    - wildcard: {file.path: /etc/ssh/ssh_config*}
+    - wildcard: {file.path: /etc/ssh/*authorized*}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - wildcard: {file.path: '*.dpkg-*'}
+    - wildcard: {file.path: '*.swp'}
+    - wildcard: {file.path: '/var/lib/docker/*'}
+    - wildcard: {file.path: '/var/lib/containerd/*'}
+fields:
+- [process.executable, file.name]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} wrote {} on {} (new writer for this file in 30 days)'
+alert_subject_args: [process.executable, file.path, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker adds an SSH key, an ~/.ssh/rc script or weakens sshd_config with a program that never touches these files (a shell redirection, a web server, a script interpreter, a dropper).
+  description: 'Writes to authorized_keys, ~/.ssh/rc and environment, sshrc and sshd/ssh configuration, keyed by (writing program,
+    file name); pairs seen twice or fewer in the 30 days before the hunt range are reported once. ssh-copy-id, cloud-init or
+    the configuration manager become known; echo >> from a PHP process does not.'
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the file; for keys, the comment, the key type and options (command=, from=, no-pty); for sshd_config, PermitRootLogin, PasswordAuthentication, AuthorizedKeysFile, AuthorizedKeysCommand, Match blocks.
+  - Check the owner of the file against user.name of the writer; a key added to root or a service account by another account is persistence.
+  - Look for SSH logins with the new key afterwards (auth logs, method publickey, source.ip).
+  false_positives: 'First run of a new provisioning tool, administrators adding keys with an editor not seen before. Each pair
+    is reported once.'
+  related: [omega-rule-lnx-ssh-access-config-modified]
+  references: ['elastic-hunt: aa759db0-4499-42f2-9f2f-be3e00fdebfa', 'https://www.elastic.co/security-labs/continuation-on-persistence-mechanisms',
+    'https://attack.mitre.org/techniques/T1098/004/']

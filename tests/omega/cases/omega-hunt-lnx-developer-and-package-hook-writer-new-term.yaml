@@ -1,0 +1,465 @@
+docs:
+- id: apt
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /etc/apt/apt.conf.d/01update
+      name: 01update
+    process:
+      name: bash
+      executable: /usr/bin/bash
+  match: true
+- id: hook
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: bob
+    file:
+      path: /home/bob/app/.git/hooks/post-checkout
+      name: post-checkout
+    process:
+      name: sh
+      executable: /usr/bin/sh
+  match: true
+- id: dpkginfo
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /var/lib/dpkg/info/openssh-server.postinst
+      name: openssh-server.postinst
+    process:
+      name: sed
+      executable: /usr/bin/sed
+  match: true
+- id: sample
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /home/bob/app/.git/hooks/pre-commit.sample
+      name: pre-commit.sample
+    process:
+      name: git
+      executable: /usr/bin/git
+- id: pkg
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /var/lib/dpkg/info/curl.list
+      name: curl.list
+    process:
+      name: dpkg
+      executable: /usr/bin/dpkg
+- id: fleet0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /etc/yum.repos.d/internal.repo
+      name: internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+  match: true
+- id: fleet1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /etc/yum.repos.d/internal.repo
+      name: internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+  match: true
+- id: fleet2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h2
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /etc/yum.repos.d/internal.repo
+      name: internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+  match: true
+- id: fleet3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h3
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /etc/yum.repos.d/internal.repo
+      name: internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+  match: true
+- id: hpup0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hpup1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hpup2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hpup3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hpup4
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hpup5
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hpup6
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hpup7
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hpup8
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hpup9
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hpup10
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-20T08:00:10Z'
+- id: hpup11
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-21T08:00:11Z'
+- id: hpup12
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-22T08:00:12Z'
+- id: hpup13
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-23T08:00:13Z'
+- id: hpup14
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-24T08:00:14Z'
+- id: hpup15
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-25T08:00:15Z'
+- id: hpup16
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-26T08:00:16Z'
+- id: hpup17
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-27T08:00:17Z'
+- id: hpup18
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-28T08:00:18Z'
+- id: hpup19
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-29T08:00:19Z'
+- id: hpup20
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    file:
+      path: /etc/yum.repos.d/internal.repo
+    process:
+      name: puppet
+      executable: /opt/puppet/bin/puppet
+    '@timestamp': '2025-12-10T08:00:20Z'
+matches: 3

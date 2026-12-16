@@ -1,0 +1,162 @@
+docs:
+- id: c2-0-0
+  doc:
+    event:
+      category: web
+      duration: 14400000000000
+    http:
+      request:
+        method: CONNECT
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: c2.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:43Z'
+  match: true
+- id: c2-0-1
+  doc:
+    event:
+      category: web
+      duration: 14400000000000
+    http:
+      request:
+        method: CONNECT
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: c2.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:44Z'
+  match: true
+- id: pair-0-0
+  doc:
+    event:
+      category: web
+      duration: 7200000000000
+    http:
+      request:
+        method: CONNECT
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: dev.tunnel.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:45Z'
+  match: true
+- id: pair-1-0
+  doc:
+    event:
+      category: web
+      duration: 7200000000000
+    http:
+      request:
+        method: CONNECT
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: dev.tunnel.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:46Z'
+  match: true
+- id: chat-0-0
+  doc:
+    event:
+      category: web
+      duration: 5400000000000
+    http:
+      request:
+        method: CONNECT
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: chat.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:47Z'
+  match: true
+- id: chat-1-0
+  doc:
+    event:
+      category: web
+      duration: 5400000000000
+    http:
+      request:
+        method: CONNECT
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: chat.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:48Z'
+  match: true
+- id: chat-2-0
+  doc:
+    event:
+      category: web
+      duration: 5400000000000
+    http:
+      request:
+        method: CONNECT
+    source:
+      ip: 10.1.0.12
+    user:
+      name: alice
+    url:
+      domain: chat.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:49Z'
+  match: true
+- id: short
+  doc:
+    event:
+      category: web
+      duration: 120000000000
+    http:
+      request:
+        method: CONNECT
+    source:
+      ip: 10.1.0.5
+    user:
+      name: alice
+    url:
+      domain: api.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:50Z'
+- id: get-long
+  doc:
+    event:
+      category: web
+      duration: 7200000000000
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.5
+    user:
+      name: alice
+    url:
+      domain: download.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:51Z'
+matches: 2

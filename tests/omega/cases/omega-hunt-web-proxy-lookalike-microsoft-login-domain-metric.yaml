@@ -1,0 +1,219 @@
+docs:
+- id: d1
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.1
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: login.micr0soft-online.example
+    '@timestamp': '2026-01-01T10:00:01Z'
+  match: true
+- id: d2
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.2
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: login.micr0soft-online.example
+    '@timestamp': '2026-01-01T10:00:02Z'
+  match: true
+- id: d3
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.3
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: login.micr0soft-online.example
+    '@timestamp': '2026-01-01T10:00:03Z'
+  match: true
+- id: d4
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.9
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: rnicrosoft-support.example
+    '@timestamp': '2026-01-01T10:00:04Z'
+  match: true
+- id: d5
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.9
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: Sharepoint-docs.example
+    '@timestamp': '2026-01-01T10:00:05Z'
+  match: true
+- id: d6
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.8
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: login.microsoftonline.com.attacker.example
+    '@timestamp': '2026-01-01T10:00:06Z'
+  match: true
+- id: d7
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.8
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: o365backup.example
+    '@timestamp': '2026-01-01T10:00:07Z'
+  match: true
+- id: d8
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.5
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: login.microsoftonline.com
+    '@timestamp': '2026-01-01T10:00:08Z'
+- id: d9
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.5
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: www.sharepoint.com
+    '@timestamp': '2026-01-01T10:00:09Z'
+- id: d10
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.5
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: contoso.sharepoint.com
+    '@timestamp': '2026-01-01T10:00:10Z'
+- id: d11
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.5
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: office365.com
+    '@timestamp': '2026-01-01T10:00:11Z'
+- id: d12
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.5
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: onedrive.live.com
+    '@timestamp': '2026-01-01T10:00:12Z'
+- id: d13
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.5
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: tenant.onmicrosoft.com
+    '@timestamp': '2026-01-01T10:00:13Z'
+- id: d14
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.5
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: example.org
+    '@timestamp': '2026-01-01T10:00:14Z'
+- id: d15
+  doc:
+    event:
+      category: web
+    source:
+      ip: 10.0.0.5
+    user:
+      name: alice
+    http:
+      request:
+        method: GET
+    url:
+      domain: mailchimp.example
+    '@timestamp': '2026-01-01T10:00:15Z'
+matches: 5

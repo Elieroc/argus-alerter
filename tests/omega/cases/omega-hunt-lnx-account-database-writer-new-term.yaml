@@ -1,0 +1,606 @@
+docs:
+- id: echo
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: bash
+      executable: /usr/bin/bash
+  match: true
+- id: echo2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h2
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: bash
+      executable: /usr/bin/bash
+  match: true
+- id: py
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/shadow
+    process:
+      name: python3
+      executable: /usr/bin/python3
+  match: true
+- id: useradd
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: useradd
+      executable: /usr/sbin/useradd
+- id: dpkg
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/group
+    process:
+      name: dpkg
+      executable: /usr/bin/dpkg
+- id: new
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd.dpkg-new
+      extension: dpkg-new
+    process:
+      name: sed
+      executable: /usr/bin/sed
+- id: other
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/hosts
+    process:
+      name: bash
+      executable: /usr/bin/bash
+- id: read
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: access
+    user:
+      name: root
+    file:
+      path: /etc/shadow
+    process:
+      name: cat
+      executable: /usr/bin/cat
+- id: f0
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+  match: true
+- id: f1
+  doc:
+    host:
+      os:
+        type: linux
+      name: f1
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+  match: true
+- id: f2
+  doc:
+    host:
+      os:
+        type: linux
+      name: f2
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+  match: true
+- id: f3
+  doc:
+    host:
+      os:
+        type: linux
+      name: f3
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+  match: true
+- id: f4
+  doc:
+    host:
+      os:
+        type: linux
+      name: f4
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+  match: true
+- id: f5
+  doc:
+    host:
+      os:
+        type: linux
+      name: f5
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+  match: true
+- id: hans0
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hans1
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hans2
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hans3
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hans4
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hans5
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hans6
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hans7
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hans8
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hans9
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hans10
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-20T08:00:10Z'
+- id: hans11
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-21T08:00:11Z'
+- id: hans12
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-22T08:00:12Z'
+- id: hans13
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-23T08:00:13Z'
+- id: hans14
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-24T08:00:14Z'
+- id: hans15
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-25T08:00:15Z'
+- id: hans16
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-26T08:00:16Z'
+- id: hans17
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-27T08:00:17Z'
+- id: hans18
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-28T08:00:18Z'
+- id: hans19
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-29T08:00:19Z'
+- id: hans20
+  doc:
+    host:
+      os:
+        type: linux
+      name: f0
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/passwd
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-10T08:00:20Z'
+- id: hpy0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/shadow
+    process:
+      name: python3
+      executable: /usr/bin/python3
+    '@timestamp': '2025-12-11T08:00:21Z'
+- id: hpy1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/shadow
+    process:
+      name: python3
+      executable: /usr/bin/python3
+    '@timestamp': '2025-12-12T08:00:22Z'
+- id: hpy2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: change
+    user:
+      name: root
+    file:
+      path: /etc/shadow
+    process:
+      name: python3
+      executable: /usr/bin/python3
+    '@timestamp': '2025-12-13T08:00:23Z'
+matches: 2

@@ -1,0 +1,129 @@
+docs:
+- id: h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      name: bash
+      parent: {executable: /usr/sbin/sshd}
+    '@timestamp': '2025-12-10T10:00:00Z'
+- id: h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      name: bash
+      parent: {executable: /usr/sbin/sshd}
+    '@timestamp': '2025-12-11T10:00:00Z'
+- id: h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      name: bash
+      parent: {executable: /usr/sbin/sshd}
+    '@timestamp': '2025-12-12T10:00:00Z'
+- id: h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      name: bash
+      parent: {executable: /usr/sbin/sshd}
+    '@timestamp': '2025-12-13T10:00:00Z'
+- id: h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      name: bash
+      parent: {executable: /usr/sbin/sshd}
+    '@timestamp': '2025-12-14T10:00:00Z'
+- id: h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      name: bash
+      parent: {executable: /usr/sbin/sshd}
+    '@timestamp': '2025-12-15T10:00:00Z'
+- id: h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      name: bash
+      parent: {executable: /usr/sbin/sshd}
+    '@timestamp': '2025-12-16T10:00:00Z'
+- id: sshd
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      name: bash
+      parent: {executable: /usr/sbin/sshd}
+  match: true
+- id: php
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      name: bash
+      parent: {executable: /usr/sbin/php-fpm8.2}
+  match: true
+- id: implant
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      name: sh
+      parent: {executable: /var/tmp/.k/agent}
+  match: true
+- id: notshell
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      name: python3
+      parent: {executable: /tmp/zzz}
+- id: noparent
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    process: {name: bash}
+matches: 2

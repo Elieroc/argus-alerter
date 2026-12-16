@@ -1,0 +1,88 @@
+docs:
+- id: long
+  doc:
+    event: {category: network, type: allowed, duration: 30000000000000}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.100}
+    destination: {bytes: 3000, ip: 198.51.100.30, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: acc1
+  doc:
+    event: {category: network, type: allowed, duration: 10000000000000}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.101}
+    destination: {bytes: 3000, ip: 198.51.100.31, port: 22}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:20:00Z'
+  match: true
+- id: acc2
+  doc:
+    event: {category: network, type: allowed, duration: 10000000000000}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.101}
+    destination: {bytes: 3000, ip: 198.51.100.31, port: 22}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:30:00Z'
+  match: true
+- id: acc3
+  doc:
+    event: {category: network, type: allowed, duration: 10000000000000}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.101}
+    destination: {bytes: 3000, ip: 198.51.100.31, port: 22}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:40:00Z'
+  match: true
+- id: short
+  doc:
+    event: {category: network, type: allowed, duration: 600000000000}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.102}
+    destination: {bytes: 3000, ip: 198.51.100.32, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:50:00Z'
+  match: true
+- id: ntp
+  doc:
+    event: {category: network, type: allowed, duration: 40000000000000}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.103}
+    destination: {bytes: 3000, ip: 198.51.100.33, port: 123}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:51:00Z'
+- id: voip
+  doc:
+    event: {category: network, type: allowed, duration: 40000000000000}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.103}
+    destination: {bytes: 3000, ip: 198.51.100.34, port: 5060}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:52:00Z'
+- id: denied
+  doc:
+    event: {category: network, type: denied, duration: 40000000000000}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.104}
+    destination: {bytes: 3000, ip: 198.51.100.35, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:53:00Z'
+- id: lan
+  doc:
+    event: {category: network, type: allowed, duration: 40000000000000}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.105}
+    destination: {bytes: 3000, ip: 10.2.0.5, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:54:00Z'
+matches: 2

@@ -1,0 +1,2212 @@
+docs:
+- id: implant-0-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:43Z'
+  match: true
+- id: implant-0-1
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:44Z'
+  match: true
+- id: implant-0-2
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:45Z'
+  match: true
+- id: implant-0-3
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:46Z'
+  match: true
+- id: implant-0-4
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:47Z'
+  match: true
+- id: implant-0-5
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:48Z'
+  match: true
+- id: implant-0-6
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:49Z'
+  match: true
+- id: implant-0-7
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:50Z'
+  match: true
+- id: implant-0-8
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:51Z'
+  match: true
+- id: implant-0-9
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:52Z'
+  match: true
+- id: implant-0-10
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:53Z'
+  match: true
+- id: implant-0-11
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:54Z'
+  match: true
+- id: implant-0-12
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:55Z'
+  match: true
+- id: implant-0-13
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:56Z'
+  match: true
+- id: implant-0-14
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:57Z'
+  match: true
+- id: implant-0-15
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:58Z'
+  match: true
+- id: implant-0-16
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:59Z'
+  match: true
+- id: implant-0-17
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:00Z'
+  match: true
+- id: implant-0-18
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:01Z'
+  match: true
+- id: implant-0-19
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:02Z'
+  match: true
+- id: implant-0-20
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:03Z'
+  match: true
+- id: implant-0-21
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:04Z'
+  match: true
+- id: implant-0-22
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:05Z'
+  match: true
+- id: implant-0-23
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:06Z'
+  match: true
+- id: implant-0-24
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:07Z'
+  match: true
+- id: implant-0-25
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:08Z'
+  match: true
+- id: implant-0-26
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:09Z'
+  match: true
+- id: implant-0-27
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:10Z'
+  match: true
+- id: implant-0-28
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:11Z'
+  match: true
+- id: implant-0-29
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:12Z'
+  match: true
+- id: implant-0-30
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:13Z'
+  match: true
+- id: implant-0-31
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:14Z'
+  match: true
+- id: implant-0-32
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:15Z'
+  match: true
+- id: implant-0-33
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:16Z'
+  match: true
+- id: implant-0-34
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:17Z'
+  match: true
+- id: implant-0-35
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:18Z'
+  match: true
+- id: implant-0-36
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:19Z'
+  match: true
+- id: implant-0-37
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:20Z'
+  match: true
+- id: implant-0-38
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:21Z'
+  match: true
+- id: implant-0-39
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:22Z'
+  match: true
+- id: implant-0-40
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:23Z'
+  match: true
+- id: implant-0-41
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:24Z'
+  match: true
+- id: implant-0-42
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:25Z'
+  match: true
+- id: implant-0-43
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:26Z'
+  match: true
+- id: implant-0-44
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:27Z'
+  match: true
+- id: implant-0-45
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:28Z'
+  match: true
+- id: implant-0-46
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:29Z'
+  match: true
+- id: implant-0-47
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:30Z'
+  match: true
+- id: implant-0-48
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:31Z'
+  match: true
+- id: implant-0-49
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:32Z'
+  match: true
+- id: implant-0-50
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:33Z'
+  match: true
+- id: implant-0-51
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:34Z'
+  match: true
+- id: implant-0-52
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:35Z'
+  match: true
+- id: implant-0-53
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:36Z'
+  match: true
+- id: implant-0-54
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:37Z'
+  match: true
+- id: implant-0-55
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:38Z'
+  match: true
+- id: implant-0-56
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:39Z'
+  match: true
+- id: implant-0-57
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:40Z'
+  match: true
+- id: implant-0-58
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:41Z'
+  match: true
+- id: implant-0-59
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: update.badhost.example
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:42Z'
+  match: true
+- id: few-0-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: personal.example.net
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:43Z'
+  match: true
+- id: few-0-1
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: personal.example.net
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:44Z'
+  match: true
+- id: few-0-2
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: personal.example.net
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:45Z'
+  match: true
+- id: few-0-3
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: personal.example.net
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:46Z'
+  match: true
+- id: few-0-4
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: personal.example.net
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:47Z'
+  match: true
+- id: few-0-5
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: personal.example.net
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:48Z'
+  match: true
+- id: few-0-6
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: personal.example.net
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:49Z'
+  match: true
+- id: few-0-7
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: personal.example.net
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:50Z'
+  match: true
+- id: few-0-8
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: personal.example.net
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:51Z'
+  match: true
+- id: few-0-9
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: personal.example.net
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:52Z'
+  match: true
+- id: shared-0-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:53Z'
+  match: true
+- id: shared-0-1
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:54Z'
+  match: true
+- id: shared-0-2
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:55Z'
+  match: true
+- id: shared-0-3
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:56Z'
+  match: true
+- id: shared-0-4
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:57Z'
+  match: true
+- id: shared-0-5
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:58Z'
+  match: true
+- id: shared-0-6
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:02:59Z'
+  match: true
+- id: shared-0-7
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:00Z'
+  match: true
+- id: shared-0-8
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:01Z'
+  match: true
+- id: shared-0-9
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:02Z'
+  match: true
+- id: shared-0-10
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:03Z'
+  match: true
+- id: shared-0-11
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:04Z'
+  match: true
+- id: shared-0-12
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:05Z'
+  match: true
+- id: shared-0-13
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:06Z'
+  match: true
+- id: shared-0-14
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:07Z'
+  match: true
+- id: shared-0-15
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:08Z'
+  match: true
+- id: shared-0-16
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:09Z'
+  match: true
+- id: shared-0-17
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:10Z'
+  match: true
+- id: shared-0-18
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:11Z'
+  match: true
+- id: shared-0-19
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:12Z'
+  match: true
+- id: shared-0-20
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:13Z'
+  match: true
+- id: shared-0-21
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:14Z'
+  match: true
+- id: shared-0-22
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:15Z'
+  match: true
+- id: shared-0-23
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:16Z'
+  match: true
+- id: shared-0-24
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:17Z'
+  match: true
+- id: shared-0-25
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:18Z'
+  match: true
+- id: shared-0-26
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:19Z'
+  match: true
+- id: shared-0-27
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:20Z'
+  match: true
+- id: shared-0-28
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:21Z'
+  match: true
+- id: shared-0-29
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:22Z'
+  match: true
+- id: shared-1-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:23Z'
+  match: true
+- id: shared-1-1
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:24Z'
+  match: true
+- id: shared-1-2
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:25Z'
+  match: true
+- id: shared-1-3
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:26Z'
+  match: true
+- id: shared-1-4
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:27Z'
+  match: true
+- id: shared-1-5
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:28Z'
+  match: true
+- id: shared-1-6
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:29Z'
+  match: true
+- id: shared-1-7
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:30Z'
+  match: true
+- id: shared-1-8
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:31Z'
+  match: true
+- id: shared-1-9
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:32Z'
+  match: true
+- id: shared-1-10
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:33Z'
+  match: true
+- id: shared-1-11
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:34Z'
+  match: true
+- id: shared-1-12
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:35Z'
+  match: true
+- id: shared-1-13
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:36Z'
+  match: true
+- id: shared-1-14
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:37Z'
+  match: true
+- id: shared-1-15
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:38Z'
+  match: true
+- id: shared-1-16
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:39Z'
+  match: true
+- id: shared-1-17
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:40Z'
+  match: true
+- id: shared-1-18
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:41Z'
+  match: true
+- id: shared-1-19
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:42Z'
+  match: true
+- id: shared-1-20
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:43Z'
+  match: true
+- id: shared-1-21
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:44Z'
+  match: true
+- id: shared-1-22
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:45Z'
+  match: true
+- id: shared-1-23
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:46Z'
+  match: true
+- id: shared-1-24
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:47Z'
+  match: true
+- id: shared-1-25
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:48Z'
+  match: true
+- id: shared-1-26
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:49Z'
+  match: true
+- id: shared-1-27
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:50Z'
+  match: true
+- id: shared-1-28
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:51Z'
+  match: true
+- id: shared-1-29
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: shared.example.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:03:52Z'
+  match: true
+matches: 1

@@ -1,0 +1,331 @@
+docs:
+- id: shellcopy
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /tmp/.sh
+      name: .sh
+      real_user: {id: '1000', name: bob}
+  match: true
+- id: rare-hist
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/local/bin/helper
+      name: helper
+      real_user: {id: '1000', name: bob}
+  match: true
+- id: rare-hist-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/local/bin/helper
+      name: helper
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: rare-hist-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/local/bin/helper
+      name: helper
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: rare-hist-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/local/bin/helper
+      name: helper
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: rare-hist-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/local/bin/helper
+      name: helper
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: rare-hist-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/local/bin/helper
+      name: helper
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: rare-hist-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/local/bin/helper
+      name: helper
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: rare-hist-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/local/bin/helper
+      name: helper
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: rare-hist-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/local/bin/helper
+      name: helper
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: rare-hist-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/local/bin/helper
+      name: helper
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: rare-hist-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/local/bin/helper
+      name: helper
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: sudo-common
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/bin/sudo
+      name: sudo
+      real_user: {id: '1000', name: bob}
+  match: true
+- id: sudo-common-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/bin/sudo
+      name: sudo
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: sudo-common-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/bin/sudo
+      name: sudo
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: sudo-common-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/bin/sudo
+      name: sudo
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: sudo-common-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/bin/sudo
+      name: sudo
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: sudo-common-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/bin/sudo
+      name: sudo
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: sudo-common-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/bin/sudo
+      name: sudo
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: sudo-common-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/bin/sudo
+      name: sudo
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: sudo-common-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/bin/sudo
+      name: sudo
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: sudo-common-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/bin/sudo
+      name: sudo
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: sudo-common-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/bin/sudo
+      name: sudo
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: sudo-common-h10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /usr/bin/sudo
+      name: sudo
+      real_user: {id: '1000', name: bob}
+    '@timestamp': '2025-12-06T06:00:00Z'
+- id: root-root
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /tmp/r1
+      name: r1
+      real_user: {id: '0', name: root}
+- id: nonroot-eff
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '1001'}
+    process:
+      executable: /tmp/r2
+      name: r2
+      real_user: {id: '1000', name: bob}
+- id: norealuid
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob, id: '0'}
+    process: {executable: /tmp/r3, name: r3}
+- id: end
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: end}
+    user: {name: bob, id: '0'}
+    process:
+      executable: /tmp/r4
+      name: r4
+      real_user: {id: '1000', name: bob}
+matches: 2

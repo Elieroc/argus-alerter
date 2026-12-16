@@ -1,0 +1,45 @@
+name: omega-hunt-win-network-logon-execution-rare-origin
+type: new_term
+index: logs-endpoint.events.process*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021, T1021.002, T1569.002, T1047]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- term: {process.Ext.session_info.logon_type: Network}
+# started within 30 s of the network logon: the remote session runs the program
+- range: {process.Ext.session_info.relative_logon_time: {lte: 30}}
+- exists: {field: process.Ext.session_info.client_address}
+fields:
+- [process.Ext.session_info.client_address, user.name, process.name]
+terms_window_size: {days: 30}
+max_occurrences: 1
+use_keyword_postfix: false
+alert: []
+alert_subject: '{} from {} ran {} on {} through a network logon'
+alert_subject_args: [user.name, process.Ext.session_info.client_address, process.name, host.name]
+alert_text: "Command line: {}\nParent: {}\nSHA256: {}"
+alert_text_args: [process.command_line, process.parent.name, process.hash.sha256]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker with stolen credentials runs programs on other hosts over SMB, WMI, WinRM or DCOM, from a source
+    address and account that have not run that program remotely before.
+  description: Processes started within 30 seconds of a network logon (Elastic Defend session information), keeping the source
+    address + account + program triples seen at most once in the 30 days before the hunted range.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, ip: process.Ext.session_info.client_address}
+  investigation:
+  - Identify the source address (asset owner, admin workstation or not) and check that the account is meant to administer the
+    target host.
+  - Read the command line; cmd /Q /c with output redirected to ADMIN$ or 127.0.0.1, PowerShell with encoded commands, or a
+    binary just copied over SMB are remote execution tooling.
+  - From the source address, list the other hosts reached in the same hour (4624 type 3 on the targets, SMB/RPC connections) to
+    size the lateral movement.
+  false_positives: Deployment tools (SCCM, PDQ, Ansible WinRM), monitoring agents and admin scripts; a new admin workstation
+    or a re-imaged server shows a burst of first-time triples.
+  related: [omega-rule-win-psexec-or-remote-service-execution, omega-rule-win-wmi-remote-execution-shell, omega-rule-win-dcom-lateral-movement-activity]
+  references: ['elastic-hunt: 24108755-4d1f-4d7a-ad5f-04c2ca55e9a3', 'https://attack.mitre.org/techniques/T1021/']

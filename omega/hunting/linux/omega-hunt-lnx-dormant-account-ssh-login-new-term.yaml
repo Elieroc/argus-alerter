@@ -1,0 +1,37 @@
+name: omega-hunt-lnx-dormant-account-ssh-login-new-term
+type: new_term
+index: logs-system.auth-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1078, T1078.003]
+filter:
+- term: {event.category: authentication}
+- term: {event.action: ssh_login}
+- term: {event.outcome: success}
+- exists: {field: user.name}
+fields:
+- [user.name, host.name]
+terms_window_size: {days: 90}
+max_occurrences: 0
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} signed in on {} for the first time in 90 days'
+alert_subject_args: [user.name, host.name]
+include: ['@timestamp', host.name, user.name, source.ip, system.auth.ssh.method]
+omega:
+  tier: H
+  method: data
+  hypothesis: A forgotten or dormant account (left over after a departure, a service account never meant for SSH) is reactivated by an attacker.
+  description: (account, host) pairs with a successful SSH login during the hunt range that had no login in the 90 days before; each pair is reported
+    once, with the source address and method. Long absence is the signal, not the account name.
+  source: [auth]
+  lookback: {days: 14}
+  entities: {user: user.name, host: host.name, ip: source.ip}
+  investigation:
+  - Check with HR or the account owner whether the person is still expected to log in on that host.
+  - Look at the method (password on an account that never used one) and the source address against the account history.
+  - Read the session commands and the account creation or last password change time.
+  false_positives: Holidays and rotations, annual jobs, break-glass accounts used during incidents, new hosts. Reported once per pair.
+  related: [omega-rule-lnx-ssh-login-new-source-for-account, omega-rule-lnx-ssh-login-off-hours]
+  references: ['https://attack.mitre.org/techniques/T1078/']

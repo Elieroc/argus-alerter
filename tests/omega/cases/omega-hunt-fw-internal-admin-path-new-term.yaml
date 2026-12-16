@@ -1,0 +1,87 @@
+docs:
+- id: admin0
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.0.5.10}
+    destination: {bytes: 3000, ip: 10.2.0.1, port: 3389}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-25T10:00:00Z'
+- id: admin1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.0.5.10}
+    destination: {bytes: 3000, ip: 10.2.0.2, port: 3389}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-25T10:01:00Z'
+- id: admin2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.0.5.10}
+    destination: {bytes: 3000, ip: 10.2.0.3, port: 3389}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-25T10:02:00Z'
+- id: admin-now
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.0.5.10}
+    destination: {bytes: 3000, ip: 10.2.0.1, port: 3389}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:30:00Z'
+  match: true
+- id: lat1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.40}
+    destination: {bytes: 3000, ip: 10.2.0.1, port: 445}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:31:00Z'
+  match: true
+- id: lat2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.40}
+    destination: {bytes: 3000, ip: 10.2.0.2, port: 5985}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:32:00Z'
+  match: true
+- id: lat2b
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.40}
+    destination: {bytes: 3000, ip: 10.2.0.2, port: 5985}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:33:00Z'
+  match: true
+- id: web
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.40}
+    destination: {bytes: 3000, ip: 10.2.0.3, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:34:00Z'
+- id: inet
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.40}
+    destination: {bytes: 3000, ip: 198.51.100.3, port: 22}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:35:00Z'
+matches: 2

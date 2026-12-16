@@ -1,0 +1,19 @@
+docs:
+- id: bad
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"category": "registry", "type": "change"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Shell", "data": {"strings": ["explorer.exe, C:\\Users\\Public\\x.exe"]}}}
+  match: true
+- id: default
+  doc: {"host": {"os": {"type": "windows"}, "name": "w2"}, "event": {"category": "registry", "type": "change"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Shell", "data": {"strings": ["explorer.exe"]}}}
+- id: default-userinit
+  doc: {"host": {"os": {"type": "windows"}, "name": "w2"}, "event": {"category": "registry", "type": "change"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\Userinit", "data": {"strings": ["C:\\Windows\\system32\\userinit.exe,"]}}}
+- id: svcdll
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"category": "registry", "type": "change"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Services\\EvilSvc\\Parameters\\ServiceDll", "data": {"strings": ["C:\\ProgramData\\e.dll"]}}}
+  match: true
+- id: ifeo
+  doc: {"host": {"os": {"type": "windows"}, "name": "w3"}, "event": {"category": "registry", "type": "change"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\a.exe\\Debugger", "data": {"strings": ["C:\\Tools\\dbg.exe"]}}}
+  match: true
+- id: pf
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"category": "registry", "type": "change"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Print\\Monitors\\V\\Driver", "data": {"strings": ["C:\\Program Files\\V\\m.dll"]}}}
+- id: runkey
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"category": "registry", "type": "change"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\x", "data": {"strings": ["evil.exe"]}}}
+matches: 3

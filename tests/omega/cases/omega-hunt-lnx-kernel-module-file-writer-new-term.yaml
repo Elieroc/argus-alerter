@@ -1,0 +1,476 @@
+docs:
+- id: ko
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /tmp/diamorphine.ko
+      name: diamorphine.ko
+      extension: ko
+    process:
+      name: make
+      executable: /usr/bin/make
+  match: true
+- id: load
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /etc/modules-load.d/amdmemencrypt.conf
+      name: amdmemencrypt.conf
+      extension: conf
+    process:
+      name: bash
+      executable: /usr/bin/bash
+  match: true
+- id: dkms
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /lib/modules/6.1.0/updates/dkms/vboxdrv.ko
+      name: vboxdrv.ko
+      extension: ko
+    process:
+      name: dkms
+      executable: /usr/sbin/dkms
+- id: other
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: file
+      type: creation
+      action: creation
+    user:
+      name: root
+    file:
+      path: /tmp/notes.txt
+      name: notes.txt
+      extension: txt
+    process:
+      name: vim
+      executable: /usr/bin/vim
+- id: hker0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hker1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hker2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hker3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hker4
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hker5
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hker6
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hker7
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hker8
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hker9
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hker10
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-20T08:00:10Z'
+- id: hker11
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-21T08:00:11Z'
+- id: hker12
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-22T08:00:12Z'
+- id: hker13
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-23T08:00:13Z'
+- id: hker14
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-24T08:00:14Z'
+- id: hker15
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-25T08:00:15Z'
+- id: hker16
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-26T08:00:16Z'
+- id: hker17
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-27T08:00:17Z'
+- id: hker18
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-28T08:00:18Z'
+- id: hker19
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-29T08:00:19Z'
+- id: hker20
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+    '@timestamp': '2025-12-10T08:00:20Z'
+- id: known
+  match: true
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: creation
+    user:
+      name: root
+    file:
+      path: /etc/modprobe.d/blacklist.conf
+      name: blacklist.conf
+      extension: conf
+    process:
+      name: ansible
+      executable: /usr/bin/ansible
+matches: 2

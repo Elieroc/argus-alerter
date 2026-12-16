@@ -1,0 +1,36 @@
+name: omega-hunt-lnx-already-running-systemd-child-new-term
+type: new_term
+index: logs-endpoint.events.process*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1543.002, T1036.005, T1014]
+filter:
+- term: {host.os.type: linux}
+- term: {event.action: already_running}
+- term: {process.parent.name: systemd}
+fields:
+- [process.executable, process.command_line]
+terms_window_size: {days: 30}
+max_occurrences: 24
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Long-running systemd child {} on {}: {}'
+alert_subject_args: [process.executable, host.name, process.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: An implant started before the endpoint agent (or before the last agent restart) keeps running under systemd, so no process start event was ever collected for it.
+  description: 'Elastic Defend reports the processes already running when it starts (event.action already_running). Children of PID 1 among them, keyed by (executable, command line): a pair seen 24 times or fewer in the 30 days before the hunt range is reported once. A daemon that exists on one server of a role and not on its peers is the lead. The host count of the original stack (three hosts or fewer) is not expressible: a pair on many hosts is known through its volume.'
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Check the executable on disk (package owner, hash, deleted binary in /proc/<pid>/exe) and the unit that started it (systemctl status <pid>).
+  - Compare the command line with the same service on hosts of the same role; a known daemon name with an unusual path or arguments is masquerading.
+  - List its network sockets (ss -tanp) and look for its connections in the network events.
+  false_positives: 'Services installed on a single server by design (a database, an application daemon). The list is small: review
+    it once per role and exclude by executable.'
+  related: [omega-rule-lnx-kernel-thread-masquerade]
+  references: ['elastic-hunt: 9997c6fb-4e01-477f-9011-fc7fc6b000b6', 'https://sandflysecurity.com/blog/bpfdoor-an-evasive-linux-backdoor-technical-analysis/',
+    'https://attack.mitre.org/techniques/T1543/002/']

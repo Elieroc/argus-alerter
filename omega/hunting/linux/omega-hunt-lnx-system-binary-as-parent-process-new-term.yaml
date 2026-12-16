@@ -1,0 +1,41 @@
+name: omega-hunt-lnx-system-binary-as-parent-process-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1546.004, T1059.004, T1036.005]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- terms:
+    process.parent.name: [ls, cat, mkdir, touch, mv, cp, rm, ln, chmod, chown, head, tail, id, whoami, uname, hostname, date, mktemp, stat, readlink, basename, dirname, wc, sort, uniq, du, df]
+fields: [[process.parent.executable, process.executable]]
+max_occurrences: 10
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} started {} on {}'
+alert_subject_args: [process.parent.executable, process.executable, host.name]
+alert_text: "User: {}\nCommand line: {}"
+alert_text_args: [user.name, process.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: A replaced system binary (a patched ls, cat or cp) runs a payload as a child, which no genuine coreutils program does.
+  description: Child processes of small coreutils programs (ls, cat, cp, mv, id, date, ...), reported once per (parent, child) pair seen at most
+    ten times in the 30 days before the hunted range (new_term with max_occurrences; the original stack kept pairs on five hosts or fewer, the
+    host count is not used here). Genuine coreutils never exec another program, so every pair is worth a look.
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Check the parent binary against the package (dpkg -V coreutils, rpm -V coreutils, debsums) and its hash against a clean peer.
+  - 'Read the child command line and the parent of the parent: a shell started by cat or ls is a trojanised binary or a profile alias.'
+  - Look for the binary replacement in the file events (omega-hunt-lnx-system-binary-writer-new-term) shortly before the result time.
+  false_positives: Busybox-based containers (ls and cat are applets of the same binary), wrappers that exec ls through xargs or find -exec, and
+    scripts launched by a shell function. Exclude process.parent.executable values that are busybox.
+  related: [omega-rule-lnx-critical-binary-modified]
+  references:
+  - 'elastic-hunt: d22cbe8f-c84d-4811-aa6d-f1ee00c806b2'
+  - https://attack.mitre.org/techniques/T1546/004/

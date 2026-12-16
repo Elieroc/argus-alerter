@@ -1,0 +1,49 @@
+name: omega-hunt-lnx-container-process-external-connection-new-term
+type: new_term
+index: logs-endpoint.events.network*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1610, T1071, T1496]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.action: [connection_attempted, connected-to]
+- exists: {field: destination.ip}
+- bool:
+    should:
+    - wildcard: {process.executable: /var/lib/docker/*}
+    - wildcard: {process.executable: /var/lib/containerd/*}
+    - wildcard: {process.executable: /run/containerd/*}
+    - wildcard: {process.executable: /var/lib/containers/*}
+    - wildcard: {process.executable: /var/lib/rancher/*}
+    - wildcard: {process.executable: /var/lib/kubelet/*}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 100.64.0.0/10, 224.0.0.0/4, '::1', 'fe80::/10', 'fc00::/7']
+fields:
+- [process.name]
+terms_window_size: {days: 30}
+max_occurrences: 25
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Container program {} reached a public address on {} (rare program name in 30 days): {}:{}'
+alert_subject_args: [process.name, host.name, destination.ip, destination.port]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A compromised or malicious container (cryptojacking image, exposed Docker API, vulnerable app) calls out to the Internet with a program the other containers do not run.
+  description: 'Programs living in container storage (overlay layers of Docker, containerd, Podman, k3s) that connected to public addresses, keyed by program name (layer paths change per container, the name does not): a name seen 25 times or fewer in the 30 days before the hunt range is reported once. Low volume stands in for the original "three hosts or fewer": the host count is not expressible, and neither is the exe_name taken from the path, so process.name is used.'
+  source: [network]
+  lookback: {days: 7}
+  entities: {host: host.name, ip: destination.ip}
+  investigation:
+  - Map the process to its container (the overlay path in process.executable, docker ps / crictl ps on the host) and to its image and registry.
+  - Check the destinations and ports (mining pools on 3333/4444/5555/14444, Tor, raw IP downloads) and whether the image is expected to talk to them.
+  - Look at how the container was started (privileged, host mounts, docker.sock) and by whom (omega-hunt-lnx-container-run-command-new-term).
+  false_positives: 'Applications in containers calling SaaS APIs, package managers inside builds (apt, pip, npm in CI runners)
+    and sidecars. Exclude the program names of images you run on purpose.'
+  related: [omega-rule-lnx-container-risky-deploy, omega-rule-lnx-mining-pool-port-connection]
+  references: ['elastic-hunt: b9b4f11f-1db9-491a-ab43-0e69e3f6d5be', 'https://attack.mitre.org/techniques/T1610/', 'https://attack.mitre.org/techniques/T1496/']

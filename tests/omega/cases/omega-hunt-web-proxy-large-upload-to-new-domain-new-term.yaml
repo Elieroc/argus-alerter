@@ -1,0 +1,97 @@
+docs:
+- id: hist5
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.20}
+    user: {name: alice}
+    url: {domain: files.corp-share.example.com}
+    http:
+      request: {bytes: 5000000, method: POST}
+      response: {status_code: 200}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2025-12-27T10:00:00Z'
+- id: hist10
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.20}
+    user: {name: alice}
+    url: {domain: files.corp-share.example.com}
+    http:
+      request: {bytes: 5000000, method: POST}
+      response: {status_code: 200}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2025-12-22T10:00:00Z'
+- id: hist20
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.20}
+    user: {name: alice}
+    url: {domain: files.corp-share.example.com}
+    http:
+      request: {bytes: 5000000, method: POST}
+      response: {status_code: 200}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2025-12-12T10:00:00Z'
+- id: hist-small
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.20}
+    url: {domain: small.example.com}
+    http:
+      request: {bytes: 2000, method: POST}
+      response: {status_code: 200}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2025-12-29T10:00:00Z'
+- id: known
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.21}
+    user: {name: bob}
+    url: {domain: files.corp-share.example.com}
+    http:
+      request: {bytes: 8000000, method: POST}
+      response: {status_code: 200}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:01:00Z'
+  match: true
+- id: new
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.60}
+    user: {name: mallory}
+    url: {domain: drop.evil.example.net, original: 'https://drop.evil.example.net/up'}
+    http:
+      request: {bytes: 3500000, method: POST}
+      response: {status_code: 200}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:02:00Z'
+  match: true
+- id: small-to-new
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.60}
+    url: {domain: tiny.example.net}
+    http:
+      request: {bytes: 500, method: POST}
+      response: {status_code: 200}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:03:00Z'
+- id: get-to-new
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.60}
+    url: {domain: other.example.net}
+    http:
+      request: {bytes: 9000000, method: GET}
+      response: {status_code: 200}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:04:00Z'
+matches: 1

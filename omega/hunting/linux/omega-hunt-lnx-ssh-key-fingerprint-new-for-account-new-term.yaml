@@ -1,0 +1,40 @@
+name: omega-hunt-lnx-ssh-key-fingerprint-new-for-account-new-term
+type: new_term
+index: logs-system.auth-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1098.004, T1078]
+filter:
+- term: {event.category: authentication}
+- term: {event.action: ssh_login}
+- term: {event.outcome: success}
+- term: {system.auth.ssh.method: publickey}
+- exists: {field: system.auth.ssh.signature}
+fields:
+- [user.name, system.auth.ssh.signature]
+terms_window_size: {days: 90}
+max_occurrences: 0
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} logged in on {} with an SSH key never seen for this account in 90 days ({})'
+alert_subject_args: [user.name, host.name, system.auth.ssh.signature]
+omega:
+  tier: H
+  method: data
+  hypothesis: An implanted authorized key (or a stolen private key) shows up as a key fingerprint that this account never used to log in.
+  description: SSH public key logins whose (account, key fingerprint) pair was not seen in the 90 days before the hunt range; each pair is reported
+    once, with the source address. Pair it with the writers of authorized_keys (omega-hunt-lnx-ssh-key-or-config-new-writer) to separate a new
+    colleague from a planted key.
+  source: [auth]
+  lookback: {days: 14}
+  entities: {host: host.name, user: user.name, ip: source.ip}
+  investigation:
+  - Find the line of authorized_keys that holds the fingerprint (ssh-keygen -lf) and when the file was changed, and by whom.
+  - Check source.ip against the usual sources of the account (omega-rule-lnx-ssh-login-new-source-for-account) and what the session ran.
+  - Ask the account owner whether the key is theirs; revoke it if not and look for the same fingerprint on other hosts.
+  false_positives: New keys after a laptop change or key rotation, new staff and new automation. Reported once per pair.
+  related: [omega-rule-lnx-ssh-login-new-source-for-account, omega-rule-lnx-ssh-access-config-modified]
+  references:
+  - https://attack.mitre.org/techniques/T1098/004/
+  - https://techcommunity.microsoft.com/blog/MicrosoftSentinelBlog/hunting-threats-on-linux-with-azure-sentinel/1344431

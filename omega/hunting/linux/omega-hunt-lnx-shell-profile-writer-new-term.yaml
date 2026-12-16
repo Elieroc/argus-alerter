@@ -1,0 +1,63 @@
+name: omega-hunt-lnx-shell-profile-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1546.004]
+filter:
+- term: {host.os.type: linux}
+- terms: {event.type: [creation, change, rename]}
+- bool:
+    should:
+    - terms: {file.path: [/etc/profile, /etc/bash.bashrc, /etc/bashrc, /etc/bash.bash_logout, /etc/environment, /etc/zshenv, /etc/zsh/zshrc, /etc/zsh/zprofile, /etc/csh.cshrc, /etc/csh.login]}
+    - prefix: {file.path: /etc/profile.d/}
+    - prefix: {file.path: /etc/fish/conf.d/}
+    - terms: {file.name: [.profile, .bash_profile, .bash_login, .bash_logout, .bashrc, .zshrc, .zprofile, .zshenv, .zlogin, .cshrc, .tcshrc, .kshrc, .inputrc]}
+    - wildcard: {file.path: '*/.config/fish/config.fish'}
+    minimum_should_match: 1
+exceptions:
+- name: package managers, account creation and container runtimes
+  reason: they install and copy profiles by design
+  match:
+    process.name: [dpkg, apt, apt-get, unattended-upgr, rpm, yum, dnf, microdnf, zypper, pacman, pamac-daemon, apk, snapd, packagekitd, dockerd, containerd, podman, useradd, adduser, cp, skel]
+- name: package and editor leftovers
+  reason: temporary files
+  match:
+    file.extension: [dpkg-new, dpkg-old, dpkg-remove, dpkg-tmp, rpmnew, rpmsave, swp, swx]
+- name: anonymous executables
+  reason: writes by /proc/self/exe or a file descriptor have no usable writer
+  match:
+    process.executable|startswith: [/proc/self/exe, /dev/fd/]
+fields: [[process.executable, file.path]]
+max_occurrences: 20
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} wrote shell profile {} on {}'
+alert_subject_args: [process.executable, file.path, host.name]
+alert_text: "User: {}\nAction: {}"
+alert_text_args: [user.name, event.type]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker runs code at every login or every new shell by appending a line to a system-wide or per-user shell profile.
+  description: System-wide and per-user startup files of bash, zsh, fish, csh and ksh (and /etc/environment) changed by a program that is not
+    a package manager or account creation, reported once per (writer, file) pair seen at most 20 times in the 30 days before the hunted range
+    (new_term with max_occurrences; the original stack kept pairs on three hosts or fewer, the host count is not used here). A profile written
+    by a shell redirection, a script interpreter, a web server account or a program in /tmp is the lead.
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name, file: file.path}
+  investigation:
+  - Diff the profile at file.path with a clean copy (/etc/skel for user files, the package for system files); look for alias overrides (sudo,
+    ssh), exported LD_PRELOAD or PROMPT_COMMAND, curl or wget, base64, nohup and background jobs.
+  - Note who owns the file and who wrote it (user.name); a write to another user's profile, or to root's, by a non-root account is a red flag.
+  - Check the next logins of the account (omega-hunt-lnx-sshd-child-command-new-term) for unusual children.
+  false_positives: Users editing their own dotfiles (the writer is an editor or the shell of the same user), developer tools (nvm, conda, rustup,
+    sdkman) appending PATH lines, configuration management.
+  related: [omega-rule-lnx-shell-profile-modified]
+  references:
+  - 'elastic-hunt: 20a02fad-2a09-44c0-a8ce-ce4502859c8a'
+  - https://www.elastic.co/security-labs/primer-on-persistence-mechanisms
+  - https://attack.mitre.org/techniques/T1546/004/

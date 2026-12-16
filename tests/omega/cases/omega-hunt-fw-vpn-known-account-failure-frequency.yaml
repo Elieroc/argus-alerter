@@ -1,0 +1,100 @@
+docs:
+- id: u1-0
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure, reason: token_timeout}
+    observer: {name: fw1, type: firewall}
+    user: {name: u1}
+    source: {ip: 203.0.113.1}
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: u1-1
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure, reason: token_timeout}
+    observer: {name: fw1, type: firewall}
+    user: {name: u1}
+    source: {ip: 203.0.113.1}
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: u1-2
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure, reason: token_timeout}
+    observer: {name: fw1, type: firewall}
+    user: {name: u1}
+    source: {ip: 203.0.113.1}
+    '@timestamp': '2026-01-01T09:12:00Z'
+  match: true
+- id: u2a
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure, reason: permission_denied}
+    observer: {name: fw1, type: firewall}
+    user: {name: u2}
+    source: {ip: 203.0.113.2}
+    '@timestamp': '2026-01-01T09:20:00Z'
+  match: true
+- id: u2b
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure, reason: token_timeout}
+    observer: {name: fw1, type: firewall}
+    user: {name: u2}
+    source: {ip: 203.0.113.3}
+    '@timestamp': '2026-01-01T09:21:00Z'
+  match: true
+- id: u3-0
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure, reason: permission_denied}
+    observer: {name: fw1, type: firewall}
+    user: {name: u3}
+    source: {ip: 203.0.113.4}
+    '@timestamp': '2026-01-01T09:22:00Z'
+  match: true
+- id: u3-1
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure, reason: permission_denied}
+    observer: {name: fw1, type: firewall}
+    user: {name: u3}
+    source: {ip: 203.0.113.4}
+    '@timestamp': '2026-01-01T09:23:00Z'
+  match: true
+- id: bob-0
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure, reason: sslvpn_login_unknown_user}
+    observer: {name: fw1, type: firewall}
+    user: {name: bob}
+    source: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T09:30:00Z'
+- id: bob-1
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure, reason: sslvpn_login_unknown_user}
+    observer: {name: fw1, type: firewall}
+    user: {name: bob}
+    source: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T09:31:00Z'
+- id: bob-2
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure, reason: sslvpn_login_unknown_user}
+    observer: {name: fw1, type: firewall}
+    user: {name: bob}
+    source: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T09:32:00Z'
+- id: bob-3
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure, reason: sslvpn_login_unknown_user}
+    observer: {name: fw1, type: firewall}
+    user: {name: bob}
+    source: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T09:33:00Z'
+- id: bob-4
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure, reason: sslvpn_login_unknown_user}
+    observer: {name: fw1, type: firewall}
+    user: {name: bob}
+    source: {ip: 203.0.113.5}
+    '@timestamp': '2026-01-01T09:34:00Z'
+- id: ok
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: success, reason: ''}
+    observer: {name: fw1, type: firewall}
+    user: {name: u1}
+    source: {ip: 203.0.113.1}
+    '@timestamp': '2026-01-01T09:40:00Z'
+matches: 1

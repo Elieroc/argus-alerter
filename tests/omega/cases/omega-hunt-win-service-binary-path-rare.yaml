@@ -1,0 +1,90 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      code: '7045'
+    winlog:
+      event_data:
+        ServiceName: svcx
+        ImagePath: '%COMSPEC% /Q /c echo cd ^> \\127.0.0.1\C$\__output 2^>^&1 > %TEMP%\execute.bat'
+  match: true
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      code: '7045'
+    winlog:
+      event_data:
+        ServiceName: svcx
+        ImagePath: C:\Windows\system32\svchost.exe -k netsvcs
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      code: '7045'
+    winlog:
+      event_data:
+        ServiceName: svcx
+        ImagePath: C:\Windows\system32\svchost.exe -k netsvcs
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      code: '7045'
+    winlog:
+      event_data:
+        ServiceName: svcx
+        ImagePath: C:\Windows\system32\svchost.exe -k netsvcs
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      code: '7045'
+    winlog:
+      event_data:
+        ServiceName: svcx
+        ImagePath: '"C:\Program Files\Agent\agent.exe"'
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      code: '7045'
+    winlog:
+      event_data:
+        ServiceName: svcx
+        ImagePath: C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.1-0\MsMpEng.exe
+- id: sec4697
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      code: '4697'
+    winlog:
+      event_data:
+        ServiceFileName: C:\Windows\Temp\abcd.exe
+  match: true
+matches: 2

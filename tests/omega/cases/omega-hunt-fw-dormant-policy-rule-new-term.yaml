@@ -1,0 +1,132 @@
+docs:
+- id: busy0
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.20}
+    destination: {bytes: 3000, ip: 203.0.113.10, port: 443}
+    rule: {name: allow-web}
+    '@timestamp': '2025-12-29T10:00:00Z'
+- id: busy1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.20}
+    destination: {bytes: 3000, ip: 203.0.113.10, port: 443}
+    rule: {name: allow-web}
+    '@timestamp': '2025-12-29T10:01:00Z'
+- id: busy2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.20}
+    destination: {bytes: 3000, ip: 203.0.113.10, port: 443}
+    rule: {name: allow-web}
+    '@timestamp': '2025-12-29T10:02:00Z'
+- id: busy3
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.20}
+    destination: {bytes: 3000, ip: 203.0.113.10, port: 443}
+    rule: {name: allow-web}
+    '@timestamp': '2025-12-29T10:03:00Z'
+- id: busy4
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.20}
+    destination: {bytes: 3000, ip: 203.0.113.10, port: 443}
+    rule: {name: allow-web}
+    '@timestamp': '2025-12-29T10:04:00Z'
+- id: busy5
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.20}
+    destination: {bytes: 3000, ip: 203.0.113.10, port: 443}
+    rule: {name: allow-web}
+    '@timestamp': '2025-12-29T10:05:00Z'
+- id: busy6
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.20}
+    destination: {bytes: 3000, ip: 203.0.113.10, port: 443}
+    rule: {name: allow-web}
+    '@timestamp': '2025-12-29T10:06:00Z'
+- id: busy7
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.20}
+    destination: {bytes: 3000, ip: 203.0.113.10, port: 443}
+    rule: {name: allow-web}
+    '@timestamp': '2025-12-29T10:07:00Z'
+- id: dr-hist
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.30}
+    destination: {bytes: 3000, ip: 10.9.0.1, port: 873}
+    rule: {name: dr-test}
+    '@timestamp': '2025-12-12T10:00:00Z'
+- id: busy-now
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.20}
+    destination: {bytes: 3000, ip: 203.0.113.10, port: 443}
+    rule: {name: allow-web}
+    '@timestamp': '2026-01-01T09:30:00Z'
+  match: true
+- id: dr-now
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.30}
+    destination: {bytes: 3000, ip: 10.9.0.1, port: 873}
+    rule: {name: dr-test}
+    '@timestamp': '2026-01-01T09:31:00Z'
+  match: true
+- id: new-rule
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 198.51.100.66}
+    destination: {bytes: 3000, ip: 10.2.0.66, port: 3389}
+    rule: {name: tmp-support}
+    '@timestamp': '2026-01-01T09:32:00Z'
+  match: true
+- id: other-fw
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw2, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.5.0.20}
+    destination: {bytes: 3000, ip: 203.0.113.10, port: 443}
+    rule: {name: allow-web}
+    '@timestamp': '2026-01-01T09:33:00Z'
+  match: true
+- id: denied
+  doc:
+    event: {category: network, type: denied}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 198.51.100.67}
+    destination: {bytes: 3000, ip: 10.2.0.67, port: 22}
+    rule: {name: never-used}
+    '@timestamp': '2026-01-01T09:34:00Z'
+matches: 3

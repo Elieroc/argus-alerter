@@ -1,0 +1,62 @@
+name: omega-hunt-win-lolbin-outbound-connection-new-destination-new-term
+type: new_term
+index: logs-endpoint.events.network*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1105, T1218, T1071.001]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: network}
+- term: {network.direction: egress}
+- exists: {field: destination.ip}
+- bool:
+    should:
+    - {term: {process.name: {value: certutil.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: mshta.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: regsvr32.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: rundll32.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: msbuild.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: installutil.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: cmstp.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: wmic.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: bitsadmin.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: wscript.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: cscript.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: odbcconf.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: msiexec.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: curl.exe, case_insensitive: true}}}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - terms: {destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 100.64.0.0/10]}
+    - terms: {destination.port: [53, 123]}
+fields:
+- [process.name, destination.ip]
+terms_window_size: {days: 30}
+max_occurrences: 0
+use_keyword_postfix: false
+alert: []
+alert_subject: '{} connected to a new public address {} on {}'
+alert_subject_args: [process.name, destination.ip, host.name]
+alert_text: "Port: {}\nUser: {}\nCommand line: {}\nParent: {}"
+alert_text_args: [destination.port, user.name, process.command_line, process.parent.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A proxy-execution binary (certutil, mshta, regsvr32, rundll32, msbuild) that fetches a payload or calls a server
+    connects to a public address that none of these binaries contacted before, where Microsoft's own endpoints are the only
+    destinations of legitimate use.
+  description: Outbound connections to public addresses by about fifteen LOLBins and script hosts, keeping the process name and
+    destination address pairs not seen in the 30 days before the hunted range.
+  source: [network]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.name}
+  investigation:
+  - Look the address up (owner, ASN, certificate, reputation) and read the command line for the URL or the script that was fetched.
+  - Check what the process wrote after connecting (files, child processes) and what started it.
+  - List the other hosts that reached the same address.
+  false_positives: Software update and licensing flows through msiexec, rundll32 hosting vendor components, CDN addresses that
+    change often (a new address of a known service). Consider the DNS-based hunt omega-hunt-win-lolbin-dns-lookup-rare-domain as
+    the more stable view.
+  related: [omega-rule-win-signed-binary-connects-to-public-address, omega-hunt-win-lolbin-dns-lookup-rare-domain, omega-rule-win-lolbin-download-from-url-command]
+  references: ['https://lolbas-project.github.io/', 'https://attack.mitre.org/techniques/T1218/']

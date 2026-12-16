@@ -1,0 +1,77 @@
+docs:
+- id: ssh443
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000, application: ssh}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.160}
+    destination: {bytes: 3000, port: 443, ip: 198.51.100.160}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: dns5353
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000, application: dns}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.161}
+    destination: {bytes: 3000, port: 5353, ip: 198.51.100.161}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: ssl4443
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000, application: ssl}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.162}
+    destination: {bytes: 3000, port: 4443, ip: 198.51.100.162}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:00Z'
+  match: true
+- id: unk53
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000, application: unknown-tcp}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.163}
+    destination: {bytes: 3000, port: 53, ip: 198.51.100.163}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:00Z'
+  match: true
+- id: ok-ssl
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000, application: ssl}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.164}
+    destination: {bytes: 3000, port: 443, ip: 203.0.113.164}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:00Z'
+- id: ok-http
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000, application: web-browsing}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.165}
+    destination: {bytes: 3000, port: 8080, ip: 203.0.113.165}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:00Z'
+- id: ok-ssh
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000, application: ssh}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.166}
+    destination: {bytes: 3000, port: 22, ip: 203.0.113.166}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:16:00Z'
+- id: internal
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000, application: ssh}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.167}
+    destination: {bytes: 3000, port: 443, ip: 10.2.0.167}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:17:00Z'

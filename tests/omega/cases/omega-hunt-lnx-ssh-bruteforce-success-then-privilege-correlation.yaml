@@ -1,0 +1,124 @@
+docs:
+- id: af0
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: failure}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: alice}
+    '@timestamp': '2026-01-01T09:01:00Z'
+  match: true
+- id: af1
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: failure}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: alice}
+    '@timestamp': '2026-01-01T09:02:00Z'
+  match: true
+- id: af2
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: failure}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: alice}
+    '@timestamp': '2026-01-01T09:03:00Z'
+  match: true
+- id: af3
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: failure}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: alice}
+    '@timestamp': '2026-01-01T09:04:00Z'
+  match: true
+- id: af4
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: failure}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: alice}
+    '@timestamp': '2026-01-01T09:05:00Z'
+  match: true
+- id: aok
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: alice}
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: asudo
+  doc:
+    event: {category: authentication, outcome: success}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: alice}
+    process: {name: sudo}
+    '@timestamp': '2026-01-01T09:13:00Z'
+  match: true
+- id: bf0
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: failure}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: bob}
+    '@timestamp': '2026-01-01T09:21:00Z'
+  match: true
+- id: bf1
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: failure}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: bob}
+    '@timestamp': '2026-01-01T09:22:00Z'
+  match: true
+- id: bf2
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: failure}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: bob}
+    '@timestamp': '2026-01-01T09:23:00Z'
+  match: true
+- id: bf3
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: failure}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: bob}
+    '@timestamp': '2026-01-01T09:24:00Z'
+  match: true
+- id: bf4
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: failure}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: bob}
+    '@timestamp': '2026-01-01T09:25:00Z'
+  match: true
+- id: bok
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: bob}
+    '@timestamp': '2026-01-01T09:31:00Z'
+  match: true
+- id: cok
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: carol}
+    '@timestamp': '2026-01-01T09:32:00Z'
+  match: true
+- id: csudo
+  doc:
+    event: {category: authentication, outcome: success}
+    host: {name: h1}
+    source: {ip: 198.51.100.7}
+    user: {name: carol}
+    process: {name: su}
+    '@timestamp': '2026-01-01T09:33:00Z'
+  match: true
+matches: 1

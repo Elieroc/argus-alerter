@@ -1,0 +1,21 @@
+docs:
+- id: rare
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"category": "registry", "type": "change"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater7x", "value": "Updater7x", "data": {"strings": ["C:\\Users\\bob\\AppData\\Roaming\\u.exe"]}}}
+  match: true
+- id: runonce
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"category": "registry", "type": "change"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\Zzz", "value": "Zzz", "data": {"strings": ["rundll32 C:\\ProgramData\\z.dll,a"]}}}
+  match: true
+- id: known-now
+  doc: {"host": {"os": {"type": "windows"}, "name": "w2"}, "event": {"category": "registry", "type": "change"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\OneDrive", "value": "OneDrive", "data": {"strings": ["C:\\Users\\bob\\AppData\\Local\\OD\\od.exe"]}}}
+  match: true
+- id: pf
+  doc: {"host": {"os": {"type": "windows"}, "name": "w2"}, "event": {"category": "registry", "type": "change"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Agent", "value": "Agent", "data": {"strings": ["\"C:\\Program Files\\Agent\\a.exe\""]}}}
+- id: other-key
+  doc: {"host": {"os": {"type": "windows"}, "name": "w2"}, "event": {"category": "registry", "type": "change"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU\\Odd", "value": "Odd", "data": {"strings": ["x"]}}}
+- id: known-h0
+  doc: {"host": {"os": {"type": "windows"}, "name": "w0"}, "event": {"category": "registry", "type": "change"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\OneDrive", "value": "OneDrive", "data": {"strings": ["C:\\Users\\bob\\AppData\\Local\\OD\\od.exe"]}}, "@timestamp": "2025-12-20T10:00:00Z"}
+- id: known-h1
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"category": "registry", "type": "change"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\OneDrive", "value": "OneDrive", "data": {"strings": ["C:\\Users\\bob\\AppData\\Local\\OD\\od.exe"]}}, "@timestamp": "2025-12-20T10:01:00Z"}
+- id: known-h2
+  doc: {"host": {"os": {"type": "windows"}, "name": "w2"}, "event": {"category": "registry", "type": "change"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Windows\\System32\\reg.exe"}, "registry": {"path": "HKEY_USERS\\S-1-5-21-1\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\OneDrive", "value": "OneDrive", "data": {"strings": ["C:\\Users\\bob\\AppData\\Local\\OD\\od.exe"]}}, "@timestamp": "2025-12-20T10:02:00Z"}
+matches: 2

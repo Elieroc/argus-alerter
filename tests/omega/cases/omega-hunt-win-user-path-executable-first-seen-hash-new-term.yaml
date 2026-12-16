@@ -1,0 +1,73 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Users\bob\Downloads\inv.exe
+      hash:
+        sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  match: true
+- id: known0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\ProgramData\x\x.exe
+      hash:
+        sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  match: true
+- id: known0-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\ProgramData\x\x.exe
+      hash:
+        sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Program Files\V\v.exe
+      hash:
+        sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      code_signature:
+        trusted: true
+        subject_name: Zoom Video Communications
+      executable: C:\Users\bob\AppData\Roaming\Zoom\Zoom.exe
+      hash:
+        sha256: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+matches: 1

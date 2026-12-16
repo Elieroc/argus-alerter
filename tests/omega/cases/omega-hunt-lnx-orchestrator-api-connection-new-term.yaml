@@ -1,0 +1,94 @@
+docs:
+- id: h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/local/bin/kubectl}
+    destination: {ip: 10.0.0.5, port: 6443}
+    '@timestamp': '2025-12-10T10:00:00Z'
+- id: h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/local/bin/kubectl}
+    destination: {ip: 10.0.0.5, port: 6443}
+    '@timestamp': '2025-12-11T10:00:00Z'
+- id: h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/local/bin/kubectl}
+    destination: {ip: 10.0.0.5, port: 6443}
+    '@timestamp': '2025-12-12T10:00:00Z'
+- id: h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/local/bin/kubectl}
+    destination: {ip: 10.0.0.5, port: 6443}
+    '@timestamp': '2025-12-13T10:00:00Z'
+- id: known
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/local/bin/kubectl}
+    destination: {ip: 10.0.0.5, port: 6443}
+  match: true
+- id: docker
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 198.51.100.8, port: 2375}
+  match: true
+- id: kubelet
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/scan}
+    destination: {ip: 10.0.0.9, port: 10250}
+  match: true
+- id: web
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 198.51.100.8, port: 80}
+- id: win
+  doc:
+    host:
+      os: {type: windows}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/curl}
+    destination: {ip: 10.0.0.5, port: 2375}
+matches: 2
+mappings:
+  destination:
+    properties:
+      port: {type: long}

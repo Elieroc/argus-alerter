@@ -1,0 +1,53 @@
+name: omega-hunt-fw-slow-periodic-connection-beacon
+type: beacon
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071, T1029, T1573]
+filter:
+- term: {event.category: network}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4]
+- bool:
+    must_not:
+    - terms:
+        destination.port: [53, 123]
+# Pair of addresses, every port and both allowed and denied connections: a beacon that hops ports or is blocked still keeps its rhythm.
+query_key: [source.ip, destination.ip]
+timeframe: {days: 7}
+min_events: 20
+max_jitter: 0.25
+min_interval: {minutes: 30}
+realert: {days: 7}
+alert: []
+alert_subject: 'Slow periodic connections from {} to {}'
+alert_subject_args: [source.ip, destination.ip]
+omega:
+  tier: H
+  method: data
+  hypothesis: An implant with a long sleep (hourly to a few times a day) calls home at a steady pace that the 6 and 24 hour
+    beacon rules cannot see, sometimes on changing ports or against a block rule.
+  description: Internal to external address pairs whose connections, allowed or denied and on any port, come at a regular
+    interval of at least 30 minutes over a week (20 or more connections, gap jitter under 25 %).
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - Read the interval and the ports used; a fixed interval with changing ports or a mix of allowed and denied connections
+    is not a normal update check.
+  - Look up destination.ip (ASN, reputation, passive DNS, certificate if the firewall logs TLS) and how many internal hosts
+    talk to it; a destination reached by one host only is the priority.
+  - Compare bytes per connection; implants send near-constant small payloads.
+  - Find the process on the host behind the connections (EDR, Sysmon event 3) and when it first appeared.
+  false_positives: Update agents, licence checks, telemetry, monitoring probes and backup schedulers. Exclude the destination
+    or the source in the filter once identified.
+  related: [omega-rule-fw-outbound-beaconing, omega-rule-fw-low-and-slow-beaconing, omega-rule-fw-periodic-large-upload-automated-exfiltration]
+  references: ['https://www.activecountermeasures.com/wp-content/uploads/2021/04/Are-Beacons-Evil_.pdf', 'https://github.com/activecm/rita',
+    'https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/PaloAlto-PAN-OS/Hunting%20Queries/Palo%20Alto%20-%20potential%20beaconing%20detected.yaml',
+    'https://attack.mitre.org/techniques/T1029/']

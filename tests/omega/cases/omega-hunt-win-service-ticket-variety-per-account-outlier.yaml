@@ -1,0 +1,1442 @@
+docs:
+- id: u0s0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc0
+    user:
+      name: user0
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u0s1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc1
+    user:
+      name: user0
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u1s0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc0
+    user:
+      name: user1
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u1s1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc1
+    user:
+      name: user1
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u2s0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc0
+    user:
+      name: user2
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u2s1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc1
+    user:
+      name: user2
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u3s0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc0
+    user:
+      name: user3
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u3s1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc1
+    user:
+      name: user3
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u4s0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc0
+    user:
+      name: user4
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u4s1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc1
+    user:
+      name: user4
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u5s0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc0
+    user:
+      name: user5
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u5s1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc1
+    user:
+      name: user5
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u6s0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc0
+    user:
+      name: user6
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u6s1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc1
+    user:
+      name: user6
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u7s0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc0
+    user:
+      name: user7
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u7s1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc1
+    user:
+      name: user7
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u8s0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc0
+    user:
+      name: user8
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u8s1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc1
+    user:
+      name: user8
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u9s0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc0
+    user:
+      name: user9
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u9s1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc1
+    user:
+      name: user9
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u10s0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc0
+    user:
+      name: user10
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u10s1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc1
+    user:
+      name: user10
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u11s0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc0
+    user:
+      name: user11
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: u11s1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: svc1
+    user:
+      name: user11
+    source:
+      ip: 10.0.0.5
+  match: true
+- id: bad0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql0
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql1
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad2
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql2
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad3
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql3
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad4
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql4
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad5
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql5
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad6
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql6
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad7
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql7
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad8
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql8
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad9
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql9
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad10
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql10
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad11
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql11
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad12
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql12
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad13
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql13
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad14
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql14
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad15
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql15
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad16
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql16
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad17
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql17
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad18
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql18
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad19
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql19
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad20
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql20
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad21
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql21
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad22
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql22
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad23
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql23
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad24
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql24
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad25
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql25
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad26
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql26
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad27
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql27
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad28
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql28
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad29
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql29
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad30
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql30
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad31
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql31
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad32
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql32
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad33
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql33
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad34
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql34
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad35
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql35
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad36
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql36
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad37
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql37
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad38
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql38
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: bad39
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: sql39
+    user:
+      name: mallory
+    source:
+      ip: 10.0.9.9
+  match: true
+- id: mach0
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x0
+    user:
+      name: PC1$
+- id: mach1
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x1
+    user:
+      name: PC1$
+- id: mach2
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x2
+    user:
+      name: PC1$
+- id: mach3
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x3
+    user:
+      name: PC1$
+- id: mach4
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x4
+    user:
+      name: PC1$
+- id: mach5
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x5
+    user:
+      name: PC1$
+- id: mach6
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x6
+    user:
+      name: PC1$
+- id: mach7
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x7
+    user:
+      name: PC1$
+- id: mach8
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x8
+    user:
+      name: PC1$
+- id: mach9
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x9
+    user:
+      name: PC1$
+- id: mach10
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x10
+    user:
+      name: PC1$
+- id: mach11
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x11
+    user:
+      name: PC1$
+- id: mach12
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x12
+    user:
+      name: PC1$
+- id: mach13
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x13
+    user:
+      name: PC1$
+- id: mach14
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x14
+    user:
+      name: PC1$
+- id: mach15
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x15
+    user:
+      name: PC1$
+- id: mach16
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x16
+    user:
+      name: PC1$
+- id: mach17
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x17
+    user:
+      name: PC1$
+- id: mach18
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x18
+    user:
+      name: PC1$
+- id: mach19
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x19
+    user:
+      name: PC1$
+- id: mach20
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x20
+    user:
+      name: PC1$
+- id: mach21
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x21
+    user:
+      name: PC1$
+- id: mach22
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x22
+    user:
+      name: PC1$
+- id: mach23
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x23
+    user:
+      name: PC1$
+- id: mach24
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x24
+    user:
+      name: PC1$
+- id: mach25
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x25
+    user:
+      name: PC1$
+- id: mach26
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x26
+    user:
+      name: PC1$
+- id: mach27
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x27
+    user:
+      name: PC1$
+- id: mach28
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x28
+    user:
+      name: PC1$
+- id: mach29
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x29
+    user:
+      name: PC1$
+- id: mach30
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x30
+    user:
+      name: PC1$
+- id: mach31
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x31
+    user:
+      name: PC1$
+- id: mach32
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x32
+    user:
+      name: PC1$
+- id: mach33
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x33
+    user:
+      name: PC1$
+- id: mach34
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x34
+    user:
+      name: PC1$
+- id: mach35
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x35
+    user:
+      name: PC1$
+- id: mach36
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x36
+    user:
+      name: PC1$
+- id: mach37
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x37
+    user:
+      name: PC1$
+- id: mach38
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x38
+    user:
+      name: PC1$
+- id: mach39
+  doc:
+    event:
+      code: '4769'
+    host:
+      name: dc1
+    winlog:
+      event_data:
+        TicketEncryptionType: '0x17'
+        ServiceName: x39
+    user:
+      name: PC1$
+matches: 1

@@ -1,0 +1,210 @@
+docs:
+- id: hist-a
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /admin/users/new
+    '@timestamp': '2025-12-10T10:00:00Z'
+- id: hist-b1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /admin/cache/flush
+    '@timestamp': '2025-12-11T10:00:00Z'
+- id: hist-b2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /admin/cache/flush
+    '@timestamp': '2025-12-12T10:00:00Z'
+- id: hist-b3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /admin/cache/flush
+    '@timestamp': '2025-12-13T10:00:00Z'
+- id: plugin-upload
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /wp-admin/plugin-install.php
+    user:
+      name: eve
+    '@timestamp': '2026-01-01T09:01:00Z'
+  match: true
+- id: plugin-upload-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /wp-admin/plugin-install.php
+    user:
+      name: eve
+    '@timestamp': '2026-01-01T09:02:00Z'
+  match: true
+- id: rare-once-before
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /admin/users/new
+    user:
+      name: eve
+    '@timestamp': '2026-01-01T09:03:00Z'
+  match: true
+- id: flush-common
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /admin/cache/flush
+    '@timestamp': '2026-01-01T09:04:00Z'
+  match: true
+- id: ajax
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /wp-admin/admin-ajax.php
+    '@timestamp': '2026-01-01T09:05:00Z'
+- id: read-only
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /admin/dashboard
+    '@timestamp': '2026-01-01T09:06:00Z'
+- id: failed
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 403
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /admin/login
+    '@timestamp': '2026-01-01T09:07:00Z'
+matches: 2

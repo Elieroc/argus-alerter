@@ -1,0 +1,37 @@
+name: omega-hunt-win-failed-logon-volume-per-host-baseline
+type: baseline
+index: winlogbeat-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1110]
+filter:
+- term: {event.code: '4625'}
+query_key: host.name
+bucket: {hours: 1}
+history: {days: 14}
+seasonality: hour_of_day
+method: mad
+threshold: 8
+min_baseline_count: 20
+terms_size: 200
+alert: []
+alert_subject: 'Failed logons on {} far from the usual for this hour'
+alert_subject_args: [host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: Brute force, spraying and misconfigured automation all change the number of failed logons a machine sees compared
+    with the same hour on previous days, including on servers that always have a background of failures.
+  description: Count of failed logons (4625) per host and hour, compared with the same hour of the day over the previous 14 days
+    (robust score above 8), up or down, for the 200 busiest hosts.
+  source: [auth]
+  lookback: {days: 14}
+  entities: {host: host.name}
+  investigation:
+  - Break the failures down by account, source address, logon type and status code for the flagged hour.
+  - A rise with many accounts is spraying, a rise on one account is brute force, a rise on a service account is a stale password.
+  - A drop to zero on a host that normally has failures can mean audit policy or collection changes.
+  false_positives: Password expiry waves on Mondays, service outages, a new monitoring tool. The seasonality handles hours of the
+    day but not weekdays, so raise the threshold on busy servers.
+  related: [omega-rule-win-logon-bruteforce, omega-rule-win-logon-password-spray, omega-hunt-win-slow-password-spray-source-cardinality]
+  references: ['https://attack.mitre.org/techniques/T1110/']

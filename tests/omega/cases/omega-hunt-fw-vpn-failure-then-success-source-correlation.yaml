@@ -1,0 +1,94 @@
+docs:
+- id: s-f1
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure}
+    observer: {name: fw1, type: firewall}
+    user: {name: u1}
+    source: {ip: 203.0.113.10}
+    '@timestamp': '2026-01-01T09:01:00Z'
+  match: true
+- id: s-f2
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure}
+    observer: {name: fw1, type: firewall}
+    user: {name: u2}
+    source: {ip: 203.0.113.10}
+    '@timestamp': '2026-01-01T09:05:00Z'
+  match: true
+- id: s-f3
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure}
+    observer: {name: fw1, type: firewall}
+    user: {name: u3}
+    source: {ip: 203.0.113.10}
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: s-ok
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: success}
+    observer: {name: fw1, type: firewall}
+    user: {name: u3}
+    source: {ip: 203.0.113.10}
+    '@timestamp': '2026-01-01T09:15:00Z'
+  match: true
+- id: t-f
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure}
+    observer: {name: fw1, type: firewall}
+    user: {name: u9}
+    source: {ip: 198.51.100.5}
+    '@timestamp': '2026-01-01T09:20:00Z'
+  match: true
+- id: t-ok
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: success}
+    observer: {name: fw1, type: firewall}
+    user: {name: u9}
+    source: {ip: 198.51.100.5}
+    '@timestamp': '2026-01-01T09:21:00Z'
+  match: true
+- id: only-fail
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure}
+    observer: {name: fw1, type: firewall}
+    user: {name: u1}
+    source: {ip: 203.0.113.11}
+    '@timestamp': '2026-01-01T09:22:00Z'
+  match: true
+- id: only-ok
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: success}
+    observer: {name: fw1, type: firewall}
+    user: {name: u1}
+    source: {ip: 203.0.113.12}
+    '@timestamp': '2026-01-01T09:23:00Z'
+  match: true
+- id: int-f
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: failure}
+    observer: {name: fw1, type: firewall}
+    user: {name: u1}
+    source: {ip: 10.1.0.5}
+    '@timestamp': '2026-01-01T09:24:00Z'
+- id: int-ok
+  doc:
+    event: {category: authentication, action: ssl-vpn-login, dataset: fortinet_fortigate.log, outcome: success}
+    observer: {name: fw1, type: firewall}
+    user: {name: u1}
+    source: {ip: 10.1.0.5}
+    '@timestamp': '2026-01-01T09:25:00Z'
+- id: adm-f
+  doc:
+    event: {category: authentication, action: admin-login, dataset: fortinet_fortigate.log, outcome: failure}
+    observer: {name: fw1, type: firewall}
+    user: {name: root}
+    source: {ip: 203.0.113.13}
+    '@timestamp': '2026-01-01T09:26:00Z'
+- id: adm-ok
+  doc:
+    event: {category: authentication, action: admin-login, dataset: fortinet_fortigate.log, outcome: success}
+    observer: {name: fw1, type: firewall}
+    user: {name: root}
+    source: {ip: 203.0.113.13}
+    '@timestamp': '2026-01-01T09:27:00Z'
+matches: 1

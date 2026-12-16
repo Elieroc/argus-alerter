@@ -1,0 +1,271 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\notepad.exe
+      name: notepad.exe
+  match: true
+- id: new1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\SysWOW64\dllhost.exe
+      name: dllhost.exe
+  match: true
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\expand.exe
+      name: expand.exe
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\expand.exe
+      name: expand.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\expand.exe
+      name: expand.exe
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: known-h2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\expand.exe
+      name: expand.exe
+    '@timestamp': '2025-12-20T10:02:00Z'
+- id: known-h3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\expand.exe
+      name: expand.exe
+    '@timestamp': '2025-12-20T10:03:00Z'
+- id: known-h4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\expand.exe
+      name: expand.exe
+    '@timestamp': '2025-12-20T10:04:00Z'
+- id: known-h5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\expand.exe
+      name: expand.exe
+    '@timestamp': '2025-12-20T10:05:00Z'
+- id: known-h6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\expand.exe
+      name: expand.exe
+    '@timestamp': '2025-12-20T10:06:00Z'
+- id: known-h7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\expand.exe
+      name: expand.exe
+    '@timestamp': '2025-12-20T10:07:00Z'
+- id: known-h8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\expand.exe
+      name: expand.exe
+    '@timestamp': '2025-12-20T10:08:00Z'
+- id: known-h9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\expand.exe
+      name: expand.exe
+    '@timestamp': '2025-12-20T10:09:00Z'
+- id: known-h10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\expand.exe
+      name: expand.exe
+    '@timestamp': '2025-12-20T10:10:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Windows\System32\msiexec.exe
+      name: msiexec.exe
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: exe
+    process:
+      executable: C:\Program Files\App\up.exe
+      name: up.exe
+- id: neg2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    file:
+      path: C:\Users\Public\a.exe
+      extension: txt
+    process:
+      executable: C:\Windows\System32\notepad.exe
+      name: notepad.exe
+matches: 2

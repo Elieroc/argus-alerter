@@ -1,0 +1,83 @@
+name: omega-hunt-fw-application-port-mismatch
+type: any
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1571, T1572, T1205]
+# Needs application identification (network.application: PAN-OS App-ID, FortiGate application control, Check Point).
+# Two directions: a known protocol on a port that is not its own, or a well-known port carrying another protocol.
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    should:
+    - bool:
+        filter:
+        - terms:
+            network.application: [dns, dns-base]
+        must_not:
+        - terms:
+            destination.port: [53]
+    - bool:
+        filter:
+        - terms:
+            network.application: [web-browsing, http]
+        must_not:
+        - terms:
+            destination.port: [80, 8000, 8080]
+    - bool:
+        filter:
+        - terms:
+            network.application: [ssl, tls, https]
+        must_not:
+        - terms:
+            destination.port: [443, 465, 636, 853, 993, 995, 8443]
+    - bool:
+        filter:
+        - terms:
+            network.application: [ssh, openvpn, rdp, ms-rdp, socks, tor, wireguard, telnet, vnc, smb, ms-ds-smb]
+        - terms:
+            destination.port: [53, 80, 443, 8080]
+    - bool:
+        filter:
+        - terms:
+            network.application: [unknown-tcp, unknown-udp, unknown, not-applicable-unknown]
+        - terms:
+            destination.port: [53, 80, 443]
+    minimum_should_match: 1
+query_key: [source.ip, destination.ip, destination.port, network.application]
+realert: {hours: 24}
+alert: []
+alert_subject: 'Application {} on port {} from {} to {}'
+alert_subject_args: [network.application, destination.port, source.ip, destination.ip]
+include: ['@timestamp', source.ip, destination.ip, destination.port, network.transport, network.application, rule.name, observer.name, source.bytes, destination.bytes]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A tunnel or C2 channel hides behind a port the policy lets out (SSH or OpenVPN on 443, raw TCP on 53), or a
+    common protocol is moved to an odd port to dodge port-based rules.
+  description: Allowed outbound sessions whose identified application does not match the destination port, both ways (DNS,
+    HTTP or TLS on foreign ports; SSH, VPN, RDP, SMB, Tor or unidentified traffic on 53, 80 or 443), once a day per flow.
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - Read network.application and destination.port; SSH or VPN on 443 to a VPS is the classic tunnel, unknown-tcp on 53 is a
+    raw channel through a DNS allowance.
+  - Look up destination.ip and count the hosts that reach it on the same port with the same application.
+  - On the host, find the process (EDR, Sysmon event 3); ssh.exe, plink, openvpn or a renamed binary is the lead.
+  - Review the policy that allowed it (rule.name); an allow by port without application control is the gap to close.
+  false_positives: Vendor VPN clients over 443, HTTPS on custom ports of SaaS, application identification errors on the first
+    packets of a session (unknown-tcp with very few bytes).
+  related: [omega-rule-fw-outbound-ssh-to-internet-allowed, omega-rule-fw-remote-access-or-tunnel-application-allowed]
+  references: ['https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Hunting%20Queries/MismatchBetweenDestinationAppNameAndDestinationPort.yaml',
+    'https://github.com/splunk/security_content/blob/develop/detections/network/protocol_or_port_mismatch.yml',
+    'https://attack.mitre.org/techniques/T1571/']

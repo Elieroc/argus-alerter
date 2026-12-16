@@ -1,0 +1,67 @@
+name: omega-hunt-win-file-sharing-domain-lookup-by-rare-process-new-term
+type: new_term
+index: logs-endpoint.events.network*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1567.002, T1567]
+filter:
+- term: {host.os.type: windows}
+- bool:
+    should:
+    - term: {event.action: lookup_requested}
+    - term: {event.code: '22'}
+    minimum_should_match: 1
+- exists: {field: process.name}
+- terms:
+    dns.question.registered_domain:
+    - mega.nz
+    - mega.io
+    - transfer.sh
+    - file.io
+    - gofile.io
+    - pixeldrain.com
+    - temp.sh
+    - filebin.net
+    - wetransfer.com
+    - dropbox.com
+    - anonfiles.com
+    - 0x0.st
+    - catbox.moe
+    - ufile.io
+    - bashupload.com
+    - sendspace.com
+    - mediafire.com
+    - 4shared.com
+    - tmpfiles.org
+    - uploadnow.io
+    - ghostbin.org
+    - privatebin.net
+fields:
+- [process.name, dns.question.registered_domain]
+terms_window_size: {days: 30}
+max_occurrences: 0
+use_keyword_postfix: false
+alert: []
+alert_subject: '{} looked up a file sharing service {} on {}'
+alert_subject_args: [process.name, dns.question.registered_domain, host.name]
+alert_text: "Name: {}\nProcess: {}\nUser: {}"
+alert_text_args: [dns.question.name, process.executable, user.name]
+omega:
+  tier: H
+  method: cti
+  hypothesis: Data theft ahead of ransomware or extortion goes to anonymous file sharing and cloud storage sites, from a program
+    (a command-line tool, a script host, a renamed sync client) that does not normally talk to them, whereas browsers do.
+  description: DNS lookups of anonymous file sharing, paste and cloud storage domains, keeping the pairs of process name and
+    registered domain not seen in the 30 days before the hunted range, so browsers that already visit the sites drop out.
+  source: [dns]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.name}
+  investigation:
+  - Read the process (path, signer, parent, command line) and the volume of data sent to the service afterwards (network events,
+    proxy logs).
+  - Look for archive creation and file staging on the host in the previous hours.
+  - Check whether the service is sanctioned for the user's team; block it at the proxy if it is not.
+  false_positives: Sanctioned use of a cloud storage client for the first time on a machine, developers using curl for transfer
+    services.
+  related: [omega-rule-win-rclone-or-cloud-exfiltration-tool, omega-rule-win-c2-or-exfil-service-dns-lookup-by-script-process, omega-rule-win-cloud-storage-upload-cli-command]
+  references: ['https://thedfirreport.com/', 'https://attack.mitre.org/techniques/T1567/002/']

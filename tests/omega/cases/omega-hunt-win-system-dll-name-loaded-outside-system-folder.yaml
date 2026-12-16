@@ -1,0 +1,205 @@
+docs:
+- id: pos-defend
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+    user:
+      name: bob
+    dll:
+      name: version.dll
+      path: C:\Users\bob\Downloads\version.dll
+      code_signature:
+        trusted: false
+  match: true
+- id: pos-sysmon
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      code: '7'
+      provider: Microsoft-Windows-Sysmon
+      category: process
+    process:
+      executable: C:\ProgramData\app\run.exe
+    file:
+      name: WINHTTP.dll
+      path: C:\ProgramData\app\WINHTTP.dll
+  match: true
+- id: rare-hist
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+    user:
+      name: bob
+    dll:
+      name: dbghelp.dll
+      path: C:\Tools\dbghelp.dll
+      code_signature:
+        trusted: false
+  match: true
+- id: rare-hist-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+    user:
+      name: bob
+    dll:
+      name: dbghelp.dll
+      path: C:\Tools\dbghelp.dll
+      code_signature:
+        trusted: false
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+    user:
+      name: bob
+    dll:
+      name: libcurl.dll
+      path: C:\App\libcurl.dll
+      code_signature:
+        trusted: false
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+    user:
+      name: bob
+    dll:
+      name: libcurl.dll
+      path: C:\App\libcurl.dll
+      code_signature:
+        trusted: false
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+    user:
+      name: bob
+    dll:
+      name: libcurl.dll
+      path: C:\App\libcurl.dll
+      code_signature:
+        trusted: false
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: known-h2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+    user:
+      name: bob
+    dll:
+      name: libcurl.dll
+      path: C:\App\libcurl.dll
+      code_signature:
+        trusted: false
+    '@timestamp': '2025-12-20T10:02:00Z'
+- id: neg-system32
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+    user:
+      name: bob
+    dll:
+      name: version.dll
+      path: C:\Windows\System32\version.dll
+      code_signature:
+        trusted: false
+- id: neg-trusted
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+    user:
+      name: bob
+    dll:
+      name: version.dll
+      path: C:\App\version.dll
+      code_signature:
+        trusted: true
+- id: neg-other-dll
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+    user:
+      name: bob
+    dll:
+      name: foo.dll
+      path: C:\App\foo.dll
+      code_signature:
+        trusted: false
+matches: 3

@@ -1,0 +1,455 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Users\Public\x.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+  match: true
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Program Files\EDR\edr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Program Files\EDR\edr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Program Files\EDR\edr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: known-h2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Program Files\EDR\edr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:02:00Z'
+- id: known-h3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Program Files\EDR\edr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:03:00Z'
+- id: known-h4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Program Files\EDR\edr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:04:00Z'
+- id: known-h5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Program Files\EDR\edr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:05:00Z'
+- id: known-h6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Program Files\EDR\edr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:06:00Z'
+- id: known-h7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Program Files\EDR\edr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:07:00Z'
+- id: known-h8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Program Files\EDR\edr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:08:00Z'
+- id: known-h9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Program Files\EDR\edr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:09:00Z'
+- id: known-h10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Program Files\EDR\edr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:10:00Z'
+- id: rare
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Windows\System32\taskmgr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+  match: true
+- id: rare-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Windows\System32\taskmgr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: rare-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Windows\System32\taskmgr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: rare-h2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Windows\System32\taskmgr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:02:00Z'
+- id: rare-h3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Windows\System32\taskmgr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:03:00Z'
+- id: rare-h4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Windows\System32\taskmgr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:04:00Z'
+- id: rare-h5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Windows\System32\taskmgr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:05:00Z'
+- id: rare-h6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Windows\System32\taskmgr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:06:00Z'
+- id: rare-h7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Windows\System32\taskmgr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:07:00Z'
+- id: rare-h8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Windows\System32\taskmgr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:08:00Z'
+- id: rare-h9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: lsass.exe
+    process:
+      executable: C:\Windows\System32\taskmgr.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+    '@timestamp': '2025-12-20T10:09:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: api
+    Target:
+      process:
+        name: explorer.exe
+    process:
+      executable: C:\Users\Public\x.exe
+      Ext:
+        api:
+          name: ReadProcessMemory
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      code: '10'
+    winlog:
+      event_data:
+        TargetImage: C:\Windows\notepad.exe
+        GrantedAccess: '0x1410'
+    process:
+      executable: C:\T\y.exe
+- id: sysmon-new
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      code: '10'
+    winlog:
+      event_data:
+        TargetImage: C:\Windows\system32\lsass.exe
+        GrantedAccess: '0x1410'
+    process:
+      executable: C:\Temp\procdump64.exe
+  match: true
+matches: 3

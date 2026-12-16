@@ -1,0 +1,60 @@
+name: omega-hunt-fw-ot-iot-protocol-across-perimeter
+type: any
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1190, T1133, T1071]
+# Industrial and building protocols: S7 (102), Modbus (502), DNP3 (20000), IEC 104 (2404), EtherNet/IP (44818, 2222),
+# BACnet (47808), OPC UA (4840), Niagara Fox (1911, 4911), Omron FINS (9600), PCWorx (1962), Red Lion (789), GE SRTP (18245),
+# Codesys (1200, 2455), MQTT (1883, 8883), CoAP (5683). Allowed between an internal and an Internet address, either way.
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- terms:
+    destination.port: [102, 502, 789, 1200, 1883, 1911, 1962, 2222, 2404, 2455, 4840, 4911, 5683, 8883, 9600, 18245, 20000, 44818, 47808]
+- bool:
+    should:
+    - bool:
+        filter:
+        - terms:
+            source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+        - exists: {field: destination.ip}
+        must_not:
+        - terms:
+            destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4]
+    - bool:
+        filter:
+        - terms:
+            destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+        - exists: {field: source.ip}
+        must_not:
+        - terms:
+            source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+    minimum_should_match: 1
+query_key: [source.ip, destination.ip, destination.port]
+realert: {hours: 24}
+alert: []
+alert_subject: 'OT/IoT protocol on port {} allowed between {} and {}'
+alert_subject_args: [destination.port, source.ip, destination.ip]
+include: ['@timestamp', source.ip, destination.ip, destination.port, network.transport, network.application, rule.name, observer.name, source.bytes, destination.bytes]
+omega:
+  tier: H
+  method: cti
+  hypothesis: A PLC, HMI or building controller is reachable from the Internet (the entry point of the 2023-2026 attacks on
+    Unitronics PLCs, water utilities and ICS exposed on Modbus), or an IoT device talks to a broker or C2 outside the company.
+  description: Allowed traffic on industrial, building automation and IoT protocol ports between an internal address and an
+    Internet address, in either direction, once a day per flow.
+  source: [firewall]
+  lookback: {days: 30}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - Inbound from the Internet to a controller port is the priority; identify the device and close the policy or NAT rule
+    (rule.name) at once, then check the controller's logic and set points.
+  - Outbound from an OT segment to an unknown address means a device or engineering station talks outside; check the vendor
+    remote access process.
+  - For MQTT or CoAP, check whether the broker belongs to the device vendor or to an unknown host.
+  false_positives: Vendor remote maintenance over a documented path, IoT devices using a cloud MQTT broker (1883, 8883),
+    other services on the same port numbers (2222 for SSH, 1200 and 9600 for applications). Check the application field.
+  related: [omega-rule-fw-exposed-database-or-admin-port-allowed-from-internet, omega-rule-fw-new-service-exposed-to-internet]
+  references: ['https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-335a', 'https://www.cisa.gov/resources-tools/resources/primary-mitigations-reduce-cyber-threats-operational-technology',
+    'https://attack.mitre.org/techniques/T0883/', 'https://attack.mitre.org/techniques/T0886/']

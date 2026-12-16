@@ -1,0 +1,802 @@
+docs:
+- id: p0
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv0
+  match: true
+- id: p1
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv1
+  match: true
+- id: p2
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv2
+  match: true
+- id: p3
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv3
+  match: true
+- id: p4
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv4
+  match: true
+- id: p5
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv5
+  match: true
+- id: p6
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv6
+  match: true
+- id: p7
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv7
+  match: true
+- id: p8
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv8
+  match: true
+- id: p9
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv9
+  match: true
+- id: p10
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv10
+  match: true
+- id: p11
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv11
+  match: true
+- id: p12
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv12
+  match: true
+- id: p13
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv13
+  match: true
+- id: p14
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: svc-x
+    host:
+      name: srv14
+  match: true
+- id: few0
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: bob
+    host:
+      name: srv0
+  match: true
+- id: few1
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: bob
+    host:
+      name: srv1
+  match: true
+- id: few2
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: bob
+    host:
+      name: srv2
+  match: true
+- id: few3
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: bob
+    host:
+      name: srv3
+  match: true
+- id: few4
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: bob
+    host:
+      name: srv4
+  match: true
+- id: mach0
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv0
+- id: inter0
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv0
+- id: mach1
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv1
+- id: inter1
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv1
+- id: mach2
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv2
+- id: inter2
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv2
+- id: mach3
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv3
+- id: inter3
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv3
+- id: mach4
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv4
+- id: inter4
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv4
+- id: mach5
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv5
+- id: inter5
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv5
+- id: mach6
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv6
+- id: inter6
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv6
+- id: mach7
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv7
+- id: inter7
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv7
+- id: mach8
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv8
+- id: inter8
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv8
+- id: mach9
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv9
+- id: inter9
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv9
+- id: mach10
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv10
+- id: inter10
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv10
+- id: mach11
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv11
+- id: inter11
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv11
+- id: mach12
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv12
+- id: inter12
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv12
+- id: mach13
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv13
+- id: inter13
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv13
+- id: mach14
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv14
+- id: inter14
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv14
+- id: mach15
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv15
+- id: inter15
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv15
+- id: mach16
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv16
+- id: inter16
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv16
+- id: mach17
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv17
+- id: inter17
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv17
+- id: mach18
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv18
+- id: inter18
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv18
+- id: mach19
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: SRV1$
+    host:
+      name: srv19
+- id: inter19
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '2'
+    source:
+      ip: 10.0.0.7
+    user:
+      name: carol
+    host:
+      name: srv19
+matches: 1

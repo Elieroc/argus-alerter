@@ -1,0 +1,65 @@
+name: omega-hunt-lnx-developer-and-package-hook-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1546.004, T1546.016, T1195.002]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.type: [creation, change, rename]
+- bool:
+    should:
+    - term: {file.path: /etc/gitconfig}
+    - wildcard: {file.path: '*/.git/config'}
+    - wildcard: {file.path: '*/.gitconfig'}
+    - wildcard: {file.path: '*/.git/hooks/*'}
+    - wildcard: {file.path: /etc/apt/apt.conf.d/*}
+    - wildcard: {file.path: /etc/apt/sources.list*}
+    - wildcard: {file.path: /etc/dnf/plugins/*}
+    - wildcard: {file.path: /usr/lib/python*/site-packages/dnf-plugins/*}
+    - wildcard: {file.path: /usr/lib/yum-plugins/*}
+    - wildcard: {file.path: /etc/yum/pluginconf.d/*}
+    - wildcard: {file.path: /etc/yum.repos.d/*}
+    - wildcard: {file.path: /var/lib/dpkg/info/*}
+    - wildcard: {file.path: /var/lib/rpm/*}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - terms:
+        process.name: [dpkg, apt, apt-get, unattended-upgr, rpm, rpmdb, yum, dnf, microdnf, zypper, pacman, pamac-daemon, apk, snapd, packagekitd,
+          dockerd, containerd, podman, git, yumBackend.py]
+    - terms:
+        file.extension: [dpkg-new, dpkg-old, dpkg-remove, dpkg-tmp, rpmnew, rpmsave, swp, swx, lock]
+    - wildcard: {file.name: '*.sample'}
+    - wildcard: {file.name: '__db.*'}
+    - wildcard: {file.name: '*.list'}
+    - wildcard: {file.name: '*.md5sums'}
+fields:
+- [process.executable, file.path]
+terms_window_size: {days: 30}
+max_occurrences: 20
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Hook or package config {} written by {} on {} (new or rare writer in 30 days)'
+alert_subject_args: [file.path, process.executable, host.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker hides a command in a hook that a trusted tool runs on its own, a git hook or pager, an APT Pre-Invoke, a DNF or YUM plugin, or a dpkg maintainer script.
+  description: 'Writes by anything other than git or the package manager to git hooks and configs (core.pager, core.hooksPath), APT configuration and sources, DNF and YUM plugins and repositories, and the dpkg and RPM databases (maintainer scripts edited in /var/lib/dpkg/info run again at the next upgrade or removal). Keyed by (writer, file): a pair seen 20 times or fewer in the 30 days before the hunt range is reported once. The mechanism (git, package-manager-config or package-database) is read from the path; its label and the original host count (three hosts or fewer) are not expressible.'
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - 'Read the file: APT::Update::Pre-Invoke / Post-Invoke / DPkg::Pre-Install-Pkgs lines, a [main] plugin with an unknown module, a git hook or core.pager / core.fsmonitor / core.sshCommand that runs a shell or a download.'
+  - 'For a new repository (sources.list.d, yum.repos.d), check the URL and the signing key: an unknown repository is a supply chain foothold.'
+  - For a maintainer script in /var/lib/dpkg/info, compare it with the script shipped in the .deb of the same version (dpkg -V, debsums).
+  - Look for the hook running (omega-hunt-lnx-shell-parent-first-seen-new-term).
+  false_positives: 'Developers editing their git hooks with an editor (vim, code) and configuration management adding repositories
+    or proxies to APT. Exclude by process.executable or file path once verified.'
+  related: [omega-rule-lnx-package-script-downloads-or-encodes]
+  references: ['elastic-hunt: 2d7bb29d-d53f-47ab-a0b4-1818adb91423', 'elastic-hunt: 2d01a413-8d97-407a-8698-02dfc7119c97', 'elastic-hunt: 1d7cae97-2dea-4f01-b04c-85fa4bd991d0',
+    'https://www.elastic.co/security-labs/approaching-the-summit-on-persistence', 'https://attack.mitre.org/techniques/T1546/004/',
+    'https://attack.mitre.org/techniques/T1546/016/']

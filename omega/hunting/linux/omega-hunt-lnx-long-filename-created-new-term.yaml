@@ -1,0 +1,46 @@
+name: omega-hunt-lnx-long-filename-created-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1027, T1059.004, T1036]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: creation}
+- regexp: {file.name: '.{100,}'}
+exceptions:
+- name: journal, firmware and container layer paths
+  reason: system and container runtimes create long names there
+  match:
+    file.path|startswith: [/var/log/journal/, /sys/firmware/, '/run/systemd/units/invocation:', /var/lib/docker/, /var/lib/containerd/, /var/lib/kubelet/]
+fields: [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 50
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} created a file with a name of 100 characters or more on {}'
+alert_subject_args: [process.executable, host.name]
+alert_text: "Path: {}\nProgram: {}\nUser: {}"
+alert_text_args: [file.path, process.executable, user.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Malware such as VShell hides its droppers and fileless stages behind very long, random-looking file names that no one reads or types.
+  description: Files created with a name of at least 100 characters, reported once per creating program that did it 50 times or fewer in the 30
+    days before the hunted range (new_term with max_occurrences; the original stack also kept programs seen on three hosts or fewer, the host
+    count is not used here). Journal, firmware and container layer paths are excluded by an exception.
+  source: [file]
+  lookback: {days: 14}
+  entities: {host: host.name, user: user.name, file: file.path}
+  investigation:
+  - 'Open file.path and the neighbours in the same directory: a long hex or base64 name beside a small loader, in /tmp, /dev/shm or a home directory.'
+  - Check the creating program and its parent (a web server or a shell started by one is a compromise) and whether the file was executed afterwards.
+  - Search the fleet for other files of the same length pattern.
+  false_positives: Download managers and browsers (percent-encoded names), systemd and snap mount points, caches and build tools with hash names.
+    Exclude the writer once verified.
+  related: [omega-rule-lnx-hidden-executable-in-temp-directory]
+  references:
+  - 'sigma: file_event_lnx_susp_long_filename_pattern (author: @kostastsale)'
+  - https://www.trellix.com/blogs/research/the-silent-fileless-threat-of-vshell/
+  - https://github.com/SigmaHQ/sigma/tree/master/rules-threat-hunting/linux

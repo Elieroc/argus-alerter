@@ -1,0 +1,47 @@
+name: omega-hunt-win-scheduled-task-child-process-rare
+type: new_term
+index: logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1053.005]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- bool:
+    should:
+    - bool:
+        must:
+        - term: {process.parent.name: {value: svchost.exe, case_insensitive: true}}
+        - wildcard: {process.parent.command_line: {value: '*Schedule*', case_insensitive: true}}
+    - term: {process.parent.name: {value: taskeng.exe, case_insensitive: true}}
+    minimum_should_match: 1
+fields: [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Rare program run by the Task Scheduler: {} on {}'
+alert_subject_args: [process.executable, host.name]
+alert_text: "Command line: {}\nUser: {}\nParent: {}\nSHA256: {}\nSigner: {}"
+alert_text_args: [process.command_line, user.name, process.parent.command_line, process.hash.sha256, process.code_signature.subject_name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A scheduled task created for persistence or remote execution (schtasks /s, atexec) runs a program that no other
+    task of the fleet runs.
+  description: Processes started by the Task Scheduler service (svchost -s Schedule, taskeng.exe on old systems), keeping the
+    executables seen at most twice in the 30 days before the hunted range.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Find the task that ran it (Microsoft-Windows-TaskScheduler/Operational 200/201, Security 4698 TaskContent, or the
+    C:\Windows\System32\Tasks folder) and who created it and when.
+  - Check the program and its arguments; LOLBins (rundll32, regsvr32, mshta, powershell -enc) or binaries in user, Temp, Public or
+    ProgramData folders are the usual persistence payloads.
+  - Look at the network connections of the program and the account the task runs as (SYSTEM is a privilege escalation path).
+  false_positives: Vendor updaters and per-user tasks of new software (updates change the hash); maintenance scripts of the
+    IT team. Exclude them once reviewed.
+  related: [omega-rule-win-scheduled-task-created-event-with-unusual-action, omega-rule-win-scheduled-task-created-from-command-line]
+  references: ['elastic-hunt: 0d960760-8a40-49c1-bbdd-4deb32c7fd67', 'https://attack.mitre.org/techniques/T1053/005/']

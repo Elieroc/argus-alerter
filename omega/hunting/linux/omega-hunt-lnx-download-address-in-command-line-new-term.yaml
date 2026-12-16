@@ -1,0 +1,48 @@
+name: omega-hunt-lnx-download-address-in-command-line-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1105, T1071.001]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- bool:
+    should:
+    - terms:
+        process.name: [curl, wget, fetch, aria2c, tftp, ftp, lftp, busybox, nc, ncat, socat, scp, rsync]
+    - wildcard: {process.name: python*}
+    - wildcard: {process.name: perl*}
+    - wildcard: {process.name: php*}
+    minimum_should_match: 1
+- regexp:
+    process.command_line: '.*[0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}.*'
+- bool:
+    must_not:
+    - regexp:
+        process.command_line: '.*(127[.]0[.]0[.]1|0[.]0[.]0[.]0|169[.]254[.]169[.]254).*'
+fields:
+- [process.command_line]
+terms_window_size: {days: 30}
+max_occurrences: 10
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} used a transfer tool against a raw address on {} (rare command line in 30 days): {}'
+alert_subject_args: [user.name, host.name, process.command_line]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Payloads are fetched from bare IP addresses (no DNS, no domain reputation), typically by curl, wget, busybox or an interpreter right after exploitation.
+  description: 'Download and transfer tools (and interpreters) whose command line holds an IPv4 address, keyed by exact command line: a command seen 10 times or fewer in the 30 days before the hunt range is reported once. Pivoting on the address in the command finds every host that talked to the same staging server. The address itself is not extracted: a command that differs only by the path or an option is a separate result, there is no public/private ordering (read the address) and the host count (three hosts or fewer) is not expressible; command lines holding 127.0.0.1, 0.0.0.0 or 169.254.169.254 are excluded.'
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Look the address up (reputation, hosting provider, first seen in passive DNS) and search network and firewall logs for every host that connected to it.
+  - Read the command line; a pipe to sh, a -O to /tmp or /dev/shm, chmod +x after it, or a busybox wget are the drop pattern.
+  - Find what was written and executed afterwards on the hosts (file events, omega-rule-lnx-download-chmod-execute-chain).
+  false_positives: 'Internal repositories and appliances reached by IP, health checks (curl http://10.x/health), and scripts of
+    administrators. Read the address first: private ones are usually internal; exclude known internal servers.'
+  related: [omega-rule-lnx-download-from-raw-ip, omega-rule-lnx-curl-wget-pipe-shell]
+  references: ['elastic-hunt: 0d061fad-cf35-43a6-b9b7-986c348bf182', 'https://attack.mitre.org/techniques/T1105/']

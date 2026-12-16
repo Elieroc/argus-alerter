@@ -1,0 +1,2942 @@
+docs:
+- id: p0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a0.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a1.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a2.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a3.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a4.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a5.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a6.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a7.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a8.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a9.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a10.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a11.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p12
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a12.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p13
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a13.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p14
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a14.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p15
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a15.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p16
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a16.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p17
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a17.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p18
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a18.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p19
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a19.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p20
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a20.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p21
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a21.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p22
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a22.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p23
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a23.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p24
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a24.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p25
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a25.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p26
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a26.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p27
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a27.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p28
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a28.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p29
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a29.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p30
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a30.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p31
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a31.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p32
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a32.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p33
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a33.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p34
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a34.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p35
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a35.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p36
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a36.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p37
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a37.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p38
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a38.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p39
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a39.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p40
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a40.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p41
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a41.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p42
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a42.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p43
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a43.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p44
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a44.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p45
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a45.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p46
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a46.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p47
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a47.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p48
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a48.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: p49
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: a49.evil.example
+    process:
+      entity_id: e1
+      executable: C:\Users\bob\t.exe
+  match: true
+- id: few0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: spf0.example.org
+    process:
+      entity_id: e2
+      executable: C:\Windows\System32\nslookup.exe
+  match: true
+- id: few1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: spf1.example.org
+    process:
+      entity_id: e2
+      executable: C:\Windows\System32\nslookup.exe
+  match: true
+- id: few2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: spf2.example.org
+    process:
+      entity_id: e2
+      executable: C:\Windows\System32\nslookup.exe
+  match: true
+- id: few3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: spf3.example.org
+    process:
+      entity_id: e2
+      executable: C:\Windows\System32\nslookup.exe
+  match: true
+- id: few4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: spf4.example.org
+    process:
+      entity_id: e2
+      executable: C:\Windows\System32\nslookup.exe
+  match: true
+- id: few5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: spf5.example.org
+    process:
+      entity_id: e2
+      executable: C:\Windows\System32\nslookup.exe
+  match: true
+- id: few6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: spf6.example.org
+    process:
+      entity_id: e2
+      executable: C:\Windows\System32\nslookup.exe
+  match: true
+- id: few7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: spf7.example.org
+    process:
+      entity_id: e2
+      executable: C:\Windows\System32\nslookup.exe
+  match: true
+- id: few8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: spf8.example.org
+    process:
+      entity_id: e2
+      executable: C:\Windows\System32\nslookup.exe
+  match: true
+- id: few9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: spf9.example.org
+    process:
+      entity_id: e2
+      executable: C:\Windows\System32\nslookup.exe
+  match: true
+- id: svc0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x0.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x0.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x1.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x1.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x2.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x2.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x3.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x3.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x4.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x4.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x5.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x5.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x6.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x6.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x7.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x7.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x8.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x8.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x9.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x9.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x10.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x10.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x11.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x11.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc12
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x12.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a12
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x12.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc13
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x13.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a13
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x13.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc14
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x14.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a14
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x14.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc15
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x15.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a15
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x15.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc16
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x16.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a16
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x16.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc17
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x17.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a17
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x17.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc18
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x18.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a18
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x18.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc19
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x19.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a19
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x19.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc20
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x20.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a20
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x20.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc21
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x21.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a21
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x21.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc22
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x22.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a22
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x22.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc23
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x23.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a23
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x23.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc24
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x24.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a24
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x24.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc25
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x25.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a25
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x25.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc26
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x26.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a26
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x26.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc27
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x27.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a27
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x27.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc28
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x28.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a28
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x28.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc29
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x29.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a29
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x29.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc30
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x30.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a30
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x30.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc31
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x31.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a31
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x31.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc32
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x32.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a32
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x32.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc33
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x33.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a33
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x33.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc34
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x34.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a34
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x34.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc35
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x35.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a35
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x35.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc36
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x36.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a36
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x36.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc37
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x37.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a37
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x37.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc38
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x38.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a38
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x38.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc39
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x39.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a39
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x39.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc40
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x40.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a40
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x40.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc41
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x41.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a41
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x41.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc42
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x42.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a42
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x42.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc43
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x43.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a43
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x43.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc44
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x44.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a44
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x44.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc45
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x45.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a45
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x45.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc46
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x46.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a46
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x46.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc47
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x47.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a47
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x47.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc48
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x48.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a48
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x48.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc49
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x49.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a49
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x49.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc50
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x50.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a50
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x50.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc51
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x51.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a51
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x51.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc52
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x52.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a52
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x52.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc53
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x53.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a53
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x53.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc54
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x54.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a54
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x54.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc55
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x55.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a55
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x55.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc56
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x56.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a56
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x56.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc57
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x57.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a57
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x57.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc58
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x58.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a58
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x58.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+- id: svc59
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: TXT
+        name: x59.example.org
+    process:
+      entity_id: e3
+      executable: C:\Windows\System32\svchost.exe
+- id: a59
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      action: lookup_requested
+      category: network
+    dns:
+      question:
+        type: A
+        name: x59.example.org
+    process:
+      entity_id: e4
+      executable: C:\Users\x\y.exe
+matches: 1

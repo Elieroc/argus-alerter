@@ -1,0 +1,51 @@
+name: omega-hunt-win-remote-execution-origin-many-hosts-cardinality
+type: cardinality
+index: logs-endpoint.events.process*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021.003, T1021.006, T1047]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- term: {process.Ext.session_info.logon_type: Network}
+- exists: {field: process.Ext.session_info.client_address}
+- bool:
+    should:
+    - {term: {process.parent.name: {value: wmiprvse.exe, case_insensitive: true}}}
+    - {term: {process.parent.name: {value: wsmprovhost.exe, case_insensitive: true}}}
+    - {term: {process.parent.name: {value: winrshost.exe, case_insensitive: true}}}
+    - bool:
+        must:
+        - {term: {process.parent.name: {value: svchost.exe, case_insensitive: true}}}
+        - {term: {process.parent.args: DcomLaunch}}
+    minimum_should_match: 1
+query_key: [process.Ext.session_info.client_address, user.name]
+cardinality_field: host.name
+max_cardinality: 4
+timeframe: {days: 1}
+realert: {days: 1}
+alert: []
+alert_subject: 'Remote execution from {} as {} on 5 or more hosts'
+alert_subject_args: [process.Ext.session_info.client_address, user.name]
+include: ['@timestamp', host.name, user.name, process.name, process.command_line, process.parent.name, process.Ext.session_info.client_address]
+omega:
+  tier: H
+  method: data
+  hypothesis: A remote operator runs commands on many machines through WMI, WinRM or DCOM from one client address with one
+    account, the footprint of Impacket, CrackMapExec-like tools and of a hand-run wave of lateral movement.
+  description: Process starts whose parent is WmiPrvSE, the WinRM host, or a DCOM launcher, in a network logon session, grouped
+    by client address and account, keeping the pairs seen on 5 or more hosts within a day.
+  source: [process]
+  lookback: {days: 7}
+  entities: {ip: process.Ext.session_info.client_address, user: user.name}
+  investigation:
+  - Identify the client address (asset, role). Management servers are expected; a workstation, a server in another tier or an
+    unknown address is not.
+  - Read the command lines run on each target, in order; the same short command everywhere is tooling, whoami/hostname first is
+    the typical test.
+  - Check the account (privilege, last password change, where else it logged on) and the logon events on the targets.
+  false_positives: Inventory and monitoring systems, SCCM and other deployment servers, backup software. Exclude their addresses
+    or accounts.
+  related: [omega-rule-win-wmi-remote-execution-shell, omega-rule-win-dcom-lateral-movement-activity, omega-hunt-win-network-logon-execution-rare-origin]
+  references: ['elastic-hunt: 5fd5da54-0515-4d6b-b8d7-30fd05f5be33', 'https://attack.mitre.org/techniques/T1021/003/']

@@ -1,0 +1,60 @@
+name: omega-hunt-web-proxy-raw-ip-destination-metric
+type: metric_aggregation
+index: logs-squid.log-*,logs-zscaler_zia.web-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1071.001, T1105]
+filter:
+- {term: {event.category: web}}
+- regexp: {url.domain: '([0-9]{1,3}\.){3}[0-9]{1,3}(:[0-9]+)?'}
+exceptions:
+- name: private-loopback-and-link-local-addresses
+  reason: internal appliances are not Internet destinations
+  query:
+    bool:
+      should:
+      - regexp: {url.domain: '10\..*'}
+      - regexp: {url.domain: '192\.168\..*'}
+      - regexp: {url.domain: '127\..*'}
+      - regexp: {url.domain: '169\.254\..*'}
+      - regexp: {url.domain: '172\.(1[6-9]|2[0-9]|3[01])\..*'}
+      minimum_should_match: 1
+# Per destination address, the number of distinct clients over the run; fewer than 3 means at most two.
+query_key: url.domain
+metric_agg_key: source.ip
+metric_agg_type: cardinality
+min_threshold: 3
+min_doc_count: 1
+terms_size: 5000
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Public address {} reached directly by {} client(s)'
+alert_subject_args: [url.domain, metric_source.ip_cardinality]
+alert_text: '{} was reached directly by {} client(s)'
+alert_text_args: [url.domain, metric_source.ip_cardinality]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: data
+  hypothesis: Staged payloads, quick-and-dirty implants and exploit callbacks talk to a bare IP address of a rented server, because
+    no domain is needed; people and legitimate software nearly always use a name.
+  description: 'Public IP addresses (private, loopback and link-local ranges removed with an exception) used as the destination
+    host of web requests by at most two internal clients over the run (url.domain, number of clients). Raw-IP destinations are rare,
+    so the list is short. The users, user agents, bytes sent and request counts are not in the result: search the address in the
+    raw proxy logs.'
+  source: [proxy]
+  lookback: {days: 30}
+  entities: {ip: url.domain}
+  investigation:
+  - Search the address in the raw proxy logs for the clients (source.ip), users, user agents, request counts and bytes sent.
+  - Enrich the address (hosting provider, country, passive DNS names, reputation) and check it in the firewall and DNS logs.
+  - Read the requests - a GET of an executable or script (staging), a POST with a changing body (C2), or a probe of a device admin
+    page.
+  - Identify the process and the user's action on the client at the first request, and search the other clients and servers of the
+    fleet for the same address.
+  false_positives: Routers, cameras and appliances administered through their public address, speed tests, some games and VoIP software,
+    vendor update services that use fixed addresses.
+  related: [omega-rule-web-proxy-executable-download-from-raw-ip, omega-rule-web-proxy-non-browser-client-rare-domain]
+  references:
+  - https://attack.mitre.org/techniques/T1071/001/
+  - https://attack.mitre.org/techniques/T1105/

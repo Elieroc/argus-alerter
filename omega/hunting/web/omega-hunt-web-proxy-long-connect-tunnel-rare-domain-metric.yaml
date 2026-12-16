@@ -1,0 +1,50 @@
+name: omega-hunt-web-proxy-long-connect-tunnel-rare-domain-metric
+type: metric_aggregation
+index: logs-squid.log-*,logs-zscaler_zia.web-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1572, T1090.001, T1071.001]
+filter:
+- {term: {event.category: web}}
+- {term: {http.request.method: CONNECT}}
+- exists: {field: url.domain}
+- range: {event.duration: {gte: 3600000000000}}
+# Per destination domain, the number of distinct clients that held a tunnel of an hour or more; fewer than 3 means at most two.
+query_key: url.domain
+metric_agg_key: source.ip
+metric_agg_type: cardinality
+min_threshold: 3
+min_doc_count: 1
+terms_size: 5000
+realert: {minutes: 0}
+alert: []
+alert_subject: 'CONNECT tunnel of an hour or more to {} from {} client(s)'
+alert_subject_args: [url.domain, metric_source.ip_cardinality]
+alert_text: '{} received tunnels of an hour or more from {} client(s)'
+alert_text_args: [url.domain, metric_source.ip_cardinality]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A tunnel, a reverse shell over HTTPS or a remote access session keeps one CONNECT connection open for hours, whereas
+    page loads and API calls are seconds long; and only the one or two machines that carry the implant open it.
+  description: 'Domains that received at least one proxy CONNECT lasting an hour or more, from at most two internal clients over
+    the run (url.domain, number of clients). Squid logs a CONNECT when the connection closes, so a long duration is a long-lived
+    session; it assumes event.duration in nanoseconds (ECS) as the Squid and Zscaler integrations write it. The clients, users,
+    tunnel count and longest duration are not in the result: search the domain in the raw proxy logs.'
+  source: [proxy]
+  lookback: {days: 14}
+  entities: {domain: url.domain}
+  investigation:
+  - Exclude long-lived legitimate services at once - collaboration (Teams, Slack, Zoom), remote desktop gateways, push notification,
+    VPN-over-HTTPS and cloud IDE hosts.
+  - Search url.domain with CONNECT and event.duration of an hour or more in the raw proxy logs for the clients, users and durations;
+    check the domain (age, hosting, reputation) and the volume carried in both directions.
+  - Find the process that holds the connection on the client and its signature, parent and persistence.
+  - Look for the same client opening several tunnels to the domain in sequence (a reconnecting implant).
+  false_positives: Websocket-based applications (chat, trading, dashboards), remote work tools and developer tunnels used by one
+    person; browsers left open on a streaming page.
+  related: [omega-rule-web-proxy-tunnel-service-access, omega-rule-web-proxy-beaconing, omega-hunt-web-proxy-slow-beacon]
+  references:
+  - https://attack.mitre.org/techniques/T1572/
+  - https://attack.mitre.org/techniques/T1090/001/

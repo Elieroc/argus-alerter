@@ -1,0 +1,53 @@
+name: omega-hunt-lnx-file-change-volume-spike-per-host
+type: spike
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1486, T1485, T1565.001]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.type: [change, creation, rename]
+- term: {event.category: file}
+- bool:
+    must_not:
+    - wildcard: {file.path: /var/lib/docker/*}
+    - wildcard: {file.path: /var/lib/containerd/*}
+    - wildcard: {file.path: /var/log/*}
+    - wildcard: {file.path: /proc/*}
+    - wildcard: {file.path: /sys/*}
+    - wildcard: {file.path: /run/*}
+spike_height: 10
+spike_type: up
+timeframe: {minutes: 10}
+threshold_cur: 2000
+threshold_ref: 20
+query_key: host.name
+alert_on_new_data: false
+realert: {minutes: 0}
+alert: []
+alert_subject: File changes on {} rose at least tenfold in 10 minutes
+alert_subject_args: [host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: Ransomware, a wiper, a mass chmod or a staging run touches thousands of files within minutes on a host that normally changes a few.
+  description: Hosts whose number of created, changed or renamed files (outside container layers, logs, /proc, /sys and /run) in 10 minutes is
+    at least ten times the previous 10 minutes, with at least 2000 events. It sees volume, whatever the extension or ransom note, so it also covers
+    the ESXi and Linux lockers that rename nothing.
+  source: [file]
+  lookback: {days: 7}
+  entities: {host: host.name}
+  investigation:
+  - 'Open the burst: the writing program (process.executable), the directories, the extensions and whether files were renamed or only changed.'
+  - Check for ransom notes, a new extension, a mass chmod/chown, or an archiver (tar, 7z, rclone) at the same time.
+  - Isolate the host if the writer is unknown and verify the backups.
+  false_positives: Backups, software installs and upgrades, builds, database restores, log shipping and git operations. Tune the threshold per
+    host role.
+  related:
+  - omega-rule-lnx-known-ransom-note-created
+  - omega-rule-lnx-ransomware-rename-then-note
+  - omega-rule-lnx-openssl-mass-encryption
+  references:
+  - https://www.huntress.com/blog/evolving-linux-threat-landscape
+  - https://www.crowdstrike.com/en-us/blog/hypervisor-jackpotting-ecrime-actors-increase-targeting-of-esxi-servers/

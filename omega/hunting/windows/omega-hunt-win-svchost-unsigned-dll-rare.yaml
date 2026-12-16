@@ -1,0 +1,51 @@
+name: omega-hunt-win-svchost-unsigned-dll-rare
+type: new_term
+index: logs-endpoint.events.library*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1543.003, T1574.001]
+filter:
+- term: {host.os.type: windows}
+- term: {process.name: {value: svchost.exe, case_insensitive: true}}
+- bool:
+    should:
+    - bool:
+        must:
+        - term: {event.category: library}
+        must_not:
+        - term: {dll.code_signature.trusted: true}
+    - bool:
+        must:
+        - term: {event.code: '7'}
+        - term: {event.provider: Microsoft-Windows-Sysmon}
+        must_not:
+        - term: {file.code_signature.status: Valid}
+    minimum_should_match: 1
+fields: [dll.hash.sha256, file.hash.sha256]
+terms_window_size: {days: 30}
+max_occurrences: 1
+use_keyword_postfix: false
+alert: []
+alert_subject: 'svchost loaded a rare unsigned library on {}: {}{}'
+alert_subject_args: [host.name, dll.path, file.path]
+alert_text: "SHA256: {}{}\nsvchost command line: {}"
+alert_text_args: [dll.hash.sha256, file.hash.sha256, process.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker registers a service DLL (ServiceDll of a new or hijacked svchost service) to run with SYSTEM rights
+    inside svchost.exe; the DLL is unsigned and its hash is new to the fleet.
+  description: Unsigned or untrusted libraries loaded by svchost.exe (Elastic Defend library events, Sysmon event 7), keeping
+    the hashes seen at most once in the 30 days before the hunted range.
+  source: [library]
+  lookback: {days: 7}
+  entities: {host: host.name, file: dll.path, hash: dll.hash.sha256}
+  investigation:
+  - Read the svchost command line (-k group -s service) to know which service loaded it, then the service's Parameters\ServiceDll
+    registry value and when it was written.
+  - Check the DLL folder (System32 is expected; Temp, ProgramData or a user folder is not) and look the hash up.
+  - Review the network connections of that svchost instance after the load.
+  false_positives: Third-party service DLLs (printer, VPN, audio drivers) and DLLs whose signature could not be verified
+    when the event was written (catalog-signed files). Exclude by path once reviewed.
+  related: [omega-rule-win-unsigned-dll-loaded-by-system-process-from-user-path, omega-rule-win-service-imagepath-set-to-unusual-command]
+  references: ['elastic-hunt: c00f1afe-4f25-4542-8cc9-277b23581121', 'https://attack.mitre.org/techniques/T1543/003/']

@@ -1,0 +1,202 @@
+docs:
+- id: ha-0
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.0}
+    destination: {bytes: 3000, ip: 198.51.100.1, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-22T10:00:00Z'
+    tls:
+      client: {ja3: aaa111}
+- id: ha-1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.1}
+    destination: {bytes: 3000, ip: 198.51.100.1, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-22T10:01:00Z'
+    tls:
+      client: {ja3: aaa111}
+- id: ha-2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.2}
+    destination: {bytes: 3000, ip: 198.51.100.1, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-22T10:02:00Z'
+    tls:
+      client: {ja3: aaa111}
+- id: ha-3
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.3}
+    destination: {bytes: 3000, ip: 198.51.100.1, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-22T10:03:00Z'
+    tls:
+      client: {ja3: aaa111}
+- id: ha-4
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.4}
+    destination: {bytes: 3000, ip: 198.51.100.1, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-22T10:04:00Z'
+    tls:
+      client: {ja3: aaa111}
+- id: ha-5
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.5}
+    destination: {bytes: 3000, ip: 198.51.100.1, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-22T10:05:00Z'
+    tls:
+      client: {ja3: aaa111}
+- id: ha-6
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.6}
+    destination: {bytes: 3000, ip: 198.51.100.1, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-22T10:06:00Z'
+    tls:
+      client: {ja3: aaa111}
+- id: ha-7
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.7}
+    destination: {bytes: 3000, ip: 198.51.100.1, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-22T10:07:00Z'
+    tls:
+      client: {ja3: aaa111}
+- id: ha-8
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.8}
+    destination: {bytes: 3000, ip: 198.51.100.1, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-22T10:08:00Z'
+    tls:
+      client: {ja3: aaa111}
+- id: ha-9
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.9}
+    destination: {bytes: 3000, ip: 198.51.100.1, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-22T10:09:00Z'
+    tls:
+      client: {ja3: aaa111}
+- id: hb-0
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.5}
+    destination: {bytes: 3000, ip: 198.51.100.2, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-23T10:00:00Z'
+    tls:
+      client: {ja3: bbb222}
+- id: hb-1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.5}
+    destination: {bytes: 3000, ip: 198.51.100.2, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-23T10:01:00Z'
+    tls:
+      client: {ja3: bbb222}
+- id: na
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.6}
+    destination: {bytes: 3000, ip: 198.51.100.1, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:30:00Z'
+    tls:
+      client: {ja3: aaa111}
+  match: true
+- id: nb
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.7}
+    destination: {bytes: 3000, ip: 198.51.100.2, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:31:00Z'
+    tls:
+      client: {ja3: bbb222}
+  match: true
+- id: nc
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.8}
+    destination: {bytes: 3000, ip: 198.51.100.3, port: 8443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:32:00Z'
+    tls:
+      client: {ja3: ccc333}
+  match: true
+- id: nc2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.9}
+    destination: {bytes: 3000, ip: 198.51.100.3, port: 8443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:33:00Z'
+    tls:
+      client: {ja3: ccc333}
+  match: true
+- id: internal
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.8}
+    destination: {bytes: 3000, ip: 10.2.0.3, port: 8443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:34:00Z'
+    tls:
+      client: {ja3: ddd444}
+- id: noja3
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.8}
+    destination: {bytes: 3000, ip: 198.51.100.4, port: 8443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:35:00Z'
+matches: 2

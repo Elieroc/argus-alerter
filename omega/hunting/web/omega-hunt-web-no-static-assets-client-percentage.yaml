@@ -1,0 +1,56 @@
+name: omega-hunt-web-no-static-assets-client-percentage
+type: percentage_match
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1595.002, T1213]
+filter:
+- {term: {event.category: web}}
+- {term: {http.request.method: GET}}
+- range: {http.response.status_code: {gte: 200, lt: 300}}
+- {exists: {field: url.path}}
+- bool:
+    must_not:
+    - prefix: {url.path: {value: '/api/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/health', case_insensitive: true}}
+    - term: {url.path: '/robots.txt'}
+# Per source address with at least 300 successful page requests over the run, the share of static assets; below 2 % is listed.
+query_key: source.ip
+match_bucket_filter:
+- regexp: {url.path: {value: '.*\.(css|js|png|jpe?g|gif|svg|ico|woff2?|ttf|webp|map)', case_insensitive: true}}
+min_percentage: 2
+min_denominator: 300
+min_doc_count: 300
+terms_size: 20000
+percentage_format_string: '{:.1f}'
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} fetched pages and almost no assets ({} % assets)'
+alert_subject_args: [source.ip, percentage_formatted]
+alert_text: '{} requests, {} % of them for static assets'
+alert_text_args: [source.ip, percentage_formatted]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: data
+  hypothesis: A browser loads stylesheets, scripts and images with every page, whereas a scraper, a content-discovery tool or
+    a data thief fetches only the documents it wants, however much its user agent claims to be Chrome.
+  description: Source addresses with 300 or more successful GET requests, of which fewer than 2 % are for static assets (API, health
+    and robots paths excluded), over the run. A behaviour profile that does not depend on the user agent string. The
+    condition of 100 distinct paths of the earlier stack is not kept (a percentage rule cannot count distinct paths), so a
+    client that polls a few document URLs 300 times is listed too, and the request count, user agents and first and last
+    request are not in the result. The addresses are the 20000 with the most requests (terms_size).
+  source: [web]
+  lookback: {days: 7}
+  entities: {ip: source.ip}
+  investigation:
+  - Search the address in the raw logs for the number of distinct paths and the user agents (a poller of a few URLs is not a crawler); check the address (hosting provider, known crawler, partner) and the user agent claimed; verify declared search engine
+    crawlers by reverse DNS.
+  - Read the paths - sequential identifiers or an export of every record is scraping or data theft, a list of admin and backup
+    names is discovery (see the content-discovery rules).
+  - Check the response sizes and the time pattern (steady rate all day, or bursts).
+  - Decide on rate limiting or blocking; for an authenticated session, review the account.
+  false_positives: Legitimate search engine and monitoring crawlers, sites that serve assets from another host name (the logged
+    server then sees no assets at all), partners polling a feed, uptime checks over many URLs.
+  related: [omega-rule-web-bulk-download-per-source, omega-rule-web-content-discovery-many-distinct-paths, omega-rule-web-source-path-diversity-outlier]
+  references: ['https://owasp.org/www-project-automated-threats-to-web-applications/', 'https://attack.mitre.org/techniques/T1595/002/']

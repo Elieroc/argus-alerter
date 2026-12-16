@@ -1,0 +1,458 @@
+docs:
+- id: bind
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: network
+      type: start
+      action: connection_accepted
+    user:
+      name: www-data
+    network:
+      transport: tcp
+    process:
+      name: nc
+      executable: /usr/bin/nc
+    source:
+      ip: 198.51.100.50
+      port: 31337
+  match: true
+- id: py
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: network
+      type: start
+      action: connection_accepted
+    user:
+      name: alice
+    network:
+      transport: tcp
+    process:
+      name: python3
+      executable: /usr/bin/python3
+    source:
+      ip: 10.0.0.7
+      port: 8000
+  match: true
+- id: lo
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: network
+      type: start
+      action: connection_accepted
+    user:
+      name: alice
+    network:
+      transport: tcp
+    process:
+      name: bash
+      executable: /usr/bin/bash
+    source:
+      ip: 127.0.0.1
+      port: 1
+- id: web
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: network
+      type: start
+      action: connection_accepted
+    user:
+      name: alice
+    network:
+      transport: tcp
+    process:
+      name: nginx
+      executable: /usr/sbin/nginx
+    source:
+      ip: 198.51.100.51
+      port: 443
+- id: gun
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.20
+      port: 8000
+  match: true
+- id: hgun0
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hgun1
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hgun2
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hgun3
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hgun4
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hgun5
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hgun6
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hgun7
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hgun8
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hgun9
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hgun10
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-20T08:00:10Z'
+- id: hgun11
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-21T08:00:11Z'
+- id: hgun12
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-22T08:00:12Z'
+- id: hgun13
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-23T08:00:13Z'
+- id: hgun14
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-24T08:00:14Z'
+- id: hgun15
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-25T08:00:15Z'
+- id: hgun16
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-26T08:00:16Z'
+- id: hgun17
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-27T08:00:17Z'
+- id: hgun18
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-28T08:00:18Z'
+- id: hgun19
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-29T08:00:19Z'
+- id: hgun20
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv3
+    event:
+      action: connection_accepted
+    user:
+      name: svc
+    process:
+      name: python3.11
+      executable: /usr/bin/python3.11
+    source:
+      ip: 10.0.0.21
+      port: 8000
+    '@timestamp': '2025-12-10T08:00:20Z'
+matches: 2

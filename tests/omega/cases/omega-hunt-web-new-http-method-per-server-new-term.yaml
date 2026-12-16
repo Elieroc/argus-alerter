@@ -1,0 +1,324 @@
+docs:
+- id: d1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /
+      original: /
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-30T10:00:00Z'
+- id: d2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /login
+      original: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-30T10:01:00Z'
+- id: d3
+  doc:
+    event:
+      category: web
+    host:
+      name: web2
+    http:
+      request:
+        method: PUT
+      response:
+        status_code: 201
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /dav/
+      original: /dav/
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-30T10:02:00Z'
+- id: d4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /
+      original: /
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-29T10:00:00Z'
+- id: d5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /login
+      original: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-29T10:01:00Z'
+- id: d6
+  doc:
+    event:
+      category: web
+    host:
+      name: web2
+    http:
+      request:
+        method: PUT
+      response:
+        status_code: 201
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /dav/
+      original: /dav/
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-29T10:02:00Z'
+- id: d7
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /
+      original: /
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-28T10:00:00Z'
+- id: d8
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /login
+      original: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-28T10:01:00Z'
+- id: d9
+  doc:
+    event:
+      category: web
+    host:
+      name: web2
+    http:
+      request:
+        method: PUT
+      response:
+        status_code: 201
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /dav/
+      original: /dav/
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-28T10:02:00Z'
+- id: d10
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /
+      original: /
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-27T10:00:00Z'
+- id: d11
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /login
+      original: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-27T10:01:00Z'
+- id: d12
+  doc:
+    event:
+      category: web
+    host:
+      name: web2
+    http:
+      request:
+        method: PUT
+      response:
+        status_code: 201
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /dav/
+      original: /dav/
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    '@timestamp': '2025-12-27T10:02:00Z'
+- id: get
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /
+      original: /
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: put-new
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: PUT
+      response:
+        status_code: 201
+    source:
+      ip: 198.51.100.9
+    url:
+      path: /uploads/shell.jsp
+      original: /uploads/shell.jsp
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: put-known-web2
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web2
+    http:
+      request:
+        method: PUT
+      response:
+        status_code: 201
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /dav/doc.txt
+      original: /dav/doc.txt
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: delete-new
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: DELETE
+      response:
+        status_code: 204
+    source:
+      ip: 198.51.100.9
+    url:
+      path: /backups/
+      original: /backups/
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+- id: refused
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: TRACE
+      response:
+        status_code: 405
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /x
+      original: /x
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+matches: 2

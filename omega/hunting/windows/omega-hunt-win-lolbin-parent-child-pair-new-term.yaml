@@ -1,0 +1,59 @@
+name: omega-hunt-win-lolbin-parent-child-pair-new-term
+type: new_term
+index: logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1059, T1218]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- exists: {field: process.parent.name}
+- bool:
+    should:
+    - {term: {process.name: {value: powershell.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: pwsh.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: cmd.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: wscript.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: cscript.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: mshta.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: rundll32.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: regsvr32.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: certutil.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: bitsadmin.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: msbuild.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: installutil.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: wmic.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: cmstp.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: curl.exe, case_insensitive: true}}}
+    minimum_should_match: 1
+fields:
+- [process.parent.name, process.name]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Rare parent and child: {} started {} on {}'
+alert_subject_args: [process.parent.name, process.name, host.name]
+alert_text: "Command line: {}\nParent command line: {}\nUser: {}"
+alert_text_args: [process.command_line, process.parent.command_line, user.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A compromised application or a document launches a living-off-the-land binary, a parent and child pair that the
+    fleet almost never produces, even though both programs are common on their own.
+  description: Starts of script hosts and LOLBins (PowerShell, cmd, wscript, cscript, mshta, rundll32, regsvr32, certutil,
+    bitsadmin, msbuild, installutil, wmic, cmstp, curl) keeping the parent and child name pairs seen at most twice in the
+    30 days before the hunted range.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.name}
+  investigation:
+  - Read the parent. A browser, Office, PDF reader, chat client, or a service host launching a shell is the classic initial
+    access shape; a software installer or management agent is usually not.
+  - Read both command lines and follow the child (network connections, files written, further children).
+  - Check when the parent was installed or updated; a first-time pair right after an application update is often benign.
+  false_positives: New or updated software with a new launch chain (installers, management agents, developer tools). Exclude the
+    parent once reviewed.
+  related: [omega-rule-win-office-spawns-script-interpreter, omega-rule-win-server-application-spawns-shell, omega-hunt-win-shell-spawned-by-unusual-system-parent]
+  references: ['https://attack.mitre.org/techniques/T1218/', 'https://github.com/SigmaHQ/sigma/blob/master/rules-threat-hunting/windows/process_creation/proc_creation_win_powershell_susp_child_processes.yml']

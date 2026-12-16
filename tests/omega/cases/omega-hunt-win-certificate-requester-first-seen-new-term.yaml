@@ -1,0 +1,53 @@
+docs:
+- id: new0
+  doc:
+    event:
+      code: '4887'
+    host:
+      name: ca1
+    winlog:
+      event_data:
+        RequestId: '12'
+        Attributes: CertificateTemplate:User
+        Disposition: '3'
+        Requester: CORP\mallory
+  match: true
+- id: known0
+  doc:
+    event:
+      code: '4887'
+    host:
+      name: ca1
+    winlog:
+      event_data:
+        RequestId: '12'
+        Attributes: CertificateTemplate:User
+        Disposition: '3'
+        Requester: CORP\alice
+  match: true
+- id: known0-h0
+  doc:
+    event:
+      code: '4887'
+    host:
+      name: ca1
+    winlog:
+      event_data:
+        RequestId: '12'
+        Attributes: CertificateTemplate:User
+        Disposition: '3'
+        Requester: CORP\alice
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    event:
+      code: '4886'
+    host:
+      name: ca1
+    winlog:
+      event_data:
+        RequestId: '12'
+        Attributes: CertificateTemplate:User
+        Disposition: '3'
+        Requester: CORP\bob
+matches: 1

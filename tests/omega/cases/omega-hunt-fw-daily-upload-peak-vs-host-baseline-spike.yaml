@@ -1,0 +1,113 @@
+docs:
+- id: d1-60
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 1100}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.60}
+    destination: {bytes: 100, ip: 203.0.113.20, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-30T10:00:00Z'
+- id: d1-61
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 1100}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.61}
+    destination: {bytes: 100, ip: 203.0.113.20, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-30T10:00:00Z'
+- id: d1-62
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 1100}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.62}
+    destination: {bytes: 100, ip: 203.0.113.20, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-30T10:00:00Z'
+- id: d1-63
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 1100}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.63}
+    destination: {bytes: 100, ip: 203.0.113.20, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-30T10:00:00Z'
+- id: ref-a
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 50000100}
+    source: {port: 51000, bytes: 50000000, ip: 10.1.0.60}
+    destination: {bytes: 100, ip: 203.0.113.20, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-31T10:00:00Z'
+- id: big-a
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 2000000100}
+    source: {port: 51000, bytes: 2000000000, ip: 10.1.0.60}
+    destination: {bytes: 100, ip: 203.0.113.20, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T10:00:00Z'
+- id: ref-b
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 500000100}
+    source: {port: 51000, bytes: 500000000, ip: 10.1.0.61}
+    destination: {bytes: 100, ip: 203.0.113.20, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-31T10:00:00Z'
+- id: same-b
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 1500000100}
+    source: {port: 51000, bytes: 1500000000, ip: 10.1.0.61}
+    destination: {bytes: 100, ip: 203.0.113.20, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T10:00:00Z'
+- id: ref-c
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 1100}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.62}
+    destination: {bytes: 100, ip: 203.0.113.20, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-31T10:00:00Z'
+- id: small-c
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 50000100}
+    source: {port: 51000, bytes: 50000000, ip: 10.1.0.62}
+    destination: {bytes: 100, ip: 203.0.113.20, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T10:00:00Z'
+- id: ref-d
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 50000100}
+    source: {port: 51000, bytes: 50000000, ip: 10.1.0.63}
+    destination: {bytes: 100, ip: 203.0.113.20, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2025-12-31T10:00:00Z'
+- id: internal-d
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 2000000100}
+    source: {port: 51000, bytes: 2000000000, ip: 10.1.0.63}
+    destination: {bytes: 100, ip: 10.2.0.5, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T10:00:00Z'
+daemon: true
+start: '2025-12-30T00:00:00Z'
+end: '2026-01-02T00:00:00Z'
+matches: 1

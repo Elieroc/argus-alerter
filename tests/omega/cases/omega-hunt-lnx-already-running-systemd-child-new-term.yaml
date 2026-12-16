@@ -1,0 +1,527 @@
+docs:
+- id: implant
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: process
+      type: info
+      action: already_running
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: dbus-daemon
+      executable: /dev/shm/.d/dbus-daemon
+      command_line: dbus-daemon --system
+      parent:
+        name: systemd
+        executable: /usr/lib/systemd/systemd
+  match: true
+- id: notsys
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: process
+      type: info
+      action: already_running
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: vim
+      executable: /usr/bin/vim
+      command_line: vim x
+      parent:
+        name: bash
+        executable: /usr/bin/bash
+- id: fleet0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      category: process
+      type: info
+      action: already_running
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: sshd
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+        executable: /usr/lib/systemd/systemd
+  match: true
+- id: fleet1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      category: process
+      type: info
+      action: already_running
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: sshd
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+        executable: /usr/lib/systemd/systemd
+  match: true
+- id: fleet2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h2
+    event:
+      category: process
+      type: info
+      action: already_running
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: sshd
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+        executable: /usr/lib/systemd/systemd
+  match: true
+- id: fleet3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h3
+    event:
+      category: process
+      type: info
+      action: already_running
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: sshd
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+        executable: /usr/lib/systemd/systemd
+  match: true
+- id: hsshd0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hsshd1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hsshd2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hsshd3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hsshd4
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hsshd5
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hsshd6
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hsshd7
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hsshd8
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hsshd9
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hsshd10
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-20T08:00:10Z'
+- id: hsshd11
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-21T08:00:11Z'
+- id: hsshd12
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-22T08:00:12Z'
+- id: hsshd13
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-23T08:00:13Z'
+- id: hsshd14
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-24T08:00:14Z'
+- id: hsshd15
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-25T08:00:15Z'
+- id: hsshd16
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-26T08:00:16Z'
+- id: hsshd17
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-27T08:00:17Z'
+- id: hsshd18
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-28T08:00:18Z'
+- id: hsshd19
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-29T08:00:19Z'
+- id: hsshd20
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-10T08:00:20Z'
+- id: hsshd21
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-11T08:00:21Z'
+- id: hsshd22
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-12T08:00:22Z'
+- id: hsshd23
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-13T08:00:23Z'
+- id: hsshd24
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: already_running
+    process:
+      executable: /usr/sbin/sshd
+      command_line: 'sshd: /usr/sbin/sshd -D'
+      parent:
+        name: systemd
+    user:
+      name: root
+    '@timestamp': '2025-12-14T08:00:24Z'
+matches: 1

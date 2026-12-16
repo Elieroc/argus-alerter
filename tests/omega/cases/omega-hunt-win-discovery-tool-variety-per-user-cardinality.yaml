@@ -1,0 +1,213 @@
+docs:
+- id: p0
+  doc:
+    host:
+      os:
+        type: windows
+      name: web1
+    event:
+      category: process
+      type: start
+    user:
+      name: svc-web
+    process:
+      name: whoami.exe
+      parent:
+        name: w3wp.exe
+  match: true
+- id: p1
+  doc:
+    host:
+      os:
+        type: windows
+      name: web1
+    event:
+      category: process
+      type: start
+    user:
+      name: svc-web
+    process:
+      name: net.exe
+      parent:
+        name: w3wp.exe
+  match: true
+- id: p2
+  doc:
+    host:
+      os:
+        type: windows
+      name: web1
+    event:
+      category: process
+      type: start
+    user:
+      name: svc-web
+    process:
+      name: nltest.exe
+      parent:
+        name: w3wp.exe
+  match: true
+- id: p3
+  doc:
+    host:
+      os:
+        type: windows
+      name: web1
+    event:
+      category: process
+      type: start
+    user:
+      name: svc-web
+    process:
+      name: ipconfig.exe
+      parent:
+        name: w3wp.exe
+  match: true
+- id: p4
+  doc:
+    host:
+      os:
+        type: windows
+      name: web1
+    event:
+      category: process
+      type: start
+    user:
+      name: svc-web
+    process:
+      name: systeminfo.exe
+      parent:
+        name: w3wp.exe
+  match: true
+- id: p5
+  doc:
+    host:
+      os:
+        type: windows
+      name: web1
+    event:
+      category: process
+      type: start
+    user:
+      name: svc-web
+    process:
+      name: tasklist.exe
+      parent:
+        name: w3wp.exe
+  match: true
+- id: p6
+  doc:
+    host:
+      os:
+        type: windows
+      name: web1
+    event:
+      category: process
+      type: start
+    user:
+      name: svc-web
+    process:
+      name: arp.exe
+      parent:
+        name: w3wp.exe
+  match: true
+- id: p7
+  doc:
+    host:
+      os:
+        type: windows
+      name: web1
+    event:
+      category: process
+      type: start
+    user:
+      name: svc-web
+    process:
+      name: nslookup.exe
+      parent:
+        name: w3wp.exe
+  match: true
+- id: few0
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv2
+    event:
+      category: process
+      type: start
+    user:
+      name: adm
+    process:
+      name: whoami.exe
+  match: true
+- id: few1
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv2
+    event:
+      category: process
+      type: start
+    user:
+      name: adm
+    process:
+      name: net.exe
+  match: true
+- id: few2
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv2
+    event:
+      category: process
+      type: start
+    user:
+      name: adm
+    process:
+      name: nltest.exe
+  match: true
+- id: few3
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv2
+    event:
+      category: process
+      type: start
+    user:
+      name: adm
+    process:
+      name: ipconfig.exe
+  match: true
+- id: few4
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv2
+    event:
+      category: process
+      type: start
+    user:
+      name: adm
+    process:
+      name: systeminfo.exe
+  match: true
+- id: other
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv2
+    event:
+      category: process
+      type: start
+    user:
+      name: adm
+    process:
+      name: notepad.exe
+matches: 1

@@ -1,0 +1,32 @@
+docs:
+- id: rare1
+  doc: {"host": {"name": "w1"}, "event": {"code": "8", "category": "process"}, "process": {"executable": "C:\\Users\\bob\\AppData\\Local\\Temp\\inj.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}}
+  match: true
+- id: known-now
+  doc: {"host": {"name": "w1"}, "event": {"code": "8", "category": "process"}, "process": {"executable": "C:\\Program Files\\AV\\av.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}}
+  match: true
+- id: other-event
+  doc: {"host": {"name": "w3"}, "event": {"code": "1", "category": "process"}, "process": {"executable": "C:\\x.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}}
+- id: known-h0
+  doc: {"host": {"name": "w1"}, "event": {"code": "8", "category": "process"}, "process": {"executable": "C:\\Program Files\\AV\\av.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}, "@timestamp": "2025-12-20T10:00:00Z"}
+- id: known-h1
+  doc: {"host": {"name": "w2"}, "event": {"code": "8", "category": "process"}, "process": {"executable": "C:\\Program Files\\AV\\av.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}, "@timestamp": "2025-12-20T10:01:00Z"}
+- id: known-h2
+  doc: {"host": {"name": "w3"}, "event": {"code": "8", "category": "process"}, "process": {"executable": "C:\\Program Files\\AV\\av.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}, "@timestamp": "2025-12-20T10:02:00Z"}
+- id: known-h3
+  doc: {"host": {"name": "w1"}, "event": {"code": "8", "category": "process"}, "process": {"executable": "C:\\Program Files\\AV\\av.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}, "@timestamp": "2025-12-20T10:03:00Z"}
+- id: known-h4
+  doc: {"host": {"name": "w2"}, "event": {"code": "8", "category": "process"}, "process": {"executable": "C:\\Program Files\\AV\\av.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}, "@timestamp": "2025-12-20T10:04:00Z"}
+- id: known-h5
+  doc: {"host": {"name": "w3"}, "event": {"code": "8", "category": "process"}, "process": {"executable": "C:\\Program Files\\AV\\av.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}, "@timestamp": "2025-12-20T10:05:00Z"}
+- id: known-h6
+  doc: {"host": {"name": "w1"}, "event": {"code": "8", "category": "process"}, "process": {"executable": "C:\\Program Files\\AV\\av.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}, "@timestamp": "2025-12-20T10:06:00Z"}
+- id: known-h7
+  doc: {"host": {"name": "w2"}, "event": {"code": "8", "category": "process"}, "process": {"executable": "C:\\Program Files\\AV\\av.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}, "@timestamp": "2025-12-20T10:07:00Z"}
+- id: known-h8
+  doc: {"host": {"name": "w3"}, "event": {"code": "8", "category": "process"}, "process": {"executable": "C:\\Program Files\\AV\\av.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}, "@timestamp": "2025-12-20T10:08:00Z"}
+- id: known-h9
+  doc: {"host": {"name": "w1"}, "event": {"code": "8", "category": "process"}, "process": {"executable": "C:\\Program Files\\AV\\av.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}, "@timestamp": "2025-12-20T10:09:00Z"}
+- id: known-h10
+  doc: {"host": {"name": "w2"}, "event": {"code": "8", "category": "process"}, "process": {"executable": "C:\\Program Files\\AV\\av.exe"}, "winlog": {"event_data": {"TargetImage": "C:\\Windows\\explorer.exe"}}, "@timestamp": "2025-12-20T10:10:00Z"}
+matches: 1

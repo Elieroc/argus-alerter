@@ -1,0 +1,253 @@
+docs:
+- id: p0
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv0
+    event:
+      category: network
+    network:
+      direction: ingress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.9.9.9
+      port: 51000
+    destination:
+      port: 3389
+  match: true
+- id: p1
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv1
+    event:
+      category: network
+    network:
+      direction: ingress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.9.9.9
+      port: 51001
+    destination:
+      port: 3389
+  match: true
+- id: p2
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv2
+    event:
+      category: network
+    network:
+      direction: ingress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.9.9.9
+      port: 51002
+    destination:
+      port: 3389
+  match: true
+- id: p3
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv3
+    event:
+      category: network
+    network:
+      direction: ingress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.9.9.9
+      port: 51003
+    destination:
+      port: 3389
+  match: true
+- id: p4
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv4
+    event:
+      category: network
+    network:
+      direction: ingress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.9.9.9
+      port: 51004
+    destination:
+      port: 3389
+  match: true
+- id: p5
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv5
+    event:
+      category: network
+    network:
+      direction: ingress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.9.9.9
+      port: 51005
+    destination:
+      port: 3389
+  match: true
+- id: p6
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv6
+    event:
+      category: network
+    network:
+      direction: ingress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.9.9.9
+      port: 51006
+    destination:
+      port: 3389
+  match: true
+- id: p7
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv7
+    event:
+      category: network
+    network:
+      direction: ingress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.9.9.9
+      port: 51007
+    destination:
+      port: 3389
+  match: true
+- id: p8
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv8
+    event:
+      category: network
+    network:
+      direction: ingress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.9.9.9
+      port: 51008
+    destination:
+      port: 3389
+  match: true
+- id: p9
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv9
+    event:
+      category: network
+    network:
+      direction: ingress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.9.9.9
+      port: 51009
+    destination:
+      port: 3389
+  match: true
+- id: few0
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv0
+    event:
+      category: network
+    network:
+      direction: ingress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.8.8.8
+      port: 51000
+    destination:
+      port: 3389
+  match: true
+- id: few1
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv1
+    event:
+      category: network
+    network:
+      direction: ingress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.8.8.8
+      port: 51001
+    destination:
+      port: 3389
+  match: true
+- id: few2
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv2
+    event:
+      category: network
+    network:
+      direction: ingress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.8.8.8
+      port: 51002
+    destination:
+      port: 3389
+  match: true
+- id: egress
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv1
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      name: svchost.exe
+    source:
+      ip: 10.7.7.7
+      port: 51000
+    destination:
+      port: 3389
+matches: 1

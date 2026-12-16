@@ -1,0 +1,67 @@
+docs:
+- id: bad
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: registry
+      action: modification
+    registry:
+      path: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{1A2B3C4D-0000-1111-2222-333344445555}\Actions
+      data:
+        bytes: cABvAHcAZQByAHMAaABlAGwAbAAuAGUAeABlACAALQB3ACAAaABpAGQAZABlAG4AIAAtAGMAIABpAHcAcgAgAGgAdAB0AHAAOgAvAC8AZQB2AGkAbAAuAGUAeABhAG0AcABsAGUALwB4AA==
+- id: twice1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: registry
+      action: modification
+    registry:
+      path: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{1A2B3C4D-0000-1111-2222-333344445555}\Actions
+      data:
+        bytes: YwBtAGQALgBlAHgAZQAgAC8AYwAgAEMAOgBcAFAAcgBvAGcAcgBhAG0ARABhAHQAYQBcAHUALgBiAGEAdAA=
+- id: twice2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: registry
+      action: modification
+    registry:
+      path: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{1A2B3C4D-0000-1111-2222-333344445555}\Actions
+      data:
+        bytes: YwBtAGQALgBlAHgAZQAgAC8AYwAgAEMAOgBcAFAAcgBvAGcAcgBhAG0ARABhAHQAYQBcAHUALgBiAGEAdAA=
+- id: plain
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: registry
+      action: modification
+    registry:
+      path: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{1A2B3C4D-0000-1111-2222-333344445555}\Actions
+      data:
+        bytes: QwA6AFwAVwBpAG4AZABvAHcAcwBcAHMAeQBzAHQAZQBtADMAMgBcAGQAZQBmAHIAYQBnAC4AZQB4AGUAIAAtAGMA
+- id: wrongkey
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: registry
+      action: modification
+    registry:
+      path: HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tasks\{1A2B3C4D-0000-1111-2222-333344445555}\Triggers
+      data:
+        bytes: cABvAHcAZQByAHMAaABlAGwAbAAuAGUAeABlACAALQBjACAAeAA=
+matches: 1

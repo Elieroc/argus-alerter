@@ -1,0 +1,544 @@
+docs:
+- id: bashrc
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: sh, executable: /usr/bin/dash}
+    file: {path: /home/bob/.bashrc, name: .bashrc}
+  match: true
+- id: profiled
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: tee, executable: /usr/bin/tee}
+    file: {path: /etc/profile.d/x.sh, name: x.sh, extension: sh}
+  match: true
+- id: fish
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {name: python3, executable: /usr/bin/python3}
+    file:
+      path: /root/.config/fish/config.fish
+      name: config.fish
+      extension: fish
+  match: true
+- id: etc-env
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: rename}
+    user: {name: root}
+    process: {name: sed, executable: /usr/bin/sed}
+    file: {path: /etc/environment, name: environment}
+  match: true
+- id: vim-common
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+  match: true
+- id: vim-common-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: vim-common-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: vim-common-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: vim-common-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: vim-common-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: vim-common-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: vim-common-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: vim-common-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: vim-common-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: vim-common-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: vim-common-h10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-06T06:00:00Z'
+- id: vim-common-h11
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-06T09:00:00Z'
+- id: vim-common-h12
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-06T12:00:00Z'
+- id: vim-common-h13
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-06T15:00:00Z'
+- id: vim-common-h14
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-06T18:00:00Z'
+- id: vim-common-h15
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-06T21:00:00Z'
+- id: vim-common-h16
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-07T00:00:00Z'
+- id: vim-common-h17
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-07T03:00:00Z'
+- id: vim-common-h18
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-07T06:00:00Z'
+- id: vim-common-h19
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-07T09:00:00Z'
+- id: vim-common-h20
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic}
+    file: {path: /home/bob/.zshrc, name: .zshrc}
+    '@timestamp': '2025-12-07T12:00:00Z'
+- id: rare-hist
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+  match: true
+- id: rare-hist-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: rare-hist-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: rare-hist-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: rare-hist-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: rare-hist-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: rare-hist-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: rare-hist-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: rare-hist-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: rare-hist-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: rare-hist-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: rare-hist-h10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-06T06:00:00Z'
+- id: rare-hist-h11
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-06T09:00:00Z'
+- id: rare-hist-h12
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-06T12:00:00Z'
+- id: rare-hist-h13
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-06T15:00:00Z'
+- id: rare-hist-h14
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-06T18:00:00Z'
+- id: rare-hist-h15
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-06T21:00:00Z'
+- id: rare-hist-h16
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-07T00:00:00Z'
+- id: rare-hist-h17
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-07T03:00:00Z'
+- id: rare-hist-h18
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-07T06:00:00Z'
+- id: rare-hist-h19
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: bob}
+    process: {name: nvm, executable: /home/bob/.nvm/install}
+    file: {path: /home/bob/.bash_profile, name: .bash_profile}
+    '@timestamp': '2025-12-07T09:00:00Z'
+- id: useradd
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: useradd, executable: /usr/sbin/useradd}
+    file: {path: /home/new/.bashrc, name: .bashrc}
+- id: dpkg
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: dpkg, executable: /usr/bin/dpkg}
+    file: {path: /etc/profile, name: profile}
+- id: procself
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: sh, executable: /proc/self/exe}
+    file: {path: /etc/profile.d/y.sh, name: y.sh, extension: sh}
+- id: fd
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: sh, executable: /dev/fd/3}
+    file: {path: /etc/profile.d/z.sh, name: z.sh, extension: sh}
+- id: swp
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic1}
+    file:
+      path: /home/bob/.bashrc.swp
+      name: .bashrc.swp
+      extension: swp
+- id: other
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic2}
+    file:
+      path: /home/bob/notes.txt
+      name: notes.txt
+      extension: txt
+- id: deleted
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: deletion}
+    user: {name: root}
+    process: {name: rm, executable: /usr/bin/rm}
+    file: {path: /home/bob/.bashrc, name: .bashrc}
+matches: 5

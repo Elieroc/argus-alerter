@@ -1,0 +1,53 @@
+name: omega-hunt-web-login-success-rare-country-new-term
+type: new_term
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1078, T1110]
+filter:
+- {term: {event.category: web}}
+- {term: {http.request.method: POST}}
+- bool:
+    should:
+    - wildcard: {url.original: {value: '*/login*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/signin*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/sign-in*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/wp-login.php*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/auth/*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/session*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/j_security_check*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/oauth/token*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/owa/auth.owa*', case_insensitive: true}}
+    minimum_should_match: 1
+- {terms: {http.response.status_code: [302, 303]}}
+- {exists: {field: source.geo.country_iso_code}}
+fields: [[host.name, source.geo.country_iso_code]]
+terms_window_size: {days: 30}
+max_occurrences: 3
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Successful login on {} from a rare country: {}'
+alert_subject_args: [host.name, source.geo.country_iso_code]
+alert_text: 'Account {} from {} (AS {}) with {}'
+alert_text_args: [user.name, source.ip, source.as.organization.name, user_agent.original]
+include: ['@timestamp', host.name, user.name, source.ip, source.geo.country_iso_code, source.as.organization.name, url.original, user_agent.original]
+omega:
+  tier: H
+  method: data
+  hypothesis: Stolen credentials are used from where the attacker or his proxy is, a country from which the site almost never
+    sees a successful login.
+  description: A successful login (POST to a login path answered 302 or 303) on a site from a country that had at most 3 successful
+    logins on that site in the previous 30 days. Per-site prevalence of countries, which works without user.name in the logs.
+  source: [web]
+  lookback: {days: 30}
+  entities: {host: host.name, ip: source.ip, user: user.name}
+  investigation:
+  - Identify the account (user.name, or the application logs at the same time) and check whether it travels or works from that
+    country.
+  - Classify the network (source.as.organization.name) - hosting and VPN networks are more suspect than a local ISP.
+  - Look at the failures before the success from the same address and at what the session did next.
+  - Check whether other accounts logged in from the same address or AS in the period.
+  false_positives: Travel and remote workers, new foreign customers or partners, VPN exits. Needs GeoIP enrichment of source.ip.
+  related: [omega-rule-web-impossible-travel-login, omega-rule-web-session-country-change, omega-rule-web-admin-access-from-new-network]
+  references: ['https://attack.mitre.org/techniques/T1078/']

@@ -1,0 +1,52 @@
+name: omega-hunt-win-unsigned-process-periodic-connection-beacon
+type: beacon
+index: logs-endpoint.events.network*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071.001, T1029]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: network}
+- term: {network.direction: egress}
+- bool:
+    should:
+    - term: {process.code_signature.exists: false}
+    - term: {process.code_signature.trusted: false}
+    - {wildcard: {process.executable: {value: '?:\\Users\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\ProgramData\\*', case_insensitive: true}}}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - terms: {destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 100.64.0.0/10]}
+    - terms: {destination.port: [53, 123, 137, 5353]}
+- exists: {field: destination.ip}
+# one series per host, program and destination, any port
+query_key: [host.name, process.executable, destination.ip]
+timeframe: {days: 3}
+min_events: 20
+max_jitter: 0.2
+min_interval: {minutes: 1}
+realert: {days: 3}
+alert: []
+alert_subject: 'Regular connections from {} ({}) to {}'
+alert_subject_args: [host.name, process.executable, destination.ip]
+include: ['@timestamp', host.name, user.name, process.executable, process.command_line, process.code_signature.subject_name, destination.ip, destination.port, destination.domain]
+omega:
+  tier: H
+  method: data
+  hypothesis: An implant that is unsigned, or runs from a user or ProgramData folder, calls its server at a steady rhythm,
+    which software that talks to people (browsers) never does.
+  description: Public destinations that an unsigned process, or one running from a user profile or ProgramData folder, contacts
+    at least 20 times in 3 days at intervals at least one minute apart whose jitter stays under 20 % (coefficient of variation),
+    one series per host, program and address.
+  source: [network]
+  lookback: {days: 3}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Read the interval and the destination (reverse DNS, ASN, certificate, reputation) and how many hosts talk to it.
+  - Look at the program: path, signer, hash, parent, creation time and persistence entries pointing to it.
+  - Compare the data volume per connection: a constant small size is a keep-alive or a poll, growing sizes are transfers.
+  false_positives: Updaters, sync clients and chat or telemetry agents that run from AppData or are unsigned. Exclude them by
+    executable or destination.
+  related: [omega-rule-win-outbound-beaconing, omega-rule-win-signed-binary-connects-to-public-address]
+  references: ['elastic-hunt: 5e5aa9c2-96a8-4d5b-bbca-ff2ec8fefa5b', 'https://github.com/activecm/rita', 'https://attack.mitre.org/techniques/T1029/']

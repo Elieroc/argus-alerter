@@ -1,0 +1,414 @@
+docs:
+- id: tmp-miner
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/.x/miner
+      name: miner
+      command_line: ./miner
+      parent: {executable: /usr/sbin/cron}
+  match: true
+- id: shm
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process: {executable: /dev/shm/a, name: a, command_line: a}
+  match: true
+- id: relative
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process: {executable: ./agent, name: agent, command_line: ./agent}
+  match: true
+- id: www
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /var/www/html/up/x
+      name: x
+      command_line: x
+      parent: {executable: /usr/sbin/apache2}
+  match: true
+- id: etc
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process: {executable: /etc/x/run, name: run, command_line: run}
+  match: true
+- id: installer-common
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/installer.sh
+      name: installer.sh
+      command_line: installer.sh
+  match: true
+- id: installer-common-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/installer.sh
+      name: installer.sh
+      command_line: installer.sh
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: installer-common-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/installer.sh
+      name: installer.sh
+      command_line: installer.sh
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: installer-common-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/installer.sh
+      name: installer.sh
+      command_line: installer.sh
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: installer-common-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/installer.sh
+      name: installer.sh
+      command_line: installer.sh
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: installer-common-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/installer.sh
+      name: installer.sh
+      command_line: installer.sh
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: installer-common-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/installer.sh
+      name: installer.sh
+      command_line: installer.sh
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: installer-common-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/installer.sh
+      name: installer.sh
+      command_line: installer.sh
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: installer-common-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/installer.sh
+      name: installer.sh
+      command_line: installer.sh
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: installer-common-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/installer.sh
+      name: installer.sh
+      command_line: installer.sh
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: installer-common-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/installer.sh
+      name: installer.sh
+      command_line: installer.sh
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: installer-common-h10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/installer.sh
+      name: installer.sh
+      command_line: installer.sh
+    '@timestamp': '2025-12-06T06:00:00Z'
+- id: rare-hist
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /var/tmp/build/tool
+      name: tool
+      command_line: tool
+  match: true
+- id: rare-hist-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /var/tmp/build/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: rare-hist-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /var/tmp/build/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: rare-hist-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /var/tmp/build/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: rare-hist-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /var/tmp/build/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: rare-hist-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /var/tmp/build/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: rare-hist-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /var/tmp/build/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: rare-hist-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /var/tmp/build/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: rare-hist-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /var/tmp/build/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: rare-hist-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /var/tmp/build/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: rare-hist-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /var/tmp/build/tool
+      name: tool
+      command_line: tool
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: containerd
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /run/containerd/io.containerd.runtime.v2.task/k8s.io/a/rootfs/bin/app
+      name: app
+      command_line: app
+- id: portal
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /run/user/1000/doc/abc/file
+      name: file
+      command_line: file
+- id: apt-cache
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /var/cache/apt/archives/p
+      name: p
+      command_line: p
+- id: initd
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /etc/init.d/ssh
+      name: ssh
+      command_line: ssh
+- id: cron-d
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /etc/cron.daily/logrotate
+      name: logrotate
+      command_line: logrotate
+- id: dpkg-parent
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /tmp/postinst
+      name: postinst
+      command_line: postinst
+      parent: {executable: /usr/bin/dpkg}
+- id: usr
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process: {executable: /usr/bin/ls, name: ls, command_line: ls}
+- id: end
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: end}
+    user: {name: bob}
+    process: {executable: /tmp/zzz, name: zzz, command_line: zzz}
+matches: 6

@@ -1,0 +1,289 @@
+docs:
+- id: anydesk-0-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: relay-1.net.anydesk.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:26Z'
+  match: true
+- id: anydesk-0-1
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: relay-1.net.anydesk.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:27Z'
+  match: true
+- id: anydesk-1-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: relay-1.net.anydesk.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:28Z'
+  match: true
+- id: anydesk-1-1
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: relay-1.net.anydesk.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:29Z'
+  match: true
+- id: tailscale-0-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: controlplane.tailscale.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:30Z'
+  match: true
+- id: tailscale-1-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: controlplane.tailscale.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:31Z'
+  match: true
+- id: tailscale-2-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.12
+    user:
+      name: alice
+    url:
+      domain: controlplane.tailscale.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:32Z'
+  match: true
+- id: tailscale-3-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.13
+    user:
+      name: alice
+    url:
+      domain: controlplane.tailscale.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:33Z'
+  match: true
+- id: tailscale-4-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.14
+    user:
+      name: alice
+    url:
+      domain: controlplane.tailscale.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:34Z'
+  match: true
+- id: teamviewer-0-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: master1.teamviewer.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:35Z'
+  match: true
+- id: teamviewer-1-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: master1.teamviewer.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:36Z'
+  match: true
+- id: teamviewer-2-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.12
+    user:
+      name: alice
+    url:
+      domain: master1.teamviewer.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:37Z'
+  match: true
+- id: teamviewer-3-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.13
+    user:
+      name: alice
+    url:
+      domain: master1.teamviewer.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:38Z'
+  match: true
+- id: teamviewer-4-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.14
+    user:
+      name: alice
+    url:
+      domain: master1.teamviewer.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:39Z'
+  match: true
+- id: teamviewer-5-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.15
+    user:
+      name: alice
+    url:
+      domain: master1.teamviewer.com
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:40Z'
+  match: true
+- id: lookalike-suffix
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.5
+    user:
+      name: alice
+    url:
+      domain: anydesk.com.example.org
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:41Z'
+- id: other
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.5
+    user:
+      name: alice
+    url:
+      domain: www.example.org
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:42Z'
+matches: 2

@@ -1,0 +1,57 @@
+name: omega-hunt-win-run-key-value-low-prevalence
+type: new_term
+index: logs-endpoint.events.registry*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1547.001]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: registry}
+- exists: {field: registry.data.strings}
+- exists: {field: registry.value}
+- bool:
+    should:
+    - {wildcard: {registry.path: {value: '*\\microsoft\\windows\\currentversion\\run\\*', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\microsoft\\windows\\currentversion\\runonce\\*', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\microsoft\\windows\\currentversion\\runonceex\\*', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\microsoft\\windows\\currentversion\\policies\\explorer\\run\\*', case_insensitive: true}}}
+    minimum_should_match: 1
+exceptions:
+- name: program_files_and_driverstore
+  reason: installed software and drivers register their own autostart
+  query:
+    bool:
+      should:
+      - {wildcard: {registry.data.strings: {value: '*?:\\Program Files*', case_insensitive: true}}}
+      - {wildcard: {registry.data.strings: {value: '*\\DriverStore\\FileRepository\\*', case_insensitive: true}}}
+fields: [registry.value]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Rare Run key value {} on {}'
+alert_subject_args: [registry.value, host.name]
+alert_text: "Key: {}\nCommand: {}\nWritten by: {}\nUser: {}"
+alert_text_args: [registry.path, registry.data.strings, process.executable, user.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: Malware persists through a Run, RunOnce or policy Run value whose command is set on almost no other host of the
+    fleet.
+  description: Values written under the Run, RunOnce, RunOnceEx and policy Run keys (user and machine), minus programs under
+    Program Files and DriverStore, keeping the value names (registry.value) seen at most 2 times in the 30 days before the
+    hunted range. new_term cannot stack the multi-valued command (registry.data.strings), so the rarity is on the value
+    name and not on the command, so a malicious command written under a common value name is not seen.
+  source: [registry]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Read the command; LOLBins (rundll32, regsvr32, mshta, powershell, wscript, cmd /c), files in AppData, Temp, Public or
+    ProgramData, and random file names are the strongest leads.
+  - Check which process wrote the value and its parent; reg.exe or PowerShell run from a script is less likely to be an
+    installer.
+  - Look the referenced file up (hash, signer, creation time) and check whether it ran at the next logon of the user.
+  false_positives: Per-user installs that live in AppData (collaboration, sync and meeting clients) on a small fleet; portable
+    tools. Add the reviewed vendors to exceptions.
+  related: [omega-rule-win-run-key-pointing-to-unusual-command, omega-hunt-win-logon-startup-program-rare]
+  references: ['elastic-hunt: df4ee961-254d-4ad1-af15-c65c3b65abcd', 'https://attack.mitre.org/techniques/T1547/001/']

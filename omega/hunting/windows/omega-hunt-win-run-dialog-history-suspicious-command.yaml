@@ -1,0 +1,44 @@
+name: omega-hunt-win-run-dialog-history-suspicious-command
+type: any
+index: logs-endpoint.events.registry*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1204.004]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: registry}
+- exists: {field: registry.data.strings}
+# the history of the Windows Run dialog (Win+R) is kept per user in RunMRU
+- wildcard: {registry.path: {value: '*\\software\\microsoft\\windows\\currentversion\\explorer\\runmru\\*', case_insensitive: true}}
+# a long entry, or a shell, script host, downloader or LOLBin typed in the dialog
+- bool:
+    should:
+    - regexp: {registry.data.strings: {value: '.{81,}'}}
+    - regexp: {registry.data.strings: {value: '.*(powershell|pwsh|mshta|cmd(\.exe)? /|curl|wget|http|iex|invoke-|msiexec|rundll32|regsvr32|wscript|cscript|bitsadmin|certutil|\.hta|\.ps1|-enc).*', case_insensitive: true}}
+    minimum_should_match: 1
+alert: []
+alert_subject: 'Run dialog history holds a command on {}: {}'
+alert_subject_args: [host.name, registry.data.strings]
+alert_text: "User: {}\nKey: {}"
+alert_text_args: [user.name, registry.path]
+include: ['@timestamp', host.name, user.name, registry.path, registry.data.strings]
+omega:
+  tier: H
+  method: cti
+  hypothesis: In ClickFix-style lures, a fake verification page makes the user paste a command into the Windows Run dialog (Win+R)
+    and press Enter; Windows then stores that command in the user's RunMRU history, even if the process telemetry is missed.
+  description: Writes to the RunMRU registry history of the Run dialog whose text is longer than 80 characters or holds a shell,
+    script host, downloader or LOLBin. The stack on the (shortened) command and the filter on at most 2 hosts are gone
+    (registry.data.strings is multi-valued, which new_term cannot stack), so every such write is returned.
+  source: [registry]
+  lookback: {days: 14}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Search the same command on the other hosts (a lure is often sent to several users); read the command; a download of a script or an encoded PowerShell command followed by a "verify you are human" or a fake
+    captcha story is the lure.
+  - Find the browser page that preceded it (history, proxy logs, referrer) and the process tree started by explorer afterwards.
+  - Treat the user's credentials and browser sessions as exposed if the command downloaded and ran a payload.
+  false_positives: Administrators typing real commands in the Run dialog (long paths, cmd /c), help desk sessions.
+  related: [omega-rule-win-run-dialog-command-pasted-from-web-page]
+  references: ['https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/',
+    'https://attack.mitre.org/techniques/T1204/004/']

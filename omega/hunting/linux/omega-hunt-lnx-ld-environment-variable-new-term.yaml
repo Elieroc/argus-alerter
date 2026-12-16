@@ -1,0 +1,40 @@
+name: omega-hunt-lnx-ld-environment-variable-new-term
+type: new_term
+index: logs-endpoint.events.process*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1574.006]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- bool:
+    should:
+    - wildcard: {process.env_vars: 'LD_PRELOAD=*'}
+    - wildcard: {process.env_vars: 'LD_LIBRARY_PATH=*'}
+    - wildcard: {process.env_vars: 'LD_AUDIT=*'}
+    minimum_should_match: 1
+fields:
+- [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 20
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} started on {} with a loader variable (new or rare in 30 days): {}'
+alert_subject_args: [process.executable, host.name, process.env_vars]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A library is injected into programs through LD_PRELOAD, LD_LIBRARY_PATH or LD_AUDIT set in an environment, a profile, a unit or a wrapper.
+  description: 'Process starts that carry LD_PRELOAD, LD_LIBRARY_PATH or LD_AUDIT in their environment, keyed by the program that received them: an executable seen 20 times or fewer with such a variable in the 30 days before the hunt range is reported once, with its environment (process.env_vars). Needs Elastic Defend to collect these variables (Linux advanced policy option for environment variable capture). A multi-valued field cannot be a key, so the value is not stacked: the program is. The writable-directory flag and the host count (three hosts or fewer) of the original are not expressible, read the path in process.env_vars (/tmp, /dev/shm, /home, /var/www first).'
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Hash the library the value points to and check its package owner; a library in /tmp, /dev/shm, a home or a web directory is hostile until proven otherwise.
+  - Find where the variable is set (shell profiles, /etc/environment, systemd unit Environment=, a wrapper script) and who wrote it.
+  - Check process.executable; sshd, sudo, su, login or a web server receiving a preload is a credential stealer or a rootkit.
+  false_positives: 'Applications shipping their own libraries (Java, Oracle, Electron apps, games, CUDA), jemalloc or tcmalloc preloads
+    for databases, and profilers. These repeat on many hosts and are mostly dropped by the volume threshold.'
+  related: [omega-rule-lnx-ld-preload-from-writable-directory, omega-rule-lnx-ld-so-preload-modified]
+  references: ['elastic-hunt: 664d65ec-029e-4746-bf97-7bf3a0113e6a', 'https://attack.mitre.org/techniques/T1574/006/']

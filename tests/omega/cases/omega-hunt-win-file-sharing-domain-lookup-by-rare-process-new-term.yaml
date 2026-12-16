@@ -1,0 +1,65 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+    process:
+      executable: C:\Users\bob\x.exe
+      name: powershell.exe
+    dns:
+      question:
+        name: a.mega.nz
+        registered_domain: mega.nz
+  match: true
+- id: known0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+    process:
+      executable: C:\Users\bob\x.exe
+      name: chrome.exe
+    dns:
+      question:
+        name: mega.nz
+        registered_domain: mega.nz
+  match: true
+- id: known0-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+    process:
+      executable: C:\Users\bob\x.exe
+      name: chrome.exe
+    dns:
+      question:
+        name: mega.nz
+        registered_domain: mega.nz
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+    process:
+      executable: C:\Users\bob\x.exe
+      name: powershell.exe
+    dns:
+      question:
+        name: github.com
+        registered_domain: github.com
+matches: 1

@@ -1,0 +1,100 @@
+docs:
+- id: h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: driver, action: loaded-kernel-module}
+    auditd:
+      data: {syscall: finit_module, name: wireguard}
+    process: {executable: /usr/sbin/modprobe}
+    '@timestamp': '2025-12-10T10:00:00Z'
+- id: h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: driver, action: loaded-kernel-module}
+    auditd:
+      data: {syscall: finit_module, name: wireguard}
+    process: {executable: /usr/sbin/modprobe}
+    '@timestamp': '2025-12-11T10:00:00Z'
+- id: h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: driver, action: loaded-kernel-module}
+    auditd:
+      data: {syscall: finit_module, name: wireguard}
+    process: {executable: /usr/sbin/modprobe}
+    '@timestamp': '2025-12-12T10:00:00Z'
+- id: h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: driver, action: loaded-kernel-module}
+    auditd:
+      data: {syscall: finit_module, name: wireguard}
+    process: {executable: /usr/sbin/modprobe}
+    '@timestamp': '2025-12-13T10:00:00Z'
+- id: h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: driver, action: loaded-kernel-module}
+    auditd:
+      data: {syscall: finit_module, name: wireguard}
+    process: {executable: /usr/sbin/modprobe}
+    '@timestamp': '2025-12-14T10:00:00Z'
+- id: wg
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: driver, action: loaded-kernel-module}
+    auditd:
+      data: {syscall: finit_module, name: wireguard}
+    process: {executable: /usr/sbin/modprobe}
+  match: true
+- id: rk
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: driver, action: loaded-kernel-module}
+    auditd:
+      data: {syscall: finit_module, name: diamorphine}
+    process: {executable: /tmp/.i/insmod}
+  match: true
+- id: rk2
+  doc:
+    host:
+      os: {type: linux}
+      name: h2
+    event: {category: driver, action: loaded-kernel-module}
+    auditd:
+      data: {syscall: finit_module, name: diamorphine}
+    process: {executable: /usr/sbin/modprobe}
+  match: true
+- id: other
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: driver, action: loaded-kernel-module}
+    auditd:
+      data: {syscall: openat, name: x}
+    process: {executable: /usr/sbin/modprobe}
+- id: unload
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: driver, action: unloaded-kernel-module}
+    auditd:
+      data: {syscall: finit_module, name: y}
+    process: {executable: /usr/sbin/modprobe}
+matches: 1

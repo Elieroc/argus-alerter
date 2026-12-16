@@ -1,0 +1,72 @@
+name: omega-hunt-win-dropped-executable-then-run-correlation
+type: correlation
+index: logs-endpoint.events.file*,logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1204.002, T1059]
+# The pivot is the file path alone (a leaf takes one key field): the same user path on two hosts inside 30 minutes is rare.
+query_key: file.path
+timeframe: {minutes: 30}
+correlation_leaves:
+  dropped:
+    filter:
+    - term: {host.os.type: windows}
+    - term: {event.category: file}
+    - bool:
+        should:
+        - term: {event.type: creation}
+        - term: {event.action: creation}
+        minimum_should_match: 1
+    - terms: {file.extension: [exe, dll, scr, com, pif]}
+    - bool:
+        should:
+        - {wildcard: {file.path: {value: '?:\\Users\\*', case_insensitive: true}}}
+        - {wildcard: {file.path: {value: '?:\\ProgramData\\*', case_insensitive: true}}}
+        - {wildcard: {file.path: {value: '?:\\Windows\\Temp\\*', case_insensitive: true}}}
+        minimum_should_match: 1
+    # written by a program that fetches or unpacks content: script hosts, Office, archive tools, mail and PDF readers
+    - bool:
+        should:
+        - {term: {process.name: {value: wscript.exe, case_insensitive: true}}}
+        - {term: {process.name: {value: cscript.exe, case_insensitive: true}}}
+        - {term: {process.name: {value: mshta.exe, case_insensitive: true}}}
+        - {term: {process.name: {value: powershell.exe, case_insensitive: true}}}
+        - {term: {process.name: {value: winword.exe, case_insensitive: true}}}
+        - {term: {process.name: {value: excel.exe, case_insensitive: true}}}
+        - {term: {process.name: {value: powerpnt.exe, case_insensitive: true}}}
+        - {term: {process.name: {value: outlook.exe, case_insensitive: true}}}
+        - {term: {process.name: {value: acrord32.exe, case_insensitive: true}}}
+        - {term: {process.name: {value: 7zfm.exe, case_insensitive: true}}}
+        - {term: {process.name: {value: winrar.exe, case_insensitive: true}}}
+        minimum_should_match: 1
+  executed:
+    query_key: process.executable
+    filter:
+    - term: {host.os.type: windows}
+    - term: {event.category: process}
+    - term: {event.type: start}
+correlation_query: dropped THEN executed
+realert: {hours: 6}
+alert: []
+alert_subject: 'A file dropped by {} was executed on {}'
+alert_subject_args: [process.name, host.name]
+include: ['@timestamp', host.name, user.name, file.path, process.executable, process.name, process.command_line, process.parent.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A phishing document, a script or an archive drops an executable in a user-writable folder and runs it within
+    minutes, a chain that links file creation and process start on the same path.
+  description: An executable or library written to a user, ProgramData or Windows Temp path by a script host, PowerShell, Office,
+    a mail or PDF reader or an archive tool, then started from the same path on the same host within 30 minutes. File events and
+    process events are joined on the path.
+  source: [file]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Read the writer and the parent of the executed file; Office or a script host as writer is the lead, an archive tool is a
+    user opening a downloaded package.
+  - Hash the file and look at what it does (network, persistence, children).
+  - Find the delivery (mail, download, share) from the first events on the host.
+  false_positives: Self-extracting installers, developers running build output, portable tools unpacked from archives.
+  related: [omega-rule-win-office-app-drops-executable-or-script, omega-rule-win-executable-from-unusual-writable-path, omega-hunt-win-executable-written-by-system-binary-rare]
+  references: ['https://attack.mitre.org/techniques/T1204/002/', 'https://thedfirreport.com/']

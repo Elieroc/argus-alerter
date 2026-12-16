@@ -1,0 +1,54 @@
+name: omega-hunt-web-long-or-encoded-query-frequency
+type: frequency
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1027, T1190, T1132.001]
+filter:
+- {term: {event.category: web}}
+# Double URL encoding, IIS %u escapes, overlong UTF-8, runs of hex escapes, a base64 blob of 200 characters.
+- bool:
+    should:
+    - regexp: {url.query: {value: '.*%25[0-9a-f][0-9a-f].*', case_insensitive: true}}
+    - regexp: {url.query: {value: '.*%u[0-9a-f]{4}.*', case_insensitive: true}}
+    - regexp: {url.query: {value: '.*(%c0%af|%c1%9c|%e0%80%af).*', case_insensitive: true}}
+    - regexp: {url.query: {value: '.*(\\x[0-9a-f][0-9a-f]){4}.*', case_insensitive: true}}
+    - regexp: {url.query: {value: '.*[A-Za-z0-9+/]{200}.*'}}
+    minimum_should_match: 1
+# 5 such requests in a day from one address; one match per address and day.
+query_key: source.ip
+num_events: 5
+timeframe: {days: 1}
+realert: {days: 1}
+alert: []
+alert_subject: '{} sent 5 or more obfuscated or very long query strings in a day'
+alert_subject_args: [source.ip]
+alert_text: 'Last one {} {} on {}, answered {}'
+alert_text_args: [http.request.method, url.path, host.name, http.response.status_code]
+alert_text_type: alert_text_only
+include: ['@timestamp', host.name, source.ip, http.request.method, url.path, url.query, http.response.status_code]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: To get a payload past a WAF or a signature, an attacker encodes it twice, uses IIS %u or overlong UTF-8 sequences,
+    hex escapes or a base64 blob, or pads the request until inspection gives up - encodings that a browser never produces.
+  description: Source addresses that send 5 or more query strings in a day with double URL encoding, IIS %u escapes, overlong UTF-8,
+    runs of hex escapes or a base64 blob of 200 characters or more, one match per address and day. The payload detections look for decoded keywords; this hunt looks for the hiding itself. The match carries the last
+    request only (with its query string); the kind of obfuscation, the longest query, the path and answer lists of the earlier
+    stack are not kept, and neither is the test on a query of 1500 characters or more (a regexp that long is refused by the
+    engine, and url.query is not indexed beyond 1024 characters in ECS anyway).
+  source: [web]
+  lookback: {days: 14}
+  entities: {ip: source.ip}
+  investigation:
+  - Search the address in the raw logs and start with the sources that mix several kinds or got 2xx and 5xx answers; decode a few
+    of their queries (twice for double encoding) and read the payload.
+  - A 500 answer to an encoded payload means it reached the application; check the application and server logs at that time.
+  - Check whether the same source triggered the payload detections; if not, the encoding worked against them - add the decoded
+    pattern to the detections.
+  - Separate the long but legitimate queries (tracking parameters, serialized state of single-page applications) by path and
+    exclude those paths.
+  false_positives: Single-page applications and reporting tools that serialise state in the URL, SSO and SAML redirects (long
+    base64 parameters on login paths), file names with percent signs. Exclude by url.path.
+  related: [omega-rule-web-proxy-encoded-data-in-url-parameter, omega-rule-web-multi-class-injection-campaign]
+  references: ['https://owasp.org/www-community/Double_Encoding', 'https://attack.mitre.org/techniques/T1027/']

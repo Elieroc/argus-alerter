@@ -1,0 +1,53 @@
+docs:
+- id: new0
+  doc:
+    event:
+      code: '20'
+    host:
+      name: w1
+    winlog:
+      event_data:
+        Type: Command Line
+        Operation: Created
+        Name: Updater
+        Destination: C:\Windows\System32\cmd.exe /c C:\ProgramData\a.bat
+  match: true
+- id: known0
+  doc:
+    event:
+      code: '20'
+    host:
+      name: w1
+    winlog:
+      event_data:
+        Type: Command Line
+        Operation: Created
+        Name: Updater
+        Destination: C:\Program Files\Vendor\agent.exe
+  match: true
+- id: known0-h0
+  doc:
+    event:
+      code: '20'
+    host:
+      name: w1
+    winlog:
+      event_data:
+        Type: Command Line
+        Operation: Created
+        Name: Updater
+        Destination: C:\Program Files\Vendor\agent.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    event:
+      code: '21'
+    host:
+      name: w1
+    winlog:
+      event_data:
+        Type: Command Line
+        Operation: Created
+        Name: Updater
+        Destination: x
+matches: 1

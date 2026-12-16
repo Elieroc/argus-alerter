@@ -1,0 +1,57 @@
+name: omega-hunt-lnx-boot-chain-file-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1542, T1542.003, T1037]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.type: [creation, change, rename]
+- bool:
+    should:
+    - wildcard: {file.path: /boot/*}
+    - wildcard: {file.path: /etc/grub.d/*}
+    - wildcard: {file.path: /etc/default/grub*}
+    - term: {file.path: /etc/sysconfig/grub}
+    - wildcard: {file.path: /lib/dracut/modules.d/*}
+    - wildcard: {file.path: /usr/lib/dracut/modules.d/*}
+    - wildcard: {file.path: /etc/dracut.conf*}
+    - wildcard: {file.path: /etc/initramfs-tools/*}
+    - wildcard: {file.path: /usr/share/initramfs-tools/*}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - terms:
+        process.name: [dpkg, apt, apt-get, unattended-upgr, rpm, yum, dnf, microdnf, zypper, pacman, pamac-daemon, apk, snapd, packagekitd,
+          grub-mkconfig, grub2-mkconfig, update-grub, grub-install, grub2-install, grubby, kernel-install, dracut, update-initramfs, mkinitramfs,
+          mkinitcpio, cpio, depmod, shim-install, fwupd, sbctl, mokutil]
+    - terms:
+        file.extension: [dpkg-new, dpkg-old, dpkg-remove, dpkg-tmp, rpmnew, rpmsave, swp, swx]
+fields:
+- [process.executable, file.path]
+terms_window_size: {days: 30}
+max_occurrences: 10
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Boot chain file {} written by {} on {} (new or rare in 30 days)'
+alert_subject_args: [file.path, process.executable, host.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker survives reinstallation of userland by changing the boot chain, a GRUB entry or kernel argument, an initramfs hook or a file on the EFI partition.
+  description: 'Writes to /boot, the EFI system partition, GRUB configuration and scripts, and dracut or initramfs-tools hooks by anything other than the package manager and the boot tooling, keyed by (writer, file): a pair seen 10 times or fewer in the 30 days before the hunt range is reported once. The stage (EFI, bootloader, kernel or initrd, initramfs build) is read from the path; the original host count (three hosts or fewer) and the stage label are not expressible.'
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - For GRUB, diff /etc/default/grub and grub.cfg with the previous version (init=, rd.break, module_blacklist, a new menuentry); for /etc/grub.d, read the added script.
+  - For an initramfs hook or dracut module, read it and unpack the current initrd (lsinitramfs, unmkinitramfs) to look for the same content.
+  - For /boot/efi, compare the EFI binaries with the shim and grub packages and check the boot order (efibootmgr -v); report Secure Boot state.
+  - Look for the boot tools run by hand around the match time and for a reboot afterwards (omega-rule-lnx-system-shutdown-or-reboot).
+  false_positives: 'Kernel and bootloader updates run through tools not in the exclusion list (vendor scripts, ostree, bootupd),
+    and administrators changing kernel arguments. Exclude the writer once verified.'
+  related: [omega-rule-lnx-grub-config-modified]
+  references: ['elastic-hunt: 9997c6fb-4e01-477f-9011-fc7fc6b000b6', 'elastic-hunt: 7adc1a69-3962-4f84-a46d-0b68f69e45a8', 'elastic-hunt: 1206f5e2-aee6-4e5c-bda0-718fe440b1cf',
+    'https://www.elastic.co/security-labs/the-grand-finale-on-linux-persistence', 'https://attack.mitre.org/techniques/T1542/']

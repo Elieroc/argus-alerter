@@ -1,0 +1,41 @@
+name: omega-hunt-web-proxy-large-upload-to-new-domain-new-term
+type: new_term
+index: logs-squid.log-*,logs-zscaler_zia.web-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1567, T1048, T1041]
+filter:
+- {term: {event.category: web}}
+- {terms: {http.request.method: [POST, PUT]}}
+- range: {http.request.bytes: {gte: 1000000}}
+- {exists: {field: url.domain}}
+fields: [url.domain]
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'First upload of 1 MB or more to {} in 30 days'
+alert_subject_args: [url.domain]
+alert_text: '{} sent {} bytes ({} {}) with {}'
+alert_text_args: [user.name, http.request.bytes, http.request.method, url.original, user_agent.original]
+include: ['@timestamp', source.ip, user.name, http.request.method, url.domain, url.original, http.request.bytes, http.response.status_code,
+  user_agent.original]
+omega:
+  tier: H
+  method: data
+  hypothesis: Data is exfiltrated to a destination the organisation never sends files to - an attacker's server or a newly registered
+    domain - while legitimate uploads go to the same few collaboration services every day.
+  description: The first POST or PUT of 1 MB or more to a domain that received no such upload from anyone in the previous 30 days.
+    The volume rules look at how much a user sends; this hunt looks at where it goes for the first time.
+  source: [proxy]
+  lookback: {days: 30}
+  entities: {user: user.name, ip: source.ip, domain: url.domain}
+  investigation:
+  - Identify the destination - a known business service newly adopted, a personal storage or transfer service, or an unknown
+    domain (age, hosting, reputation).
+  - Add up all the bytes the client sent to the domain over the lookback, not only this request.
+  - Find the process that uploaded (EDR network events) and the files it read just before (archives created in temporary folders).
+  - Ask the user or the data owner whether the transfer was expected.
+  false_positives: New SaaS adoptions, support portals receiving logs or crash dumps, video conferencing uploads, software telemetry.
+  related: [omega-rule-web-proxy-upload-volume-outlier, omega-rule-web-proxy-upload-volume-per-user, omega-rule-web-proxy-large-upload-off-hours]
+  references: ['https://attack.mitre.org/techniques/T1567/', 'https://attack.mitre.org/techniques/T1048/']

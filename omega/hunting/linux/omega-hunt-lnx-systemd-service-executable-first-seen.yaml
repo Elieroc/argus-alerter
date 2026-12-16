@@ -1,0 +1,38 @@
+name: omega-hunt-lnx-systemd-service-executable-first-seen
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1543.002, T1036.005]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- term: {process.parent.name: systemd}
+- exists: {field: process.executable}
+fields: [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'systemd started {} on {} (not seen in the last 30 days)'
+alert_subject_args: [process.executable, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A new malicious service or timer (installed by hand, by an implant or through a generator) shows up as a program that systemd starts for the first time.
+  description: 'Executables started directly by systemd (services, timers, socket activation, user managers) that were started
+    twice or fewer across the fleet in the 30 days before the hunt range; one result per executable. It reads the execution
+    side, so it works even without file events on unit directories.'
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Find the unit that started it (systemctl status <pid>, or grep -r the path in /etc/systemd, /run/systemd, /usr/lib/systemd and ~/.config/systemd) and read it.
+  - Check the executable (package owner, hash, location, creation time); a service binary in /tmp, /var/tmp, /dev/shm, /opt/<random> or a home directory is the classic layout.
+  - Look for the unit file creation (omega-hunt-lnx-systemd-unit-writer-new-term) and for the network connections of the new service.
+  false_positives: 'New software and updates with versioned paths (/opt/app-1.2.3/bin/app), new hosts and containers started by
+    systemd. Exclude version-bearing prefixes or tune max_occurrences.'
+  related: [omega-rule-lnx-systemd-unit-created]
+  references: ['elastic-hunt: d2d24ad6-a315-4e05-a3f9-e205eb805df4', 'https://www.synacktiv.com/en/publications/linkpro-ebpf-rootkit-analysis',
+    'https://attack.mitre.org/techniques/T1543/002/']

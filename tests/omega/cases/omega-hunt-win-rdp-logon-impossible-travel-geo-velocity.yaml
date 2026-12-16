@@ -1,0 +1,99 @@
+docs:
+- id: paris
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '10'
+    user:
+      name: bob
+    host:
+      name: srv1
+    source:
+      ip: 198.51.100.1
+      geo:
+        location:
+          lat: 48.85
+          lon: 2.35
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: sydney
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '10'
+    user:
+      name: bob
+    host:
+      name: srv2
+    source:
+      ip: 203.0.113.1
+      geo:
+        location:
+          lat: -33.87
+          lon: 151.2
+    '@timestamp': '2026-01-01T10:20:00Z'
+  match: true
+- id: same1
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '10'
+    user:
+      name: amy
+    host:
+      name: srv1
+    source:
+      ip: 198.51.100.5
+      geo:
+        location:
+          lat: 48.85
+          lon: 2.35
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: same2
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '10'
+    user:
+      name: amy
+    host:
+      name: srv1
+    source:
+      ip: 198.51.100.6
+      geo:
+        location:
+          lat: 48.9
+          lon: 2.4
+    '@timestamp': '2026-01-01T10:30:00Z'
+  match: true
+- id: nogeo
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '10'
+    user:
+      name: carl
+    host:
+      name: srv1
+    source:
+      ip: 10.0.0.1
+    '@timestamp': '2026-01-01T10:05:00Z'
+matches: 1
+mappings:
+  source:
+    properties:
+      geo:
+        properties:
+          location:
+            type: geo_point

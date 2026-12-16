@@ -1,0 +1,51 @@
+name: omega-hunt-lnx-irc-port-egress-new-term
+type: new_term
+index: logs-endpoint.events.network*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071.001, T1095, T1571]
+filter:
+- term: {host.os.type: linux}
+- term: {event.category: network}
+- terms:
+    event.action: [connection_attempted, connected-to]
+- bool:
+    should:
+    - terms:
+        destination.port: [6697, 7000, 7777]
+    - range:
+        destination.port: {gte: 6660, lte: 6669}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+    - terms:
+        process.name: [irssi, weechat, hexchat, pidgin, konversation, quassel, znc, thunderbird]
+fields:
+- [process.executable, destination.port]
+terms_window_size: {days: 30}
+max_occurrences: 20
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} connected to IRC-style port {} on {} (new or rare in 30 days)'
+alert_subject_args: [process.executable, destination.port, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: Old-school botnets (Perl or C IRC bots, Tsunami/Kaiten variants such as the ones in SSHStalker) still use an IRC channel as command
+    and control.
+  description: 'Outbound connections to the IRC ports (6660-6669, 6697, 7000, 7777) by programs other than IRC clients, keyed by (program, port): a pair seen 20 times or fewer in the 30 days before the hunt range is reported once, with the destination of its first connection; the program running from a writable directory or a script interpreter talking to a public IRC server is the typical bot. The host count of the original (five hosts or fewer) is not expressible: a pair on many hosts is known through its volume.'
+  source: [network]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name, ip: destination.ip}
+  investigation:
+  - Read the process command line and parent (a Perl or Python script, a binary in /tmp or /dev/shm, a process named like a kernel thread).
+  - Resolve the destination and check the IRC network reputation; the connection is kept open, so look for a long-lived socket (ss -tnp).
+  - 'Look for the other traits of these botnets: SSH scanning, log cleaners, kernel exploit binaries and a keep-alive cron that restarts the bot.'
+  false_positives: Genuine IRC clients and bouncers not in the exclusion list, and some game servers on 7777. Add them to the exclusion.
+  related: [omega-rule-lnx-mining-pool-port-connection, omega-rule-lnx-temp-directory-binary-network]
+  references:
+  - https://thehackernews.com/2026/02/sshstalker-botnet-uses-irc-c2-to.html
+  - https://attack.mitre.org/techniques/T1071/

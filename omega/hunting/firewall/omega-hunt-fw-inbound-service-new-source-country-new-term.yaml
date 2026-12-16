@@ -1,0 +1,54 @@
+name: omega-hunt-fw-inbound-service-new-source-country-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1190, T1133, T1078]
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- bool:
+    must:
+    - exists: {field: source.ip}
+    - exists: {field: source.geo.country_iso_code}
+    must_not:
+    - terms:
+        source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- terms:
+    destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- bool:
+    must_not:
+    - terms:
+        destination.port: [80, 443]
+# An exposed service (mail, VPN gateway, SSH, a custom port) reached from a country that never reached it in the 30 days
+# before. Web ports are left out: public websites are visited from everywhere.
+fields:
+- [destination.ip, destination.port, source.geo.country_iso_code]
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Service {}:{} reached from a new country {} by {}'
+alert_subject_args: [destination.ip, destination.port, source.geo.country_iso_code, source.ip]
+include: ['@timestamp', source.ip, source.geo.country_iso_code, source.as.organization.name, destination.ip, destination.port, network.transport, network.application, rule.name, observer.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A service that the firewall publishes (VPN portal, mail, SSH, remote management) has a stable set of client
+    countries, and an attacker who targets it, or who uses a relay in a new country, adds one.
+  description: Allowed inbound connections to a published non-web service (internal address and port) from a country that did
+    not reach that service in the previous 30 days; one row per new service and country pair.
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {ip: source.ip, destination: destination.ip, port: destination.port}
+  investigation:
+  - Read source.as.organization.name and the ports; a mail server contacted by a foreign mail provider is normal, an admin or
+    VPN port reached from a hosting provider is not.
+  - List what else the source did in the range (other services, denied connections, login events of the same address).
+  - For VPN and remote access ports, compare with the VPN login events and with the user's usual country.
+  - Block the address or the country on the service if there is no business need, and read the logs of the service itself.
+  false_positives: Business travel, new partners and customers, mobile carriers that route through another country, cloud
+    mail relays; internet scanners that happen to be allowed (the service answers them).
+  related: [omega-rule-fw-vpn-login-from-new-country, omega-rule-fw-exposed-database-or-admin-port-allowed-from-internet, omega-hunt-fw-vpn-login-new-asn-new-term]
+  references: ['soc-hunting: i-susp-country-trafic', 'https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-239a',
+    'https://attack.mitre.org/techniques/T1133/']

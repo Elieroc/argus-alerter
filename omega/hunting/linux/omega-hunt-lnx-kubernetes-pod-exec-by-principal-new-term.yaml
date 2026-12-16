@@ -1,0 +1,49 @@
+name: omega-hunt-lnx-kubernetes-pod-exec-by-principal-new-term
+type: new_term
+index: logs-kubernetes.audit_logs-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1609, T1613]
+filter:
+- term: {kubernetes.audit.stage: ResponseComplete}
+- terms:
+    kubernetes.audit.objectRef.subresource: [exec, attach, portforward]
+- exists: {field: kubernetes.audit.user.username}
+fields:
+- [kubernetes.audit.user.username, kubernetes.audit.objectRef.subresource]
+terms_window_size: {days: 30}
+max_occurrences: 0
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} used pods/{} for the first time in 30 days (namespace {})'
+alert_subject_args:
+- kubernetes.audit.user.username
+- kubernetes.audit.objectRef.subresource
+- kubernetes.audit.objectRef.namespace
+include:
+- '@timestamp'
+- kubernetes.audit.user.username
+- kubernetes.audit.objectRef.name
+- kubernetes.audit.objectRef.namespace
+- kubernetes.audit.objectRef.subresource
+- kubernetes.audit.sourceIPs
+- kubernetes.audit.userAgent
+omega:
+  tier: H
+  method: data
+  hypothesis: A stolen service account token or kubeconfig is used to get a shell in a pod, a first for that principal.
+  description: (principal, pod subresource) pairs for exec, attach and port-forward requests completed during the hunt range that did not occur
+    in the 30 days before; each pair is reported once, with the pod, namespace, source address and user agent. The Kubernetes audit log (Elastic
+    kubernetes.audit_logs integration) must be collected.
+  source: [kubernetes]
+  lookback: {days: 7}
+  entities: {user: kubernetes.audit.user.username, ip: kubernetes.audit.sourceIPs}
+  investigation:
+  - Check the principal (human, node, service account) and whether it has a reason to open a shell in that namespace; a service account doing
+    exec is rarely legitimate.
+  - Read the user agent (kubectl vs a script or a library) and the source address against the usual administration network.
+  - 'Review what else the same principal did around the time: list secrets, create pods, bind roles.'
+  false_positives: New administrators, break-glass access, CI jobs using exec for tests. Reported once per pair.
+  related: [omega-rule-lnx-container-exec-shell, omega-rule-lnx-cloud-and-kubernetes-credential-access]
+  references: ['https://attack.mitre.org/techniques/T1609/', 'https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/']

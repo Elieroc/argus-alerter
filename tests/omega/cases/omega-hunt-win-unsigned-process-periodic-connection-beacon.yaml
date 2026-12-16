@@ -1,0 +1,1929 @@
+start: '2025-12-30T10:00:00Z'
+end: '2026-01-01T11:00:00Z'
+docs:
+- id: b0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T08:00:00Z'
+  match: true
+- id: b1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T08:10:00Z'
+  match: true
+- id: b2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T08:20:00Z'
+  match: true
+- id: b3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T08:30:00Z'
+  match: true
+- id: b4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T08:40:00Z'
+  match: true
+- id: b5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T08:50:00Z'
+  match: true
+- id: b6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T09:00:00Z'
+  match: true
+- id: b7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T09:10:00Z'
+  match: true
+- id: b8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T09:20:00Z'
+  match: true
+- id: b9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T09:30:00Z'
+  match: true
+- id: b10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T09:40:00Z'
+  match: true
+- id: b11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T09:50:00Z'
+  match: true
+- id: b12
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T10:00:00Z'
+  match: true
+- id: b13
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T10:10:00Z'
+  match: true
+- id: b14
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T10:20:00Z'
+  match: true
+- id: b15
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T10:30:00Z'
+  match: true
+- id: b16
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T10:40:00Z'
+  match: true
+- id: b17
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T10:50:00Z'
+  match: true
+- id: b18
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T11:00:00Z'
+  match: true
+- id: b19
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T11:10:00Z'
+  match: true
+- id: b20
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T11:20:00Z'
+  match: true
+- id: b21
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T11:30:00Z'
+  match: true
+- id: b22
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T11:40:00Z'
+  match: true
+- id: b23
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T11:50:00Z'
+  match: true
+- id: b24
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd\svc.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.50
+      port: 443
+    '@timestamp': '2025-12-31T12:00:00Z'
+  match: true
+- id: j0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T08:40:00Z'
+  match: true
+- id: j1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T08:45:00Z'
+  match: true
+- id: j2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T08:50:00Z'
+  match: true
+- id: j3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T09:30:00Z'
+  match: true
+- id: j4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T09:33:00Z'
+  match: true
+- id: j5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T09:38:00Z'
+  match: true
+- id: j6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T10:53:00Z'
+  match: true
+- id: j7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T12:53:00Z'
+  match: true
+- id: j8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T12:58:00Z'
+  match: true
+- id: j9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T12:59:00Z'
+  match: true
+- id: j10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T13:04:00Z'
+  match: true
+- id: j11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T13:05:00Z'
+  match: true
+- id: j12
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T14:20:00Z'
+  match: true
+- id: j13
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T14:23:00Z'
+  match: true
+- id: j14
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T14:28:00Z'
+  match: true
+- id: j15
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T15:08:00Z'
+  match: true
+- id: j16
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T15:48:00Z'
+  match: true
+- id: j17
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T17:48:00Z'
+  match: true
+- id: j18
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T19:03:00Z'
+  match: true
+- id: j19
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T19:08:00Z'
+  match: true
+- id: j20
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T19:13:00Z'
+  match: true
+- id: j21
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T20:28:00Z'
+  match: true
+- id: j22
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T21:43:00Z'
+  match: true
+- id: j23
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2025-12-31T23:43:00Z'
+  match: true
+- id: j24
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\amy\AppData\Local\app\app.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 203.0.113.60
+      port: 443
+    '@timestamp': '2026-01-01T00:23:00Z'
+  match: true
+- id: signed0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T08:00:00Z'
+- id: priv0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T08:00:00Z'
+- id: signed1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T08:10:00Z'
+- id: priv1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T08:10:00Z'
+- id: signed2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T08:20:00Z'
+- id: priv2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T08:20:00Z'
+- id: signed3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T08:30:00Z'
+- id: priv3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T08:30:00Z'
+- id: signed4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T08:40:00Z'
+- id: priv4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T08:40:00Z'
+- id: signed5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T08:50:00Z'
+- id: priv5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T08:50:00Z'
+- id: signed6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T09:00:00Z'
+- id: priv6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T09:00:00Z'
+- id: signed7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T09:10:00Z'
+- id: priv7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T09:10:00Z'
+- id: signed8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T09:20:00Z'
+- id: priv8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T09:20:00Z'
+- id: signed9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T09:30:00Z'
+- id: priv9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T09:30:00Z'
+- id: signed10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T09:40:00Z'
+- id: priv10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T09:40:00Z'
+- id: signed11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T09:50:00Z'
+- id: priv11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T09:50:00Z'
+- id: signed12
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T10:00:00Z'
+- id: priv12
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T10:00:00Z'
+- id: signed13
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T10:10:00Z'
+- id: priv13
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T10:10:00Z'
+- id: signed14
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T10:20:00Z'
+- id: priv14
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T10:20:00Z'
+- id: signed15
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T10:30:00Z'
+- id: priv15
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T10:30:00Z'
+- id: signed16
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T10:40:00Z'
+- id: priv16
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T10:40:00Z'
+- id: signed17
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T10:50:00Z'
+- id: priv17
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T10:50:00Z'
+- id: signed18
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T11:00:00Z'
+- id: priv18
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T11:00:00Z'
+- id: signed19
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T11:10:00Z'
+- id: priv19
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T11:10:00Z'
+- id: signed20
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T11:20:00Z'
+- id: priv20
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T11:20:00Z'
+- id: signed21
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T11:30:00Z'
+- id: priv21
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T11:30:00Z'
+- id: signed22
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T11:40:00Z'
+- id: priv22
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T11:40:00Z'
+- id: signed23
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T11:50:00Z'
+- id: priv23
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T11:50:00Z'
+- id: signed24
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Program Files\V\v.exe
+      code_signature:
+        exists: true
+        trusted: true
+    destination:
+      ip: 203.0.113.70
+      port: 443
+    '@timestamp': '2025-12-31T12:00:00Z'
+- id: priv24
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      executable: C:\Users\x\AppData\a.exe
+      code_signature:
+        exists: false
+    destination:
+      ip: 10.1.1.1
+      port: 443
+    '@timestamp': '2025-12-31T12:00:00Z'
+matches: 1

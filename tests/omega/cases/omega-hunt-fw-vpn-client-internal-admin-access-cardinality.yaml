@@ -1,0 +1,353 @@
+docs:
+- id: scan0
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.10}
+    destination: {bytes: 3000, ip: 10.2.0.1, port: 445}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: scan1
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.10}
+    destination: {bytes: 3000, ip: 10.2.0.2, port: 3389}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: scan2
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.10}
+    destination: {bytes: 3000, ip: 10.2.0.3, port: 1433}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:12:00Z'
+  match: true
+- id: scan3
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.10}
+    destination: {bytes: 3000, ip: 10.2.0.4, port: 445}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:13:00Z'
+  match: true
+- id: scan4
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.10}
+    destination: {bytes: 3000, ip: 10.2.0.5, port: 3389}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:14:00Z'
+  match: true
+- id: scan5
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.10}
+    destination: {bytes: 3000, ip: 10.2.0.6, port: 1433}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:15:00Z'
+  match: true
+- id: it0
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.11}
+    destination: {bytes: 3000, ip: 10.2.0.1, port: 3389}
+    rule: {name: allow-out}
+    user: {name: it1}
+    '@timestamp': '2026-01-01T09:20:00Z'
+  match: true
+- id: it1
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.11}
+    destination: {bytes: 3000, ip: 10.2.0.2, port: 3389}
+    rule: {name: allow-out}
+    user: {name: it1}
+    '@timestamp': '2026-01-01T09:21:00Z'
+  match: true
+- id: it2
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.11}
+    destination: {bytes: 3000, ip: 10.2.0.3, port: 3389}
+    rule: {name: allow-out}
+    user: {name: it1}
+    '@timestamp': '2026-01-01T09:22:00Z'
+  match: true
+- id: web0
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.12}
+    destination: {bytes: 3000, ip: 10.2.0.1, port: 443}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:30:00Z'
+- id: web1
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.12}
+    destination: {bytes: 3000, ip: 10.2.0.2, port: 443}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:31:00Z'
+- id: web2
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.12}
+    destination: {bytes: 3000, ip: 10.2.0.3, port: 443}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:32:00Z'
+- id: web3
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.12}
+    destination: {bytes: 3000, ip: 10.2.0.4, port: 443}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:33:00Z'
+- id: web4
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.12}
+    destination: {bytes: 3000, ip: 10.2.0.5, port: 443}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:34:00Z'
+- id: web5
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.12}
+    destination: {bytes: 3000, ip: 10.2.0.6, port: 443}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:35:00Z'
+- id: web6
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.12}
+    destination: {bytes: 3000, ip: 10.2.0.7, port: 443}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:36:00Z'
+- id: web7
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: ssl.root}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.212.134.12}
+    destination: {bytes: 3000, ip: 10.2.0.8, port: 443}
+    rule: {name: allow-out}
+    user: {name: jdoe}
+    '@timestamp': '2026-01-01T09:37:00Z'
+- id: lan0
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: port1}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.13}
+    destination: {bytes: 3000, ip: 10.2.0.1, port: 445}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:40:00Z'
+- id: lan1
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: port1}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.13}
+    destination: {bytes: 3000, ip: 10.2.0.2, port: 445}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:41:00Z'
+- id: lan2
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: port1}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.13}
+    destination: {bytes: 3000, ip: 10.2.0.3, port: 445}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:42:00Z'
+- id: lan3
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: port1}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.13}
+    destination: {bytes: 3000, ip: 10.2.0.4, port: 445}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:43:00Z'
+- id: lan4
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: port1}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.13}
+    destination: {bytes: 3000, ip: 10.2.0.5, port: 445}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:44:00Z'
+- id: lan5
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: port1}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.13}
+    destination: {bytes: 3000, ip: 10.2.0.6, port: 445}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:45:00Z'
+- id: lan6
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: port1}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.13}
+    destination: {bytes: 3000, ip: 10.2.0.7, port: 445}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:46:00Z'
+- id: lan7
+  doc:
+    event: {category: network, type: allowed}
+    observer:
+      name: fw1
+      type: firewall
+      ingress:
+        interface: {name: port1}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.13}
+    destination: {bytes: 3000, ip: 10.2.0.8, port: 445}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:47:00Z'
+matches: 2

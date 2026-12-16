@@ -1,0 +1,37 @@
+name: omega-hunt-lnx-ssh-source-many-hosts-cardinality
+type: cardinality
+index: logs-system.auth-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021.004, T1078]
+filter:
+- term: {event.category: authentication}
+- term: {event.action: ssh_login}
+- term: {event.outcome: success}
+- exists: {field: source.ip}
+query_key: source.ip
+cardinality_field: host.name
+max_cardinality: 4
+timeframe: {hours: 24}
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} logged in over SSH on 5 or more different hosts within 24 hours'
+alert_subject_args: [source.ip]
+include: ['@timestamp', host.name, user.name, source.ip, system.auth.ssh.method]
+omega:
+  tier: H
+  method: data
+  hypothesis: One address that signs in on many servers in a day is an attacker reusing a stolen credential or key across the fleet, or a worm
+    moving laterally.
+  description: Source addresses with successful SSH logins on five or more distinct hosts in 24 hours. Bastions, jump hosts and automation servers
+    are expected at the top; a workstation or an unknown address is not.
+  source: [auth]
+  lookback: {days: 14}
+  entities: {ip: source.ip, host: host.name, user: user.name}
+  investigation:
+  - List the accounts and hosts per source and compare with the administrators who are known to use that address.
+  - Look at what each session ran (process events by user and host after the login time) and whether the logins are minutes apart (scripted).
+  - Check the key fingerprints or authentication methods used (publickey vs password).
+  false_positives: Bastion hosts, Ansible/Salt/Rundeck controllers, backup, vulnerability scanner and monitoring servers. Exclude them by source.ip.
+  related: [omega-rule-lnx-ssh-bruteforce-then-success, omega-rule-lnx-ssh-outbound-fanout]
+  references: ['https://attack.mitre.org/techniques/T1021/004/']

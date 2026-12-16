@@ -1,0 +1,234 @@
+docs:
+- id: implant
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /tmp/.x/agent, name: agent}
+    destination: {ip: 203.0.113.7, port: 4444}
+  match: true
+- id: accepted
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_accepted}
+    user: {name: bob}
+    process: {executable: /usr/local/bin/srv, name: srv}
+    destination: {ip: 198.51.100.9, port: 22}
+  match: true
+- id: ipv6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /opt/y/tool, name: tool}
+    destination: {ip: '2001:db8::1', port: 443}
+  match: true
+- id: rare-hist
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /home/bob/bin/dl, name: dl}
+    destination: {ip: 203.0.113.50, port: 80}
+  match: true
+- id: rare-hist-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /home/bob/bin/dl, name: dl}
+    destination: {ip: 203.0.113.50, port: 80}
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: rare-hist-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /home/bob/bin/dl, name: dl}
+    destination: {ip: 203.0.113.50, port: 80}
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: rare-hist-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /home/bob/bin/dl, name: dl}
+    destination: {ip: 203.0.113.50, port: 80}
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: rare-hist-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /home/bob/bin/dl, name: dl}
+    destination: {ip: 203.0.113.50, port: 80}
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: rare-hist-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /home/bob/bin/dl, name: dl}
+    destination: {ip: 203.0.113.50, port: 80}
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: common
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /usr/bin/curl, name: curl}
+    destination: {ip: 203.0.113.60, port: 443}
+  match: true
+- id: common-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /usr/bin/curl, name: curl}
+    destination: {ip: 203.0.113.60, port: 443}
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: common-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /usr/bin/curl, name: curl}
+    destination: {ip: 203.0.113.60, port: 443}
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: common-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /usr/bin/curl, name: curl}
+    destination: {ip: 203.0.113.60, port: 443}
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: common-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /usr/bin/curl, name: curl}
+    destination: {ip: 203.0.113.60, port: 443}
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: common-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /usr/bin/curl, name: curl}
+    destination: {ip: 203.0.113.60, port: 443}
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: common-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /usr/bin/curl, name: curl}
+    destination: {ip: 203.0.113.60, port: 443}
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: private10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /tmp/p1, name: p1}
+    destination: {ip: 10.1.2.3, port: 443}
+- id: private172
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /tmp/p2, name: p2}
+    destination: {ip: 172.20.1.1, port: 443}
+- id: private192
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /tmp/p3, name: p3}
+    destination: {ip: 192.168.5.5, port: 443}
+- id: loopback
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /tmp/p4, name: p4}
+    destination: {ip: 127.0.0.1, port: 443}
+- id: linklocal6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /tmp/p5, name: p5}
+    destination: {ip: 'fe80::1', port: 443}
+- id: ula6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /tmp/p6, name: p6}
+    destination: {ip: 'fd00::5', port: 443}
+- id: multicast
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: connection_attempted}
+    user: {name: bob}
+    process: {executable: /tmp/p7, name: p7}
+    destination: {ip: 224.0.0.251, port: 443}
+- id: other-action
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {action: dns}
+    user: {name: bob}
+    process: {executable: /tmp/p8, name: p8}
+    destination: {ip: 203.0.113.9, port: 443}
+matches: 4

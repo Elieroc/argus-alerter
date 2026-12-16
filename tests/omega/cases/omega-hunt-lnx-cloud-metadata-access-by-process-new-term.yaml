@@ -1,0 +1,110 @@
+docs:
+- id: h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/amazon-ssm-agent}
+    destination: {ip: 169.254.169.254}
+    '@timestamp': '2025-12-10T10:00:00Z'
+- id: h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/amazon-ssm-agent}
+    destination: {ip: 169.254.169.254}
+    '@timestamp': '2025-12-11T10:00:00Z'
+- id: h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/amazon-ssm-agent}
+    destination: {ip: 169.254.169.254}
+    '@timestamp': '2025-12-12T10:00:00Z'
+- id: h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/amazon-ssm-agent}
+    destination: {ip: 169.254.169.254}
+    '@timestamp': '2025-12-13T10:00:00Z'
+- id: h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/amazon-ssm-agent}
+    destination: {ip: 169.254.169.254}
+    '@timestamp': '2025-12-14T10:00:00Z'
+- id: agent
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/amazon-ssm-agent}
+    destination: {ip: 169.254.169.254}
+  match: true
+- id: py
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /usr/bin/python3.11}
+    destination: {ip: 169.254.169.254}
+  match: true
+- id: shell
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /bin/bash}
+    destination: {ip: 169.254.169.254}
+  match: true
+- id: ecs
+  doc:
+    host:
+      os: {type: linux}
+      name: h2
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /bin/bash}
+    destination: {ip: 169.254.170.2}
+  match: true
+- id: other
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_attempted}
+    user: {name: www}
+    process: {executable: /tmp/x}
+    destination: {ip: 198.51.100.4}
+- id: accepted
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network, action: connection_accepted}
+    user: {name: www}
+    process: {executable: /tmp/y}
+    destination: {ip: 169.254.169.254}
+matches: 2

@@ -1,0 +1,69 @@
+name: omega-hunt-lnx-dropped-file-executed-within-minutes-correlation
+type: correlation
+index: logs-endpoint.events.file*,logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1105, T1204.002, T1059.004]
+filter:
+- term: {host.os.type: linux}
+query_key: file.path
+timeframe: {minutes: 10}
+correlation_leaves:
+  dropped:
+    filter:
+    - term: {event.category: file}
+    - term: {event.type: creation}
+    - bool:
+        should:
+        - wildcard: {file.path: '/tmp/*'}
+        - wildcard: {file.path: '/var/tmp/*'}
+        - wildcard: {file.path: '/dev/shm/*'}
+        - wildcard: {file.path: '/var/www/*'}
+        - wildcard: {file.path: '/srv/*'}
+        - wildcard: {file.path: '/home/*'}
+        - wildcard: {file.path: '/root/*'}
+        minimum_should_match: 1
+    - bool:
+        must_not:
+        - terms:
+            process.name: [dpkg, apt, apt-get, rpm, yum, dnf, zypper, pip, pip3, npm, cargo, go, git, dockerd, containerd, snapd, flatpak, make, gcc, cc, ld,
+              tar, unzip, cp, rsync]
+  executed:
+    query_key: process.executable
+    filter:
+    - term: {event.category: process}
+    - term: {event.type: start}
+    - bool:
+        should:
+        - wildcard: {process.executable: '/tmp/*'}
+        - wildcard: {process.executable: '/var/tmp/*'}
+        - wildcard: {process.executable: '/dev/shm/*'}
+        - wildcard: {process.executable: '/var/www/*'}
+        - wildcard: {process.executable: '/srv/*'}
+        - wildcard: {process.executable: '/home/*'}
+        - wildcard: {process.executable: '/root/*'}
+        minimum_should_match: 1
+correlation_query: dropped THEN executed
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} was created and executed within 10 minutes (on {})'
+alert_subject_args: [file.path, host.name]
+include: ['@timestamp', host.name, user.name, file.path, process.executable, process.parent.executable, event.category]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A dropper writes a payload and runs it from the same place within minutes, which package installs and builds rarely do.
+  description: 'Paths in user and writable directories (/tmp, /var/tmp, /dev/shm, /var/www, /srv, /home, /root) that were created by a program other than a package manager or build tool and then started as a process within ten minutes: a correlation of the file creation and the process start on the path (the file leaf pivots on file.path, the process leaf on process.executable). Covers any writing program and any binary name, where the command-line chain rule only sees download tools with chmod. The path is the only pivot: the two events are not required to come from the same host, so a path shared by several hosts can join across them (read host.name in the match).'
+  source: [file, process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - 'Take the writer of the file (process.executable of the creation event: curl, a shell, a web server, an interpreter) and the parent of the execution (process.parent.executable of the start event); the match holds the last event, search the file events of the path for the writer.'
+  - Check the file hash against threat intelligence and look for the same path on other hosts.
+  - Look at the network connections of the new process and its persistence.
+  false_positives: Self-extracting installers, vendor updaters writing to a home directory and running the result, developer builds executed from
+    /home or /tmp, AppImage launchers.
+  related: [omega-rule-lnx-download-chmod-execute-chain, omega-rule-lnx-rare-executable-in-temp-directory]
+  references:
+  - https://attack.mitre.org/techniques/T1105/
+  - https://www.elastic.co/security-labs/linux-detection-engineering-with-auditd

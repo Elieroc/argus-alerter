@@ -1,0 +1,47 @@
+name: omega-hunt-lnx-orchestrator-api-connection-new-term
+type: new_term
+index: logs-endpoint.events.network*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1613, T1610, T1021]
+filter:
+- term: {host.os.type: linux}
+- term: {event.category: network}
+- terms:
+    event.action: [connection_attempted, connected-to]
+- terms:
+    destination.port: [2375, 2376, 2379, 6443, 10250, 10255]
+- exists: {field: process.executable}
+fields:
+- [process.executable, destination.port]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} connected to container or cluster API port {} from {} (rare in the last 30 days)'
+alert_subject_args: [process.executable, destination.port, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A miner or a botnet that finds an exposed Docker, kubelet, API server or etcd port talks to it from a program that does not normally
+    do so (curl, a script, a dropped binary).
+  description: Connections to the Docker API (2375, 2376), etcd (2379), the Kubernetes API (6443) and the kubelet (10250, 10255) by a (program,
+    port) pair seen twice or fewer in the 30 days before; each pair is reported once, with the destination. kubectl, the container runtime and
+    cluster agents are learned.
+  source: [network]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, ip: destination.ip}
+  investigation:
+  - 'Read the command line: docker -H tcp://x:2375 run, curl against /containers/create or /run/exec on the kubelet, or a scanner binary is abuse
+    of an exposed API.'
+  - Check whether the destination is exposed to the Internet and has authentication; look at the containers created in the same minutes on the
+    destination.
+  - Look for the container image and the miner it started (omega-hunt-lnx-container-run-command-new-term).
+  false_positives: Administrators and CI using remote Docker or kubectl from a new host, monitoring agents scraping kubelet metrics. Reported
+    once per pair.
+  related: [omega-rule-lnx-container-risky-deploy, omega-rule-lnx-container-exec-shell]
+  references:
+  - https://www.akamai.com/blog/security-research/2025/sep/new-malware-targeting-docker-apis-akamai-hunt
+  - https://securelist.com/dero-miner-infects-containers-through-docker-api/116546/
+  - https://attack.mitre.org/techniques/T1610/

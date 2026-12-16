@@ -1,0 +1,46 @@
+name: omega-hunt-fw-internal-admin-protocol-fanout-cardinality
+type: cardinality
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021.001, T1021.002, T1021.004, T1021.006, T1046, T1570]
+# Seen only when the firewall filters between internal zones. Per internal source over 7 days: 10 or more distinct internal targets
+# on the SMB, RDP, SSH and WinRM ports together.
+filter:
+- term: {event.category: network}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- terms:
+    destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- terms: {destination.port: [22, 445, 3389, 5985, 5986]}
+query_key: source.ip
+cardinality_field: destination.ip
+max_cardinality: 9
+timeframe: {days: 7}
+realert: {days: 7}
+alert: []
+alert_subject: 'Admin protocol fan-out from {}'
+alert_subject_args: [source.ip]
+include: ['@timestamp', source.ip, destination.ip, destination.port, event.type, observer.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: An operator moving laterally, or ransomware spreading, reaches many internal hosts over SMB, RDP, SSH or WinRM, or
+    probes several admin services, slowly enough over days to stay under the five-minute sweep rule.
+  description: 'Internal sources that reached 10 or more distinct internal targets on the SMB, RDP, SSH and WinRM ports together
+    within 7 days. The threshold of 5 targets for WinRM alone, the count of 4 distinct admin ports (also Kerberos, RPC, LDAP, AD
+    web services, VNC) and the denied share of the ES|QL stack are not kept: pivot on the source.'
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {ip: source.ip}
+  investigation:
+  - Remove the known admin sources (jump hosts, deployment and backup servers, scanners, domain controllers for 135 and 445).
+  - For the rest, list the targets and the times; RDP or WinRM to many servers from a workstation is the priority.
+  - A high denied count shows attempts against segmentation; check which targets did answer.
+  - On the targets, read the logons at those times (4624 type 3 or 10, sshd) and the account used.
+  false_positives: Administrators, IT tooling (SCCM, Intune connectors, Ansible), vulnerability scanners, monitoring servers, file
+    servers mapped by many clients (SMB targets count the server, not the clients).
+  related: [omega-rule-fw-internal-admin-protocol-sweep, omega-rule-fw-internal-port-scan, omega-hunt-fw-internal-admin-path-new-term]
+  references: ['elastic-hunt: 386f9cec-bb44-4dd2-8368-45e6fa0a425b', 'elastic-hunt: 8a95f552-f149-4c71-888e-f2690f5add15', 'elastic-hunt:
+      f7d2054f-b571-4cd0-b39e-a779576e9398', 'elastic-hunt: 223f812c-a962-4d58-961d-134d8f8b15da', 'soc-hunting: i-lateral-admin-ports',
+    'https://attack.mitre.org/techniques/T1021/']

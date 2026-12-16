@@ -1,0 +1,560 @@
+docs:
+- id: perl
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /usr/bin/perl
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+  match: true
+- id: bot
+  doc:
+    host:
+      os:
+        type: linux
+      name: h2
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /dev/shm/.k/bot
+    destination:
+      ip: 198.51.100.20
+      port: 6697
+  match: true
+- id: irssi
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /usr/bin/irssi
+      name: irssi
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+- id: internal
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /usr/bin/x
+    destination:
+      ip: 10.0.0.8
+      port: 6667
+- id: nonirc
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /usr/bin/y
+    destination:
+      ip: 198.51.100.20
+      port: 6670
+- id: web
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /usr/bin/z
+    destination:
+      ip: 198.51.100.20
+      port: 443
+- id: many0
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+  match: true
+- id: many1
+  doc:
+    host:
+      os:
+        type: linux
+      name: m1
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+  match: true
+- id: many2
+  doc:
+    host:
+      os:
+        type: linux
+      name: m2
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+  match: true
+- id: many3
+  doc:
+    host:
+      os:
+        type: linux
+      name: m3
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+  match: true
+- id: many4
+  doc:
+    host:
+      os:
+        type: linux
+      name: m4
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+  match: true
+- id: many5
+  doc:
+    host:
+      os:
+        type: linux
+      name: m5
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+  match: true
+- id: hchat0
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hchat1
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hchat2
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hchat3
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hchat4
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hchat5
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hchat6
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hchat7
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hchat8
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hchat9
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hchat10
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-20T08:00:10Z'
+- id: hchat11
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-21T08:00:11Z'
+- id: hchat12
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-22T08:00:12Z'
+- id: hchat13
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-23T08:00:13Z'
+- id: hchat14
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-24T08:00:14Z'
+- id: hchat15
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-25T08:00:15Z'
+- id: hchat16
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-26T08:00:16Z'
+- id: hchat17
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-27T08:00:17Z'
+- id: hchat18
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-28T08:00:18Z'
+- id: hchat19
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-29T08:00:19Z'
+- id: hchat20
+  doc:
+    host:
+      os:
+        type: linux
+      name: m0
+    event:
+      category: network
+      action: connection_attempted
+    user:
+      name: www
+    process:
+      executable: /opt/chat/client
+    destination:
+      ip: 198.51.100.20
+      port: 6667
+    '@timestamp': '2025-12-10T08:00:20Z'
+matches: 2

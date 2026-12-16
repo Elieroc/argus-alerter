@@ -1,0 +1,41 @@
+name: omega-hunt-lnx-dns-txt-lookup-variety-by-host-outlier
+type: outlier
+index: logs-endpoint.events.network*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071.004, T1048.003, T1572]
+filter:
+- term: {host.os.type: linux}
+- term: {event.category: network}
+- term: {dns.question.type: TXT}
+- exists: {field: dns.question.name}
+query_key: host.name
+metric_agg_key: dns.question.name
+metric_agg_type: cardinality
+timeframe: {days: 1}
+outlier_factor: 20
+min_population: 10
+outlier_reference: median
+terms_size: 5000
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} asked TXT records for {} distinct names in a day'
+alert_subject_args: [host.name, metric_agg_value]
+omega:
+  tier: H
+  method: data
+  hypothesis: DNS tunnelling and DNS-based C2 use TXT answers to carry data; one host asking for hundreds of distinct TXT names in a day is far
+    from its peers.
+  description: Linux hosts whose number of distinct TXT lookup names over a day is at least 20 times the median of the other hosts (at least 10
+    hosts). Complements the subdomain-variety stack, which counts names per parent domain and not per host.
+  source: [dns]
+  lookback: {days: 7}
+  entities: {host: host.name}
+  investigation:
+  - 'List the TXT names of the host and their parent domains: random-looking labels under one domain are a tunnel (dnscat2, iodine, Cobalt Strike
+    DNS beacon).'
+  - Find the process that sent them (Elastic Defend DNS events carry process.name) and its parent.
+  - Check the resolver logs for the volume and the answers sizes.
+  false_positives: Mail servers (SPF, DKIM, DMARC lookups), anti-spam scanners and DNSSEC or certificate validation tools asking many TXT names.
+  related: [omega-rule-lnx-c2-or-tunnel-service-dns-lookup, omega-rule-lnx-tunnel-service-domain-lookup]
+  references: ['https://attack.mitre.org/techniques/T1071/004/', 'https://lottunnels.github.io/']

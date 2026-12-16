@@ -1,0 +1,60 @@
+name: omega-hunt-lnx-non-root-capabilities-new-term
+type: new_term
+index: logs-endpoint.events.process*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1548, T1548.001]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- exists: {field: user.id}
+- bool:
+    must_not:
+    - term: {user.id: '0'}
+- bool:
+    should:
+    - terms:
+        process.thread.capabilities.effective: [CAP_SYS_ADMIN, CAP_SYS_MODULE, CAP_SYS_PTRACE, CAP_DAC_OVERRIDE, CAP_DAC_READ_SEARCH, CAP_SETUID, CAP_SETGID, CAP_CHOWN, CAP_FOWNER, CAP_BPF, CAP_SYS_RAWIO, CAP_NET_ADMIN]
+    - terms:
+        process.thread.capabilities.permitted: [CAP_SYS_ADMIN, CAP_SYS_MODULE, CAP_SYS_PTRACE, CAP_DAC_OVERRIDE, CAP_DAC_READ_SEARCH, CAP_SETUID, CAP_SETGID, CAP_CHOWN, CAP_FOWNER, CAP_BPF, CAP_SYS_RAWIO, CAP_NET_ADMIN]
+    minimum_should_match: 1
+exceptions:
+- name: container runtimes
+  reason: container layers carry capabilities by design
+  match:
+    process.executable|startswith: [/var/lib/docker/, /var/lib/containerd/]
+fields: [process.executable]
+max_occurrences: 4
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} run by a non-root user with dangerous capabilities on {}'
+alert_subject_args: [process.executable, host.name]
+alert_text: "User: {} (uid {})\nEffective: {}\nPermitted: {}"
+alert_text_args: [user.name, user.id, process.thread.capabilities.effective, process.thread.capabilities.permitted]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker kept or gained root-equivalent power without uid 0 through file capabilities (setcap cap_setuid+ep on an interpreter)
+    or an inherited capability set.
+  description: Processes of non-root users that start with a root-equivalent capability (SYS_ADMIN, SETUID, SETGID, DAC_OVERRIDE, DAC_READ_SEARCH,
+    SYS_PTRACE, SYS_MODULE, BPF, CHOWN, FOWNER, SYS_RAWIO, NET_ADMIN) in the effective or permitted set, reported once per executable that started
+    at most four times in the 30 days before the hunted range (new_term with max_occurrences; the original stack kept sets on three hosts or fewer,
+    the host count is not used here). Capability sets without a dangerous capability (NET_RAW, NET_BIND_SERVICE, WAKE_ALARM...) are no longer
+    listed, and the executable is the key whatever its capability set.
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Run getcap on the executable; an interpreter (python, perl, ruby, node, php), a shell, tar, gdb or vim with cap_setuid, cap_dac_read_search
+    or cap_sys_admin is a GTFOBins privilege escalation path.
+  - Find who set the capability (setcap in process events, omega-rule-lnx-file-capabilities-set) and when.
+  - Check what the process did with the capability (children as root, reads of /etc/shadow, kernel module loads).
+  false_positives: Network tools with cap_net_raw or cap_net_bind_service (ping, some servers), container runtimes and sandboxes (bwrap, flatpak),
+    and agents that drop privileges but keep a few capabilities.
+  related: [omega-rule-lnx-file-capabilities-set]
+  references:
+  - 'elastic-hunt: 6f67704d-e5b1-4613-912c-e2965660fe17'
+  - https://gtfobins.github.io/#+capabilities
+  - https://attack.mitre.org/techniques/T1548/

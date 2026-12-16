@@ -1,0 +1,56 @@
+name: omega-hunt-web-fake-search-engine-crawler-sweep
+type: any
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1036, T1595.002, T1593]
+filter:
+- {term: {event.category: web}}
+- {exists: {field: source.as.organization.name}}
+- bool:
+    should:
+    - wildcard: {user_agent.original: {value: '*googlebot*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*bingbot*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*applebot*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*yandexbot*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*baiduspider*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*duckduckbot*', case_insensitive: true}}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - wildcard: {source.as.organization.name: {value: '*google*', case_insensitive: true}}
+    - wildcard: {source.as.organization.name: {value: '*microsoft*', case_insensitive: true}}
+    - wildcard: {source.as.organization.name: {value: '*apple*', case_insensitive: true}}
+    - wildcard: {source.as.organization.name: {value: '*yandex*', case_insensitive: true}}
+    - wildcard: {source.as.organization.name: {value: '*baidu*', case_insensitive: true}}
+    - wildcard: {source.as.organization.name: {value: '*china unicom*', case_insensitive: true}}
+    - wildcard: {source.as.organization.name: {value: '*duckduckgo*', case_insensitive: true}}
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Search engine user agent from {} ({})'
+alert_subject_args: [source.ip, source.as.organization.name]
+alert_text: '{} {} on {} answered {} - {}'
+alert_text_args: [http.request.method, url.original, host.name, http.response.status_code, user_agent.original]
+include: ['@timestamp', host.name, source.ip, source.as.number, source.as.organization.name, source.geo.country_iso_code, http.request.method,
+  url.original, http.response.status_code, user_agent.original]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Scanners, scrapers and exploit kits borrow the user agent of Googlebot or Bingbot because sites and WAFs let crawlers
+    through and rate-limit them less, but they cannot borrow the crawler's network.
+  description: Requests whose user agent claims a major search engine crawler (Google, Bing, Apple, Yandex, Baidu, DuckDuckGo)
+    from an autonomous system that does not belong to that search engine. Needs GeoIP AS enrichment of source.ip.
+  source: [web]
+  lookback: {days: 14}
+  entities: {ip: source.ip}
+  investigation:
+  - Confirm with a reverse then forward DNS lookup of source.ip (a real Googlebot resolves to googlebot.com or google.com and back).
+  - Stack the paths requested by the impersonator - sensitive files, admin areas and payloads are a scanner, product pages in
+    bulk is a scraper.
+  - Check whether the WAF or rate limiting exempts crawler user agents; if so, base the exemption on verified networks instead.
+  - Block or tarpit the address if it scanned, and look for the same address under other user agents.
+  false_positives: SEO and monitoring tools that copy the crawler user agent on purpose (exclude them by address), crawlers that
+    run from a cloud network not named after the engine (check the published IP ranges of the engine).
+  related: [omega-rule-web-offensive-tool-user-agent, omega-rule-web-source-path-diversity-outlier]
+  references: ['https://developers.google.com/search/docs/crawling-indexing/verifying-googlebot', 'https://www.bing.com/webmasters/help/how-to-verify-bingbot-3905dc26',
+    'https://attack.mitre.org/techniques/T1036/']

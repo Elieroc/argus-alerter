@@ -1,0 +1,47 @@
+name: omega-hunt-lnx-auth-source-failures-then-success-correlation
+type: correlation
+index: logs-system.auth-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1110.001, T1110.003, T1078]
+filter:
+- term: {event.category: authentication}
+- terms:
+    event.action: [ssh_login, user_login]
+- exists: {field: source.ip}
+- bool:
+    must_not:
+    - term: {source.ip: 127.0.0.0/8}
+    - term: {source.ip: '::1'}
+query_key: source.ip
+timeframe: {days: 30}
+correlation_leaves:
+  failures:
+    num_events: 20
+    filter:
+    - term: {event.outcome: failure}
+  success:
+    filter:
+    - term: {event.outcome: success}
+correlation_query: failures THEN success
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Source {} failed 20 logins and then logged in as {}'
+alert_subject_args: [source.ip, user.name]
+include: ['@timestamp', host.name, user.name, source.ip, event.action, event.outcome]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A low-and-slow brute force or password spray, spread over days to stay under per-minute thresholds, eventually succeeded on one account.
+  description: 'Per source address within 30 days: twenty authentication failures (SSH or console) followed by a success. The match is the successful login, which carries the account the source logged in as. The original also required three distinct accounts tried and counted the successes anywhere in the range; the distinct-account count is not expressible and the success must now come after the twentieth failure.'
+  source: [auth]
+  lookback: {days: 30}
+  entities: {ip: source.ip, user: user.name, host: host.name}
+  investigation:
+  - Treat the account in user.name as compromised until checked; review what the sessions from source.ip did (process events of the account after each login).
+  - Check whether the success came after the failures and with which method (password or key); a password success after a spray is the worst case.
+  - Look the source up and search the firewall and web logs for it; block it if it is external.
+  false_positives: 'Shared NAT addresses and jump hosts where many users mistype passwords, and vulnerability scanners with
+    credentials. Exclude their addresses.'
+  related: [omega-rule-lnx-ssh-bruteforce-then-success, omega-rule-lnx-ssh-password-spray, omega-rule-lnx-ssh-bruteforce]
+  references: ['elastic-hunt: 95c1467d-d566-4645-b5f1-37a4b0093bb6', 'https://attack.mitre.org/techniques/T1110/003/']

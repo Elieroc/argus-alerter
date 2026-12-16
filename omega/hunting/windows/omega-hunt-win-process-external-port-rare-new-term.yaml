@@ -1,0 +1,43 @@
+name: omega-hunt-win-process-external-port-rare-new-term
+type: new_term
+index: logs-endpoint.events.network*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1571, T1095]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: network}
+- term: {network.direction: egress}
+- exists: {field: destination.port}
+- exists: {field: process.executable}
+- bool:
+    must_not:
+    - terms: {destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 100.64.0.0/10, '::1', 'fe80::/10']}
+    - terms: {destination.port: [53, 80, 123, 443, 5353]}
+fields:
+- [process.executable, destination.port]
+terms_window_size: {days: 30}
+max_occurrences: 1
+use_keyword_postfix: false
+alert: []
+alert_subject: '{} used public port {} on {}'
+alert_subject_args: [process.executable, destination.port, host.name]
+alert_text: "Destination: {}\nUser: {}\nCommand line: {}"
+alert_text_args: [destination.ip, user.name, process.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: A backdoor, a tunnelling client or a scanner reaches the Internet on a port that program has never used (8443, 4444,
+    1337, 31337, a high random port) while web and DNS ports are what every legitimate program uses.
+  description: Outbound connections to public addresses on ports other than 53, 80, 123 and 443, keeping the pairs of executable and
+    destination port seen at most once in the 30 days before the hunted range.
+  source: [network]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Read the port and the process; a script host, a signed system binary or a program in a user folder on an unusual port is the lead.
+  - Identify the destination (ASN, hosting provider, reputation) and the count of hosts that contact it.
+  - Look at the traffic volume and timing: a first contact followed by a periodic pattern is a beacon.
+  false_positives: Mail clients and VPNs on their ports, games and torrent clients, new SaaS endpoints on port 8443 or 8080.
+  related: [omega-rule-win-signed-binary-connects-to-public-address, omega-rule-win-outbound-beaconing, omega-rule-win-smb-to-public-address]
+  references: ['https://attack.mitre.org/techniques/T1571/']

@@ -1,0 +1,927 @@
+docs:
+- id: p0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.10
+      port: 445
+    source:
+      port: 50000
+  match: true
+- id: p1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.11
+      port: 445
+    source:
+      port: 50001
+  match: true
+- id: p2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.12
+      port: 445
+    source:
+      port: 50002
+  match: true
+- id: p3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.13
+      port: 445
+    source:
+      port: 50003
+  match: true
+- id: p4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.14
+      port: 445
+    source:
+      port: 50004
+  match: true
+- id: p5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.15
+      port: 445
+    source:
+      port: 50005
+  match: true
+- id: p6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.16
+      port: 445
+    source:
+      port: 50006
+  match: true
+- id: p7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.17
+      port: 445
+    source:
+      port: 50007
+  match: true
+- id: p8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.18
+      port: 445
+    source:
+      port: 50008
+  match: true
+- id: p9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.19
+      port: 445
+    source:
+      port: 50009
+  match: true
+- id: p10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.20
+      port: 445
+    source:
+      port: 50010
+  match: true
+- id: p11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.21
+      port: 445
+    source:
+      port: 50011
+  match: true
+- id: p12
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.22
+      port: 445
+    source:
+      port: 50012
+  match: true
+- id: p13
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.23
+      port: 445
+    source:
+      port: 50013
+  match: true
+- id: p14
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.24
+      port: 445
+    source:
+      port: 50014
+  match: true
+- id: p15
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.25
+      port: 445
+    source:
+      port: 50015
+  match: true
+- id: p16
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.26
+      port: 445
+    source:
+      port: 50016
+  match: true
+- id: p17
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.27
+      port: 445
+    source:
+      port: 50017
+  match: true
+- id: p18
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.28
+      port: 445
+    source:
+      port: 50018
+  match: true
+- id: p19
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.1.29
+      port: 445
+    source:
+      port: 50019
+  match: true
+- id: few0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.2.10
+      port: 445
+    source:
+      port: 50000
+  match: true
+- id: few1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.2.11
+      port: 445
+    source:
+      port: 50001
+  match: true
+- id: few2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.2.12
+      port: 445
+    source:
+      port: 50002
+  match: true
+- id: few3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.2.13
+      port: 445
+    source:
+      port: 50003
+  match: true
+- id: few4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4
+    destination:
+      ip: 10.0.2.14
+      port: 445
+    source:
+      port: 50004
+  match: true
+- id: tool0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.10
+      port: 445
+    source:
+      port: 50000
+- id: tool1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.11
+      port: 445
+    source:
+      port: 50001
+- id: tool2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.12
+      port: 445
+    source:
+      port: 50002
+- id: tool3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.13
+      port: 445
+    source:
+      port: 50003
+- id: tool4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.14
+      port: 445
+    source:
+      port: 50004
+- id: tool5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.15
+      port: 445
+    source:
+      port: 50005
+- id: tool6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.16
+      port: 445
+    source:
+      port: 50006
+- id: tool7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.17
+      port: 445
+    source:
+      port: 50007
+- id: tool8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.18
+      port: 445
+    source:
+      port: 50008
+- id: tool9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.19
+      port: 445
+    source:
+      port: 50009
+- id: tool10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.20
+      port: 445
+    source:
+      port: 50010
+- id: tool11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.21
+      port: 445
+    source:
+      port: 50011
+- id: tool12
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.22
+      port: 445
+    source:
+      port: 50012
+- id: tool13
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.23
+      port: 445
+    source:
+      port: 50013
+- id: tool14
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.24
+      port: 445
+    source:
+      port: 50014
+- id: tool15
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.25
+      port: 445
+    source:
+      port: 50015
+- id: tool16
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.26
+      port: 445
+    source:
+      port: 50016
+- id: tool17
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.27
+      port: 445
+    source:
+      port: 50017
+- id: tool18
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.28
+      port: 445
+    source:
+      port: 50018
+- id: tool19
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.29
+      port: 445
+    source:
+      port: 50019
+- id: tool20
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.30
+      port: 445
+    source:
+      port: 50020
+- id: tool21
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.31
+      port: 445
+    source:
+      port: 50021
+- id: tool22
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.32
+      port: 445
+    source:
+      port: 50022
+- id: tool23
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.33
+      port: 445
+    source:
+      port: 50023
+- id: tool24
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    process:
+      pid: 4321
+    destination:
+      ip: 10.0.3.34
+      port: 445
+    source:
+      port: 50024
+matches: 1

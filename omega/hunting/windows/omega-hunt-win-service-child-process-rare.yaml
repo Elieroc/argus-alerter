@@ -1,0 +1,39 @@
+name: omega-hunt-win-service-child-process-rare
+type: new_term
+index: logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1543.003, T1569.002]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- term: {process.parent.name: {value: services.exe, case_insensitive: true}}
+fields: [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Rare program run as a service: {} on {}'
+alert_subject_args: [process.executable, host.name]
+alert_text: "Command line: {}\nUser: {}\nParent: {}\nSHA256: {}\nSigner: {}"
+alert_text_args: [process.command_line, user.name, process.parent.command_line, process.hash.sha256, process.code_signature.subject_name]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker installs a service to persist or to execute remotely (PsExec, smbexec, Cobalt Strike jump psexec);
+    services.exe then starts a program that the rest of the fleet never starts as a service.
+  description: Processes started by the Service Control Manager (services.exe), keeping the executables seen at most
+    twice in the 30 days before the hunted range.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Match it with the service installation (7045 / 4697) and read the ImagePath; cmd.exe /c, %COMSPEC%, powershell, a random
+    8-character name or a binary in ADMIN$ / C:\Windows\Temp is remote execution tooling.
+  - Find the account and source of the network logon that installed the service (4624 type 3 just before 7045).
+  - Check whether the service was deleted soon after (one-shot execution) and whether the binary is still on disk.
+  false_positives: Driver and agent installers, software updaters running as services (their hash changes at each release).
+  related: [omega-rule-win-psexec-or-remote-service-execution, omega-rule-win-service-installed-with-unusual-command, omega-rule-win-new-service-on-host]
+  references: ['elastic-hunt: a0a84a86-115f-42f9-90a5-4cb7ceeef981', 'https://attack.mitre.org/techniques/T1543/003/',
+    'https://attack.mitre.org/techniques/T1569/002/']

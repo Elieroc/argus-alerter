@@ -1,0 +1,91 @@
+docs:
+- id: new0
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: RemoteInteractive
+    host:
+      name: srv1
+    user:
+      name: carol
+    source:
+      ip: 10.1.1.1
+  match: true
+- id: new1
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '10'
+    host:
+      name: srv2
+    user:
+      name: dave
+    source:
+      ip: 10.1.1.2
+  match: true
+- id: known0
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: RemoteInteractive
+    host:
+      name: srv1
+    user:
+      name: adm
+    source:
+      ip: 10.1.1.3
+  match: true
+- id: known0-h0
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: RemoteInteractive
+    host:
+      name: srv1
+    user:
+      name: adm
+    source:
+      ip: 10.1.1.3
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: RemoteInteractive
+    host:
+      name: srv1
+    user:
+      name: HOST1$
+- id: neg1
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: srv1
+    user:
+      name: carol
+- id: neg2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: RemoteInteractive
+    host:
+      name: srv1
+    user:
+      name: carol
+matches: 2

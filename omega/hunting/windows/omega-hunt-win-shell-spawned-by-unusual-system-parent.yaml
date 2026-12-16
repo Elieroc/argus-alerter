@@ -1,0 +1,52 @@
+name: omega-hunt-win-shell-spawned-by-unusual-system-parent
+type: new_term
+index: logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1059.001, T1059.003, T1055]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- bool:
+    should:
+    - {term: {process.name: {value: cmd.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: powershell.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: pwsh.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: conhost.exe, case_insensitive: true}}}
+    minimum_should_match: 1
+- bool:
+    should:
+    - {wildcard: {process.parent.executable: {value: '?:\\Windows\\System32\\*', case_insensitive: true}}}
+    - {wildcard: {process.parent.executable: {value: '?:\\Windows\\SysWOW64\\*', case_insensitive: true}}}
+    minimum_should_match: 1
+fields:
+- [process.parent.name, process.name]
+terms_window_size: {days: 30}
+max_occurrences: 10
+use_keyword_postfix: false
+alert: []
+alert_subject: '{} started {} on {}'
+alert_subject_args: [process.parent.name, process.name, host.name]
+alert_text: "User: {}\nCommand line: {}\nParent command line: {}"
+alert_text_args: [user.name, process.command_line, process.parent.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker who injected into, or exploited, a Windows process (spoolsv, lsass, winlogon, dllhost, werfault,
+    searchindexer...) opens an interactive shell from it.
+  description: cmd, PowerShell and conhost started by a binary of System32 or SysWOW64, keeping the parent + shell pairs seen at
+    most 10 times in the 30 days before the hunted range.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.parent.name}
+  investigation:
+  - Ask whether that parent ever needs a shell; services.exe, svchost, taskhostw and explorer do, spoolsv, lsass, winlogon,
+    dllhost, werfault, searchindexer and wermgr rarely do.
+  - Read the shell command line and its children (discovery commands, downloads, account changes).
+  - Look at the parent process before the shell, its image loads (unsigned DLLs), injected threads (Sysmon 8) and network
+    connections.
+  false_positives: Management agents that live in System32 (e.g. SCCM CcmExec children), installers run by msiexec, and
+    administrator tools launched from mmc.
+  related: [omega-rule-win-lsass-or-system-process-spawns-shell, omega-rule-win-server-application-spawns-shell]
+  references: ['elastic-hunt: aca4877f-d284-4bdb-8e18-b1414d3a7c20', 'https://attack.mitre.org/techniques/T1059/']

@@ -1,0 +1,34 @@
+name: omega-hunt-win-service-install-volume-spike
+type: spike
+index: winlogbeat-*,logs-system.system-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1543.003, T1569.002, T1486]
+filter:
+- terms: {event.code: ['7045', '4697']}
+spike_height: 5
+spike_type: up
+timeframe: {hours: 1}
+threshold_ref: 1
+threshold_cur: 10
+alert_on_new_data: false
+alert: []
+alert_subject: 'Service installations rose from {} to {} in an hour across the fleet'
+alert_subject_args: [reference_count, spike_count]
+omega:
+  tier: H
+  method: data
+  hypothesis: Ransomware operators and mass-deployment frameworks install a service on many machines in a short time (PsExec
+    to a host list, GPO or a deployment tool misused), a burst the fleet does not normally see.
+  description: Service installation events (System 7045, Security 4697) across the fleet, one hour against the previous hour,
+    at least 5 times more and at least 10 events.
+  source: [auth]
+  lookback: {days: 7}
+  entities: {host: host.name}
+  investigation:
+  - Group the installations in the spike by service name and image path; the same name or path on many hosts is one operator.
+  - Look for the account and the source of the installs (4624 type 3 on each target, the 4697 subject) and find the common origin.
+  - Check for backup deletion, defence changes or file renames on the same hosts in the following minutes.
+  false_positives: Software rollouts and patch waves, imaging of new machines, lab environments.
+  related: [omega-rule-win-new-service-on-host, omega-rule-win-ransomware-service-and-process-stop-burst, omega-rule-win-psexec-or-remote-service-execution]
+  references: ['https://attack.mitre.org/techniques/T1569/002/', 'https://thedfirreport.com/']

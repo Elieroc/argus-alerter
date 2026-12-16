@@ -1,0 +1,48 @@
+name: omega-hunt-web-proxy-ai-service-upload-per-user-metric
+type: metric_aggregation
+index: logs-squid.log-*,logs-zscaler_zia.web-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1567, T1530]
+filter:
+- {term: {event.category: web}}
+- {terms: {http.request.method: [POST, PUT]}}
+- regexp: {url.domain: {value: '(.*\.)?(openai\.com|chatgpt\.com|anthropic\.com|claude\.ai|gemini\.google\.com|generativelanguage\.googleapis\.com|perplexity\.ai|deepseek\.com|mistral\.ai|huggingface\.co|cohere\.com|groq\.com|x\.ai|openrouter\.ai|together\.ai|replicate\.com|character\.ai|poe\.com|copilot\.microsoft\.com)', case_insensitive: true}}
+# Per user, the bytes sent over the run; 500 KB or more is listed.
+query_key: user.name
+metric_agg_key: http.request.bytes
+metric_agg_type: sum
+max_threshold: 499999
+min_doc_count: 1
+terms_size: 20000
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} sent {} bytes to AI services'
+alert_subject_args: [user.name, metric_http.request.bytes_sum]
+alert_text: '{} sent {} bytes in POST and PUT requests to AI services'
+alert_text_args: [user.name, metric_http.request.bytes_sum]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: data
+  hypothesis: Staff paste or upload source code, customer data, contracts or credentials into public generative AI services, and an
+    attacker holding a stolen session or an implant can use the same services as a tunnel to move data out through a domain
+    that every proxy allows.
+  description: Users whose POST and PUT requests to well-known AI service domains add up to 500 KB or more over the run (user.name, bytes
+    sent). A prompt is a few kilobytes, so a large total means files or bulk pasting. Inventory of shadow AI use and a data-leak
+    lead. The services, client addresses, user agents, largest request and first and last request of the earlier stack are
+    not in the result, so search the user in the raw proxy logs.
+  source: [proxy]
+  lookback: {days: 30}
+  entities: {user: user.name}
+  investigation:
+  - Search the user in the raw proxy logs for the services, client addresses and user agents (url.domain, source.ip, user_agent.original). Check the policy - is the service sanctioned for the user's role and data classification?
+  - Look at the user agent - a browser is a person, a script or SDK string (python, node, curl, an agent framework) is
+    automation, possibly of a bulk extraction.
+  - Compare the volume with the user's other uploads and look at what the user read just before (file server and endpoint
+    events, see the upload-volume rules).
+  - For a user who should not use AI services at all, or an account with other alerts, escalate as possible exfiltration.
+  false_positives: Sanctioned enterprise AI deployments and developers using API keys all day; add their domains or users to
+    the exclusions, or raise the threshold. The domain list is not exhaustive, extend it with the services seen in your logs.
+  related: [omega-hunt-fw-ai-api-use-by-host-new-term, omega-rule-web-proxy-upload-volume-per-user, omega-hunt-web-proxy-large-upload-to-new-domain-new-term]
+  references: ['https://owasp.org/www-project-top-10-for-large-language-model-applications/', 'https://attack.mitre.org/techniques/T1567/']

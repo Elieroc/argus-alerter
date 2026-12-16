@@ -1,0 +1,111 @@
+docs:
+- id: h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: mysql}
+    process:
+      parent: {name: postgres}
+      executable: /usr/lib/postgresql/16/bin/postgres
+    '@timestamp': '2025-12-10T10:00:00Z'
+- id: h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: mysql}
+    process:
+      parent: {name: postgres}
+      executable: /usr/lib/postgresql/16/bin/postgres
+    '@timestamp': '2025-12-11T10:00:00Z'
+- id: h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: mysql}
+    process:
+      parent: {name: postgres}
+      executable: /usr/lib/postgresql/16/bin/postgres
+    '@timestamp': '2025-12-12T10:00:00Z'
+- id: h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: mysql}
+    process:
+      parent: {name: postgres}
+      executable: /usr/lib/postgresql/16/bin/postgres
+    '@timestamp': '2025-12-13T10:00:00Z'
+- id: h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: mysql}
+    process:
+      parent: {name: postgres}
+      executable: /usr/lib/postgresql/16/bin/postgres
+    '@timestamp': '2025-12-14T10:00:00Z'
+- id: pg
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: mysql}
+    process:
+      parent: {name: postgres}
+      executable: /usr/lib/postgresql/16/bin/postgres
+  match: true
+- id: sh
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: mysql}
+    process:
+      parent: {name: postgres}
+      executable: /bin/sh
+  match: true
+- id: udf
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: mysql}
+    process:
+      parent: {name: mysqld}
+      executable: /usr/bin/curl
+  match: true
+- id: redis
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: mysql}
+    process:
+      parent: {name: redis-server}
+      executable: /tmp/kinsing
+  match: true
+- id: other
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: mysql}
+    process:
+      parent: {name: nginx}
+      executable: /bin/sh
+matches: 3

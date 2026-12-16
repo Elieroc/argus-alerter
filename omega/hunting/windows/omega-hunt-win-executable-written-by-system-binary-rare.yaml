@@ -1,0 +1,56 @@
+name: omega-hunt-win-executable-written-by-system-binary-rare
+type: new_term
+index: logs-endpoint.events.file*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1055, T1211, T1105]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: file}
+- terms: {event.type: [creation, change]}
+- bool:
+    should:
+    - wildcard: {file.Ext.header_bytes: '4d5a*'}
+    - terms: {file.extension: [exe, dll, sys, scr, cpl, ocx, EXE, DLL, SYS, SCR, CPL, OCX]}
+    minimum_should_match: 1
+- bool:
+    should:
+    - {wildcard: {process.executable: {value: '?:\\Windows\\System32\\*.exe', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\Windows\\SysWOW64\\*.exe', case_insensitive: true}}}
+    minimum_should_match: 1
+- bool:
+    # Windows components that write binaries as part of their job
+    must_not:
+    - {terms: {process.name: [msiexec.exe, MsiExec.exe, svchost.exe, TiWorker.exe, TrustedInstaller.exe, DismHost.exe, dism.exe,
+        wuauclt.exe, MoUsoCoreWorker.exe, UsoClient.exe, cleanmgr.exe, MRT.exe, SetupHost.exe, wusa.exe, drvinst.exe,
+        CompatTelRunner.exe, ngen.exe, mscorsvw.exe, poqexec.exe, sihclient.exe, smss.exe, System]}}
+    - {term: {process.pid: 4}}
+fields: [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 10
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Windows binary {} wrote an executable on {}'
+alert_subject_args: [process.executable, host.name]
+alert_text: "File: {}\nUser: {}\nParent: {}\nCommand line: {}"
+alert_text_args: [file.path, user.name, process.parent.executable, process.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: Code injected into, or exploiting, a Windows binary (notepad, dllhost, rundll32, spoolsv, werfault...) drops a
+    second-stage executable; that Windows binary normally never writes executables.
+  description: Executables and libraries (MZ header or PE extension) written by a binary of System32 or SysWOW64, minus the
+    installer and servicing components, keeping the writers seen at most 10 times in the 30 days before the hunted range.
+  source: [file]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable, file: file.path}
+  investigation:
+  - Ask whether the writer has any reason to produce binaries; notepad, calc, dllhost, rundll32, regsvr32, wermgr, spoolsv
+    writing a .exe/.dll are strong leads (injection, PrintNightmare-style drops).
+  - Get the hash of the written file, look it up and check whether it was executed or loaded afterwards (process start with the
+    same path, library loads).
+  - Read the parent and command line of the writer, and its image loads and network connections around the write.
+  false_positives: Expand/extrac32/makecab, certutil, robocopy and xcopy used by admin scripts; vendor installers run through
+    rundll32. Exclude the reviewed writers.
+  related: [omega-rule-win-office-app-drops-executable-or-script]
+  references: ['elastic-hunt: b786bcd7-b119-4ff7-b839-3927c2ff7f1f', 'https://attack.mitre.org/techniques/T1055/']

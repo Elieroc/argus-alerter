@@ -1,0 +1,191 @@
+docs:
+- id: shell-php
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: www-data}
+    process: {name: php-fpm8.2, executable: /usr/sbin/php-fpm8.2}
+    file:
+      path: /var/www/html/up/s.php
+      name: s.php
+      extension: php
+  match: true
+- id: tmp-sh
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: rename}
+    user: {name: root}
+    process: {name: curl, executable: /usr/bin/curl}
+    file: {path: /tmp/run.sh, name: run.sh, extension: sh}
+  match: true
+- id: jsp
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: tomcat}
+    process: {name: java, executable: /usr/bin/java}
+    file:
+      path: /opt/app/webapps/ROOT/x.jsp
+      name: x.jsp
+      extension: jsp
+  match: true
+- id: cms-common
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: www-data}
+    process: {name: php-fpm8.2, executable: /usr/sbin/php-fpm8.2b}
+    file:
+      path: /var/www/html/wp-content/plugins/a.php
+      name: a.php
+      extension: php
+  match: true
+- id: cms-common-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: www-data}
+    process: {name: php-fpm8.2, executable: /usr/sbin/php-fpm8.2b}
+    file:
+      path: /var/www/html/wp-content/plugins/a.php
+      name: a.php
+      extension: php
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: cms-common-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: www-data}
+    process: {name: php-fpm8.2, executable: /usr/sbin/php-fpm8.2b}
+    file:
+      path: /var/www/html/wp-content/plugins/a.php
+      name: a.php
+      extension: php
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: cms-common-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: www-data}
+    process: {name: php-fpm8.2, executable: /usr/sbin/php-fpm8.2b}
+    file:
+      path: /var/www/html/wp-content/plugins/a.php
+      name: a.php
+      extension: php
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: cms-common-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: www-data}
+    process: {name: php-fpm8.2, executable: /usr/sbin/php-fpm8.2b}
+    file:
+      path: /var/www/html/wp-content/plugins/a.php
+      name: a.php
+      extension: php
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: rare-hist
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: deploy, executable: /usr/bin/deploy}
+    file: {path: /srv/app/t.py, name: t.py, extension: py}
+  match: true
+- id: rare-hist-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: deploy, executable: /usr/bin/deploy}
+    file: {path: /srv/app/t.py, name: t.py, extension: py}
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: rare-hist-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: deploy, executable: /usr/bin/deploy}
+    file: {path: /srv/app/t.py, name: t.py, extension: py}
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: rare-hist-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: deploy, executable: /usr/bin/deploy}
+    file: {path: /srv/app/t.py, name: t.py, extension: py}
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: dpkg
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: dpkg, executable: /usr/bin/dpkg}
+    file:
+      path: /var/www/html/index.php
+      name: index.php
+      extension: php
+- id: git
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: git, executable: /usr/bin/git}
+    file: {path: /srv/site/a.php, name: a.php, extension: php}
+- id: image
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: www-data}
+    process: {name: php-fpm8.2, executable: /usr/sbin/php-fpm8.2c}
+    file: {path: /var/www/html/a.jpg, name: a.jpg, extension: jpg}
+- id: home
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: vim, executable: /usr/bin/vim.basic1}
+    file: {path: /home/bob/a.php, name: a.php, extension: php}
+- id: change
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {name: vim, executable: /usr/bin/vim.basic2}
+    file: {path: /var/www/html/b.php, name: b.php, extension: php}
+matches: 4

@@ -1,0 +1,44 @@
+name: omega-hunt-win-lookalike-microsoft-sign-in-domain-fuzzy
+type: any
+index: logs-endpoint.events.network*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-network_traffic.dns-*,logs-zscaler_zia.web-*,logs-squid.log-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1566.002, T1583.001, T1036.005]
+filter:
+- bool:
+    should:
+    # edit distance up to 2 from the sign-in and portal domains (swapped, doubled, dropped or replaced characters)
+    - fuzzy: {dns.question.registered_domain: {value: microsoftonline.com, fuzziness: AUTO, max_expansions: 50}}
+    - fuzzy: {dns.question.registered_domain: {value: office365.com, fuzziness: AUTO, max_expansions: 50}}
+    - fuzzy: {dns.question.registered_domain: {value: microsoft365.com, fuzziness: AUTO, max_expansions: 50}}
+    - fuzzy: {url.registered_domain: {value: microsoftonline.com, fuzziness: AUTO, max_expansions: 50}}
+    - fuzzy: {url.registered_domain: {value: office365.com, fuzziness: AUTO, max_expansions: 50}}
+    - fuzzy: {url.registered_domain: {value: microsoft365.com, fuzziness: AUTO, max_expansions: 50}}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - terms: {dns.question.registered_domain: [microsoftonline.com, office365.com, microsoft365.com]}
+    - terms: {url.registered_domain: [microsoftonline.com, office365.com, microsoft365.com]}
+alert: []
+alert_subject: 'Look-alike of a Microsoft sign-in domain: {}{}'
+alert_subject_args: [dns.question.registered_domain, url.registered_domain]
+include: ['@timestamp', host.name, user.name, source.ip, dns.question.name, url.original, url.registered_domain, process.name]
+omega:
+  tier: H
+  method: cti
+  hypothesis: Phishing and adversary-in-the-middle kits register domains a keystroke away from the Microsoft sign-in
+    domains and lead users to a fake login page, which proxy or DNS logs record before any credential is used.
+  description: DNS lookups and URLs whose registered domain is within a small edit distance of microsoftonline.com, office365.com
+    or microsoft365.com without being one of them.
+  source: [dns, proxy]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name, ip: source.ip}
+  investigation:
+  - Read the full name and the URL path; a login-themed path or a tenant name in the subdomain is a phishing page.
+  - Look the domain up (registration date, registrar, certificate) and list every host and user that contacted it.
+  - If a user opened it, check sign-in logs of the account for a new session or token from an unusual address, and reset it.
+  false_positives: Legitimate domains of other organizations that are close in spelling (rare). Exclude them once checked.
+  related: [omega-rule-win-run-dialog-command-pasted-from-web-page]
+  references: ['elastic-hunt: e912f5c6-eed3-11ef-a5d7-6f9f7a1e2e00',
+    'https://www.microsoft.com/en-us/security/blog/2025/05/27/new-russia-affiliated-actor-void-blizzard-targets-critical-sectors-for-espionage/',
+    'https://attack.mitre.org/techniques/T1583/001/']

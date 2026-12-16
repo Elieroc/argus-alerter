@@ -1,0 +1,36 @@
+name: omega-hunt-lnx-interactive-user-new-host
+type: new_term
+index: logs-endpoint.events.process*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1078, T1021.004]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- term: {process.interactive: true}
+- exists: {field: user.name}
+fields:
+- [user.name, host.name]
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} ran an interactive session on {} for the first time in 30 days ({})'
+alert_subject_args: [user.name, host.name, process.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: A stolen or shared account is used to work interactively on hosts where it never had a terminal, which is how lateral movement looks from the endpoint.
+  description: '(user, host) pairs with an interactive process (a terminal attached) during the hunt range and none in the 30
+    days before; each pair once, with its first command. Service accounts with a terminal and administrators on unusual hosts
+    both appear.'
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Find the login that opened the session (auth logs on the host around the time: source.ip, method) and the host it came from.
+  - Read the commands of the session (process events of the user on the host); discovery, credential reads or downloads early in a session on a new host is lateral movement.
+  - Ask the owner of the account; for a service or shared account, a terminal session is unexpected in itself.
+  false_positives: 'New staff, new servers and on-call work. Reviewing the list weekly with the team that owns the hosts is enough.'
+  related: [omega-rule-lnx-service-account-interactive-shell, omega-rule-lnx-ssh-login-new-source-for-account]
+  references: ['https://attack.mitre.org/techniques/T1021/004/', 'https://attack.mitre.org/techniques/T1078/']

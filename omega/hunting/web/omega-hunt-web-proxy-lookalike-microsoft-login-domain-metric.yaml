@@ -1,0 +1,53 @@
+name: omega-hunt-web-proxy-lookalike-microsoft-login-domain-metric
+type: metric_aggregation
+index: logs-squid.log-*,logs-zscaler_zia.web-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1566.002, T1583.001, T1557]
+filter:
+- {term: {event.category: web}}
+# A Microsoft brand token with common letter substitutions (the class lists both cases: case_insensitive does not fold classes)...
+- regexp: {url.domain: {value: '.*(m[iIlL1]cr[oO0]s[oO0]ft|rnicrosoft|microsft|microsfot|micorsoft|mircosoft|micosoft|office365|o365|sharepoint|onedrive).*', case_insensitive: true}}
+# ... in a domain that is not Microsoft's own.
+- bool:
+    must_not:
+    - regexp: {url.domain: {value: '(.*\.)?(microsoft|microsoftonline|microsoftonline-p|office|office365|live|windows|sharepoint|onmicrosoft|msauth|msftauth|msedge|msn|bing|azure|azureedge|azurewebsites|outlook|skype|1drv|onedrive|sharepointonline|microsoftazure|msecnd|windowsupdate)\.(com|net|ms|us|cn|org)', case_insensitive: true}}
+# Per domain, the number of distinct internal clients over the run; any client matches.
+query_key: url.domain
+metric_agg_key: source.ip
+metric_agg_type: cardinality
+max_threshold: 0
+min_doc_count: 1
+terms_size: 5000
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Microsoft look-alike domain {} reached by {} client(s)'
+alert_subject_args: [url.domain, metric_source.ip_cardinality]
+alert_text: '{} was reached by {} distinct client address(es)'
+alert_text_args: [url.domain, metric_source.ip_cardinality]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: cti
+  hypothesis: Phishing and adversary-in-the-middle kits (Evilginx and similar) host their sign-in page on a domain that contains or
+    imitates a Microsoft name - a one-letter substitution, a hyphenated login word, or the real name used as a subdomain of
+    the attacker's own domain (login.microsoftonline.com.attacker.example) - and the users who followed the lure show up in
+    the proxy log.
+  description: Domains that contain a Microsoft brand token (microsoft with common letter substitutions, office365, o365, sharepoint,
+    onedrive) without being a Microsoft-owned domain, with their number of distinct internal clients over the run (the clients
+    count separates a campaign from a single click). There is no edit-distance matching, so substitutions are matched by pattern.
+    The request count, users, addresses, user agents and first and last visit of the earlier stack are not in the result,
+    search the domain in the raw proxy logs. The domains are the 5000 with the most requests (terms_size).
+  source: [proxy]
+  lookback: {days: 30}
+  entities: {domain: url.domain}
+  investigation:
+  - Search the domain in the raw proxy logs for the client addresses, users and user agents. Read the domain - a real Microsoft partner or customer domain (a company named after a product) or a typo and a login word.
+  - Check registration date, certificate and hosting, and fetch the page in a sandbox for a sign-in form.
+  - For each user, look at the sign-in logs of the identity provider right after the visit (new session, a different address or
+    device, a new MFA method or inbox rule) - a token theft shows as a sign-in from elsewhere with the same session claims.
+  - Block the domain, reset sessions and credentials of the users who submitted a form.
+  false_positives: Partners and customers whose own domain contains a product name (sharepoint consulting, o365 backup vendors),
+    Microsoft domains missing from the exclusion list. Add reviewed domains to the exclusions of the query.
+  related: [omega-rule-web-proxy-non-browser-client-rare-domain, omega-rule-web-proxy-dynamic-dns-payload-download]
+  references: ['elastic-hunt: e912f5c6-eed3-11ef-a5d7-6f9f7a1e2e00', 'https://www.microsoft.com/en-us/security/blog/2025/05/27/new-russia-affiliated-actor-void-blizzard-targets-critical-sectors-for-espionage/', 'https://attack.mitre.org/techniques/T1566/002/']

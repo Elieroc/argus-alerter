@@ -1,0 +1,62 @@
+name: omega-hunt-lnx-bpf-attach-command-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1014, T1205, T1685]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- bool:
+    should:
+    - bool:
+        filter:
+        - term: {process.name: bpftool}
+        - bool:
+            should:
+            - wildcard: {process.command_line: '* prog load*'}
+            - wildcard: {process.command_line: '* net attach*'}
+            - wildcard: {process.command_line: '* cgroup attach*'}
+            - wildcard: {process.command_line: '* link *'}
+            - wildcard: {process.command_line: '* map update*'}
+            - wildcard: {process.command_line: '* struct_ops*'}
+            minimum_should_match: 1
+    - bool:
+        filter:
+        - term: {process.name: tc}
+        - wildcard: {process.command_line: '* bpf *'}
+    - bool:
+        filter:
+        - term: {process.name: ip}
+        - wildcard: {process.command_line: '* xdp*'}
+    minimum_should_match: 1
+fields:
+- [process.executable, process.command_line]
+terms_window_size: {days: 30}
+max_occurrences: 10
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} attached or loaded BPF code on {} (new or rare in 30 days): {}'
+alert_subject_args: [process.executable, host.name, process.command_line]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: eBPF rootkits and packet-trigger backdoors (BPFDoor, LinkPro, VoidLink) load programs with bpftool, tc or an XDP attach, or with
+    their own loader that shells out to these tools.
+  description: 'bpftool prog/net/cgroup/link/map operations, tc filters with bpf and ip xdp attachments, keyed by (executable, command line): a command seen 10 times or fewer in the 30 days before the hunt range is reported once. Elastic Security Labs and Synacktiv show these implants hide files, processes and ports from inside the kernel, so the attach command is often the only trace in the process events. Complements the syscall view (omega-hunt-lnx-sensitive-syscall-rare-executable). The original host count (three hosts or fewer) is not expressible: a command on many hosts is known through its volume.'
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - 'List what is loaded now: bpftool prog show, bpftool net show, bpftool link show; any program you cannot attribute to a known agent is a lead.'
+  - Compare with a clean peer host and with the security and observability agents that legitimately use eBPF (Cilium, Falco, Tetragon, Elastic
+    Defend).
+  - 'Look for hidden artefacts: ports listening but absent from ss, processes visible in /proc but not in ps, files not listed by ls.'
+  false_positives: Cilium, Calico, observability agents and network engineers testing XDP filters. They repeat on many hosts and fall out of the
+    thresholds.
+  related: [omega-rule-lnx-ebpf-program-load, omega-rule-lnx-network-sniffing-tool]
+  references:
+  - https://www.synacktiv.com/en/publications/linkpro-ebpf-rootkit-analysis
+  - https://www.elastic.co/security-labs/illuminating-voidlink
+  - https://sandflysecurity.com/blog/bpfdoor-detection-analysis-and-hunting-tactics-on-linux

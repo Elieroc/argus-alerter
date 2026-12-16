@@ -1,0 +1,46 @@
+name: omega-hunt-lnx-esxi-management-command-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1059.012, T1489, T1685, T1018]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- bool:
+    should:
+    - terms:
+        process.name: [esxcli, vim-cmd, vmkfstools, vmware-cmd]
+    - wildcard: {process.command_line: '*esxcli *'}
+    - wildcard: {process.command_line: '*vim-cmd *'}
+    minimum_should_match: 1
+fields:
+- [process.command_line]
+terms_window_size: {days: 30}
+max_occurrences: 10
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'ESXi command on {} by {} (rare in 30 days): {}'
+alert_subject_args: [host.name, user.name, process.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: Ransomware crews that reach a hypervisor enable SSH, weaken the host, list and stop the virtual machines, and only then encrypt
+    the datastores; each step is an esxcli or vim-cmd command that administrators rarely run by hand.
+  description: 'esxcli, vim-cmd, vmkfstools and vmware-cmd command lines keyed by exact command: a command seen 10 times or fewer in the 30 days before the hunt range is reported once. Read the purpose in the command: vm process kill, power.off, vmsvc/destroy (stop or remove VMs); enable_ssh, TSM, lockdown, software acceptance, execInstalledOnly, vib install (weaken the host); system account, permission, hostname, network ip (recon or accounts); vmkfstools, storage, vmfs (datastore). The purpose label and the host count (three hosts or fewer) of the original are not expressible. Needs shell command logging from ESXi (shell.log or an agent) mapped to process events with process.command_line, as the detection omega-rule-lnx-esxi-vm-kill-or-power-off does.'
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - 'Read the sequence of commands per host and user (the same minute): enabling SSH and the shell, changing acceptance level, listing VMs, then
+    a kill loop is the ransomware preparation.'
+  - Check the SSH logins on the host (omega-rule-lnx-root-ssh-login, password logins for root) and the source address.
+  - Compare with your own VM administration scripts (backup, patching) to separate them.
+  false_positives: Backup and automation scripts, vendor tools, administrators maintaining hosts. They repeat on many hosts and fall out of the
+    thresholds.
+  related: [omega-rule-lnx-esxi-vm-kill-or-power-off, omega-rule-lnx-root-ssh-login]
+  references:
+  - https://www.crowdstrike.com/en-us/blog/hypervisor-jackpotting-ecrime-actors-increase-targeting-of-esxi-servers/
+  - https://www.sophos.com/en-us/blog/python-ransomware-script-targets-esxi-server-for-encryption
+  - https://www.huntress.com/blog/evolving-linux-threat-landscape

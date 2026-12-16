@@ -1,0 +1,56 @@
+name: omega-hunt-win-script-host-script-path-rare-new-term
+type: new_term
+index: logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1059.005, T1059.007]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- bool:
+    should:
+    - {term: {process.name: {value: wscript.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: cscript.exe, case_insensitive: true}}}
+    minimum_should_match: 1
+- bool:
+    should:
+    - {wildcard: {process.command_line: {value: '*.js*', case_insensitive: true}}}
+    - {wildcard: {process.command_line: {value: '*.jse*', case_insensitive: true}}}
+    - {wildcard: {process.command_line: {value: '*.vbs*', case_insensitive: true}}}
+    - {wildcard: {process.command_line: {value: '*.vbe*', case_insensitive: true}}}
+    - {wildcard: {process.command_line: {value: '*.wsf*', case_insensitive: true}}}
+    - {wildcard: {process.command_line: {value: '*.wsh*', case_insensitive: true}}}
+    minimum_should_match: 1
+exceptions:
+- name: windows_and_vendor_scripts
+  reason: scripts that Windows and common management software run
+  match:
+    process.command_line|contains: ['C:\Windows\System32\', 'C:\Windows\SysWOW64\', 'C:\Program Files', '\\\\Windows\\Temp\\']
+fields: [process.command_line]
+terms_window_size: {days: 30}
+max_occurrences: 1
+use_keyword_postfix: false
+alert: []
+alert_subject: 'New script run by {} on {}: {}'
+alert_subject_args: [process.name, host.name, process.command_line]
+alert_text: "User: {}\nParent: {}\nParent command line: {}"
+alert_text_args: [user.name, process.parent.name, process.parent.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: Phishing archives, ISO files and drive-by downloads deliver JScript, VBScript and WSF files that Windows Script Host
+    runs, each with a path and name no other machine has run.
+  description: wscript and cscript starts with a script file argument (js, jse, vbs, vbe, wsf, wsh), minus System32, Program Files
+    and Windows Temp scripts, keeping the command lines seen at most once in the 30 days before the hunted range.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the script path: Downloads, Temp, a mounted ISO drive letter, an extracted archive folder or a share are the usual places.
+  - Look at the parent (explorer, an archiver, a mail client, Office) and the files and connections the script produced.
+  - Pull the script itself and read it; JScript droppers are small and usually obfuscated.
+  false_positives: Logon scripts and admin scripts from shares, packaging tools that call cscript on temporary scripts.
+  related: [omega-rule-win-script-host-from-user-writable-path, omega-rule-win-script-or-executable-run-from-mail-attachment-cache]
+  references: ['sigma: Michael Haag (DRL 1.1), WSF/JSE/JS/VBA/VBE File Execution Via Cscript/Wscript', 'https://github.com/SigmaHQ/sigma/blob/master/rules-threat-hunting/windows/process_creation/proc_creation_win_wscript_cscript_script_exec.yml',
+    'https://attack.mitre.org/techniques/T1059/005/']

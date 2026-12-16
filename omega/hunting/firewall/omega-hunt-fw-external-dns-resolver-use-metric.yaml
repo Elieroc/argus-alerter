@@ -1,0 +1,49 @@
+name: omega-hunt-fw-external-dns-resolver-use-metric
+type: metric_aggregation
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1071.004, T1572, T1568]
+# Every internal host that sends DNS (53) or DNS over TLS (853) straight to the Internet, allowed or not. Only the
+# internal resolvers (and the firewall itself) should appear. One result per host: the number of sessions over the range.
+filter:
+- term: {event.category: network}
+- terms: {destination.port: [53, 853]}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32]
+query_key: source.ip
+metric_agg_key: destination.ip
+metric_agg_type: value_count
+max_threshold: 0
+buffer_time: {days: 7}
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Direct DNS to the Internet from {}: {} sessions'
+alert_subject_args: [source.ip, metric_agg_value]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Malware with a hard-coded resolver, a DNS tunnel (iodine, dnscat2) or a user bypassing DNS filtering sends DNS straight
+    to the Internet instead of through the internal resolvers.
+  description: 'Internal hosts sending DNS or DNS over TLS to external addresses, one result per host with its number of sessions
+    over the range (allowed or denied). The bytes, the resolver count and the allowed and TLS shares of the ES|QL stack are not
+    kept: pivot on the host (omega-hunt-fw-dns-volume-per-host-outlier ranks the DNS bytes).'
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {ip: source.ip}
+  investigation:
+  - Remove the expected sources (internal DNS servers, the firewall); every other host is a policy gap.
+  - 'Search the host''s DNS sessions: a high bytes volume (source.bytes) points to tunnelling, list the destination.ip of that
+    host.'
+  - A destination that is not a known public resolver is a hard-coded server; look it up.
+  - On the host, find the process sending the queries (Sysmon event 22 or 3, EDR).
+  false_positives: Internal resolvers forwarding to the Internet, the firewall's own lookups, IoT and VoIP devices with fixed resolvers,
+    Android private DNS (853).
+  related: [omega-rule-fw-dns-to-unlisted-external-resolver, omega-rule-fw-dns-over-tls-to-internet-allowed, omega-hunt-fw-dns-volume-per-host-outlier]
+  references: ['soc-hunting: i-dns-external-resolver', 'https://attack.mitre.org/techniques/T1071/004/', 'https://attack.mitre.org/techniques/T1572/']

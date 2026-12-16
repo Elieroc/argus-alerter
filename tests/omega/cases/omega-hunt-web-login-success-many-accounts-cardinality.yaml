@@ -1,0 +1,220 @@
+docs:
+- id: d1
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 198.51.100.95
+    url:
+      path: /account/login
+      original: /account/login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: customer0
+    '@timestamp': '2026-01-01T10:00:00Z'
+- id: d2
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 198.51.100.95
+    url:
+      path: /account/login
+      original: /account/login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: customer1
+    '@timestamp': '2026-01-01T10:09:00Z'
+- id: d3
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 198.51.100.95
+    url:
+      path: /account/login
+      original: /account/login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: customer2
+    '@timestamp': '2026-01-01T10:18:00Z'
+- id: d4
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 198.51.100.95
+    url:
+      path: /account/login
+      original: /account/login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: customer3
+    '@timestamp': '2026-01-01T10:27:00Z'
+- id: d5
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 198.51.100.95
+    url:
+      path: /account/login
+      original: /account/login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: customer4
+    '@timestamp': '2026-01-01T10:36:00Z'
+- id: d6
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 203.0.113.95
+    url:
+      path: /account/login
+      original: /account/login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: staff0
+    '@timestamp': '2026-01-01T10:00:00Z'
+- id: d7
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 203.0.113.95
+    url:
+      path: /account/login
+      original: /account/login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: staff1
+    '@timestamp': '2026-01-01T10:09:00Z'
+- id: d8
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 203.0.113.95
+    url:
+      path: /account/login
+      original: /account/login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: staff2
+    '@timestamp': '2026-01-01T10:18:00Z'
+- id: d9
+  match: true
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 302
+    source:
+      ip: 203.0.113.95
+    url:
+      path: /account/login
+      original: /account/login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: staff3
+    '@timestamp': '2026-01-01T10:27:00Z'
+- id: failure
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 401
+    source:
+      ip: 198.51.100.95
+    url:
+      path: /account/login
+      original: /account/login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36
+    user:
+      name: customer9
+matches: 1

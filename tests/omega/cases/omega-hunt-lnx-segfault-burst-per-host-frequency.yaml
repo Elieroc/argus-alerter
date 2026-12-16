@@ -1,0 +1,116 @@
+docs:
+- id: burst0
+  doc:
+    host: {name: h1}
+    process: {name: kernel}
+    message: 'sshd[100]: segfault at 0x1000 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+  match: true
+- id: burst1
+  doc:
+    host: {name: h1}
+    process: {name: kernel}
+    message: 'sshd[101]: segfault at 0x1111 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+  match: true
+- id: burst2
+  doc:
+    host: {name: h1}
+    process: {name: kernel}
+    message: 'sshd[102]: segfault at 0x1222 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+  match: true
+- id: burst3
+  doc:
+    host: {name: h1}
+    process: {name: kernel}
+    message: 'sshd[103]: segfault at 0x1333 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+  match: true
+- id: burst4
+  doc:
+    host: {name: h1}
+    process: {name: kernel}
+    message: 'sshd[104]: segfault at 0x1444 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+  match: true
+- id: burst5
+  doc:
+    host: {name: h1}
+    process: {name: kernel}
+    message: 'sshd[105]: segfault at 0x1555 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+  match: true
+- id: few0
+  doc:
+    host: {name: h2}
+    process: {name: kernel}
+    message: 'nginx[200]: segfault at 0 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+  match: true
+- id: few1
+  doc:
+    host: {name: h2}
+    process: {name: kernel}
+    message: 'nginx[201]: segfault at 0 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+  match: true
+- id: few2
+  doc:
+    host: {name: h2}
+    process: {name: kernel}
+    message: 'nginx[202]: segfault at 0 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+  match: true
+- id: few3
+  doc:
+    host: {name: h2}
+    process: {name: kernel}
+    message: 'nginx[203]: segfault at 0 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+  match: true
+- id: slow0
+  doc:
+    host: {name: h3}
+    process: {name: kernel}
+    message: 'cron[300]: segfault at 0 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+    '@timestamp': '2026-01-01T09:05:00Z'
+  match: true
+- id: slow1
+  doc:
+    host: {name: h3}
+    process: {name: kernel}
+    message: 'cron[301]: segfault at 0 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+    '@timestamp': '2026-01-01T09:20:00Z'
+  match: true
+- id: slow2
+  doc:
+    host: {name: h3}
+    process: {name: kernel}
+    message: 'cron[302]: segfault at 0 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+    '@timestamp': '2026-01-01T09:35:00Z'
+  match: true
+- id: slow3
+  doc:
+    host: {name: h3}
+    process: {name: kernel}
+    message: 'cron[303]: segfault at 0 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+    '@timestamp': '2026-01-01T10:35:00Z'
+  match: true
+- id: slow4
+  doc:
+    host: {name: h3}
+    process: {name: kernel}
+    message: 'cron[304]: segfault at 0 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+    '@timestamp': '2026-01-01T10:50:00Z'
+  match: true
+- id: slow5
+  doc:
+    host: {name: h3}
+    process: {name: kernel}
+    message: 'cron[305]: segfault at 0 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+    '@timestamp': '2026-01-01T10:55:00Z'
+  match: true
+- id: other-proc
+  doc:
+    host: {name: h4}
+    process: {name: sshd}
+    message: 'x[1]: segfault at 0 ip 00007f0000001000 sp 00007ffd00000000 error 4 in libc.so.6[7f0000000000+1c000]'
+- id: other-msg
+  doc:
+    host: {name: h4}
+    process: {name: kernel}
+    message: 'Out of memory: Killed process 123'
+matches: 1
+mappings:
+  message: {type: text}

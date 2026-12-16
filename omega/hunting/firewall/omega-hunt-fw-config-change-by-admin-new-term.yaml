@@ -1,0 +1,47 @@
+name: omega-hunt-fw-config-change-by-admin-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1098, T1136, T1686]
+# Configuration events of the firewalls by account and action: a pair seen twice or fewer in the 30 days before alerts once,
+# at its first event in the range. The daily policy edits of the network team are the known baseline; a new admin, a trusted
+# host list or a configuration download by an account that never did it stand out. Events without user.name or event.action are
+# not covered.
+filter:
+- term: {event.category: configuration}
+- term: {observer.type: firewall}
+fields:
+- [user.name, event.action]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Firewall configuration action {} by {}'
+alert_subject_args: [event.action, user.name]
+include: ['@timestamp', user.name, event.action, observer.name, source.ip, message]
+omega:
+  tier: H
+  method: data
+  hypothesis: After taking over a firewall (FortiCloud SSO bypass, a stolen admin password, an exploited portal), the attacker
+    creates an administrator, widens the trusted hosts, exports the configuration or edits the VPN and policy objects, and each
+    of these is a rare action for the account that performs it.
+  description: Configuration events of the firewalls whose account and action pair was seen twice or fewer in the 30 days before,
+    one result per pair at its first event of the range. Events without an account or an action, and the counts of devices and
+    source addresses of the ES|QL stack, are not kept.
+  source: [firewall]
+  lookback: {days: 30}
+  entities: {user: user.name}
+  investigation:
+  - Start with accounts that appear only here; the daily edits of the network team are the known pairs and do not show.
+  - Read the underlying events (message, cfgpath, object) of each result for new administrator accounts, API keys, SSO profiles,
+    VPN users, policies with any/any and logging or protection settings turned off.
+  - Compare the account with the administrator inventory; the public Fortinet SSO bypass reports name generic accounts such as
+    support, secadmin and itadmin.
+  - Check the login that opened the session (omega-hunt-fw-device-admin-login-source-new-term) and what the new objects allow.
+  false_positives: Planned maintenance and migrations, configuration management and backup tools using an API account, cloud-managed
+    devices pushing templates (their account is the platform one).
+  related: [omega-rule-fw-config-change-off-hours, omega-rule-fw-allow-any-any-policy-created, omega-rule-fw-config-erased-or-factory-reset]
+  references: ['https://arcticwolf.com/resources/blog/arctic-wolf-observes-malicious-configuration-changes-fortinet-fortigate-devices-via-sso-accounts/',
+    'https://www.fortiguard.com/psirt/FG-IR-26-060', 'https://www.sentinelone.com/blog/fortigate-edge-intrusions/', 'https://attack.mitre.org/techniques/T1136/']

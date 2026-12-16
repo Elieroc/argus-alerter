@@ -1,0 +1,65 @@
+docs:
+- id: h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    process: {interactive: true, name: bash}
+    user: {name: alice}
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    process: {interactive: true, name: bash}
+    user: {name: alice}
+  match: true
+- id: newhost
+  doc:
+    host:
+      os: {type: linux}
+      name: h2
+    event: {type: start}
+    process: {interactive: true, name: bash}
+    user: {name: alice}
+  match: true
+- id: newuser
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    process: {interactive: true, name: bash}
+    user: {name: bob}
+  match: true
+- id: noterm
+  doc:
+    host:
+      os: {type: linux}
+      name: h3
+    event: {type: start}
+    process: {interactive: false, name: bash}
+    user: {name: carol}
+- id: win
+  doc:
+    host:
+      os: {type: windows}
+      name: w1
+    event: {type: start}
+    process: {interactive: true, name: bash}
+    user: {name: dave}
+- id: nouser
+  doc:
+    host:
+      os: {type: linux}
+      name: h4
+    event: {type: start}
+    process: {interactive: true}
+matches: 2
+mappings:
+  process:
+    properties:
+      interactive: {type: boolean}

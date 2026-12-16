@@ -1,0 +1,40 @@
+name: omega-hunt-fw-ips-signature-rare-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1190, T1203, T1210]
+filter:
+- term: {event.category: intrusion_detection}
+- exists: {field: rule.name}
+# A signature that fired at most once in the 60 days before: the rest is background noise that the sensor repeats all day,
+# while a signature of a new exploit or a new tool shows up alone.
+fields: [rule.name]
+terms_window_size: {days: 60}
+max_occurrences: 1
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Rare IPS signature {} between {} and {}'
+alert_subject_args: [rule.name, source.ip, destination.ip]
+include: ['@timestamp', rule.name, rule.category, event.type, event.severity, source.ip, destination.ip, destination.port, network.application, observer.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A new exploit or tool trips an IPS signature that has almost never fired on this network, while the constant
+    scanning noise trips the same few signatures all day; the rare signature is the one that deserves a person.
+  description: IPS and intrusion detection events whose signature fired at most once in the previous 60 days; each rare
+    signature is reported once, allowed or blocked, with the addresses and the severity.
+  source: [firewall]
+  lookback: {days: 14}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - Read the signature name and category; an exploit or command-and-control signature that was allowed (event.type allowed)
+    against an internal server is the first to work.
+  - Check the target: is the service really exposed, patched against the CVE named in the signature, and did it answer?
+  - Look for the same source in other signatures, in the web and VPN logs, and for follow-up connections from the target.
+  - Informational and policy signatures (a new application) can be closed once explained.
+  false_positives: Vendor signature updates that add new names and fire on old traffic, vulnerability scans from the
+    internal scanner, a new application on the network.
+  related: [omega-rule-fw-ips-exploit-signature-allowed, omega-rule-fw-ips-c2-or-malware-signature-allowed, omega-rule-fw-ips-attack-blocked]
+  references: ['https://research.splunk.com/network/e20313d2-7d63-4fcf-b2d9-d6e12c6c7bd7/', 'https://attack.mitre.org/techniques/T1190/']

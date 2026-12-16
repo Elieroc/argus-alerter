@@ -1,0 +1,48 @@
+name: omega-hunt-fw-outbound-smb-attempts
+type: any
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1187, T1557, T1048]
+# NTLM hash leaks through a crafted file start with an outbound SMB connection (445, 139); most are denied at the
+# perimeter and the allowed ones are covered by omega-rule-fw-windows-admin-protocol-allowed-to-internet.
+filter:
+- term: {event.category: network}
+- terms: {destination.port: [139, 445]}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32]
+query_key: source.ip
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Outbound SMB attempt from {} to {}'
+alert_subject_args: [source.ip, destination.ip]
+alert_text: '{} on port {} at {}'
+alert_text_args: [event.type, destination.port, '@timestamp']
+include: ['@timestamp', source.ip, destination.ip, destination.port, event.type, observer.name, rule.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A phishing document, shortcut or .library-ms file points Windows at an attacker SMB share, which leaks the user's
+    NTLM hash on open (CVE-2023-23397, CVE-2025-24054); a worm or misconfigured host may also try SMB to the Internet.
+  description: Internal hosts that tried SMB or NetBIOS session (445, 139) to Internet addresses, allowed or denied, one result
+    per attempt; stack them by source.ip with the number of attempts and distinct destination.ip.
+  source: [firewall]
+  lookback: {days: 14}
+  entities: {ip: source.ip}
+  investigation:
+  - One or two attempts to one address right after a mail or a download points to an NTLM leak; find the file opened at that time
+    (mail client, Explorer) on the host.
+  - 'Stack the results by source.ip: many destinations from one host is a worm or a scanner; isolate and check the host.'
+  - Look up the destination addresses; reset the user's password if an attempt was allowed (the hash may be cracked offline).
+  - Block outbound 445 and 139 at the perimeter if it is not already denied everywhere.
+  false_positives: Misconfigured drive mappings to public addresses, cloud file shares reached over SMB (Azure Files on 445) when
+    approved.
+  related: [omega-rule-fw-windows-admin-protocol-allowed-to-internet]
+  references: ['https://github.com/splunk/security_content/blob/develop/detections/network/detect_outbound_smb_traffic.yml', 'https://nvd.nist.gov/vuln/detail/CVE-2025-24054',
+    'https://attack.mitre.org/techniques/T1187/']

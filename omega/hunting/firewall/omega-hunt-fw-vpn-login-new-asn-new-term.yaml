@@ -1,0 +1,48 @@
+name: omega-hunt-fw-vpn-login-new-asn-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1133, T1078, T1090.002]
+filter:
+- term: {event.category: authentication}
+- term: {event.outcome: success}
+- bool:
+    should:
+    - wildcard:
+        event.dataset: {value: '*vpn*', case_insensitive: true}
+    - wildcard:
+        event.action: {value: '*vpn*', case_insensitive: true}
+    minimum_should_match: 1
+- exists: {field: user.name}
+- exists: {field: source.as.number}
+# The network (autonomous system) a user connects from, never seen for that user in the 30 days before.
+fields:
+- [user.name, source.as.number]
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'VPN login of {} from new network AS{} ({})'
+alert_subject_args: [user.name, source.as.number, source.as.organization.name]
+include: ['@timestamp', user.name, source.ip, source.as.number, source.as.organization.name, source.geo.country_iso_code, observer.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Stolen VPN credentials or session cookies are used through a residential proxy, an operational relay box (ORB)
+    network or a rented server in the same country as the user, which the new-country rule cannot see.
+  description: Successful VPN logins of a user from an autonomous system the user has not connected from in the previous 30
+    days, with the provider name and country.
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {user: user.name, ip: source.ip}
+  investigation:
+  - Read source.as.organization.name; a hosting provider, VPN service or mobile carrier abroad weighs more than a home ISP.
+  - Ask the user, or compare with the user's other logins (mail, SSO) from the same day and network.
+  - List what the session reached on the internal network (traffic of the VPN address after the login).
+  - Look for other users logging in from the same AS or address in the same period (shared attacker infrastructure).
+  false_positives: Travel, new home internet provider, mobile hotspots. Users with a dynamic mobile connection can appear
+    often; exclude the carrier AS for them.
+  related: [omega-rule-fw-vpn-login-from-new-country, omega-rule-fw-vpn-impossible-travel-login, omega-rule-fw-vpn-session-country-change]
+  references: ['https://www.cyber.gov.au/about-us/view-all-content/alerts-and-advisories/defending-against-china-nexus-covert-networks-of-compromised-devices',
+    'https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-239a', 'https://attack.mitre.org/techniques/T1133/']

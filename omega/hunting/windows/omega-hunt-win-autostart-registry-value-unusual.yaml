@@ -1,0 +1,76 @@
+name: omega-hunt-win-autostart-registry-value-unusual
+type: any
+index: logs-endpoint.events.registry*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1547.004, T1547.002, T1546.012, T1546.010, T1543.003]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: registry}
+- exists: {field: registry.data.strings}
+# autostart locations other than the Run keys: Winlogon, debugger hooks, Active Setup, boot execution, print monitors,
+# LSA packages, network providers, AppInit, service libraries, logon scripts
+- bool:
+    should:
+    - {wildcard: {registry.path: {value: '*\\winlogon\\shell', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\winlogon\\userinit', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\winlogon\\taskman', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\winlogon\\appsetup', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\image file execution options\\*\\debugger', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\silentprocessexit\\*\\monitorprocess', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\active setup\\installed components\\*\\stubpath', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\session manager\\bootexecute', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\session manager\\setupexecute', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\session manager\\platformexecute', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\session manager\\appcertdlls\\*', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\control\\print\\monitors\\*\\driver', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\control\\lsa\\security packages', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\control\\lsa\\authentication packages', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\control\\lsa\\notification packages', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\networkprovider\\order\\providerorder', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\networkprovider\\providerpath', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\windows\\appinit_dlls', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\services\\*\\parameters\\servicedll', case_insensitive: true}}}
+    - {wildcard: {registry.path: {value: '*\\environment\\userinitmprlogonscript', case_insensitive: true}}}
+    minimum_should_match: 1
+exceptions:
+- name: program_files_commands
+  reason: installed software registers its monitors, packages and providers from Program Files
+  query: {wildcard: {registry.data.strings: {value: '*program files*', case_insensitive: true}}}
+- name: windows_default_values
+  reason: default Winlogon Shell and Userinit values, and empty values
+  query:
+    bool:
+      should:
+      - {term: {registry.data.strings: {value: explorer.exe, case_insensitive: true}}}
+      - {term: {registry.data.strings: {value: 'C:\Windows\system32\userinit.exe,', case_insensitive: true}}}
+      - {term: {registry.data.strings: ''}}
+alert: []
+alert_subject: 'Autostart setting written on {}: {}'
+alert_subject_args: [host.name, registry.path]
+alert_text: "Value: {}\nWritten by: {}\nUser: {}"
+alert_text_args: [registry.data.strings, process.executable, user.name]
+include: ['@timestamp', host.name, user.name, process.executable, registry.path, registry.data.strings]
+omega:
+  tier: H
+  method: data
+  hypothesis: Persistence is placed in the autostart locations that are not the Run keys (Winlogon shell, debugger hooks, Active
+    Setup, boot execution, print monitors, LSA packages, network providers, AppInit, service libraries, logon scripts), where
+    any write of a value other than the Windows default or a Program Files program is worth a look.
+  description: Registry writes to a dozen non-Run autostart locations, minus Program Files commands and the default Winlogon
+    values. registry.data.strings is multi-valued, which new_term cannot stack, so the rarity filter (pairs seen on at most
+    2 hosts, SIDs, GUIDs and user folders folded) is gone, every such write is returned and the analyst judges the value.
+  source: [registry]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Read the key and the value; a path in a user or ProgramData folder, a script host, or a DLL that does not exist in System32 is
+    the lead.
+  - Look at the writer process and the files it points to (hash, signer, creation time).
+  - Search the same key and value on the other hosts (a value present everywhere is an agent, one on a single host is the lead).
+  - Check whether the setting survives a reboot, and whether other hosts have the same key under another value.
+  false_positives: Security, backup and printer software that registers monitors, packages or providers; per-machine drivers. Add
+    reviewed vendors to the WHERE clause.
+  related: [omega-rule-win-winlogon-userinit-or-shell-modified, omega-rule-win-image-file-execution-options-debugger, omega-rule-win-lsa-security-package-added,
+    omega-rule-win-network-provider-or-password-filter-registered, omega-rule-win-appinit-dlls-or-appcert-dlls-set, omega-hunt-win-run-key-value-low-prevalence]
+  references: ['https://attack.mitre.org/techniques/T1547/', 'https://github.com/OTRF/ThreatHunter-Playbook']

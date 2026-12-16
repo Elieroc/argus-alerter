@@ -1,0 +1,49 @@
+docs:
+- id: gh
+  doc:
+    host:
+      os: {type: linux}
+      name: build1
+    event: {type: start}
+    process: {name: gcc}
+    '@timestamp': '2025-12-15T10:00:00Z'
+- id: gcc
+  doc:
+    host:
+      os: {type: linux}
+      name: build1
+    event: {type: start}
+    process: {name: gcc}
+  match: true
+- id: prod
+  doc:
+    host:
+      os: {type: linux}
+      name: web1
+    event: {type: start}
+    process: {name: gcc}
+  match: true
+- id: prodmake
+  doc:
+    host:
+      os: {type: linux}
+      name: web1
+    event: {type: start}
+    process: {name: make}
+  match: true
+- id: prodgcc2
+  doc:
+    host:
+      os: {type: linux}
+      name: web1
+    event: {type: start}
+    process: {name: gcc}
+  match: true
+- id: ls
+  doc:
+    host:
+      os: {type: linux}
+      name: web1
+    event: {type: start}
+    process: {name: ls}
+matches: 2

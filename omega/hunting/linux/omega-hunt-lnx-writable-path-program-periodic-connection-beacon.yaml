@@ -1,0 +1,63 @@
+name: omega-hunt-lnx-writable-path-program-periodic-connection-beacon
+type: beacon
+index: logs-endpoint.events.network*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1071, T1029, T1573]
+filter:
+- term: {host.os.type: linux}
+- term: {event.category: network}
+- terms:
+    event.action: [connection_attempted, connected-to]
+- bool:
+    should:
+    - wildcard: {process.executable: /tmp/*}
+    - wildcard: {process.executable: /var/tmp/*}
+    - wildcard: {process.executable: /dev/shm/*}
+    - wildcard: {process.executable: /var/www/*}
+    - wildcard: {process.executable: /run/*}
+    - wildcard: {process.executable: /srv/*}
+    - wildcard: {process.executable: /home/*}
+    - wildcard: {process.executable: /root/*}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - terms:
+        destination.ip:
+        - 10.0.0.0/8
+        - 172.16.0.0/12
+        - 192.168.0.0/16
+        - 127.0.0.0/8
+        - 169.254.0.0/16
+        - 100.64.0.0/10
+        - 224.0.0.0/4
+        - ::1
+        - fe80::/10
+        - fc00::/7
+query_key: [host.name, process.executable, destination.ip]
+timeframe: {days: 1}
+min_events: 12
+max_jitter: 0.3
+min_interval: {minutes: 2}
+realert: {days: 1}
+alert: []
+alert_subject: '{} on {} connects to {} at a regular rhythm'
+alert_subject_args: [process.executable, host.name, destination.ip]
+omega:
+  tier: H
+  method: data
+  hypothesis: An implant dropped in a writable directory phones home at fixed intervals, with some jitter, over a day.
+  description: Programs running from /tmp, /var/tmp, /dev/shm, /var/www, /run, /srv, /home or /root that connect to the same public address with
+    a regular rhythm (at least 12 connections in 24 hours, gaps within a 30 percent jitter, at least 2 minutes apart). It narrows the beacon search
+    to the place where implants live, so slower and noisier rhythms than the general beacon rule are acceptable.
+  source: [network]
+  lookback: {days: 1}
+  entities: {host: host.name, user: user.name, ip: destination.ip}
+  investigation:
+  - Check the destination (reverse DNS, certificate, ASN, reputation) and what other hosts talk to it.
+  - 'Read the program: path, creation time, parent, the persistence that starts it (cron, systemd timer, profile).'
+  - Capture a sample of the traffic (size pattern, TLS fingerprint) before containing.
+  false_positives: Self-updating tools installed in a home directory (cloud sync clients, IDE helpers, language servers), health checks run from
+    a script in /tmp. Exclude after verifying.
+  related: [omega-rule-lnx-outbound-beaconing, omega-rule-lnx-temp-directory-binary-network]
+  references: ['https://attack.mitre.org/techniques/T1071/', 'https://www.elastic.co/security-labs/illuminating-voidlink']

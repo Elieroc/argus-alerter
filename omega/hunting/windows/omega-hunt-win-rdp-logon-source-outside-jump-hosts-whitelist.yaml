@@ -1,0 +1,41 @@
+name: omega-hunt-win-rdp-logon-source-outside-jump-hosts-whitelist
+type: whitelist
+index: winlogbeat-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021.001]
+filter:
+- term: {event.code: '4624'}
+- terms: {winlog.logon.type: [RemoteInteractive, '10']}
+- bool:
+    must_not:
+    - wildcard: {user.name: {value: '*$', case_insensitive: true}}
+# Replace with the addresses of your jump hosts and administration workstations (one per line, or "!file /path/list.txt").
+compare_key: source.ip
+ignore_null: true
+whitelist:
+- 10.0.0.10
+- 10.0.0.11
+- '::1'
+- 127.0.0.1
+alert: []
+alert_subject: 'RDP logon of {} on {} from {}, not a jump host'
+alert_subject_args: [user.name, host.name, source.ip]
+include: ['@timestamp', user.name, host.name, source.ip, winlog.event_data.LogonProcessName]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: In a segmented network, administrative RDP comes only from jump hosts, so any remote-interactive logon from another
+    address is lateral movement, a bypass of the administration path, or a missing exception in the design.
+  description: Successful remote-interactive logons (4624, type 10) whose source address is not in the list of jump hosts
+    (the list ships with example addresses to replace). Run it after putting the real list in whitelist.
+  source: [auth]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, ip: source.ip}
+  investigation:
+  - Identify the source (asset, VLAN, owner); a workstation connecting to a server is the case to explain.
+  - Check the account and the time against the usual administrators; look for the same source on other targets.
+  - Decide whether to add the source to the list (design exception) or to close the path (firewall rule).
+  false_positives: Everything outside the list, until the list is complete (VPN pools, helpdesk consoles, management servers).
+  related: [omega-rule-win-rdp-logon-new-source-for-account, omega-hunt-win-rdp-logon-account-host-pair-new-term]
+  references: ['https://attack.mitre.org/techniques/T1021/001/', 'https://learn.microsoft.com/en-us/security/privileged-access-workstations/privileged-access-access-model']

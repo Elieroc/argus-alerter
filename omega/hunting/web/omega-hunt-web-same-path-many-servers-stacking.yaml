@@ -1,0 +1,48 @@
+name: omega-hunt-web-same-path-many-servers-stacking
+type: any
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1595.002, T1190]
+filter:
+- {term: {event.category: web}}
+- esql: |
+    FROM logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+    | WHERE url.path IS NOT NULL
+    | WHERE NOT url.path IN ("/", "/robots.txt", "/favicon.ico", "/sitemap.xml", "/index.html", "/.well-known/security.txt")
+    | STATS servers = COUNT_DISTINCT(host.name), sources = COUNT_DISTINCT(source.ip), requests = COUNT(*), statuses = VALUES(http.response.status_code),
+        source_ips = VALUES(source.ip), first_seen = MIN(@timestamp), @timestamp = MAX(@timestamp) BY url.path
+    | WHERE servers >= 3 AND sources <= 3
+    | SORT servers DESC, requests ASC
+max_query_size: 500
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} requested on {} servers by {} source(s)'
+alert_subject_args: [url.path, servers, sources]
+alert_text: 'From {}, answers {}, {} requests between {} and {}'
+alert_text_args: [source_ips, statuses, requests, first_seen, '@timestamp']
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: data
+  hypothesis: Mass exploitation of a new vulnerability (MOVEit, Citrix, Ivanti, ToolShell style) sends the same exploit path
+    to every server of the organisation from a handful of addresses, whereas a path that is part of a site is requested by
+    many visitors.
+  description: URL paths requested on at least 3 different servers by at most 3 source addresses over the lookback, with their
+    answers. A path that is both widespread across the estate and known to so few clients is a sweep; the exploit-specific
+    detections only know published paths, this hunt also lists the unpublished ones.
+  source: [web]
+  lookback: {days: 14}
+  entities: {url: url.path, ip: source_ips}
+  investigation:
+  - Search the path on the Internet and in vulnerability feeds (CISA KEV, vendor advisories) - an exploit path names the product
+    and the CVE to check.
+  - Check the statuses - 2xx or 5xx answers on some servers mean the vulnerable component is present there; patch or isolate
+    those first.
+  - Pivot on source_ips over the whole estate and the firewall logs - what else did they send, and did any server call back to
+    them afterwards?
+  - Turn a confirmed exploit path into a detection rule.
+  false_positives: Monitoring and vulnerability scanners of the organisation (exclude their addresses), health checks of a load
+    balancer on a common path, a single administrator testing every server.
+  related: [omega-rule-web-edge-vpn-and-firewall-exploit-request, omega-rule-web-enterprise-application-exploit-request, omega-rule-web-scan-then-exploit-attempt]
+  references: ['https://www.cisa.gov/known-exploited-vulnerabilities-catalog', 'https://attack.mitre.org/techniques/T1595/002/']

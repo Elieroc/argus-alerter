@@ -1,0 +1,54 @@
+name: omega-hunt-web-login-success-many-accounts-cardinality
+type: cardinality
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1110.004, T1078]
+filter:
+- {term: {event.category: web}}
+- {term: {http.request.method: POST}}
+- bool:
+    should:
+    - wildcard: {url.original: {value: '*/login*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/signin*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/sign-in*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/wp-login.php*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/auth/*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/session*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/j_security_check*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/oauth/token*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/owa/auth.owa*', case_insensitive: true}}
+    minimum_should_match: 1
+- {terms: {http.response.status_code: [302, 303]}}
+- {exists: {field: user.name}}
+query_key: source.ip
+cardinality_field: user.name
+max_cardinality: 4
+timeframe: {hours: 24}
+realert: {hours: 24}
+alert: []
+alert_subject: '{} logged in successfully as more than 4 accounts in 24 hours'
+alert_subject_args: [source.ip]
+alert_text: 'Last account {} on {} with {}'
+alert_text_args: [user.name, url.original, user_agent.original]
+include: ['@timestamp', host.name, user.name, source.ip, source.geo.country_iso_code, source.as.organization.name, url.original, user_agent.original]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Credential stuffing that worked - the attacker's address logs in successfully as several different accounts, something
+    a real person almost never does from one address in a day.
+  description: One source address logs in successfully (POST to a login path answered 302 or 303) as more than 4 distinct accounts
+    within 24 hours. Detections count failures; this hunt looks at the successes, which are the accounts to secure.
+  source: [web]
+  lookback: {days: 14}
+  entities: {ip: source.ip}
+  investigation:
+  - Classify the address - corporate NAT, school, shared office (benign), or hosting, VPN and residential proxy networks (suspect).
+  - Check the failures of the same address before the successes; many failures then a few successes is stuffing.
+  - For each account, look at the actions after login (profile, e-mail, payout or MFA changes, exports) and at logins from
+    the same address on other days.
+  - Force a password reset and revoke the sessions of the accounts that were not used by their owner.
+  false_positives: Corporate NAT and proxies, support staff who log in as customers, test and monitoring scripts with several
+    test accounts. Exclude the known addresses.
+  related: [omega-rule-web-credential-stuffing-many-accounts, omega-rule-web-bruteforce-then-successful-login, omega-rule-web-account-used-from-many-addresses]
+  references: ['https://owasp.org/www-community/attacks/Credential_stuffing', 'https://attack.mitre.org/techniques/T1110/004/']

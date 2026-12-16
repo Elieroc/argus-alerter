@@ -1,0 +1,46 @@
+name: omega-hunt-lnx-kernel-parameter-change-command-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1685, T1548, T1611]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- terms:
+    process.name: [sysctl, tee, echo, bash, sh, dash, busybox]
+- regexp:
+    process.command_line: '.*(core_pattern|modules_disabled|binfmt_misc|ptrace_scope|unprivileged_bpf_disabled|unprivileged_userns_clone|max_user_namespaces|perf_event_paranoid|kptr_restrict|dmesg_restrict|suid_dumpable|mmap_min_addr|protected_hardlinks|protected_symlinks|panic_on_oops|sysrq).*'
+- bool:
+    must_not:
+    - regexp:
+        process.command_line: '.*(sysctl -n |sysctl -a|sysctl --system|sysctl -p ).*'
+fields:
+- [process.command_line]
+terms_window_size: {days: 30}
+max_occurrences: 10
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Kernel parameter changed on {} by {} (rare command in 30 days): {}'
+alert_subject_args: [host.name, user.name, process.command_line]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Attackers loosen kernel protections before an exploit or an escape (core_pattern pipe handler, unprivileged BPF or user namespaces,
+    ptrace scope) or register a binfmt_misc handler for persistence.
+  description: 'Commands that write kernel security parameters (core_pattern, modules_disabled, binfmt_misc, ptrace_scope, unprivileged_bpf_disabled, userns, perf_event_paranoid, kptr/dmesg restrict, suid_dumpable, mmap_min_addr) with sysctl, echo or tee, keyed by exact command line: a command seen 10 times or fewer in the 30 days before the hunt range is reported once. Reading a value and reloading the configuration are excluded. The host count of the original (five hosts or fewer) is not expressible: a command on many hosts is known through its volume.'
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - 'Read the value written: a core_pattern starting with | runs a program as root on any crash, binfmt_misc registers a handler for a file type,
+    unprivileged_bpf_disabled=0 and userns settings prepare local exploits.'
+  - Look at the parent and what followed within minutes (a compile, a crash of a setuid program, a new binary).
+  - Compare with the baseline sysctl configuration in /etc/sysctl.d of the same role.
+  false_positives: Hardening and tuning scripts at boot or first run, container platforms setting sysctls, Kubernetes node setup. Frequent ones
+    repeat on many hosts and fall out of the thresholds.
+  related: [omega-rule-lnx-aslr-disabled, omega-rule-lnx-container-escape-technique]
+  references:
+  - https://attack.mitre.org/techniques/T1562/001/
+  - https://www.elastic.co/security-labs/continuation-on-persistence-mechanisms

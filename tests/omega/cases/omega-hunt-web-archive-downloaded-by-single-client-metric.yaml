@@ -1,0 +1,151 @@
+docs:
+- id: uploads-tmp-db.sql-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /uploads/tmp/db.sql
+    '@timestamp': '2026-01-01T09:01:00Z'
+  match: true
+- id: backup-site.tar.gz-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 206
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /backup/site.tar.gz
+    '@timestamp': '2026-01-01T09:06:00Z'
+  match: true
+- id: downloads-setup.zip-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /downloads/setup.zip
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: downloads-setup.zip-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.11
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /downloads/setup.zip
+    '@timestamp': '2026-01-01T09:12:00Z'
+  match: true
+- id: downloads-setup.zip-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.12
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /downloads/setup.zip
+    '@timestamp': '2026-01-01T09:13:00Z'
+  match: true
+- id: page
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /index.html
+    '@timestamp': '2026-01-01T09:30:00Z'
+- id: not-found
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 404
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /old/db.sql
+    '@timestamp': '2026-01-01T09:31:00Z'
+- id: post
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /old/db.bak
+    '@timestamp': '2026-01-01T09:32:00Z'
+matches: 2

@@ -1,0 +1,54 @@
+name: omega-hunt-fw-connection-strobe-frequency
+type: frequency
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071, T1095, T1498]
+# Pairs with a sustained connection rate: 500 connections or more within 4 hours (125 per hour), the DNS and NTP ports left out.
+# One alert per pair and day.
+filter:
+- term: {event.category: network}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32]
+- bool:
+    must_not:
+    - terms: {destination.port: [53, 123]}
+query_key: [source.ip, destination.ip]
+num_events: 500
+timeframe: {hours: 4}
+realert: {days: 1}
+alert: []
+alert_subject: 'Connection strobe from {} to {}'
+alert_subject_args: [source.ip, destination.ip]
+alert_text: '{} connections within 4 hours, last on port {} ({})'
+alert_text_args: [num_hits, destination.port, event.type]
+include: ['@timestamp', source.ip, destination.ip, destination.port, event.type, source.bytes, observer.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A fast-polling implant, a tunnelling tool that opens one session per request, or a host stuck retrying a blocked
+    channel makes hundreds of connections an hour to one external address for hours.
+  description: 'Internal to external address pairs that make 500 connections or more within 4 hours (a rate of 125 per hour or
+    more, RITA strobes), the DNS and NTP ports left out. A burst of 500 connections in a few minutes also matches, and the denied
+    share, the port count and the bytes of the ES|QL stack are not kept: pivot on the pair.'
+  source: [firewall]
+  lookback: {days: 1}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - Search the pair (source.ip and destination.ip) and graph the connections per hour; a rate that stays flat for hours points
+    to a program, not a person.
+  - 'Count the denied connections and the ports of the pair: many denied ones mean something keeps retrying a blocked channel,
+    find out what it tries to reach.'
+  - Look up destination.ip and check whether other hosts talk to it at the same rate (shared software) or only this one.
+  - Identify the process on the host (EDR, Sysmon event 3) and its command line.
+  false_positives: Proxies and NAT gateways seen as one source, monitoring probes, misconfigured software retrying, VoIP and video
+    endpoints. Exclude these sources once known.
+  related: [omega-rule-fw-connection-spike-per-source, omega-rule-fw-blocked-connection-retried-to-same-destination, omega-rule-fw-remote-service-connection-flood]
+  references: ['https://github.com/activecm/rita', 'elastic-hunt: 5e5aa9c2-96a8-4d5b-bbca-ff2ec8fefa5b', 'https://www.activecountermeasures.com/ac-hunter-features/strobes/',
+    'https://attack.mitre.org/techniques/T1071/']

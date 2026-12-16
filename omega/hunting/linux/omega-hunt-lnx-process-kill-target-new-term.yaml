@@ -1,0 +1,58 @@
+name: omega-hunt-lnx-process-kill-target-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1685, T1489]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- terms: {process.name: [pkill, killall, xkill, kill]}
+- bool:
+    must_not:
+    - bool:
+        filter:
+        - term: {process.name: kill}
+        - regexp: {process.command_line: 'kill( -[A-Z0-9]+)?( [0-9]+)+'}
+- bool:
+    should:
+    - regexp: {process.command_line: {value: '.*(xmrig|kdevtmpfsi|kinsing|minerd|cpuminer|crypto|pool|stratum|xmr|monero|sysrv|watchbog|perfctl).*', case_insensitive: true}}
+    - regexp: {process.command_line: {value: '.*(auditd|rsyslog|syslog|falcon|sentinel|elastic|endpoint|osquery|wazuh|ossec|aliyun|qcloud|bcm|ds_agent|sophos|clamd|apparmor|sysdig|crowdstrike|cbagent|xagt|auditbeat|filebeat|fluent).*', case_insensitive: true}}
+    minimum_should_match: 1
+fields: [process.command_line]
+max_occurrences: 5
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Kill by name of a miner or a security tool on {}: {}'
+alert_subject_args: [host.name, process.command_line]
+alert_text: "User: {}\nParent: {}"
+alert_text_args: [user.name, process.parent.executable]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Malware kills by name the processes in its way, competing miners, security agents and log shippers, usually from a script that runs
+    many pkill lines.
+  description: pkill, killall and xkill by name, and kill with something else than plain PIDs, whose command line names a competing miner (xmrig,
+    kinsing, stratum, pool...) or a security or logging agent (auditd, rsyslog, falcon, wazuh, filebeat...), reported once per command line seen
+    at most five times in the 30 days before the hunted range (new_term with max_occurrences; the original stack kept command lines on three hosts
+    or fewer, the host count is not used here). The unclassified 'other' kills of the original are no longer listed.
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Look at the parents column; a script in /tmp, a cron job or a hidden binary running many pkill lines is a miner or botnet killer routine (Kinsing,
+    WatchBog, Sysrv families).
+  - For security or logging targets, check whether the agent came back and whether logs stopped from the host (omega-rule-lnx-host-stopped-reporting).
+  - Rebuild the process tree of the parent and look for the payload it started afterwards.
+  false_positives: Administrators and deployment scripts restarting or reloading a logging or security service by name (killall -HUP rsyslogd),
+    logrotate postrotate and desktop sessions. Exclude their command lines.
+  related:
+  - omega-rule-lnx-security-tool-tampering
+  - omega-rule-lnx-critical-service-stopped
+  references:
+  - 'sigma: 64c41342-6b27-523b-5d3f-c265f3efcdb3 (Terminate Linux Process Via Kill, author Tuan Le (NCSGroup), DRL 1.1)'
+  - https://github.com/SigmaHQ/sigma/blob/master/rules-threat-hunting/linux/process_creation/proc_creation_lnx_susp_process_termination_via_kill.yml
+  - https://www.trendmicro.com/en_us/research/23/c/iron-tiger-sysupdate-adds-linux-targeting.html
+  - https://attack.mitre.org/techniques/T1685/

@@ -1,0 +1,178 @@
+docs:
+- id: p0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Users\bob\AppData\Local\Temp\ldr.exe
+      hash:
+        sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  match: true
+- id: p1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Users\bob\AppData\Local\Temp\ldr.exe
+      hash:
+        sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  match: true
+- id: p2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Users\bob\AppData\Local\Temp\ldr.exe
+      hash:
+        sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+  match: true
+- id: p3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Users\bob\AppData\Local\Temp\ldr.exe
+      hash:
+        sha256: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+  match: true
+- id: three0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\ProgramData\v\a.exe
+      hash:
+        sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  match: true
+- id: three1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\ProgramData\v\a.exe
+      hash:
+        sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  match: true
+- id: three2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\ProgramData\v\a.exe
+      hash:
+        sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+  match: true
+- id: pf0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Program Files\v\a.exe
+      hash:
+        sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+- id: pf1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Program Files\v\a.exe
+      hash:
+        sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- id: pf2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Program Files\v\a.exe
+      hash:
+        sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+- id: pf3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Program Files\v\a.exe
+      hash:
+        sha256: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+- id: pf4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Program Files\v\a.exe
+      hash:
+        sha256: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+- id: pf5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: process
+      type: start
+    process:
+      executable: C:\Program Files\v\a.exe
+      hash:
+        sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+matches: 1

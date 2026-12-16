@@ -1,0 +1,57 @@
+name: omega-hunt-fw-off-hours-upload
+type: any
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1048, T1029, T1041]
+# Allowed sessions that sent 10 MB or more to the Internet off hours: 19:00-07:00 and weekends, in UTC (shift the hours to your site).
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- range: {source.bytes: {gte: 10485760}}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32]
+active_hours:
+  timezone: UTC
+  windows:
+  - days: [mon, tue, wed, thu, fri, sat, sun]
+    from: '19:00'
+    to: '07:00'
+  - days: [sat, sun]
+    from: '07:00'
+    to: '19:00'
+query_key: source.ip
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Off-hours upload from {} to {}'
+alert_subject_args: [source.ip, destination.ip]
+alert_text: '{} bytes sent to {}:{} at {}'
+alert_text_args: [source.bytes, destination.ip, destination.port, '@timestamp']
+include: ['@timestamp', source.ip, destination.ip, destination.port, source.bytes, destination.bytes, observer.name, rule.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An intruder schedules exfiltration or C2 traffic at night and on weekends, when nobody watches, so the host sends
+    more to the Internet off hours than during the working day.
+  description: Allowed sessions that sent 10 MB or more to the Internet between 19:00 and 07:00 UTC or on weekends, one result
+    per session; stack them by source.ip and destination.ip. The cumulated 50 MB of the ES|QL, made of many smaller sessions, and
+    the comparison with the bytes sent during working hours are not kept.
+  source: [firewall]
+  lookback: {days: 14}
+  entities: {ip: source.ip}
+  investigation:
+  - Check the role of the host; a user workstation busy at night is the priority, a server may have scheduled jobs.
+  - Stack the results by source.ip and destination.ip and add up the bytes; one unknown destination taking most of the volume is
+    the lead.
+  - Compare with the previous weeks; a new pattern matters more than a recurring backup.
+  - On the host, look for scheduled tasks, cron jobs or services that run at those hours.
+  false_positives: Backups, patching, cloud sync left running, servers with nightly jobs, staff in other time zones. Shift the
+    hour range to the site's local time.
+  related: [omega-hunt-fw-upload-heavy-destination-metric, omega-rule-fw-periodic-large-upload-automated-exfiltration]
+  references: ['soc-hunting: i-hno-trafic', 'https://attack.mitre.org/techniques/T1029/', 'https://attack.mitre.org/techniques/T1048/']

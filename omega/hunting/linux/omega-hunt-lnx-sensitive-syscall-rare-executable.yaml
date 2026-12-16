@@ -1,0 +1,39 @@
+name: omega-hunt-lnx-sensitive-syscall-rare-executable
+type: new_term
+index: logs-auditd_manager.auditd-*,logs-auditd.log-*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1055.008, T1055.009, T1620, T1014]
+filter:
+- terms:
+    auditd.data.syscall: [ptrace, process_vm_writev, process_vm_readv, memfd_create, pidfd_getfd, bpf, perf_event_open, kexec_load, kexec_file_load]
+fields:
+- [process.executable, auditd.data.syscall]
+terms_window_size: {days: 30}
+max_occurrences: 10
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} called {} on {} (rare in the last 30 days)'
+alert_subject_args: [process.executable, auditd.data.syscall, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: Process injection (ptrace, process_vm_writev), fileless loading (memfd_create) or eBPF and kexec tampering is done by a program that does not normally make these calls.
+  description: '(executable, system call) pairs for ptrace, process_vm_*, memfd_create, pidfd_getfd, bpf, perf_event_open and
+    kexec seen ten times or fewer in the 30 days before the hunt range, reported once each. Needs auditd rules on these calls
+    (Auditbeat, Elastic auditd manager or auditd logs).'
+  source: [auditd]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - For ptrace and process_vm_writev, find the target process (auditd.data.a0/a1 or the PID in the record) and check whether it is sshd, a shell, a web server or a security agent.
+  - For memfd_create, look for a process started from /memfd: or /proc/self/fd right after (Elastic process events) and dump it from /proc/<pid>/exe if still running.
+  - For bpf, list loaded programs on the host (bpftool prog show, bpftool map) and compare with a clean peer; an unknown kprobe, tracepoint or XDP program can hide files, processes and ports (LinkPro, VoidLink).
+  - Check the executable itself (package owner, hash, creation time).
+  false_positives: 'Debuggers and profilers (gdb, strace, perf), container runtimes and browsers (memfd), observability and security
+    agents using eBPF (Cilium, Falco, Tetragon, Elastic Defend itself). They repeat and are learned in the 30-day window.'
+  related: [omega-rule-lnx-process-injection-ptrace-or-mem, omega-rule-lnx-fileless-memfd-create, omega-rule-lnx-ebpf-program-load]
+  references: ['elastic-hunt: c9931736-d5ec-4c89-b4d2-d71dcf5ca12a', 'https://www.elastic.co/security-labs/linux-detection-engineering-with-auditd',
+    'https://www.elastic.co/security-labs/illuminating-voidlink', 'https://www.synacktiv.com/en/publications/linkpro-ebpf-rootkit-analysis',
+    'https://attack.mitre.org/techniques/T1055/008/']

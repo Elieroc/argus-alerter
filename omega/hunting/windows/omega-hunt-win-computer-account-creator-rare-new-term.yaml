@@ -1,0 +1,35 @@
+name: omega-hunt-win-computer-account-creator-rare-new-term
+type: new_term
+index: winlogbeat-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1136.002, T1558]
+filter:
+- term: {event.code: '4741'}
+fields: [winlog.event_data.SubjectUserName]
+terms_window_size: {days: 30}
+max_occurrences: 0
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Computer account {} created by {} for the first time'
+alert_subject_args: [winlog.event_data.TargetUserName, winlog.event_data.SubjectUserName]
+alert_text: "Domain controller: {}\nSubject domain: {}\nDNS host name: {}"
+alert_text_args: [host.name, winlog.event_data.SubjectDomainName, winlog.event_data.DnsHostName]
+omega:
+  tier: H
+  method: data
+  hypothesis: A user adds computer accounts to the domain through the default machine account quota to run relayed-authentication
+    and constrained delegation attacks (resource-based constrained delegation, noPac, Kerberos relay), and few accounts do that.
+  description: Computer account creation events on domain controllers (4741), keeping the creator accounts that created none in the
+    30 days before the hunted range.
+  source: [auth]
+  lookback: {days: 7}
+  entities: {user: winlog.event_data.SubjectUserName, host: host.name}
+  investigation:
+  - Identify the creator (a standard user, a helpdesk or imaging account, an administrator) and the new machine name (a random
+    name or one that mimics a server is the lead).
+  - Look for changes on the new account right after (delegation attributes, SPN, password reset, msDS-AllowedToActOnBehalfOfOtherIdentity).
+  - Check whether the new machine ever joined (a DNS record, a DHCP lease) and the source address of the creating session.
+  false_positives: Imaging and deployment servers and accounts delegated to join machines, new IT staff.
+  related: [omega-rule-win-ad-computer-account-renamed-without-dollar-sign, omega-rule-win-ad-delegation-attribute-added-to-object, omega-rule-win-ad-rogue-domain-controller-object-created]
+  references: ['https://attack.mitre.org/techniques/T1136/002/', 'https://github.com/OTRF/ThreatHunter-Playbook']

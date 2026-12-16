@@ -1,0 +1,340 @@
+docs:
+- id: priv
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: docker
+      command_line: docker run --privileged -v /:/host alpine sh
+  match: true
+- id: plain
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: docker
+      command_line: docker run -d registry.example/miner:latest
+  match: true
+- id: ps
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: docker
+      command_line: docker ps -a
+- id: other
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: ls
+      command_line: ls run create
+- id: c0
+  doc:
+    host:
+      os:
+        type: linux
+      name: c0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: docker
+      command_line: docker run --rm hello-world
+  match: true
+- id: c1
+  doc:
+    host:
+      os:
+        type: linux
+      name: c1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: docker
+      command_line: docker run --rm hello-world
+  match: true
+- id: c2
+  doc:
+    host:
+      os:
+        type: linux
+      name: c2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: docker
+      command_line: docker run --rm hello-world
+  match: true
+- id: c3
+  doc:
+    host:
+      os:
+        type: linux
+      name: c3
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: docker
+      command_line: docker run --rm hello-world
+  match: true
+- id: r0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: podman
+      command_line: podman exec web sh
+  match: true
+- id: r1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: podman
+      command_line: podman exec web sh
+  match: true
+- id: r2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: podman
+      command_line: podman exec web sh
+  match: true
+- id: r3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: podman
+      command_line: podman exec web sh
+  match: true
+- id: r4
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: podman
+      command_line: podman exec web sh
+  match: true
+- id: r5
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: podman
+      command_line: podman exec web sh
+  match: true
+- id: hello0
+  doc:
+    host:
+      os:
+        type: linux
+      name: c0
+    event:
+      type: start
+    process:
+      name: docker
+      command_line: docker run --rm hello-world
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hello1
+  doc:
+    host:
+      os:
+        type: linux
+      name: c0
+    event:
+      type: start
+    process:
+      name: docker
+      command_line: docker run --rm hello-world
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hello2
+  doc:
+    host:
+      os:
+        type: linux
+      name: c0
+    event:
+      type: start
+    process:
+      name: docker
+      command_line: docker run --rm hello-world
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hello3
+  doc:
+    host:
+      os:
+        type: linux
+      name: c0
+    event:
+      type: start
+    process:
+      name: docker
+      command_line: docker run --rm hello-world
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hello4
+  doc:
+    host:
+      os:
+        type: linux
+      name: c0
+    event:
+      type: start
+    process:
+      name: docker
+      command_line: docker run --rm hello-world
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hello5
+  doc:
+    host:
+      os:
+        type: linux
+      name: c0
+    event:
+      type: start
+    process:
+      name: docker
+      command_line: docker run --rm hello-world
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hexec0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      name: podman
+      command_line: podman exec web sh
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hexec1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      name: podman
+      command_line: podman exec web sh
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hexec2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      name: podman
+      command_line: podman exec web sh
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hexec3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      name: podman
+      command_line: podman exec web sh
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hexec4
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      name: podman
+      command_line: podman exec web sh
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hexec5
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    process:
+      name: podman
+      command_line: podman exec web sh
+    '@timestamp': '2025-12-15T08:00:05Z'
+matches: 2

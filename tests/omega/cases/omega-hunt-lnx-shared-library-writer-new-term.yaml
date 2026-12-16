@@ -1,0 +1,329 @@
+docs:
+- id: preload
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: sh, executable: /usr/bin/dash}
+    file:
+      path: /etc/ld.so.preload
+      name: ld.so.preload
+      extension: preload
+  match: true
+- id: tmp-so
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: curl, executable: /usr/bin/curl}
+    file: {path: /tmp/libx.so, name: libx.so, extension: so}
+  match: true
+- id: versioned
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: rename}
+    user: {name: root}
+    process: {name: cp, executable: /usr/bin/cp}
+    file:
+      path: /dev/shm/libevil.so.1.0
+      name: libevil.so.1.0
+      extension: '0'
+  match: true
+- id: confd
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: tee, executable: /usr/bin/tee}
+    file:
+      path: /etc/ld.so.conf.d/evil.conf
+      name: evil.conf
+      extension: conf
+  match: true
+- id: pip-common
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: python3, executable: /usr/bin/python3}
+    file: {path: /home/bob/venv/lib/x.so, name: x.so, extension: so}
+  match: true
+- id: pip-common-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: python3, executable: /usr/bin/python3}
+    file: {path: /home/bob/venv/lib/x.so, name: x.so, extension: so}
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: pip-common-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: python3, executable: /usr/bin/python3}
+    file: {path: /home/bob/venv/lib/x.so, name: x.so, extension: so}
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: pip-common-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: python3, executable: /usr/bin/python3}
+    file: {path: /home/bob/venv/lib/x.so, name: x.so, extension: so}
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: pip-common-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: python3, executable: /usr/bin/python3}
+    file: {path: /home/bob/venv/lib/x.so, name: x.so, extension: so}
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: pip-common-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: python3, executable: /usr/bin/python3}
+    file: {path: /home/bob/venv/lib/x.so, name: x.so, extension: so}
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: pip-common-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: python3, executable: /usr/bin/python3}
+    file: {path: /home/bob/venv/lib/x.so, name: x.so, extension: so}
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: pip-common-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: python3, executable: /usr/bin/python3}
+    file: {path: /home/bob/venv/lib/x.so, name: x.so, extension: so}
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: pip-common-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: python3, executable: /usr/bin/python3}
+    file: {path: /home/bob/venv/lib/x.so, name: x.so, extension: so}
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: pip-common-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: python3, executable: /usr/bin/python3}
+    file: {path: /home/bob/venv/lib/x.so, name: x.so, extension: so}
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: pip-common-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: python3, executable: /usr/bin/python3}
+    file: {path: /home/bob/venv/lib/x.so, name: x.so, extension: so}
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: pip-common-h10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: python3, executable: /usr/bin/python3}
+    file: {path: /home/bob/venv/lib/x.so, name: x.so, extension: so}
+    '@timestamp': '2025-12-06T06:00:00Z'
+- id: rare-hist
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /opt/vendor/lib/v.so, name: v.so, extension: so}
+  match: true
+- id: rare-hist-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /opt/vendor/lib/v.so, name: v.so, extension: so}
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: rare-hist-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /opt/vendor/lib/v.so, name: v.so, extension: so}
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: rare-hist-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /opt/vendor/lib/v.so, name: v.so, extension: so}
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: rare-hist-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /opt/vendor/lib/v.so, name: v.so, extension: so}
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: rare-hist-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /opt/vendor/lib/v.so, name: v.so, extension: so}
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: rare-hist-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /opt/vendor/lib/v.so, name: v.so, extension: so}
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: rare-hist-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /opt/vendor/lib/v.so, name: v.so, extension: so}
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: rare-hist-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /opt/vendor/lib/v.so, name: v.so, extension: so}
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: rare-hist-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /opt/vendor/lib/v.so, name: v.so, extension: so}
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: rare-hist-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /opt/vendor/lib/v.so, name: v.so, extension: so}
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: dpkg
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: dpkg, executable: /usr/bin/dpkg}
+    file:
+      path: /usr/lib/x86_64-linux-gnu/liby.so.2
+      name: liby.so.2
+      extension: '2'
+- id: cache
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: bob}
+    process: {name: firefox, executable: /usr/lib/firefox/firefox}
+    file: {path: /home/bob/.cache/x/z.so, name: z.so, extension: so}
+- id: snap
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: sh, executable: /usr/bin/dash2}
+    file: {path: /snap/core/1/lib.so, name: lib.so, extension: so}
+- id: change
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {name: curl, executable: /usr/bin/curl2}
+    file: {path: /tmp/libq.so, name: libq.so, extension: so}
+- id: not-so
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: curl, executable: /usr/bin/curl3}
+    file: {path: /tmp/a.txt, name: a.txt, extension: txt}
+matches: 5

@@ -1,0 +1,66 @@
+name: omega-hunt-lnx-pam-nss-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1556.003, T1556]
+filter:
+- term: {host.os.type: linux}
+- terms: {event.type: [creation, change, rename]}
+- bool:
+    should:
+    - prefix: {file.path: /etc/pam.d/}
+    - prefix: {file.path: /etc/security/}
+    - prefix: {file.path: /etc/sssd/}
+    - terms: {file.path: [/etc/pam.conf, /etc/nsswitch.conf, /etc/krb5.conf]}
+    - wildcard: {file.path: '*/security/pam_*.so'}
+    - wildcard: {file.path: '/lib*/libnss_*'}
+    - wildcard: {file.path: '/usr/lib*/libnss_*'}
+    minimum_should_match: 1
+exceptions:
+- name: package managers, container runtimes and authentication tools
+  reason: they maintain the authentication stack by design
+  match:
+    process.name: [dpkg, apt, apt-get, unattended-upgr, rpm, yum, dnf, microdnf, zypper, pacman, pamac-daemon, apk, snapd, packagekitd, dockerd, containerd, podman, pam-auth-update, authselect, authconfig, realm, adcli, sssd]
+- name: package and editor leftovers
+  reason: temporary files
+  match:
+    file.extension: [dpkg-new, dpkg-old, dpkg-remove, dpkg-tmp, rpmnew, rpmsave, swp, swx]
+fields: [[process.executable, file.path]]
+max_occurrences: 20
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} wrote authentication file {} on {}'
+alert_subject_args: [process.executable, file.path, host.name]
+alert_text: "User: {}\nAction: {}"
+alert_text_args: [user.name, event.type]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker backdoors authentication with a rogue PAM module or configuration line (master password, credential logging) or an NSS
+    module that injects an account.
+  description: 'Writes outside package managers and the distribution authentication tools to PAM configuration and modules, /etc/security, NSS
+    modules and nsswitch.conf, SSSD and Kerberos client configuration, reported once per (writer, file) pair seen at most 20 times in the 30 days
+    before the hunted range (new_term with max_occurrences; the original stack kept pairs on three hosts or fewer, the host count is not used
+    here). The module or configuration kind is no longer a field: a .so path is a module.'
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name, file: file.path}
+  investigation:
+  - For a module, check whether a package owns it (dpkg -S / rpm -qf) and compare its hash with the package; an unowned pam_*.so is almost always
+    malicious.
+  - For a configuration, look for a new auth line that is sufficient before pam_unix (pam_permit, an unknown module, pam_exec with a script that
+    logs the password).
+  - Search for files written by the same writer around the result time (credential logs are often in /tmp, /var/tmp, /dev/shm or hidden files).
+  - Review authentications on the host after the result time for accounts that should not succeed.
+  false_positives: Domain join tools and identity agents (realmd, SSSD, Centrify, PBIS, Duo, Google Authenticator setup), and hardening scripts.
+    Add their writers once verified.
+  related:
+  - omega-rule-lnx-pam-config-modified
+  - omega-rule-lnx-pam-module-planted
+  references:
+  - 'elastic-hunt: 2a3c46b8-7bd6-4bc4-a4a8-a1af114ea152'
+  - https://www.elastic.co/security-labs/continuation-on-persistence-mechanisms
+  - https://attack.mitre.org/techniques/T1556/003/

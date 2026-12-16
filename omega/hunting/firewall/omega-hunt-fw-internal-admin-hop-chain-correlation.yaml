@@ -1,0 +1,60 @@
+name: omega-hunt-fw-internal-admin-hop-chain-correlation
+type: correlation
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1021.001, T1021.002, T1021.004, T1021.006, T1570]
+# The middle host of a hop: it receives an interactive session (RDP, SSH) and, within 30 minutes, opens a remote execution or
+# transfer session (SMB, RPC, WinRM) toward a third host. The leaves are keyed on the destination address of the first
+# connection and on the source address of the second; their port sets must not overlap (a document that matches two leaves
+# counts as one event), so RDP to RDP and SSH to SSH hops are not covered.
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- terms:
+    destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- terms:
+    destination.port: [22, 135, 445, 3389, 5985, 5986]
+query_key: destination.ip
+timeframe: {minutes: 30}
+realert: {minutes: 0}
+correlation_leaves:
+  hop_in:
+    query_key: destination.ip
+    filter:
+    - terms:
+        destination.port: [22, 3389]
+  hop_out:
+    query_key: source.ip
+    filter:
+    - terms:
+        destination.port: [135, 445, 5985, 5986]
+correlation_query: hop_in THEN hop_out
+alert: []
+alert_subject: 'Admin hop through {}'
+alert_subject_args: [destination.ip]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker moves from a foothold to the target through intermediate hosts (RDP from the workstation to a
+    server, then SMB or WinRM from that server to a domain controller), and the middle host both receives a session and
+    opens a remote execution one in a short time, which an administrator on a jump host also does but a normal server
+    almost never.
+  description: Hosts that accept an allowed interactive connection (RDP 3389, SSH 22) from an internal address and, within
+    30 minutes, open a remote execution or transfer connection (SMB 445, RPC 135, WinRM 5985 and 5986) toward another
+    internal address; one chain per middle host.
+  source: [firewall]
+  lookback: {days: 14}
+  entities: {ip: destination.ip}
+  investigation:
+  - Identify the middle host and its role; a jump server or a management host is expected, a file server, a workstation or a
+    database server is not.
+  - Read the two connections (source, destination, port, bytes) and the account used on each hop in the Windows or SSH logs.
+  - Look for the same source reaching the third host later, directly or through another hop.
+  - Isolate the middle host when the chain starts from a workstation that no administrator uses.
+  false_positives: Administrators using a bastion or a management server, patching and inventory tools, backup servers pulling
+    from one host and pushing to another, domain controllers replicating. Exclude the known management hosts.
+  related: [omega-rule-fw-internal-blocked-probe-then-admin-connection-allowed, omega-rule-fw-internal-admin-protocol-sweep, omega-hunt-fw-internal-admin-path-new-term]
+  references: ['https://attack.mitre.org/techniques/T1021/', 'https://attack.mitre.org/techniques/T1570/']

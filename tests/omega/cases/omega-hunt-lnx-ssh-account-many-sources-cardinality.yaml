@@ -1,0 +1,91 @@
+docs:
+- id: f0
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: deploy}
+    system:
+      auth:
+        ssh: {method: password}
+    source: {ip: 198.51.100.1}
+    host: {name: srv1}
+  match: true
+- id: f1
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: deploy}
+    system:
+      auth:
+        ssh: {method: password}
+    source: {ip: 198.51.100.2}
+    host: {name: srv1}
+  match: true
+- id: f2
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: deploy}
+    system:
+      auth:
+        ssh: {method: password}
+    source: {ip: 198.51.100.3}
+    host: {name: srv1}
+  match: true
+- id: f3
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: deploy}
+    system:
+      auth:
+        ssh: {method: password}
+    source: {ip: 198.51.100.4}
+    host: {name: srv1}
+  match: true
+- id: f4
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: deploy}
+    system:
+      auth:
+        ssh: {method: password}
+    source: {ip: 198.51.100.5}
+    host: {name: srv1}
+  match: true
+- id: g0
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: alice}
+    system:
+      auth:
+        ssh: {method: password}
+    source: {ip: 203.0.113.1}
+    host: {name: srv1}
+  match: true
+- id: g1
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: alice}
+    system:
+      auth:
+        ssh: {method: password}
+    source: {ip: 203.0.113.2}
+    host: {name: srv1}
+  match: true
+- id: g2
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: success}
+    user: {name: alice}
+    system:
+      auth:
+        ssh: {method: password}
+    source: {ip: 203.0.113.3}
+    host: {name: srv1}
+  match: true
+- id: fail
+  doc:
+    event: {category: authentication, action: ssh_login, outcome: failure}
+    user: {name: x}
+    system:
+      auth:
+        ssh: {method: password}
+    source: {ip: 203.0.113.11}
+    host: {name: srv9}
+matches: 1

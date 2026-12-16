@@ -1,0 +1,684 @@
+docs:
+- id: bot-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.20
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0.0.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: bot-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.20
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0.0.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:01:00Z'
+  match: true
+- id: bot-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.20
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0.0.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:02:00Z'
+  match: true
+- id: bot-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.20
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0.0.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:03:00Z'
+  match: true
+- id: bot-4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.20
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0.0.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:04:00Z'
+  match: true
+- id: bot-5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.20
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0.0.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:05:00Z'
+  match: true
+- id: bot-6
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.20
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0.0.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:06:00Z'
+  match: true
+- id: bot-7
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.20
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0.0.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:07:00Z'
+  match: true
+- id: bot-8
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.20
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0.0.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:08:00Z'
+  match: true
+- id: bot-9
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.20
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0.0.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:09:00Z'
+  match: true
+- id: bot-10
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.20
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0.0.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:10:00Z'
+  match: true
+- id: bot-11
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.20
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/126.0.0.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:11:00Z'
+  match: true
+- id: sel-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.21
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: python-selenium/4.21 webdriver
+    '@timestamp': '2026-01-01T10:20:00Z'
+  match: true
+- id: sel-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.21
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: python-selenium/4.21 webdriver
+    '@timestamp': '2026-01-01T10:21:00Z'
+  match: true
+- id: sel-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.21
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: python-selenium/4.21 webdriver
+    '@timestamp': '2026-01-01T10:22:00Z'
+  match: true
+- id: sel-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.21
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: python-selenium/4.21 webdriver
+    '@timestamp': '2026-01-01T10:23:00Z'
+  match: true
+- id: sel-4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.21
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: python-selenium/4.21 webdriver
+    '@timestamp': '2026-01-01T10:24:00Z'
+  match: true
+- id: sel-5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.21
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: python-selenium/4.21 webdriver
+    '@timestamp': '2026-01-01T10:25:00Z'
+  match: true
+- id: sel-6
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.21
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: python-selenium/4.21 webdriver
+    '@timestamp': '2026-01-01T10:26:00Z'
+  match: true
+- id: sel-7
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.21
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: python-selenium/4.21 webdriver
+    '@timestamp': '2026-01-01T10:27:00Z'
+  match: true
+- id: sel-8
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.21
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: python-selenium/4.21 webdriver
+    '@timestamp': '2026-01-01T10:28:00Z'
+  match: true
+- id: sel-9
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.21
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: python-selenium/4.21 webdriver
+    '@timestamp': '2026-01-01T10:29:00Z'
+  match: true
+- id: sel-10
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.21
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: python-selenium/4.21 webdriver
+    '@timestamp': '2026-01-01T10:30:00Z'
+  match: true
+- id: one-off-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.22
+    http:
+      request:
+        method: POST
+    url:
+      path: /
+    user_agent:
+      original: HeadlessChrome/126 PhantomJS
+    '@timestamp': '2026-01-01T10:40:00Z'
+  match: true
+- id: one-off-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.22
+    http:
+      request:
+        method: POST
+    url:
+      path: /
+    user_agent:
+      original: HeadlessChrome/126 PhantomJS
+    '@timestamp': '2026-01-01T10:41:00Z'
+  match: true
+- id: one-off-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 198.51.100.22
+    http:
+      request:
+        method: POST
+    url:
+      path: /
+    user_agent:
+      original: HeadlessChrome/126 PhantomJS
+    '@timestamp': '2026-01-01T10:42:00Z'
+  match: true
+- id: browser-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:00:30Z'
+- id: browser-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:01:30Z'
+- id: browser-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:02:30Z'
+- id: browser-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:03:30Z'
+- id: browser-4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:04:30Z'
+- id: browser-5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:05:30Z'
+- id: browser-6
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:06:30Z'
+- id: browser-7
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:07:30Z'
+- id: browser-8
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:08:30Z'
+- id: browser-9
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:09:30Z'
+- id: browser-10
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:10:30Z'
+- id: browser-11
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:11:30Z'
+- id: browser-12
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:12:30Z'
+- id: browser-13
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:13:30Z'
+- id: browser-14
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.5
+    http:
+      request:
+        method: POST
+    url:
+      path: /login
+    user_agent:
+      original: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0 Safari/537.36
+    '@timestamp': '2026-01-01T10:14:30Z'
+matches: 2

@@ -1,0 +1,66 @@
+name: omega-hunt-win-process-spawns-copy-of-itself-rare
+type: new_term
+index: logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1055, T1055.012]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- exists: {field: process.executable}
+- exists: {field: process.parent.executable}
+# the same file started by itself (case-insensitive path equality, Painless: runs on Elasticsearch and OpenSearch)
+- script:
+    script:
+      lang: painless
+      source: |
+        if (!doc.containsKey('process.executable') || !doc.containsKey('process.parent.executable')
+            || doc['process.executable'].size() == 0 || doc['process.parent.executable'].size() == 0) { return false; }
+        return doc['process.executable'].value.equalsIgnoreCase(doc['process.parent.executable'].value);
+exceptions:
+- name: program_files_and_driverstore
+  reason: installed software and drivers restart themselves by design
+  query:
+    bool:
+      should:
+      - {wildcard: {process.executable: {value: '?:\\Program Files*', case_insensitive: true}}}
+      - {wildcard: {process.executable: {value: '?:\\Windows\\System32\\DriverStore*', case_insensitive: true}}}
+- name: windows_programs_that_relaunch_themselves
+  reason: Windows components that start a copy of themselves by design
+  match:
+    process.name: [cmd.exe, powershell.exe, explorer.exe, mmc.exe, msiexec.exe, regsvr32.exe, mscorsvw.exe, ngentask.exe,
+      compattelrunner.exe, mpcmdrun.exe, wermgr.exe, conhost.exe, ie4uinit.exe, smss.exe, onedrivesetup.exe]
+fields: [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 5
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Program that starts a copy of itself on {}: {}'
+alert_subject_args: [host.name, process.executable]
+alert_text: "User: {}\nCommand line: {}\nParent command line: {}"
+alert_text_args: [user.name, process.command_line, process.parent.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: A loader starts a second copy of its own executable as a sacrificial process to hollow, inject into or hide behind,
+    a launch chain that ordinary software outside Program Files rarely produces.
+  description: Process starts whose executable path equals the parent's executable path (script query on the two fields), minus
+    Program Files, DriverStore and a list of Windows programs that do it by design, keeping the executables whose self-spawn
+    was seen at most 5 times in the 30 days before the hunted range. The host count of the stack is replaced by the occurrence
+    count.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Read the command lines of parent and child (a changed argument or none at all is typical of injection setups) and the folder
+    of the executable.
+  - Check the child for injection signs: memory-only modules, network connections without a matching binary, a child of its own.
+  - Hash the executable and look it up; many legitimate Electron and updater programs relaunch themselves, so compare with the
+    signer.
+  false_positives: Electron applications, updaters and installers relaunching themselves from AppData (chat, meeting and editor
+    clients), self-restarting agents. Add reviewed executables to exceptions.
+  related: [omega-rule-win-system-process-from-unprivileged-parent, omega-rule-win-executable-from-unusual-writable-path]
+  references: ['sigma: frack113, Potential Executable Run Itself As Sacrificial Process (DRL 1.1)',
+    'https://github.com/SigmaHQ/sigma/blob/master/rules-threat-hunting/windows/process_creation/proc_creation_win_susp_parent_execute_itself.yml',
+    'https://attack.mitre.org/techniques/T1055/012/']

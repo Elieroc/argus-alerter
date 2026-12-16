@@ -1,0 +1,41 @@
+name: omega-hunt-win-dns-top-level-domain-first-seen-new-term
+type: new_term
+index: logs-endpoint.events.network*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1583.001, T1071.004]
+filter:
+- term: {host.os.type: windows}
+- bool:
+    should:
+    - term: {event.action: lookup_requested}
+    - term: {event.code: '22'}
+    minimum_should_match: 1
+- exists: {field: dns.question.top_level_domain}
+fields: [dns.question.top_level_domain]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+alert: []
+alert_subject: 'DNS lookup under a TLD rare in the fleet: {} ({}) on {}'
+alert_subject_args: [dns.question.name, dns.question.top_level_domain, host.name]
+alert_text: "Process: {}\nUser: {}\nRegistered domain: {}"
+alert_text_args: [process.executable, user.name, dns.question.registered_domain]
+omega:
+  tier: H
+  method: data
+  hypothesis: Throwaway infrastructure (phishing, payload hosting, command and control) is often registered under cheap and
+    abused top-level domains that a company's own traffic almost never touches.
+  description: DNS lookups on Windows hosts, keeping the top-level domains looked up at most twice in the 30 days before the hunted
+    range.
+  source: [dns]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Read the domain and the process that asked (a script host or an unsigned program is stronger than a browser); look the domain
+    up (registration age, registrar, hosting, certificate).
+  - List other hosts and users that asked for the same name or the same TLD.
+  - If the process is a browser, read the proxy or browser history for the page and the referrer.
+  false_positives: Country-code domains of a new partner or supplier, a page visited once by one user. Expect a long tail, so sort by process.
+  related: [omega-rule-win-c2-or-exfil-service-dns-lookup-by-script-process, omega-hunt-win-lolbin-dns-lookup-rare-domain]
+  references: ['https://attack.mitre.org/techniques/T1583/001/']

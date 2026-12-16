@@ -1,0 +1,37 @@
+name: omega-hunt-lnx-rare-listening-process-first-seen
+type: new_term
+index: logs-endpoint.events.network*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1205, T1059.004, T1571]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.action: [connection_accepted, accepted-connection-from, bound-socket]
+- exists: {field: process.executable}
+fields: [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 3
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} accepted a connection on {} (rare listener in the last 30 days)'
+alert_subject_args: [process.executable, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A bind shell, a backdoor listener or a tunnel endpoint accepts connections on a host where that program never served anything.
+  description: 'Programs that accepted inbound connections (or bound a socket, with Auditbeat) during the hunt range and did
+    so three times or fewer across the fleet in the 30 days before; the first event of each is reported. It turns the
+    OSQuery listening-ports snapshot into a first-seen view over the network events.'
+  source: [network]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, ip: source.ip}
+  investigation:
+  - Identify the listening port and peers (source.ip, source.port, destination.port of the event) and check whether the port is exposed to the Internet.
+  - Read the command line and parent of the listening process; nc -l, socat TCP-LISTEN, a shell, a Python one-liner or a binary in a writable directory is a backdoor.
+  - List the host's listening sockets (ss -ltnup) and compare with hosts of the same role.
+  false_positives: 'New services deployed during the hunt range, short-lived development servers and monitoring agents. Each
+    program is reported once; a review of the list per deployment wave is quick.'
+  related: [omega-rule-lnx-socat-or-netcat-relay]
+  references: ['elastic-hunt: 7422faf1-ba51-49c3-b8ba-13759e6bcec4', 'https://attack.mitre.org/techniques/T1571/']

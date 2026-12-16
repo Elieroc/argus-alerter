@@ -1,0 +1,41 @@
+name: omega-hunt-web-new-file-extension-per-server-new-term
+type: new_term
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1505.003, T1105]
+filter:
+- {term: {event.category: web}}
+- range: {http.response.status_code: {gte: 200, lt: 300}}
+- {exists: {field: url.extension}}
+fields: [[host.name, url.extension]]
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Server {} serves .{} for the first time in 30 days'
+alert_subject_args: [host.name, url.extension]
+alert_text: '{} {} answered {} to {}'
+alert_text_args: [http.request.method, url.original, http.response.status_code, source.ip]
+include: ['@timestamp', host.name, source.ip, http.request.method, url.original, url.extension, http.response.status_code, http.response.body.bytes,
+  user_agent.original]
+omega:
+  tier: H
+  method: data
+  hypothesis: A planted file shows up as a file type the server never served before - a jsp or jspx on a Tomcat that serves
+    only servlets, an aspx or ashx on a static IIS site, a php under a Java application, an archive or a dump in the web root.
+  description: A server answers 2xx for a file extension it has not served in the previous 30 days, the first request of each
+    (server, extension) pair. A short list per server, read against what the application is made of.
+  source: [web]
+  lookback: {days: 30}
+  entities: {host: host.name, ip: source.ip, url: url.original}
+  investigation:
+  - Decide whether the extension belongs to the application stack of host.name; a server-side script type foreign to the stack
+    is a web shell candidate, an archive (zip, 7z, sql, bak) a staging or leak candidate.
+  - Find the file on the server, its creation time and owner, and the process that wrote it (endpoint logs of host.name).
+  - Pivot on source.ip - is it the address that uploaded or created the file just before?
+  - Check the response size - a script answering a few bytes to POSTs is a shell, a large archive is data leaving.
+  false_positives: Releases that add a new asset type (webp, avif, wasm, map), new download areas. A newly deployed server has
+    no history - skip servers younger than the window.
+  related: [omega-rule-web-new-script-path-receives-post, omega-rule-web-backup-or-database-dump-downloaded]
+  references: ['https://github.com/nsacyber/Mitigating-Web-Shells', 'https://attack.mitre.org/techniques/T1505/003/']

@@ -1,0 +1,69 @@
+name: omega-hunt-win-driver-load-then-security-service-stopped-correlation
+type: correlation
+index: logs-endpoint.events.driver*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.system-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1068, T1685]
+query_key: host.name
+timeframe: {hours: 1}
+correlation_leaves:
+  driver_from_writable_path:
+    filter:
+    - bool:
+        should:
+        - term: {event.category: driver}
+        - term: {event.code: '6'}
+        minimum_should_match: 1
+    - bool:
+        should:
+        - {wildcard: {dll.path: {value: '?:\\Users\\*', case_insensitive: true}}}
+        - {wildcard: {dll.path: {value: '?:\\ProgramData\\*', case_insensitive: true}}}
+        - {wildcard: {dll.path: {value: '?:\\Windows\\Temp\\*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.ImageLoaded: {value: '?:\\Users\\*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.ImageLoaded: {value: '?:\\ProgramData\\*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.ImageLoaded: {value: '?:\\Windows\\Temp\\*', case_insensitive: true}}}
+        minimum_should_match: 1
+  security_service_stopped:
+    filter:
+    - term: {event.code: '7036'}
+    - term: {winlog.event_data.param2: stopped}
+    - bool:
+        should:
+        - {wildcard: {winlog.event_data.param1: {value: '*Defender*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.param1: {value: '*CrowdStrike*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.param1: {value: '*SentinelOne*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.param1: {value: '*Sophos*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.param1: {value: '*Symantec*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.param1: {value: '*McAfee*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.param1: {value: '*Carbon Black*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.param1: {value: '*Cortex*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.param1: {value: '*Elastic Endpoint*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.param1: {value: '*Trend Micro*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.param1: {value: '*ESET*', case_insensitive: true}}}
+        - {wildcard: {winlog.event_data.param1: {value: '*Cylance*', case_insensitive: true}}}
+        minimum_should_match: 1
+correlation_query: driver_from_writable_path THEN security_service_stopped
+realert: {hours: 6}
+alert: []
+alert_subject: 'A driver from a writable path was loaded, then a security service stopped on {}'
+alert_subject_args: [host.name]
+include: ['@timestamp', host.name, dll.path, winlog.event_data.ImageLoaded, winlog.event_data.param1, winlog.event_data.param2]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: In a bring-your-own-vulnerable-driver attack, a signed but vulnerable driver is dropped in a folder the attacker can
+    write, loaded, and used to kill the endpoint security product, so the driver load precedes the stop of a security service.
+  description: A kernel driver loaded from a user, ProgramData or Windows Temp path, followed within an hour on the same host by
+    a stop of a security product service (System 7036 for Defender, CrowdStrike, SentinelOne, Sophos, Symantec, McAfee,
+    Carbon Black, Cortex, Elastic Endpoint, Trend Micro, ESET, Cylance).
+  source: [file]
+  lookback: {days: 7}
+  entities: {host: host.name}
+  investigation:
+  - Hash the driver and look it up in the loldrivers.io catalogue and in the Microsoft vulnerable driver blocklist.
+  - Find the process that wrote and loaded the driver (service creation 7045, sc.exe, a custom loader) and the account.
+  - Check the security product's own tamper and health events and what ran after the stop (ransomware, credential dumping).
+  false_positives: Vendor installers that load a driver from a temporary folder before an upgrade stops the agent (the security
+    product's own updater), hardware tools run from a user folder.
+  related: [omega-rule-win-security-tool-killed-or-disabled, omega-hunt-win-known-vulnerable-driver-loaded, omega-hunt-win-driver-rare-in-fleet]
+  references: ['https://www.loldrivers.io/', 'https://attack.mitre.org/techniques/T1068/']

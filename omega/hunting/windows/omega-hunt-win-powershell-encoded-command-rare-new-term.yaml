@@ -1,0 +1,51 @@
+name: omega-hunt-win-powershell-encoded-command-rare-new-term
+type: new_term
+index: logs-endpoint.events.process*,logs-windows.sysmon_operational-*,logs-system.security-*,winlogbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1059.001, T1027.010]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- bool:
+    should:
+    - {term: {process.name: {value: powershell.exe, case_insensitive: true}}}
+    - {term: {process.name: {value: pwsh.exe, case_insensitive: true}}}
+    minimum_should_match: 1
+- bool:
+    should:
+    # -e, -ec, -en, -enc ... -EncodedCommand followed by a long base64 argument (not -ExecutionPolicy, -ep)
+    - regexp: {process.command_line: {value: '.* -(e|ec|en[a-zA-Z]*) +"?[A-Za-z0-9+/]{20,}={0,2}"?.*', case_insensitive: true}}
+    - wildcard: {process.command_line: {value: '*FromBase64String*', case_insensitive: true}}
+    minimum_should_match: 1
+fields: [process.command_line]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Rare encoded PowerShell command on {}'
+alert_subject_args: [host.name]
+alert_text: "User: {}\nParent: {}\nCommand line: {}"
+alert_text_args: [user.name, process.parent.executable, process.command_line]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: The encoded argument of powershell -EncodedCommand hides what the command does from a reader of the command line, but
+    decoding it shows the download, reflection or Defender change the operator wanted to run.
+  description: PowerShell starts with an encoded command (-e, -ec, -enc ... -EncodedCommand followed by a long base64 argument,
+    or FromBase64String in the command line), keeping the command lines seen at most twice in the 30 days before the hunted
+    range. The engine cannot decode base64, so the filter on the decoded keywords (download, reflection, loader, Defender
+    changes) is gone and the analyst decodes the result.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Decode the base64 argument of the command line (UTF-16LE) and read it in full; look for download, reflection, loader and
+    Defender keywords and extract URLs, hosts and file paths.
+  - Check the parent process and the user: a script host, Office, a service or a remote execution tool as parent is the lead.
+  - Follow the network connections and files created by the PowerShell process.
+  false_positives: Management and deployment tools (SCCM, RMM agents) that pass encoded scripts, some installers. Add the
+    parent process of a reviewed tool to exceptions.
+  related: [omega-rule-win-powershell-encoded-command, omega-rule-win-powershell-download-cradle]
+  references: ['elastic-hunt: 2e583d3c-7ad6-4544-a0db-c685b2066493', 'https://attack.mitre.org/techniques/T1059/001/']

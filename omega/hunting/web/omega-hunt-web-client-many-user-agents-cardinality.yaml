@@ -1,0 +1,40 @@
+name: omega-hunt-web-client-many-user-agents-cardinality
+type: cardinality
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1595, T1110.004, T1036]
+filter:
+- {term: {event.category: web}}
+- {exists: {field: user_agent.original}}
+query_key: source.ip
+cardinality_field: user_agent.original
+max_cardinality: 8
+timeframe: {hours: 1}
+realert: {hours: 12}
+alert: []
+alert_subject: '{} sent more than 8 different user agents in an hour'
+alert_subject_args: [source.ip]
+alert_text: 'Last request {} {} with {}'
+alert_text_args: [http.request.method, url.original, user_agent.original]
+include: ['@timestamp', host.name, source.ip, http.request.method, url.original, http.response.status_code, user_agent.original]
+omega:
+  tier: H
+  method: data
+  hypothesis: A scanner, a scraper or a credential-stuffing kit rotates its user agent from a list on every request to blend in,
+    while a real client (even a shared NAT address) sends a handful of stable strings.
+  description: One source address sends more than 8 distinct user agent strings in one hour, over every path of the site. Same
+    idea as the Sentinel hunt ClientIPwithManyUserAgents; the rotation-on-login detection only watches login paths.
+  source: [web]
+  lookback: {days: 14}
+  entities: {ip: source.ip}
+  investigation:
+  - List the strings - random real browser versions in sequence are a rotation list, a mix of tools is a scanner suite.
+  - Look at what the address requested - login posts (stuffing), many paths (discovery), one path (scraping or flood).
+  - Check the address owner - a corporate NAT, a mobile carrier gateway and a proxy are legitimate causes, a hosting or a
+    residential proxy network is not.
+  - Block or challenge the address, and look for the same strings from other addresses.
+  false_positives: Large NAT and mobile carrier gateways, corporate egress proxies and school networks, CDN or reverse-proxy
+    nodes when source.ip is not the real client address.
+  related: [omega-rule-web-user-agent-rotation-on-login, omega-rule-web-request-flood-per-source, omega-rule-web-credential-stuffing-many-accounts]
+  references: ['https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/W3CIISLog/ClientIPwithManyUserAgents.yaml', 'https://owasp.org/www-project-automated-threats-to-web-applications/', 'https://attack.mitre.org/techniques/T1595/']

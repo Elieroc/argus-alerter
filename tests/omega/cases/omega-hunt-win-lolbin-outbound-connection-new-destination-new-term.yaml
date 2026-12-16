@@ -1,0 +1,95 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      name: mshta.exe
+    destination:
+      ip: 203.0.113.5
+      port: 443
+  match: true
+- id: known0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      name: certutil.exe
+    destination:
+      ip: 203.0.113.6
+      port: 80
+  match: true
+- id: known0-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      name: certutil.exe
+    destination:
+      ip: 203.0.113.6
+      port: 80
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      name: chrome.exe
+    destination:
+      ip: 203.0.113.7
+      port: 443
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      name: mshta.exe
+    destination:
+      ip: 10.0.0.5
+      port: 443
+- id: neg2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+    network:
+      direction: egress
+    process:
+      name: rundll32.exe
+    destination:
+      ip: 203.0.113.8
+      port: 53
+matches: 1

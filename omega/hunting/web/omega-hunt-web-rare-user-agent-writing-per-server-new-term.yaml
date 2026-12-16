@@ -1,0 +1,46 @@
+name: omega-hunt-web-rare-user-agent-writing-per-server-new-term
+type: new_term
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1505.003, T1071.001, T1190]
+filter:
+- {term: {event.category: web}}
+- {terms: {http.request.method: [POST, PUT, PATCH, DELETE]}}
+- range: {http.response.status_code: {gte: 200, lt: 300}}
+- {exists: {field: user_agent.original}}
+fields: [[host.name, user_agent.original]]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Rare user agent writes to {}: {}'
+alert_subject_args: [host.name, user_agent.original]
+alert_text: '{} {} answered {} to {}'
+alert_text_args: [http.request.method, url.original, http.response.status_code, source.ip]
+include: ['@timestamp', host.name, source.ip, user.name, http.request.method, url.original, http.response.status_code, user_agent.original,
+  http.request.referrer]
+omega:
+  tier: H
+  method: data
+  hypothesis: Web shell clients, exploit scripts and stolen-credential tools carry a user agent the server rarely receives, and
+    they are the ones that change state on it (POST, PUT, PATCH, DELETE) with success.
+  description: A user agent seen at most twice in 30 days on a given server makes a state-changing request that the server accepts
+    (2xx). Stacking of user agents per server, as in the NSA/ASD web shell guidance and Sentinel's rare user agent hunt, limited
+    to writes so that crawlers and one-off visitors drop out.
+  source: [web]
+  lookback: {days: 30}
+  entities: {host: host.name, ip: source.ip, user: user.name}
+  investigation:
+  - Read the user agent - a library (python-requests, Go-http-client, okhttp, curl), a known web shell client (antSword, Behinder,
+    Godzilla default strings), an outdated or malformed browser string, or a browser that matches the application's users?
+  - List every request of source.ip on the same server during the lookback - did it first fetch the page that holds the form
+    (a referrer, GETs before the POST) or POST straight to the endpoint?
+  - Check url.original - an upload, admin or API write endpoint, or a script that is not part of the application?
+  - Look for the same user agent on the other servers and in the proxy logs.
+  false_positives: New releases of mobile apps and API clients (their user agent changes with each version), integrations and
+    monitoring that post with a custom client. Exclude a known integration by user_agent.original prefix.
+  related: [omega-rule-web-rare-user-agent-on-login, omega-rule-web-offensive-tool-user-agent, omega-rule-web-empty-user-agent-post-request]
+  references: ['https://github.com/nsacyber/Mitigating-Web-Shells', 'https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/W3CIISLog/RareUserAgentStrings.yaml',
+    'https://attack.mitre.org/techniques/T1505/003/']

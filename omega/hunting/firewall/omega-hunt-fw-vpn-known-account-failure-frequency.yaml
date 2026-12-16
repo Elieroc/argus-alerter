@@ -1,0 +1,59 @@
+name: omega-hunt-fw-vpn-known-account-failure-frequency
+type: frequency
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1621, T1110, T1078]
+# VPN failures on accounts that exist: the failures for unknown users (Internet noise, 99 percent of the volume) are left out,
+# so what stays is a real password refused, a second factor not validated, a group refused. One result per account at its third failure.
+filter:
+- term: {event.category: authentication}
+- term: {event.outcome: failure}
+- exists: {field: user.name}
+- bool:
+    should:
+    - wildcard:
+        event.dataset: {value: '*vpn*', case_insensitive: true}
+    - wildcard:
+        event.action: {value: '*vpn*', case_insensitive: true}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - wildcard:
+        event.reason: {value: '*unknown*user*', case_insensitive: true}
+    - wildcard:
+        event.reason: {value: '*user*not*found*', case_insensitive: true}
+    - wildcard:
+        event.reason: {value: '*invalid*user*', case_insensitive: true}
+query_key: user.name
+num_events: 3
+timeframe: {days: 14}
+realert: {days: 14}
+alert: []
+alert_subject: 'VPN failures on the existing account {}'
+alert_subject_args: [user.name]
+include: ['@timestamp', user.name, source.ip, event.action, event.reason, observer.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A third party who holds a valid password hits the second factor or the group check of the VPN (MFA push
+    fatigue, token timeouts, a stolen password without the token), which leaves failures on a real account instead of the
+    unknown-user noise of the sprays.
+  description: 'VPN accounts with 3 or more failures within 14 days once the unknown-user failures are removed; the match is the
+    third failure, with its address and reason. The original also kept accounts that failed from 2 or more addresses with fewer
+    failures, and counted addresses and reasons: not expressible, search the account for them (omega-rule-fw-vpn-account-from-many-addresses
+    covers the many-address case).'
+  source: [firewall]
+  lookback: {days: 14}
+  entities: {user: user.name, ip: source.ip}
+  investigation:
+  - Read the reasons of the account (event.reason, search its failures); token timeouts or push denials repeated at night suggest MFA fatigue, a group or permission refusal a
+    valid password used on an account that is not allowed on the VPN.
+  - Check whether the failures come from the usual address of the user and whether a success follows from another address
+    (omega-hunt-fw-vpn-failure-then-success-source-correlation).
+  - Call the user: ask about unexpected push notifications and reset the password if the answer is odd.
+  - Compare with the identity provider logs of the same period (denied or abandoned sign-ins).
+  false_positives: Users who mistype after a password change or are slow to validate the second factor, expired tokens,
+    service accounts with a wrong secret in a scheduled job.
+  related: [omega-rule-fw-vpn-password-spray, omega-rule-fw-vpn-login-bruteforce, omega-rule-fw-vpn-bruteforce-then-successful-login]
+  references: ['soc-hunting: i-vpn-login-fail-known-user', 'https://attack.mitre.org/techniques/T1621/']

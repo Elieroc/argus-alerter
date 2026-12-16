@@ -1,0 +1,59 @@
+name: omega-hunt-lnx-daemon-name-from-unusual-path-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1036.005, T1036.004]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- exists: {field: process.executable}
+- bool:
+    should:
+    - terms:
+        process.name: [sshd, systemd, systemd-journald, systemd-resolved, systemd-logind, systemd-udevd, systemd-networkd, dbus-daemon, cron, crond, atd, rsyslogd, syslog-ng, auditd, agetty, polkitd, NetworkManager, chronyd, ntpd, containerd, dockerd, kubelet, nginx, apache2, httpd, php-fpm, mysqld, postgres, redis-server, sh, bash, kworker, kthreadd, ksoftirqd, migration, watchdog, irqbalance, udisksd, accounts-daemon, snapd, init]
+    - wildcard: {process.executable: '*/sshd'}
+    - wildcard: {process.executable: '*/systemd'}
+    - wildcard: {process.executable: '*/dbus-daemon'}
+    - wildcard: {process.executable: '*/cron'}
+    - wildcard: {process.executable: '*/crond'}
+    - wildcard: {process.executable: '*/rsyslogd'}
+    - wildcard: {process.executable: '*/auditd'}
+    - wildcard: {process.executable: '*/polkitd'}
+    - wildcard: {process.executable: '*/kworker'}
+    - wildcard: {process.executable: '*/kthreadd'}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - wildcard: {process.executable: /usr/*}
+    - wildcard: {process.executable: /bin/*}
+    - wildcard: {process.executable: /sbin/*}
+    - wildcard: {process.executable: /lib/*}
+    - wildcard: {process.executable: /lib64/*}
+    - wildcard: {process.executable: /snap/*}
+fields:
+- [process.name, process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 20
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Process named {} runs {} on {} (system name outside system directories)'
+alert_subject_args: [process.name, process.executable, host.name]
+omega:
+  tier: H
+  method: cti
+  hypothesis: An implant takes the name of a system daemon (BPFDoor as dbus-daemon, LinkPro as systemd-resolved, Quasar Linux spoofing its name) while its binary lives elsewhere or has another name.
+  description: 'Processes whose name, or whose executable file name, is a well-known daemon or kernel thread name but whose executable is outside the system directories (/usr, /bin, /sbin, /lib, /lib64, /snap), keyed by (name, executable): a pair seen 20 times or fewer in the 30 days before the hunt range is reported once. The second reason of the original (the executable file name differs from the process name, a comparison of two fields) and its host count (five hosts or fewer) are not expressible.'
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Compare process.executable with the real daemon path (which sshd, systemctl cat <unit>); read /proc/<pid>/exe and /proc/<pid>/cmdline on the host.
+  - Hash the executable and check package ownership; an executable in /tmp, /dev/shm, /var/tmp or a hidden directory with a daemon name is an implant.
+  - List the process sockets (ss -anp, including raw and packet sockets for BPFDoor-like backdoors) and its parent.
+  false_positives: 'Daemons installed under /opt or /usr/local by hand (nginx, redis, postgres builds), busybox applets and
+    multi-call binaries (the name differs from the binary), and programs started through a symlink.'
+  related: [omega-rule-lnx-kernel-thread-masquerade]
+  references: ['https://sandflysecurity.com/blog/bpfdoor-an-evasive-linux-backdoor-technical-analysis/', 'https://www.synacktiv.com/en/publications/linkpro-ebpf-rootkit-analysis',
+    'https://www.trendmicro.com/en/research/26/e/quasar-linux-qlnx-a-silent-foothold-in-the-software-supply-chain.html', 'https://attack.mitre.org/techniques/T1036/005/']

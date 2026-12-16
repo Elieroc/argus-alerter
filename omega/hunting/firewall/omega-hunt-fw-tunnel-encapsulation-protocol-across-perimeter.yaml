@@ -1,0 +1,64 @@
+name: omega-hunt-fw-tunnel-encapsulation-protocol-across-perimeter
+type: any
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1572, T1599, T1095]
+# GRE (47), IP in IP (4), IPv6 in IPv4 (41) and Teredo (UDP 3544) between an internal and an external address, either way.
+filter:
+- term: {event.category: network}
+- bool:
+    should:
+    - terms:
+        network.transport: [gre, ipip, ipencap, ipv6, ipv6-in-ipv4]
+    - terms:
+        network.iana_number: ['4', '41', '47']
+    - bool:
+        filter:
+        - term: {network.transport: udp}
+        - term: {destination.port: 3544}
+    minimum_should_match: 1
+- bool:
+    should:
+    - bool:
+        filter:
+        - terms:
+            source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+        - exists: {field: destination.ip}
+        must_not:
+        - terms:
+            destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+    - bool:
+        filter:
+        - terms:
+            destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+        - exists: {field: source.ip}
+        must_not:
+        - terms:
+            source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+    minimum_should_match: 1
+query_key: [source.ip, destination.ip, network.transport]
+realert: {hours: 24}
+alert: []
+alert_subject: 'Encapsulation protocol {} between {} and {} ({})'
+alert_subject_args: [network.transport, source.ip, destination.ip, event.type]
+include: ['@timestamp', source.ip, destination.ip, destination.port, network.transport, network.iana_number, event.type, rule.name, observer.name, network.bytes]
+omega:
+  tier: H
+  method: cti
+  hypothesis: An actor who controls an edge router or a host builds a GRE or IP-in-IP tunnel to its own infrastructure to
+    move traffic past the inspection policy, as reported for state-sponsored campaigns against network devices.
+  description: GRE, IP in IP, IPv6 in IPv4 and Teredo traffic between an internal and an external address, in either
+    direction and allowed or denied, once a day per address pair and protocol.
+  source: [firewall]
+  lookback: {days: 30}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - Compare the peers with the documented tunnels (site-to-site GRE, carrier links); an unknown peer is the finding.
+  - If the internal end is a router or firewall, review its configuration for tunnel interfaces and recent changes.
+  - Check the bytes over time; a tunnel that carries traffic every day is in use.
+  - Teredo from a workstation bypasses IPv4 controls; find the host and disable the adapter.
+  false_positives: Documented GRE tunnels to branch offices or cloud providers, IPv6 transition mechanisms on old systems.
+  related: [omega-rule-fw-remote-access-or-tunnel-application-allowed]
+  references: ['https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-239a', 'soc-hunting: i-tunnel-protocol',
+    'https://attack.mitre.org/techniques/T1572/']

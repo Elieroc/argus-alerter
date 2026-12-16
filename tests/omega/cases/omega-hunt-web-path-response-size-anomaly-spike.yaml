@@ -1,0 +1,3538 @@
+docs:
+- id: warm-export-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:00:00Z'
+  match: true
+- id: prev-export-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 3000
+    '@timestamp': '2025-12-30T10:00:00Z'
+  match: true
+- id: cur-export-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:00:00Z'
+  match: true
+- id: prev-zip-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:00:00Z'
+  match: true
+- id: cur-zip-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:00:00Z'
+  match: true
+- id: prev-small-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:00:00Z'
+  match: true
+- id: cur-small-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:00:00Z'
+  match: true
+- id: warm-export-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:01:00Z'
+  match: true
+- id: prev-export-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:01:00Z'
+  match: true
+- id: cur-export-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:01:00Z'
+  match: true
+- id: prev-zip-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:01:00Z'
+  match: true
+- id: cur-zip-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:01:00Z'
+  match: true
+- id: prev-small-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:01:00Z'
+  match: true
+- id: cur-small-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:01:00Z'
+  match: true
+- id: warm-export-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:02:00Z'
+  match: true
+- id: prev-export-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:02:00Z'
+  match: true
+- id: cur-export-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:02:00Z'
+  match: true
+- id: prev-zip-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:02:00Z'
+  match: true
+- id: cur-zip-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:02:00Z'
+  match: true
+- id: prev-small-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:02:00Z'
+  match: true
+- id: cur-small-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:02:00Z'
+  match: true
+- id: warm-export-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:03:00Z'
+  match: true
+- id: prev-export-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:03:00Z'
+  match: true
+- id: cur-export-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:03:00Z'
+  match: true
+- id: prev-zip-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:03:00Z'
+  match: true
+- id: cur-zip-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:03:00Z'
+  match: true
+- id: prev-small-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:03:00Z'
+  match: true
+- id: cur-small-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 500000
+    '@timestamp': '2025-12-31T12:03:00Z'
+  match: true
+- id: warm-export-4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:04:00Z'
+  match: true
+- id: prev-export-4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:04:00Z'
+  match: true
+- id: cur-export-4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:04:00Z'
+  match: true
+- id: prev-zip-4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:04:00Z'
+  match: true
+- id: cur-zip-4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:04:00Z'
+  match: true
+- id: prev-small-4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:04:00Z'
+  match: true
+- id: cur-small-4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:04:00Z'
+  match: true
+- id: warm-export-5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:05:00Z'
+  match: true
+- id: prev-export-5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:05:00Z'
+  match: true
+- id: cur-export-5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:05:00Z'
+  match: true
+- id: prev-zip-5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:05:00Z'
+  match: true
+- id: cur-zip-5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:05:00Z'
+  match: true
+- id: prev-small-5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:05:00Z'
+  match: true
+- id: cur-small-5
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:05:00Z'
+  match: true
+- id: warm-export-6
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:06:00Z'
+  match: true
+- id: prev-export-6
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:06:00Z'
+  match: true
+- id: cur-export-6
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:06:00Z'
+  match: true
+- id: prev-zip-6
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:06:00Z'
+  match: true
+- id: cur-zip-6
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:06:00Z'
+  match: true
+- id: prev-small-6
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:06:00Z'
+  match: true
+- id: cur-small-6
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:06:00Z'
+  match: true
+- id: warm-export-7
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:07:00Z'
+  match: true
+- id: prev-export-7
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:07:00Z'
+  match: true
+- id: cur-export-7
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 80000000
+    '@timestamp': '2025-12-31T10:07:00Z'
+  match: true
+- id: prev-zip-7
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:07:00Z'
+  match: true
+- id: cur-zip-7
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:07:00Z'
+  match: true
+- id: prev-small-7
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:07:00Z'
+  match: true
+- id: cur-small-7
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:07:00Z'
+  match: true
+- id: warm-export-8
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:08:00Z'
+  match: true
+- id: prev-export-8
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:08:00Z'
+  match: true
+- id: cur-export-8
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:08:00Z'
+  match: true
+- id: prev-zip-8
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:08:00Z'
+  match: true
+- id: cur-zip-8
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:08:00Z'
+  match: true
+- id: prev-small-8
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:08:00Z'
+  match: true
+- id: cur-small-8
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:08:00Z'
+  match: true
+- id: warm-export-9
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:09:00Z'
+  match: true
+- id: prev-export-9
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:09:00Z'
+  match: true
+- id: cur-export-9
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:09:00Z'
+  match: true
+- id: prev-zip-9
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:09:00Z'
+  match: true
+- id: cur-zip-9
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:09:00Z'
+  match: true
+- id: prev-small-9
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:09:00Z'
+  match: true
+- id: cur-small-9
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:09:00Z'
+  match: true
+- id: warm-export-10
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:10:00Z'
+  match: true
+- id: prev-export-10
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:10:00Z'
+  match: true
+- id: cur-export-10
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:10:00Z'
+  match: true
+- id: prev-zip-10
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:10:00Z'
+  match: true
+- id: cur-zip-10
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:10:00Z'
+  match: true
+- id: prev-small-10
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:10:00Z'
+  match: true
+- id: cur-small-10
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:10:00Z'
+  match: true
+- id: warm-export-11
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:11:00Z'
+  match: true
+- id: prev-export-11
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:11:00Z'
+  match: true
+- id: cur-export-11
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:11:00Z'
+  match: true
+- id: prev-zip-11
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:11:00Z'
+  match: true
+- id: cur-zip-11
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:11:00Z'
+  match: true
+- id: prev-small-11
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:11:00Z'
+  match: true
+- id: cur-small-11
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:11:00Z'
+  match: true
+- id: warm-export-12
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:12:00Z'
+  match: true
+- id: prev-export-12
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:12:00Z'
+  match: true
+- id: cur-export-12
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:12:00Z'
+  match: true
+- id: prev-zip-12
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:12:00Z'
+  match: true
+- id: cur-zip-12
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:12:00Z'
+  match: true
+- id: prev-small-12
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:12:00Z'
+  match: true
+- id: cur-small-12
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:12:00Z'
+  match: true
+- id: warm-export-13
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:13:00Z'
+  match: true
+- id: prev-export-13
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:13:00Z'
+  match: true
+- id: cur-export-13
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:13:00Z'
+  match: true
+- id: prev-zip-13
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:13:00Z'
+  match: true
+- id: cur-zip-13
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:13:00Z'
+  match: true
+- id: prev-small-13
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:13:00Z'
+  match: true
+- id: cur-small-13
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:13:00Z'
+  match: true
+- id: warm-export-14
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:14:00Z'
+  match: true
+- id: prev-export-14
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:14:00Z'
+  match: true
+- id: cur-export-14
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:14:00Z'
+  match: true
+- id: prev-zip-14
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:14:00Z'
+  match: true
+- id: cur-zip-14
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:14:00Z'
+  match: true
+- id: prev-small-14
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:14:00Z'
+  match: true
+- id: cur-small-14
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:14:00Z'
+  match: true
+- id: warm-export-15
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:15:00Z'
+  match: true
+- id: prev-export-15
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:15:00Z'
+  match: true
+- id: cur-export-15
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:15:00Z'
+  match: true
+- id: prev-zip-15
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:15:00Z'
+  match: true
+- id: cur-zip-15
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:15:00Z'
+  match: true
+- id: prev-small-15
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:15:00Z'
+  match: true
+- id: cur-small-15
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:15:00Z'
+  match: true
+- id: warm-export-16
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:16:00Z'
+  match: true
+- id: prev-export-16
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:16:00Z'
+  match: true
+- id: cur-export-16
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:16:00Z'
+  match: true
+- id: prev-zip-16
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:16:00Z'
+  match: true
+- id: cur-zip-16
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:16:00Z'
+  match: true
+- id: prev-small-16
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:16:00Z'
+  match: true
+- id: cur-small-16
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:16:00Z'
+  match: true
+- id: warm-export-17
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:17:00Z'
+  match: true
+- id: prev-export-17
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:17:00Z'
+  match: true
+- id: cur-export-17
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:17:00Z'
+  match: true
+- id: prev-zip-17
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:17:00Z'
+  match: true
+- id: cur-zip-17
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:17:00Z'
+  match: true
+- id: prev-small-17
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:17:00Z'
+  match: true
+- id: cur-small-17
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:17:00Z'
+  match: true
+- id: warm-export-18
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:18:00Z'
+  match: true
+- id: prev-export-18
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:18:00Z'
+  match: true
+- id: cur-export-18
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:18:00Z'
+  match: true
+- id: prev-zip-18
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:18:00Z'
+  match: true
+- id: cur-zip-18
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:18:00Z'
+  match: true
+- id: prev-small-18
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:18:00Z'
+  match: true
+- id: cur-small-18
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:18:00Z'
+  match: true
+- id: warm-export-19
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:19:00Z'
+  match: true
+- id: prev-export-19
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:19:00Z'
+  match: true
+- id: cur-export-19
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:19:00Z'
+  match: true
+- id: prev-zip-19
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:19:00Z'
+  match: true
+- id: cur-zip-19
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:19:00Z'
+  match: true
+- id: prev-small-19
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:19:00Z'
+  match: true
+- id: cur-small-19
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:19:00Z'
+  match: true
+- id: warm-export-20
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:20:00Z'
+  match: true
+- id: prev-export-20
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:20:00Z'
+  match: true
+- id: cur-export-20
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:20:00Z'
+  match: true
+- id: prev-zip-20
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:20:00Z'
+  match: true
+- id: cur-zip-20
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:20:00Z'
+  match: true
+- id: prev-small-20
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:20:00Z'
+  match: true
+- id: cur-small-20
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:20:00Z'
+  match: true
+- id: warm-export-21
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:21:00Z'
+  match: true
+- id: prev-export-21
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:21:00Z'
+  match: true
+- id: cur-export-21
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:21:00Z'
+  match: true
+- id: prev-zip-21
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:21:00Z'
+  match: true
+- id: cur-zip-21
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:21:00Z'
+  match: true
+- id: prev-small-21
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:21:00Z'
+  match: true
+- id: cur-small-21
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:21:00Z'
+  match: true
+- id: warm-export-22
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:22:00Z'
+  match: true
+- id: prev-export-22
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:22:00Z'
+  match: true
+- id: cur-export-22
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:22:00Z'
+  match: true
+- id: prev-zip-22
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:22:00Z'
+  match: true
+- id: cur-zip-22
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:22:00Z'
+  match: true
+- id: prev-small-22
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:22:00Z'
+  match: true
+- id: cur-small-22
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:22:00Z'
+  match: true
+- id: warm-export-23
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:23:00Z'
+  match: true
+- id: prev-export-23
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:23:00Z'
+  match: true
+- id: cur-export-23
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:23:00Z'
+  match: true
+- id: prev-zip-23
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:23:00Z'
+  match: true
+- id: cur-zip-23
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:23:00Z'
+  match: true
+- id: prev-small-23
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:23:00Z'
+  match: true
+- id: cur-small-23
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:23:00Z'
+  match: true
+- id: warm-export-24
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-29T10:24:00Z'
+  match: true
+- id: prev-export-24
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-30T10:24:00Z'
+  match: true
+- id: cur-export-24
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 2000
+    '@timestamp': '2025-12-31T10:24:00Z'
+  match: true
+- id: prev-zip-24
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 50000000
+    '@timestamp': '2025-12-30T11:24:00Z'
+  match: true
+- id: cur-zip-24
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /files/big.zip
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 60000000
+    '@timestamp': '2025-12-31T11:24:00Z'
+  match: true
+- id: prev-small-24
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T12:24:00Z'
+  match: true
+- id: cur-small-24
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/list
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T12:24:00Z'
+  match: true
+- id: prev-few-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/rare
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T13:00:00Z'
+  match: true
+- id: cur-few-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/rare
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T13:00:00Z'
+  match: true
+- id: prev-few-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/rare
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T13:01:00Z'
+  match: true
+- id: cur-few-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/rare
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 90000000
+    '@timestamp': '2025-12-31T13:01:00Z'
+  match: true
+- id: prev-few-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/rare
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T13:02:00Z'
+  match: true
+- id: cur-few-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/rare
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T13:02:00Z'
+  match: true
+- id: prev-few-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/rare
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T13:03:00Z'
+  match: true
+- id: cur-few-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/rare
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T13:03:00Z'
+  match: true
+- id: prev-few-4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/rare
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-30T13:04:00Z'
+  match: true
+- id: cur-few-4
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/rare
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 200
+        body:
+          bytes: 1000
+    '@timestamp': '2025-12-31T13:04:00Z'
+  match: true
+- id: err-big
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    source:
+      ip: 203.0.113.10
+    url:
+      path: /api/export
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 500
+        body:
+          bytes: 90000000
+    '@timestamp': '2025-12-31T14:00:00Z'
+daemon: true
+start: '2025-12-29T00:00:00Z'
+end: '2026-01-01T00:00:00Z'
+matches: 1

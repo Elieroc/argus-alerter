@@ -1,0 +1,50 @@
+name: omega-hunt-fw-cleartext-auth-protocol-to-internet
+type: any
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1048.003, T1071.002, T1040, T1552]
+# FTP (21), POP3 (110), IMAP (143), rexec / rlogin (512, 513), plain LDAP (389 is covered by its own rule) to the Internet.
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- terms:
+    destination.port: [21, 110, 143, 512, 513]
+- bool:
+    must_not:
+    - term: {network.transport: udp}
+query_key: [source.ip, destination.ip, destination.port]
+realert: {hours: 24}
+alert: []
+alert_subject: 'Cleartext login protocol on port {} from {} to {}'
+alert_subject_args: [destination.port, source.ip, destination.ip]
+include: ['@timestamp', source.ip, user.name, destination.ip, destination.port, network.application, source.bytes, destination.bytes, rule.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Data is pushed out over plain FTP to an attacker server (a common choice of ransomware crews and stealers), or a
+    mail or file client sends credentials in clear text to the Internet where they can be captured.
+  description: Allowed sessions from internal hosts to Internet addresses on FTP, POP3, IMAP, rexec and rlogin, once a day
+    per host, destination and port, with the bytes moved.
+  source: [firewall]
+  lookback: {days: 14}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - For FTP, compare source.bytes with destination.bytes; a large upload to an unknown server is exfiltration, a download
+    is a tool transfer.
+  - Look up the destination; a business partner's FTP is a hardening issue (move to SFTP), a VPS is a lead.
+  - Find the client on the host (WinSCP, FileZilla, curl, ftp.exe, a script) and the account that ran it.
+  - For POP3 or IMAP in clear text, treat the mailbox password as exposed and plan a reset.
+  false_positives: Legacy partner exchanges over FTP, printers and scanners sending to FTP, old mail clients. Add their
+    destinations to a must_not once documented.
+  related: [omega-rule-fw-ldap-or-directory-port-to-internet, omega-rule-fw-windows-admin-protocol-allowed-to-internet]
+  references: ['https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Hunting%20Queries/Protocols%20passing%20authentication%20in%20cleartext%20(ASIM%20Network%20Session%20schema).yaml',
+    'https://www.cisa.gov/news-events/cybersecurity-advisories/aa24-109a', 'https://attack.mitre.org/techniques/T1048/003/']

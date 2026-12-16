@@ -1,0 +1,53 @@
+name: omega-hunt-lnx-ssh-bruteforce-success-then-privilege-correlation
+type: correlation
+index: logs-system.auth-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1110, T1078, T1548.003]
+filter:
+- term: {event.category: authentication}
+- exists: {field: user.name}
+query_key: user.name
+timeframe: {hours: 2}
+correlation_leaves:
+  ssh_fail:
+    num_events: 5
+    filter:
+    - term: {event.action: ssh_login}
+    - term: {event.outcome: failure}
+  ssh_ok:
+    filter:
+    - term: {event.action: ssh_login}
+    - term: {event.outcome: success}
+  root_step:
+    filter:
+    - terms:
+        process.name: [sudo, su]
+    - term: {event.outcome: success}
+correlation_query: ssh_fail THEN ssh_ok THEN root_step
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} guessed an SSH login and then used sudo or su within 2 hours'
+alert_subject_args: [user.name]
+include: ['@timestamp', host.name, user.name, source.ip, process.name, event.action, event.outcome]
+omega:
+  tier: H
+  method: data
+  hypothesis: An account that failed five SSH logins, then got in, and then took root with sudo or su, is a successful guess followed by privilege
+    escalation, the full chain of a compromise.
+  description: 'Per account within two hours: five or more SSH failures, then a success, then a successful sudo or su. The detection of the first
+    two steps is a signal; the third step makes the chain worth a review whatever the source. Needs the SSH and sudo/su records in the same authentication
+    index.'
+  source: [auth]
+  lookback: {days: 14}
+  entities: {user: user.name, host: host.name, ip: source.ip}
+  investigation:
+  - Take the source address of the failures and the success and check it against the account history.
+  - Read the commands run after the root step (process events by host and time) and any new persistence.
+  - Reset the credential and check whether the same source tried other accounts.
+  false_positives: Users who mistype passwords then need sudo (the same account can do both); administrators logging in after a lockout. Review
+    the source address first.
+  related: [omega-rule-lnx-ssh-bruteforce-then-success, omega-rule-lnx-ssh-password-login-then-key-or-secret-access]
+  references:
+  - https://attack.mitre.org/techniques/T1110/
+  - https://techcommunity.microsoft.com/blog/MicrosoftSentinelBlog/hunting-threats-on-linux-with-azure-sentinel/1344431

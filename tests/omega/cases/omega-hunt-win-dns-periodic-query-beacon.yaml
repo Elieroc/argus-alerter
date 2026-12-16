@@ -1,0 +1,1414 @@
+start: '2026-01-01T05:00:00Z'
+end: '2026-01-01T14:00:00Z'
+docs:
+- id: b0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T06:00:00Z'
+  match: true
+- id: ms0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T06:00:00Z'
+- id: b1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T06:10:00Z'
+  match: true
+- id: ms1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T06:10:00Z'
+- id: b2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T06:20:00Z'
+  match: true
+- id: ms2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T06:20:00Z'
+- id: b3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T06:30:00Z'
+  match: true
+- id: ms3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T06:30:00Z'
+- id: b4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T06:40:00Z'
+  match: true
+- id: ms4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T06:40:00Z'
+- id: b5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T06:50:00Z'
+  match: true
+- id: ms5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T06:50:00Z'
+- id: b6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T07:00:00Z'
+  match: true
+- id: ms6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T07:00:00Z'
+- id: b7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T07:10:00Z'
+  match: true
+- id: ms7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T07:10:00Z'
+- id: b8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T07:20:00Z'
+  match: true
+- id: ms8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T07:20:00Z'
+- id: b9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T07:30:00Z'
+  match: true
+- id: ms9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T07:30:00Z'
+- id: b10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T07:40:00Z'
+  match: true
+- id: ms10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T07:40:00Z'
+- id: b11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T07:50:00Z'
+  match: true
+- id: ms11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T07:50:00Z'
+- id: b12
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T08:00:00Z'
+  match: true
+- id: ms12
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T08:00:00Z'
+- id: b13
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T08:10:00Z'
+  match: true
+- id: ms13
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T08:10:00Z'
+- id: b14
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T08:20:00Z'
+  match: true
+- id: ms14
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T08:20:00Z'
+- id: b15
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T08:30:00Z'
+  match: true
+- id: ms15
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T08:30:00Z'
+- id: b16
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T08:40:00Z'
+  match: true
+- id: ms16
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T08:40:00Z'
+- id: b17
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T08:50:00Z'
+  match: true
+- id: ms17
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T08:50:00Z'
+- id: b18
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T09:00:00Z'
+  match: true
+- id: ms18
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T09:00:00Z'
+- id: b19
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: ms19
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T09:10:00Z'
+- id: b20
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T09:20:00Z'
+  match: true
+- id: ms20
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T09:20:00Z'
+- id: b21
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T09:30:00Z'
+  match: true
+- id: ms21
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T09:30:00Z'
+- id: b22
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T09:40:00Z'
+  match: true
+- id: ms22
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T09:40:00Z'
+- id: b23
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T09:50:00Z'
+  match: true
+- id: ms23
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T09:50:00Z'
+- id: b24
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: ms24
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T10:00:00Z'
+- id: b25
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T10:10:00Z'
+  match: true
+- id: ms25
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T10:10:00Z'
+- id: b26
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T10:20:00Z'
+  match: true
+- id: ms26
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T10:20:00Z'
+- id: b27
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T10:30:00Z'
+  match: true
+- id: ms27
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T10:30:00Z'
+- id: b28
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T10:40:00Z'
+  match: true
+- id: ms28
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T10:40:00Z'
+- id: b29
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: upd.evil-cdn.example
+    '@timestamp': '2026-01-01T10:50:00Z'
+  match: true
+- id: ms29
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: ctldl.windowsupdate.com
+    '@timestamp': '2026-01-01T10:50:00Z'
+- id: j0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T06:07:00Z'
+  match: true
+- id: j1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T06:10:00Z'
+  match: true
+- id: j2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T06:13:00Z'
+  match: true
+- id: j3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T06:20:00Z'
+  match: true
+- id: j4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T06:21:00Z'
+  match: true
+- id: j5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T07:01:00Z'
+  match: true
+- id: j6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T07:16:00Z'
+  match: true
+- id: j7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T07:17:00Z'
+  match: true
+- id: j8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T07:32:00Z'
+  match: true
+- id: j9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T07:33:00Z'
+  match: true
+- id: j10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T07:36:00Z'
+  match: true
+- id: j11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T08:16:00Z'
+  match: true
+- id: j12
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T08:31:00Z'
+  match: true
+- id: j13
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: j14
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T09:18:00Z'
+  match: true
+- id: j15
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T09:19:00Z'
+  match: true
+- id: j16
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T09:26:00Z'
+  match: true
+- id: j17
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T09:41:00Z'
+  match: true
+- id: j18
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T09:42:00Z'
+  match: true
+- id: j19
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T09:57:00Z'
+  match: true
+- id: j20
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T10:37:00Z'
+  match: true
+- id: j21
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T10:40:00Z'
+  match: true
+- id: j22
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T10:55:00Z'
+  match: true
+- id: j23
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T11:35:00Z'
+  match: true
+- id: j24
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T11:50:00Z'
+  match: true
+- id: j25
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T11:51:00Z'
+  match: true
+- id: j26
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T12:06:00Z'
+  match: true
+- id: j27
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T12:13:00Z'
+  match: true
+- id: j28
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T12:20:00Z'
+  match: true
+- id: j29
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      action: lookup_requested
+      category: network
+    user:
+      name: bob
+    dns:
+      question:
+        name: news.example.org
+    '@timestamp': '2026-01-01T13:00:00Z'
+  match: true
+matches: 1

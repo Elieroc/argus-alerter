@@ -1,0 +1,20 @@
+docs:
+- id: native
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Windows\\System32\\svchost.exe", "name": "svchost.exe", "code_signature": {"trusted": true, "subject_name": "Microsoft Windows Publisher"}}}
+  match: true
+- id: imposter
+  doc: {"host": {"os": {"type": "windows"}, "name": "w2"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\AppData\\Local\\Temp\\svchost.exe", "name": "svchost.exe", "code_signature": {"trusted": false}}}
+  match: true
+- id: lone
+  doc: {"host": {"os": {"type": "windows"}, "name": "w3"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\x\\only.exe", "name": "only.exe"}}
+  match: true
+- id: pf-trusted
+  doc: {"host": {"os": {"type": "windows"}, "name": "w3"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Program Files\\V\\svchost.exe", "name": "svchost.exe", "code_signature": {"trusted": true, "subject_name": "Vendor Inc"}}}
+- id: setup1
+  doc: {"host": {"os": {"type": "windows"}, "name": "w3"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\a\\setup.exe", "name": "setup.exe"}}
+- id: setup2
+  doc: {"host": {"os": {"type": "windows"}, "name": "w3"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\b\\setup.exe", "name": "setup.exe"}}
+- id: lone-native
+  doc: {"host": {"os": {"type": "windows"}, "name": "w4"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Windows\\System32\\cmd.exe", "name": "cmd.exe", "code_signature": {"trusted": true, "subject_name": "Microsoft Windows"}}}
+  match: true
+matches: 1

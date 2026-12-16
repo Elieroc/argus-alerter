@@ -1,0 +1,53 @@
+name: omega-hunt-web-microsoft-server-new-aspx-path-new-term
+type: new_term
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1505.003, T1190]
+filter:
+- {term: {event.category: web}}
+- range: {http.response.status_code: {gte: 200, lt: 300}}
+- {terms: {url.extension: [aspx, ashx, asmx, jsp, php]}}
+- bool:
+    should:
+    - wildcard: {url.path: {value: '/_layouts/*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '/aspnet_client/*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '/owa/auth/*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '/ecp/*', case_insensitive: true}}
+    - wildcard: {url.path: {value: '/_vti_bin/*', case_insensitive: true}}
+    minimum_should_match: 1
+fields: [[host.name, url.path]]
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'New script {} answered on {}'
+alert_subject_args: [url.path, host.name]
+alert_text: '{} {} answered {} to {} ({})'
+alert_text_args: [http.request.method, url.original, http.response.status_code, source.ip, user_agent.original]
+include: ['@timestamp', host.name, source.ip, http.request.method, url.original, url.path, http.response.status_code, http.response.body.bytes,
+  user_agent.original]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Exploitation of SharePoint (ToolShell), Exchange (ProxyLogon, ProxyShell) and similar on-premises servers ends with
+    a script dropped in one of a few framework directories, and its first request is the operator testing it. A server's
+    own pages in these directories are a short fixed list, so a new one stands out.
+  description: First successful request of each (server, path) for a script (aspx, ashx, asmx, jsp, php) under /_layouts/,
+    /aspnet_client/, /owa/auth/, /ecp/ or /_vti_bin/ that was not answered in the previous 30 days. The detections match known
+    shell names and exploit URLs; this hunt catches a shell with any name in the directories attackers choose.
+  source: [web]
+  lookback: {days: 30}
+  entities: {host: host.name, ip: source.ip, url: url.original}
+  investigation:
+  - Check whether the path belongs to a product update or hotfix installed on the server around the same time (new build
+    folders under /owa/auth/<version>/ are normal after a cumulative update).
+  - Find the file on disk, its creation time, owner and content (a few lines that read a request parameter or a key and run
+    it), and the process that wrote it (w3wp.exe parent on the endpoint logs).
+  - Pivot on source.ip - did the same address send a POST to a toolpane, an autodiscover or a ws-trust endpoint just before?
+  - If the file is a web shell, rotate the machine keys (SharePoint) and review the other servers of the farm.
+  false_positives: Cumulative updates and hotfixes that add pages or version folders, and a newly deployed server with no
+    history (skip servers younger than the window).
+  related: [omega-rule-web-enterprise-application-exploit-request, omega-rule-web-exploit-attempt-then-webshell-activity, omega-rule-web-new-script-path-receives-post]
+  references: ['https://github.com/nsacyber/Mitigating-Web-Shells', 'https://github.com/Azure/Azure-Sentinel/blob/master/Hunting%20Queries/W3CIISLog/PotentialWebshell.yaml',
+    'https://www.microsoft.com/en-us/security/blog/2025/07/22/disrupting-active-exploitation-of-on-premises-sharepoint-vulnerabilities/', 'https://attack.mitre.org/techniques/T1505/003/']

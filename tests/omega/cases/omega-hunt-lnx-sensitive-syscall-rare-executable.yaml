@@ -1,0 +1,233 @@
+docs:
+- id: h0
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: ptrace}
+    process: {executable: /usr/bin/gdb}
+    '@timestamp': '2025-12-10T10:00:00Z'
+- id: h1
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: ptrace}
+    process: {executable: /usr/bin/gdb}
+    '@timestamp': '2025-12-11T10:00:00Z'
+- id: h2
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: ptrace}
+    process: {executable: /usr/bin/gdb}
+    '@timestamp': '2025-12-12T10:00:00Z'
+- id: h3
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: ptrace}
+    process: {executable: /usr/bin/gdb}
+    '@timestamp': '2025-12-13T10:00:00Z'
+- id: h4
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: ptrace}
+    process: {executable: /usr/bin/gdb}
+    '@timestamp': '2025-12-14T10:00:00Z'
+- id: h5
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: ptrace}
+    process: {executable: /usr/bin/gdb}
+    '@timestamp': '2025-12-15T10:00:00Z'
+- id: h6
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: ptrace}
+    process: {executable: /usr/bin/gdb}
+    '@timestamp': '2025-12-16T10:00:00Z'
+- id: h7
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: ptrace}
+    process: {executable: /usr/bin/gdb}
+    '@timestamp': '2025-12-17T10:00:00Z'
+- id: h8
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: ptrace}
+    process: {executable: /usr/bin/gdb}
+    '@timestamp': '2025-12-18T10:00:00Z'
+- id: h9
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: ptrace}
+    process: {executable: /usr/bin/gdb}
+    '@timestamp': '2025-12-19T10:00:00Z'
+- id: h10
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: ptrace}
+    process: {executable: /usr/bin/gdb}
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: h11
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: ptrace}
+    process: {executable: /usr/bin/gdb}
+    '@timestamp': '2025-12-21T10:00:00Z'
+- id: k0
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: bpf}
+    process: {executable: /usr/bin/falco}
+    '@timestamp': '2025-12-10T11:00:00Z'
+- id: k1
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: bpf}
+    process: {executable: /usr/bin/falco}
+    '@timestamp': '2025-12-11T11:00:00Z'
+- id: k2
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: bpf}
+    process: {executable: /usr/bin/falco}
+    '@timestamp': '2025-12-12T11:00:00Z'
+- id: k3
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: bpf}
+    process: {executable: /usr/bin/falco}
+    '@timestamp': '2025-12-13T11:00:00Z'
+- id: k4
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: bpf}
+    process: {executable: /usr/bin/falco}
+    '@timestamp': '2025-12-14T11:00:00Z'
+- id: k5
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: bpf}
+    process: {executable: /usr/bin/falco}
+    '@timestamp': '2025-12-15T11:00:00Z'
+- id: k6
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: bpf}
+    process: {executable: /usr/bin/falco}
+    '@timestamp': '2025-12-16T11:00:00Z'
+- id: k7
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: bpf}
+    process: {executable: /usr/bin/falco}
+    '@timestamp': '2025-12-17T11:00:00Z'
+- id: k8
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: bpf}
+    process: {executable: /usr/bin/falco}
+    '@timestamp': '2025-12-18T11:00:00Z'
+- id: k9
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: bpf}
+    process: {executable: /usr/bin/falco}
+    '@timestamp': '2025-12-19T11:00:00Z'
+- id: k10
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: bpf}
+    process: {executable: /usr/bin/falco}
+    '@timestamp': '2025-12-20T11:00:00Z'
+- id: gdb
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: ptrace}
+    process: {executable: /usr/bin/gdb}
+  match: true
+- id: falco
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: bpf}
+    process: {executable: /usr/bin/falco}
+  match: true
+- id: memfd
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: memfd_create}
+    process: {executable: /tmp/.x/loader}
+  match: true
+- id: pw
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: process_vm_writev}
+    process: {executable: /usr/bin/python3.11}
+  match: true
+- id: gdbbpf
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: bpf}
+    process: {executable: /usr/bin/gdb}
+  match: true
+- id: open
+  doc:
+    host: {name: h1}
+    event: {module: auditd}
+    auditd:
+      data: {syscall: openat}
+    process: {executable: /usr/bin/vim}
+matches: 3

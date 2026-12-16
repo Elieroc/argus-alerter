@@ -1,0 +1,182 @@
+docs:
+- id: rot0
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: 'Mozilla/5.0 (X11; Linux x86_64; rv:100.0) Gecko/20100101 Firefox/100.0'}
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: rot1
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: 'Mozilla/5.0 (X11; Linux x86_64; rv:101.0) Gecko/20100101 Firefox/101.0'}
+    '@timestamp': '2026-01-01T10:01:00Z'
+  match: true
+- id: rot2
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: 'Mozilla/5.0 (X11; Linux x86_64; rv:102.0) Gecko/20100101 Firefox/102.0'}
+    '@timestamp': '2026-01-01T10:02:00Z'
+  match: true
+- id: rot3
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: 'Mozilla/5.0 (X11; Linux x86_64; rv:103.0) Gecko/20100101 Firefox/103.0'}
+    '@timestamp': '2026-01-01T10:03:00Z'
+  match: true
+- id: rot4
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: 'Mozilla/5.0 (X11; Linux x86_64; rv:104.0) Gecko/20100101 Firefox/104.0'}
+    '@timestamp': '2026-01-01T10:04:00Z'
+  match: true
+- id: rot5
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: 'Mozilla/5.0 (X11; Linux x86_64; rv:105.0) Gecko/20100101 Firefox/105.0'}
+    '@timestamp': '2026-01-01T10:05:00Z'
+  match: true
+- id: rot6
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: 'Mozilla/5.0 (X11; Linux x86_64; rv:106.0) Gecko/20100101 Firefox/106.0'}
+    '@timestamp': '2026-01-01T10:06:00Z'
+  match: true
+- id: rot7
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: 'Mozilla/5.0 (X11; Linux x86_64; rv:107.0) Gecko/20100101 Firefox/107.0'}
+    '@timestamp': '2026-01-01T10:07:00Z'
+  match: true
+- id: rot8
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 198.51.100.9}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: 'Mozilla/5.0 (X11; Linux x86_64; rv:108.0) Gecko/20100101 Firefox/108.0'}
+    '@timestamp': '2026-01-01T10:08:00Z'
+  match: true
+- id: nat0
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.20}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: Browser/0}
+    '@timestamp': '2026-01-01T10:00:30Z'
+  match: true
+- id: nat1
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.20}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: Browser/1}
+    '@timestamp': '2026-01-01T10:01:30Z'
+  match: true
+- id: nat2
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.20}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: Browser/2}
+    '@timestamp': '2026-01-01T10:02:30Z'
+  match: true
+- id: nat3
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.20}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: Browser/3}
+    '@timestamp': '2026-01-01T10:03:30Z'
+  match: true
+- id: nat4
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.20}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: Browser/4}
+    '@timestamp': '2026-01-01T10:04:30Z'
+  match: true
+- id: nat5
+  doc:
+    event: {category: web}
+    host: {name: web1}
+    source: {ip: 203.0.113.20}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {path: /, original: /}
+    user_agent: {original: Browser/5}
+    '@timestamp': '2026-01-01T10:05:30Z'
+  match: true
+matches: 1

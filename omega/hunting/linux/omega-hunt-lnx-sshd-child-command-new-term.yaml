@@ -1,0 +1,49 @@
+name: omega-hunt-lnx-sshd-child-command-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021.004, T1546.004, T1098.004]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- terms: {process.parent.name: [sshd, sshd-session, dropbear]}
+exceptions:
+- name: login shells, SFTP server and sshd helpers
+  reason: the normal children of an SSH session
+  match:
+    process.command_line: ['-bash', '-sh', '-zsh', '-dash', /usr/lib/openssh/sftp-server, /usr/libexec/openssh/sftp-server, 'sshd: [accepted]', 'sshd: [net]']
+fields: [[process.executable, process.command_line]]
+max_occurrences: 20
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Rare command started by sshd on {}: {}'
+alert_subject_args: [host.name, process.command_line]
+alert_text: "User: {}\nExecutable: {}"
+alert_text_args: [user.name, process.executable]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Something runs automatically when an SSH session starts (a forced command in authorized_keys, ~/.ssh/rc, a replaced login shell)
+    or an attacker runs one-shot remote commands over SSH.
+  description: Commands started directly by sshd (or Dropbear), apart from login shells and the SFTP server, reported once per (executable, command
+    line) pair seen at most 20 times in the 30 days before the hunted range (new_term with max_occurrences). A forced command, a user rc script
+    and a non-interactive 'ssh host command' all land here.
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the command; a shell running /home/<user>/.ssh/rc or /etc/ssh/sshrc, a command= option in authorized_keys, or a login shell set to something
+    other than a shell in /etc/passwd point to SSH persistence.
+  - For one-shot commands (bash -c ...), check the source address of the matching SSH login in the auth log and whether that account normally
+    runs commands this way (automation keys).
+  - Check the account's authorized_keys file and its last change (omega-hunt-lnx-ssh-key-or-config-new-writer).
+  false_positives: 'Automation (Ansible, backup and monitoring over SSH, rsync, git over SSH) runs the same commands many times: they are known
+    after 20 runs, or exclude their command lines.'
+  related: [omega-rule-lnx-ssh-access-config-modified]
+  references:
+  - 'elastic-hunt: 20a02fad-2a09-44c0-a8ce-ce4502859c8a'
+  - https://www.elastic.co/security-labs/continuation-on-persistence-mechanisms
+  - https://attack.mitre.org/techniques/T1098/004/

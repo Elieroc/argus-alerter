@@ -1,0 +1,110 @@
+docs:
+- id: h0
+  doc:
+    event: {category: authentication, dataset: fortinet_fortigate.log, action: ssl-vpn-login, outcome: success}
+    observer: {name: fw1, type: firewall}
+    user: {name: alice}
+    source:
+      ip: 81.250.1.10
+      as:
+        number: 3215
+        organization: {name: Orange}
+      geo: {country_iso_code: FR}
+    '@timestamp': '2025-12-26T10:00:00Z'
+- id: h1
+  doc:
+    event: {category: authentication, dataset: fortinet_fortigate.log, action: ssl-vpn-login, outcome: success}
+    observer: {name: fw1, type: firewall}
+    user: {name: alice}
+    source:
+      ip: 81.250.1.10
+      as:
+        number: 3215
+        organization: {name: Orange}
+      geo: {country_iso_code: FR}
+    '@timestamp': '2025-12-27T10:00:00Z'
+- id: h2
+  doc:
+    event: {category: authentication, dataset: fortinet_fortigate.log, action: ssl-vpn-login, outcome: success}
+    observer: {name: fw1, type: firewall}
+    user: {name: alice}
+    source:
+      ip: 81.250.1.10
+      as:
+        number: 3215
+        organization: {name: Orange}
+      geo: {country_iso_code: FR}
+    '@timestamp': '2025-12-28T10:00:00Z'
+- id: hb
+  doc:
+    event: {category: authentication, dataset: fortinet_fortigate.log, action: ssl-vpn-login, outcome: success}
+    observer: {name: fw1, type: firewall}
+    user: {name: bob}
+    source:
+      ip: 62.4.1.1
+      as:
+        number: 12322
+        organization: {name: Free SAS}
+      geo: {country_iso_code: FR}
+    '@timestamp': '2025-12-28T10:00:00Z'
+- id: alice-home
+  doc:
+    event: {category: authentication, dataset: fortinet_fortigate.log, action: ssl-vpn-login, outcome: success}
+    observer: {name: fw1, type: firewall}
+    user: {name: alice}
+    source:
+      ip: 81.250.1.11
+      as:
+        number: 3215
+        organization: {name: Orange}
+      geo: {country_iso_code: FR}
+    '@timestamp': '2026-01-01T09:30:00Z'
+  match: true
+- id: alice-vps
+  doc:
+    event: {category: authentication, dataset: fortinet_fortigate.log, action: ssl-vpn-login, outcome: success}
+    observer: {name: fw1, type: firewall}
+    user: {name: alice}
+    source:
+      ip: 51.15.0.9
+      as:
+        number: 12876
+        organization: {name: Scaleway}
+      geo: {country_iso_code: FR}
+    '@timestamp': '2026-01-01T09:31:00Z'
+  match: true
+- id: bob-home
+  doc:
+    event: {category: authentication, dataset: fortinet_fortigate.log, action: ssl-vpn-login, outcome: success}
+    observer: {name: fw1, type: firewall}
+    user: {name: bob}
+    source:
+      ip: 62.4.1.2
+      as:
+        number: 12322
+        organization: {name: Free SAS}
+      geo: {country_iso_code: FR}
+    '@timestamp': '2026-01-01T09:32:00Z'
+  match: true
+- id: fail
+  doc:
+    event: {category: authentication, dataset: fortinet_fortigate.log, action: ssl-vpn-login, outcome: failure}
+    observer: {name: fw1, type: firewall}
+    user: {name: bob}
+    source:
+      ip: 45.9.0.1
+      as:
+        number: 9009
+        organization: {name: M247}
+      geo: {country_iso_code: FR}
+    '@timestamp': '2026-01-01T09:33:00Z'
+- id: admin
+  doc:
+    event: {category: authentication, dataset: fortinet_fortigate.log, action: login, outcome: success}
+    observer: {name: fw1, type: firewall}
+    user: {name: admin}
+    source:
+      ip: 51.15.0.10
+      as: {number: 12876}
+    '@timestamp': '2026-01-01T09:34:00Z'
+matches: 1

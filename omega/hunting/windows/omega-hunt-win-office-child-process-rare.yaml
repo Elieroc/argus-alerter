@@ -1,0 +1,56 @@
+name: omega-hunt-win-office-child-process-rare
+type: new_term
+index: logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1566.001, T1204.002, T1137]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- bool:
+    should:
+    - {term: {process.parent.name: {value: winword.exe, case_insensitive: true}}}
+    - {term: {process.parent.name: {value: excel.exe, case_insensitive: true}}}
+    - {term: {process.parent.name: {value: powerpnt.exe, case_insensitive: true}}}
+    - {term: {process.parent.name: {value: outlook.exe, case_insensitive: true}}}
+    - {term: {process.parent.name: {value: onenote.exe, case_insensitive: true}}}
+    - {term: {process.parent.name: {value: msaccess.exe, case_insensitive: true}}}
+    - {term: {process.parent.name: {value: mspub.exe, case_insensitive: true}}}
+    - {term: {process.parent.name: {value: visio.exe, case_insensitive: true}}}
+    - {term: {process.parent.name: {value: eqnedt32.exe, case_insensitive: true}}}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    # Office's own helpers
+    - {wildcard: {process.executable: {value: '?:\\Program Files*\\Microsoft Office\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\Program Files*\\Common Files\\microsoft shared\\*', case_insensitive: true}}}
+fields:
+- [process.parent.name, process.name]
+terms_window_size: {days: 30}
+max_occurrences: 3
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Office {} started rare child {} on {}'
+alert_subject_args: [process.parent.name, process.name, host.name]
+alert_text: "User: {}\nExecutable: {}\nCommand line: {}"
+alert_text_args: [user.name, process.executable, process.command_line]
+omega:
+  tier: H
+  method: data
+  hypothesis: A malicious document or add-in executes code through its Office host, which then starts a program that Office
+    applications in this fleet do not start.
+  description: Children of Word, Excel, PowerPoint, Outlook, OneNote, Access, Publisher, Visio and the equation editor, minus
+    Office's own helpers, keeping the parent + child pairs seen at most 3 times in the 30 days before the hunted range.
+  source: [process]
+  lookback: {days: 15}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Identify the document opened just before (file events of the Office process, recent files, mail attachment folder
+    Content.Outlook) and where it came from (mail, browser download, USB).
+  - Read the child command line and follow its own children and network connections.
+  - Check the macro and add-in settings of the user (Trusted Locations, VBAWarnings, add-in load events).
+  false_positives: Line-of-business macros and add-ins that start reporting tools, PDF printers, browsers opening links (they
+    are common and stay above the threshold).
+  related: [omega-rule-win-office-spawns-script-interpreter, omega-rule-win-office-app-drops-executable-or-script]
+  references: ['elastic-hunt: f1b8519a-4dae-475f-965a-f53559233eab', 'https://attack.mitre.org/techniques/T1566/001/']

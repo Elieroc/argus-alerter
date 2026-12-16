@@ -1,0 +1,48 @@
+name: omega-hunt-win-pe-file-written-over-smb-user-many-hosts-cardinality
+type: cardinality
+index: logs-endpoint.events.file*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021.002, T1570]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: file}
+- bool:
+    must_not:
+    - term: {event.action: deletion}
+# the kernel (pid 4) wrote the file: it arrived over SMB
+- term: {process.pid: 4}
+# MZ header: an executable or a library
+- wildcard: {file.Ext.header_bytes: '4d5a*'}
+- bool:
+    should:
+    - wildcard: {user.id: 'S-1-5-21-*'}
+    - wildcard: {user.id: 'S-1-12-1-*'}
+    minimum_should_match: 1
+query_key: user.name
+cardinality_field: host.name
+max_cardinality: 4
+timeframe: {days: 7}
+realert: {days: 7}
+alert: []
+alert_subject: 'Executables written over SMB by {} on 5 or more hosts'
+alert_subject_args: [user.name]
+include: ['@timestamp', host.name, user.name, file.path, file.Ext.header_bytes]
+omega:
+  tier: H
+  method: data
+  hypothesis: A domain account pushes executables to many machines through the network shares (ADMIN$, C$) to stage a payload
+    before a remote execution or a deployment of ransomware.
+  description: Executable or library files (MZ header) written by the SMB server side (pid 4) on behalf of a domain or Entra
+    account, keeping the accounts that reached 5 or more hosts within 7 days.
+  source: [file]
+  lookback: {days: 7}
+  entities: {user: user.name, host: host.name}
+  investigation:
+  - List the files (names, folders) and their hashes; the same file name on every target is a deployment, whether legitimate
+    or not.
+  - Check the account and the origin of the share connections (5140/5145 on the targets, the source address).
+  - Look at what executed the files afterwards (service creation 7045, scheduled task, WMI) on the same hosts.
+  false_positives: Software deployment (SCCM, PDQ, Ansible), IT installers, build servers. Exclude their accounts.
+  related: [omega-rule-win-admin-share-access-fanout, omega-rule-win-psexec-or-remote-service-execution]
+  references: ['elastic-hunt: 814894a4-c951-4f33-ab0b-09354e1cb957', 'https://attack.mitre.org/techniques/T1021/002/']

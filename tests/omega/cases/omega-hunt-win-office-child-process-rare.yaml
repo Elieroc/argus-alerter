@@ -1,0 +1,136 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      parent:
+        name: WINWORD.EXE
+      name: rundll32.exe
+      executable: C:\Windows\System32\rundll32.exe
+  match: true
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      parent:
+        name: EXCEL.EXE
+      name: splwow64.exe
+      executable: C:\Windows\System32\splwow64.exe
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      parent:
+        name: EXCEL.EXE
+      name: splwow64.exe
+      executable: C:\Windows\System32\splwow64.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      parent:
+        name: EXCEL.EXE
+      name: splwow64.exe
+      executable: C:\Windows\System32\splwow64.exe
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: known-h2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      parent:
+        name: EXCEL.EXE
+      name: splwow64.exe
+      executable: C:\Windows\System32\splwow64.exe
+    '@timestamp': '2025-12-20T10:02:00Z'
+- id: known-h3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      parent:
+        name: EXCEL.EXE
+      name: splwow64.exe
+      executable: C:\Windows\System32\splwow64.exe
+    '@timestamp': '2025-12-20T10:03:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      parent:
+        name: WINWORD.EXE
+      name: msoia.exe
+      executable: C:\Program Files\Microsoft Office\root\Office16\msoia.exe
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      parent:
+        name: notepad.exe
+      name: rundll32.exe
+      executable: C:\Windows\System32\rundll32.exe
+matches: 1

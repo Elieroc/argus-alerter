@@ -1,0 +1,28 @@
+docs:
+- id: bad
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"command_line": "x", "executable": "C:\\Users\\bob\\AppData\\Roaming\\ldr.exe", "parent": {"executable": "C:\\USERS\\BOB\\APPDATA\\ROAMING\\LDR.EXE"}, "name": "ldr.exe"}}
+  match: true
+- id: cmd
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"command_line": "x", "executable": "C:\\Windows\\System32\\cmd.exe", "parent": {"executable": "C:\\Windows\\System32\\cmd.exe"}, "name": "cmd.exe"}}
+- id: pf
+  doc: {"host": {"os": {"type": "windows"}, "name": "w2"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"command_line": "x", "executable": "C:\\Program Files\\V\\v.exe", "parent": {"executable": "C:\\Program Files\\V\\v.exe"}, "name": "v.exe"}}
+- id: other
+  doc: {"host": {"os": {"type": "windows"}, "name": "w2"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"command_line": "x", "executable": "C:\\Users\\bob\\a.exe", "parent": {"executable": "C:\\Users\\bob\\b.exe"}, "name": "a.exe"}}
+- id: noparent
+  doc: {"host": {"os": {"type": "windows"}, "name": "w2"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"command_line": "x", "executable": "C:\\Users\\bob\\c.exe", "name": "c.exe"}}
+- id: known-now
+  doc: {"host": {"os": {"type": "windows"}, "name": "w3"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"command_line": "x", "executable": "C:\\Users\\public\\updater.exe", "parent": {"executable": "C:\\Users\\public\\updater.exe"}, "name": "updater.exe"}}
+  match: true
+- id: known-h0
+  doc: {"host": {"os": {"type": "windows"}, "name": "w0"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"command_line": "x", "executable": "C:\\Users\\public\\updater.exe", "parent": {"executable": "C:\\Users\\public\\updater.exe"}, "name": "updater.exe"}, "@timestamp": "2025-12-20T10:00:00Z"}
+- id: known-h1
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"command_line": "x", "executable": "C:\\Users\\public\\updater.exe", "parent": {"executable": "C:\\Users\\public\\updater.exe"}, "name": "updater.exe"}, "@timestamp": "2025-12-20T10:01:00Z"}
+- id: known-h2
+  doc: {"host": {"os": {"type": "windows"}, "name": "w2"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"command_line": "x", "executable": "C:\\Users\\public\\updater.exe", "parent": {"executable": "C:\\Users\\public\\updater.exe"}, "name": "updater.exe"}, "@timestamp": "2025-12-20T10:02:00Z"}
+- id: known-h3
+  doc: {"host": {"os": {"type": "windows"}, "name": "w3"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"command_line": "x", "executable": "C:\\Users\\public\\updater.exe", "parent": {"executable": "C:\\Users\\public\\updater.exe"}, "name": "updater.exe"}, "@timestamp": "2025-12-20T10:03:00Z"}
+- id: known-h4
+  doc: {"host": {"os": {"type": "windows"}, "name": "w4"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"command_line": "x", "executable": "C:\\Users\\public\\updater.exe", "parent": {"executable": "C:\\Users\\public\\updater.exe"}, "name": "updater.exe"}, "@timestamp": "2025-12-20T10:04:00Z"}
+- id: known-h5
+  doc: {"host": {"os": {"type": "windows"}, "name": "w5"}, "event": {"category": "process", "type": "start"}, "user": {"name": "bob"}, "process": {"command_line": "x", "executable": "C:\\Users\\public\\updater.exe", "parent": {"executable": "C:\\Users\\public\\updater.exe"}, "name": "updater.exe"}, "@timestamp": "2025-12-20T10:05:00Z"}
+matches: 1

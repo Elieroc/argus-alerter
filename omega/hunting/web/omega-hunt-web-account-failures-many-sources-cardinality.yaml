@@ -1,0 +1,54 @@
+name: omega-hunt-web-account-failures-many-sources-cardinality
+type: cardinality
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1110.001, T1110.004]
+filter:
+- {term: {event.category: web}}
+- {term: {http.request.method: POST}}
+- bool:
+    should:
+    - wildcard: {url.original: {value: '*/login*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/signin*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/sign-in*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/wp-login.php*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/auth/*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/session*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/j_security_check*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/oauth/token*', case_insensitive: true}}
+    - wildcard: {url.original: {value: '*/owa/auth.owa*', case_insensitive: true}}
+    minimum_should_match: 1
+- {terms: {http.response.status_code: [401, 403]}}
+- {exists: {field: user.name}}
+query_key: user.name
+cardinality_field: source.ip
+max_cardinality: 10
+timeframe: {hours: 24}
+realert: {hours: 24}
+alert: []
+alert_subject: 'Login failures for {} from more than 10 addresses in 24 hours'
+alert_subject_args: [user.name]
+alert_text: 'Last failure from {} ({}, AS {}) on {}'
+alert_text_args: [source.ip, source.geo.country_iso_code, source.as.organization.name, url.original]
+include: ['@timestamp', host.name, user.name, source.ip, source.geo.country_iso_code, source.as.organization.name, url.original, user_agent.original]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A botnet or a residential proxy pool guesses the password of one valuable account from many addresses, each trying
+    only a few times, so that no per-address threshold ever fires.
+  description: One account fails to log in (POST to a login path answered 401 or 403) from more than 10 distinct source addresses
+    within 24 hours. The per-source detections cannot see a distributed attack; this hunt pivots on the account.
+  source: [web]
+  lookback: {days: 14}
+  entities: {user: user.name}
+  investigation:
+  - List the source addresses of the failures with their country and AS - a spread over hosting and residential networks in
+    many countries is a distributed attack, two or three corporate addresses are the user retrying.
+  - Check for any successful login of the account during or after the series, and from which address.
+  - Check whether the account is a shared or well-known one (admin, info@, service accounts) and whether it has MFA.
+  - Look for the same addresses failing on other accounts (credential stuffing campaign) in the same period.
+  false_positives: A user whose mobile changes address while an app retries an expired password; accounts behind a load balancer
+    that hides the client address (source.ip must be the client). Needs user.name on failed logins.
+  related: [omega-rule-web-login-bruteforce, omega-rule-web-credential-stuffing-many-accounts, omega-rule-web-account-used-from-many-addresses]
+  references: ['https://owasp.org/www-community/attacks/Credential_stuffing', 'https://attack.mitre.org/techniques/T1110/']

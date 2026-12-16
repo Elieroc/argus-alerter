@@ -1,0 +1,69 @@
+docs:
+- id: gre-out
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: gre, bytes: 4000, iana_number: '47'}
+    source: {port: 51000, bytes: 1000, ip: 10.0.0.1}
+    destination: {bytes: 3000, ip: 198.51.100.47}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: gre-out2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: gre, bytes: 4000, iana_number: '47'}
+    source: {port: 51000, bytes: 1000, ip: 10.0.0.1}
+    destination: {bytes: 3000, ip: 198.51.100.47}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: ipip-in
+  doc:
+    event: {category: network, type: denied}
+    observer: {name: fw1, type: firewall}
+    network: {transport: ipip, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 198.51.100.4}
+    destination: {bytes: 3000, ip: 10.0.0.1}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:00Z'
+  match: true
+- id: 6in4
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: ipv6, bytes: 4000, iana_number: '41'}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.41}
+    destination: {bytes: 3000, ip: 192.88.99.1}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:00Z'
+  match: true
+- id: teredo
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.42}
+    destination: {bytes: 3000, port: 3544, ip: 203.0.113.44}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:00Z'
+  match: true
+- id: gre-internal
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: gre, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.0.0.1}
+    destination: {bytes: 3000, ip: 10.9.0.1}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:00Z'
+- id: esp
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: esp, bytes: 4000, iana_number: '50'}
+    source: {port: 51000, bytes: 1000, ip: 10.0.0.1}
+    destination: {bytes: 3000, ip: 198.51.100.50}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:16:00Z'

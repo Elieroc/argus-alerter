@@ -1,0 +1,442 @@
+docs:
+- id: pty
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: www-data
+      id: '1000'
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import pty;pty.spawn("/bin/bash")
+      parent:
+        name: php-fpm8.2
+        executable: /usr/sbin/php-fpm8.2
+  match: true
+- id: perl
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: perl
+      executable: /usr/bin/perl
+      command_line: perl -e print 1
+      parent:
+        name: bash
+        executable: /usr/bin/bash
+  match: true
+- id: awk
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: awk
+      executable: /usr/bin/awk
+      command_line: awk BEGIN{s="/inet/tcp/0/203.0.113.9/443"}
+      parent:
+        name: bash
+        executable: /usr/bin/bash
+  match: true
+- id: script
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 app.py
+      parent:
+        name: bash
+        executable: /usr/bin/bash
+- id: hans0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hans1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hans2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hans3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hans4
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hans5
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hans6
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hans7
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hans8
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hans9
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hans10
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-20T08:00:10Z'
+- id: hans11
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-21T08:00:11Z'
+- id: hans12
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-22T08:00:12Z'
+- id: hans13
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-23T08:00:13Z'
+- id: hans14
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-24T08:00:14Z'
+- id: hans15
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-25T08:00:15Z'
+- id: hans16
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-26T08:00:16Z'
+- id: hans17
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-27T08:00:17Z'
+- id: hans18
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-28T08:00:18Z'
+- id: hans19
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-29T08:00:19Z'
+- id: hans20
+  doc:
+    host:
+      os:
+        type: linux
+      name: h5
+    event:
+      type: start
+    user:
+      name: root
+    process:
+      name: python3
+      executable: /usr/bin/python3
+      command_line: python3 -c import json
+      parent:
+        name: sh
+    '@timestamp': '2025-12-10T08:00:20Z'
+matches: 3

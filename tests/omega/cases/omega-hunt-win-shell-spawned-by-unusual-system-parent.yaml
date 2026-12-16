@@ -1,0 +1,442 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: spoolsv.exe
+        executable: C:\Windows\System32\spoolsv.exe
+  match: true
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: svchost.exe
+        executable: C:\Windows\System32\svchost.exe
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: svchost.exe
+        executable: C:\Windows\System32\svchost.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: svchost.exe
+        executable: C:\Windows\System32\svchost.exe
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: known-h2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: svchost.exe
+        executable: C:\Windows\System32\svchost.exe
+    '@timestamp': '2025-12-20T10:02:00Z'
+- id: known-h3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: svchost.exe
+        executable: C:\Windows\System32\svchost.exe
+    '@timestamp': '2025-12-20T10:03:00Z'
+- id: known-h4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: svchost.exe
+        executable: C:\Windows\System32\svchost.exe
+    '@timestamp': '2025-12-20T10:04:00Z'
+- id: known-h5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: svchost.exe
+        executable: C:\Windows\System32\svchost.exe
+    '@timestamp': '2025-12-20T10:05:00Z'
+- id: known-h6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: svchost.exe
+        executable: C:\Windows\System32\svchost.exe
+    '@timestamp': '2025-12-20T10:06:00Z'
+- id: known-h7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: svchost.exe
+        executable: C:\Windows\System32\svchost.exe
+    '@timestamp': '2025-12-20T10:07:00Z'
+- id: known-h8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: svchost.exe
+        executable: C:\Windows\System32\svchost.exe
+    '@timestamp': '2025-12-20T10:08:00Z'
+- id: known-h9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: svchost.exe
+        executable: C:\Windows\System32\svchost.exe
+    '@timestamp': '2025-12-20T10:09:00Z'
+- id: known-h10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: svchost.exe
+        executable: C:\Windows\System32\svchost.exe
+    '@timestamp': '2025-12-20T10:10:00Z'
+- id: rare
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: powershell.exe
+      parent:
+        name: dllhost.exe
+        executable: C:\Windows\System32\dllhost.exe
+  match: true
+- id: rare-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: powershell.exe
+      parent:
+        name: dllhost.exe
+        executable: C:\Windows\System32\dllhost.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: rare-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: powershell.exe
+      parent:
+        name: dllhost.exe
+        executable: C:\Windows\System32\dllhost.exe
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: rare-h2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: powershell.exe
+      parent:
+        name: dllhost.exe
+        executable: C:\Windows\System32\dllhost.exe
+    '@timestamp': '2025-12-20T10:02:00Z'
+- id: rare-h3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: powershell.exe
+      parent:
+        name: dllhost.exe
+        executable: C:\Windows\System32\dllhost.exe
+    '@timestamp': '2025-12-20T10:03:00Z'
+- id: rare-h4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: powershell.exe
+      parent:
+        name: dllhost.exe
+        executable: C:\Windows\System32\dllhost.exe
+    '@timestamp': '2025-12-20T10:04:00Z'
+- id: rare-h5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: powershell.exe
+      parent:
+        name: dllhost.exe
+        executable: C:\Windows\System32\dllhost.exe
+    '@timestamp': '2025-12-20T10:05:00Z'
+- id: rare-h6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: powershell.exe
+      parent:
+        name: dllhost.exe
+        executable: C:\Windows\System32\dllhost.exe
+    '@timestamp': '2025-12-20T10:06:00Z'
+- id: rare-h7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: powershell.exe
+      parent:
+        name: dllhost.exe
+        executable: C:\Windows\System32\dllhost.exe
+    '@timestamp': '2025-12-20T10:07:00Z'
+- id: rare-h8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: powershell.exe
+      parent:
+        name: dllhost.exe
+        executable: C:\Windows\System32\dllhost.exe
+    '@timestamp': '2025-12-20T10:08:00Z'
+- id: rare-h9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: powershell.exe
+      parent:
+        name: dllhost.exe
+        executable: C:\Windows\System32\dllhost.exe
+    '@timestamp': '2025-12-20T10:09:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: cmd.exe
+      parent:
+        name: explorer.exe
+        executable: C:\Windows\explorer.exe
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      name: notepad.exe
+      parent:
+        name: spoolsv.exe
+        executable: C:\Windows\System32\spoolsv.exe
+matches: 2

@@ -1,0 +1,37 @@
+name: omega-hunt-win-same-binary-many-process-names-cardinality
+type: cardinality
+index: logs-endpoint.events.process*,winlogbeat-*,logs-windows.sysmon_operational-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1036.003, T1036.005]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: process}
+- term: {event.type: start}
+- exists: {field: process.hash.sha256}
+query_key: process.hash.sha256
+cardinality_field: process.name
+max_cardinality: 2
+timeframe: {days: 7}
+realert: {days: 7}
+alert: []
+alert_subject: 'One binary ({}) ran under 3 or more file names'
+alert_subject_args: [process.hash.sha256]
+include: ['@timestamp', host.name, user.name, process.name, process.executable, process.command_line, process.hash.sha256]
+omega:
+  tier: H
+  method: data
+  hypothesis: An operator copies a living-off-the-land binary or a tool under several innocuous names to dodge name-based
+    detection, so one hash shows up under many process names.
+  description: Executable hashes (SHA-256) seen starting under 3 or more different process names within 7 days, fleet-wide.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - List the names and paths; names of system files in a user folder, or random names, are masquerading.
+  - Identify the binary (OriginalFileName, signer) and compare with the names expected for it.
+  - Check how the copies got there (copy commands, file creation events) and which one runs first.
+  false_positives: Installers and updaters downloaded under versioned or numbered names ("setup (1).exe"), the same agent shipped
+    under per-customer names. Exclude the hashes once reviewed.
+  related: [omega-rule-win-renamed-system-utility-execution, omega-rule-win-system-process-name-from-wrong-path]
+  references: ['https://attack.mitre.org/techniques/T1036/003/']

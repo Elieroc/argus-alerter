@@ -1,0 +1,45 @@
+name: omega-hunt-win-service-ticket-variety-per-account-outlier
+type: outlier
+index: winlogbeat-*,logs-system.security-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1558.003]
+filter:
+- term: {event.code: '4769'}
+- exists: {field: user.name}
+- bool:
+    must_not:
+    - wildcard: {user.name: {value: '*$', case_insensitive: true}}
+    - wildcard: {winlog.event_data.ServiceName: {value: '*$', case_insensitive: true}}
+    - wildcard: {winlog.event_data.ServiceName: {value: 'krbtgt*', case_insensitive: true}}
+    - term: {winlog.event_data.Status: '0x1b'}
+query_key: user.name
+metric_agg_key: winlog.event_data.ServiceName
+metric_agg_type: cardinality
+timeframe: {days: 1}
+outlier_factor: 10
+min_population: 10
+outlier_reference: median
+alert: []
+alert_subject: 'Account {} asked for far more different services than its peers'
+alert_subject_args: [user.name]
+include: ['@timestamp', user.name, source.ip, host.name, winlog.event_data.ServiceName, winlog.event_data.TicketEncryptionType]
+omega:
+  tier: H
+  method: data
+  hypothesis: Kerberoasting at a measured pace (a few tickets at a time, spread over hours) escapes the burst rule, but over a day
+    the account still asks for many more distinct service names than any normal user.
+  description: Distinct service names in the service ticket requests (4769) of each user account over the last day, keeping the
+    accounts whose count is at least 10 times the median of the accounts compared (at least 10 accounts).
+  source: [auth]
+  lookback: {days: 1}
+  entities: {user: user.name, ip: source.ip}
+  investigation:
+  - List the services requested and the encryption type; RC4 (0x17) tickets for user-account SPNs (SQL, HTTP, custom services) are
+    the signature of Kerberoasting.
+  - Check where the requests came from (workstation, address) and the account's other activity that day.
+  - Review the service accounts that were targeted: rotate weak passwords, move to gMSA, enforce AES.
+  false_positives: Service accounts and gateways that proxy tickets for many users, IT administrators browsing many services,
+    scanning and inventory tools.
+  related: [omega-rule-win-kerberoasting-ticket-burst, omega-rule-win-ad-rc4-kerberos-tgt-request]
+  references: ['https://attack.mitre.org/techniques/T1558/003/', 'https://github.com/OTRF/ThreatHunter-Playbook']

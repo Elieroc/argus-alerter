@@ -1,0 +1,218 @@
+docs:
+- id: stage-0-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: 203.0.113.50:8080
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:13Z'
+  match: true
+- id: stage-0-1
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: 203.0.113.50:8080
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:14Z'
+  match: true
+- id: stage-0-2
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: 203.0.113.50:8080
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:15Z'
+  match: true
+- id: plain-0-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: 198.51.100.20
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:16Z'
+  match: true
+- id: plain-1-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: 198.51.100.20
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:17Z'
+  match: true
+- id: speedtest-0-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.10
+    user:
+      name: alice
+    url:
+      domain: 203.0.113.99
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:18Z'
+  match: true
+- id: speedtest-1-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.11
+    user:
+      name: alice
+    url:
+      domain: 203.0.113.99
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:19Z'
+  match: true
+- id: speedtest-2-0
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.12
+    user:
+      name: alice
+    url:
+      domain: 203.0.113.99
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:20Z'
+  match: true
+- id: private-10
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.5
+    user:
+      name: alice
+    url:
+      domain: 10.0.0.8
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:21Z'
+- id: private-172
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.5
+    user:
+      name: alice
+    url:
+      domain: 172.20.1.1:8443
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:22Z'
+- id: private-192
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.5
+    user:
+      name: alice
+    url:
+      domain: 192.168.1.1
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:23Z'
+- id: loopback
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.5
+    user:
+      name: alice
+    url:
+      domain: 127.0.0.1
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:24Z'
+- id: name
+  doc:
+    event:
+      category: web
+    http:
+      request:
+        method: GET
+    source:
+      ip: 10.1.0.5
+    user:
+      name: alice
+    url:
+      domain: www.example.org
+    user_agent:
+      original: Mozilla/5.0
+    '@timestamp': '2026-01-01T09:01:25Z'
+matches: 2

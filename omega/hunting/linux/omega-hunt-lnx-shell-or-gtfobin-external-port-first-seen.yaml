@@ -1,0 +1,55 @@
+name: omega-hunt-lnx-shell-or-gtfobin-external-port-first-seen
+type: new_term
+index: logs-endpoint.events.network*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1059.004, T1071.001, T1571, T1219]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.action: [connection_attempted, connected-to]
+- bool:
+    should:
+    - terms:
+        process.name: [bash, sh, dash, zsh, ksh, tcsh, csh, fish, busybox, nc, ncat, netcat, nc.openbsd, nc.traditional, socat, telnet,
+          openssl, awk, gawk, mawk, nawk, gdb, vim, vi, rvim, view, tar, find, nmap, ftp, tftp, finger, whois, smbclient, ssh, scp, sftp,
+          curl, wget, aria2c, lwp-download, node, nodejs, ruby, irb, lua, php, julia, jrunscript, jjs, java, perl, python, python2, python3,
+          pip, pip3, cpan, easy_install, gimp, ab, sqlite3, mysql, psql, emacs, less, more, man, git]
+    - wildcard: {process.name: 'python3.*'}
+    - wildcard: {process.name: 'php*'}
+    - wildcard: {process.name: 'perl5*'}
+    minimum_should_match: 1
+- bool:
+    must:
+    - exists: {field: destination.port}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 100.64.0.0/10, 224.0.0.0/4, '::1', 'fe80::/10', 'fc00::/7']
+fields:
+- [process.name, destination.port]
+terms_window_size: {days: 30}
+max_occurrences: 5
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} reached the Internet on port {} for the first time in 30 days ({} -> {})'
+alert_subject_args: [process.name, destination.port, host.name, destination.ip]
+omega:
+  tier: H
+  method: data
+  hypothesis: A shell, an interpreter or a GTFOBins-capable tool talking to the Internet on a port it never uses is a reverse shell, a download or an exfiltration channel.
+  description: '(program, destination port) pairs for shells, interpreters and GTFOBins tools connecting to public addresses that
+    were seen five times or fewer in the 30 days before the hunt range; each new pair is reported once, with the host and the
+    address of its first occurrence. curl on 443 is learned, bash on 4444 or python on 8081 is not.'
+  source: [network]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, ip: destination.ip}
+  investigation:
+  - Look up destination.ip and check whether any other host contacts it; a raw IP on a high or unusual port is the common reverse shell layout.
+  - Rebuild the process tree of the connecting process (its command line and parent); a shell whose parent is a web server, a database or cron is post-exploitation.
+  - Check what happened on the host in the minutes after the connection (new files, new processes from the same parent).
+  false_positives: 'Administrators using ssh or git to a new server or port, scripts calling a new API, and package managers in
+    interpreters (pip, npm) on mirrors. Tune max_occurrences, or exclude stable pairs.'
+  related: [omega-rule-lnx-shell-outbound-connection, omega-rule-lnx-shell-or-interpreter-nonstandard-port-egress]
+  references: ['elastic-hunt: 783d6091-b98d-45a8-a880-a07f112a8aa2', 'elastic-hunt: ecd84bc7-32ae-474b-93a8-d1d9736c3464', 'https://gtfobins.github.io/#+reverse%20shell',
+    'https://attack.mitre.org/techniques/T1571/']

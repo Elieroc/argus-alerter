@@ -1,0 +1,44 @@
+name: omega-hunt-win-minidump-library-loaded-by-rare-process-new-term
+type: new_term
+index: logs-endpoint.events.library*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1003.001]
+filter:
+- term: {host.os.type: windows}
+- bool:
+    should:
+    - {terms: {dll.name: [comsvcs.dll, dbgcore.dll]}}
+    - {terms: {file.name: [comsvcs.dll, dbgcore.dll]}}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - {wildcard: {process.executable: {value: '?:\\Windows\\*', case_insensitive: true}}}
+    - {wildcard: {process.executable: {value: '?:\\Program Files*', case_insensitive: true}}}
+fields: [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 1
+use_keyword_postfix: false
+alert: []
+alert_subject: 'A rare program loaded a memory dump library on {}: {}'
+alert_subject_args: [host.name, process.executable]
+alert_text: "Library: {}{}\nUser: {}"
+alert_text_args: [dll.name, file.name, user.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A memory dumper (a home-made tool, a renamed procdump, a rundll32-like loader of comsvcs.dll) loads the MiniDump
+    libraries to write the memory of lsass or another process, from a path outside the Windows and Program Files folders.
+  description: Loads of comsvcs.dll and dbgcore.dll, the libraries that expose MiniDumpWriteDump, by programs outside the Windows and
+    Program Files folders, keeping the executables seen at most once in the 30 days before the hunted range.
+  source: [file]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Read the process and its command line (a target pid or lsass in the arguments is decisive), and find files created by it
+    (.dmp, .bin, .tmp) in the next minutes.
+  - Check LSASS access events (Sysmon 10, 4656) from the same process and the privileges it held.
+  - If a dump exists, treat the credentials of the accounts logged on at that time as exposed.
+  false_positives: Developer tools and crash reporters installed outside Program Files, portable debuggers.
+  related: [omega-rule-win-lsass-memory-dump-command, omega-rule-win-signed-tool-memory-dump-of-process, omega-hunt-win-lsass-access-rare-source-process]
+  references: ['https://attack.mitre.org/techniques/T1003/001/', 'https://lolbas-project.github.io/lolbas/Libraries/comsvcs/']

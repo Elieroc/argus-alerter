@@ -1,0 +1,342 @@
+docs:
+- id: rsc-0-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 500
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /_next/action
+    '@timestamp': '2026-01-01T09:01:25Z'
+  match: true
+- id: rsc-0-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 500
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /_next/action
+    '@timestamp': '2026-01-01T09:01:26Z'
+  match: true
+- id: rsc-0-2
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 500
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /_next/action
+    '@timestamp': '2026-01-01T09:01:27Z'
+  match: true
+- id: rsc-0-3
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 500
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /_next/action
+    '@timestamp': '2026-01-01T09:01:28Z'
+  match: true
+- id: gateway-0-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 502
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /legacy/report
+    '@timestamp': '2026-01-01T09:01:29Z'
+  match: true
+- id: gateway-0-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 502
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /legacy/report
+    '@timestamp': '2026-01-01T09:01:30Z'
+  match: true
+- id: gateway-1-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 502
+    source:
+      ip: 198.51.100.11
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /legacy/report
+    '@timestamp': '2026-01-01T09:01:31Z'
+  match: true
+- id: gateway-1-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 502
+    source:
+      ip: 198.51.100.11
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /legacy/report
+    '@timestamp': '2026-01-01T09:01:32Z'
+  match: true
+- id: twice-0-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 500
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /rare
+    '@timestamp': '2026-01-01T09:01:33Z'
+  match: true
+- id: twice-0-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 500
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /rare
+    '@timestamp': '2026-01-01T09:01:34Z'
+  match: true
+- id: bug-0-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 500
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /api/export
+    '@timestamp': '2026-01-01T09:01:35Z'
+  match: true
+- id: bug-0-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 500
+    source:
+      ip: 198.51.100.10
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /api/export
+    '@timestamp': '2026-01-01T09:01:36Z'
+  match: true
+- id: bug-1-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 500
+    source:
+      ip: 198.51.100.11
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /api/export
+    '@timestamp': '2026-01-01T09:01:37Z'
+  match: true
+- id: bug-1-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 500
+    source:
+      ip: 198.51.100.11
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /api/export
+    '@timestamp': '2026-01-01T09:01:38Z'
+  match: true
+- id: bug-2-0
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 500
+    source:
+      ip: 198.51.100.12
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /api/export
+    '@timestamp': '2026-01-01T09:01:39Z'
+  match: true
+- id: bug-2-1
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 500
+    source:
+      ip: 198.51.100.12
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /api/export
+    '@timestamp': '2026-01-01T09:01:40Z'
+  match: true
+- id: ok
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: POST
+      response:
+        status_code: 200
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /_next/action
+    '@timestamp': '2026-01-01T09:01:41Z'
+- id: client-error
+  doc:
+    event:
+      category: web
+    host:
+      name: web1
+    http:
+      request:
+        method: GET
+      response:
+        status_code: 404
+    source:
+      ip: 198.51.100.7
+    user_agent:
+      original: Mozilla/5.0
+    url:
+      path: /missing
+    '@timestamp': '2026-01-01T09:01:42Z'
+matches: 2

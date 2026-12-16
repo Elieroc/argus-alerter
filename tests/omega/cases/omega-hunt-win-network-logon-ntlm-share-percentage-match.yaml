@@ -1,0 +1,842 @@
+docs:
+- id: ntlm0
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u0
+  match: true
+- id: ntlm1
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u1
+  match: true
+- id: ntlm2
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u2
+  match: true
+- id: ntlm3
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u3
+  match: true
+- id: ntlm4
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u4
+  match: true
+- id: ntlm5
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u0
+  match: true
+- id: ntlm6
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u1
+  match: true
+- id: ntlm7
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u2
+  match: true
+- id: ntlm8
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u3
+  match: true
+- id: ntlm9
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u4
+  match: true
+- id: ntlm10
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u0
+  match: true
+- id: ntlm11
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u1
+  match: true
+- id: ntlm12
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u2
+  match: true
+- id: ntlm13
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u3
+  match: true
+- id: ntlm14
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u4
+  match: true
+- id: ntlm15
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u0
+  match: true
+- id: ntlm16
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u1
+  match: true
+- id: ntlm17
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u2
+  match: true
+- id: ntlm18
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u3
+  match: true
+- id: ntlm19
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u4
+  match: true
+- id: ntlm20
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u0
+  match: true
+- id: ntlm21
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u1
+  match: true
+- id: ntlm22
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u2
+  match: true
+- id: ntlm23
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u3
+  match: true
+- id: ntlm24
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: files1
+    user:
+      name: u4
+  match: true
+- id: k0
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u0
+  match: true
+- id: k1
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u1
+  match: true
+- id: k2
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u2
+  match: true
+- id: k3
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u3
+  match: true
+- id: k4
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u4
+  match: true
+- id: k5
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u0
+  match: true
+- id: k6
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u1
+  match: true
+- id: k7
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u2
+  match: true
+- id: k8
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u3
+  match: true
+- id: k9
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u4
+  match: true
+- id: k10
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u0
+  match: true
+- id: k11
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u1
+  match: true
+- id: k12
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u2
+  match: true
+- id: k13
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u3
+  match: true
+- id: k14
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u4
+  match: true
+- id: k15
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u0
+  match: true
+- id: k16
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u1
+  match: true
+- id: k17
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u2
+  match: true
+- id: k18
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u3
+  match: true
+- id: k19
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u4
+  match: true
+- id: k20
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u0
+  match: true
+- id: k21
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u1
+  match: true
+- id: k22
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u2
+  match: true
+- id: k23
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u3
+  match: true
+- id: k24
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: Kerberos
+    host:
+      name: dc1
+    user:
+      name: u4
+  match: true
+- id: k20
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: dc1
+    user:
+      name: u0
+  match: true
+- id: k21
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: dc1
+    user:
+      name: u1
+  match: true
+- id: k22
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: dc1
+    user:
+      name: u2
+  match: true
+- id: k23
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: dc1
+    user:
+      name: u3
+  match: true
+- id: k24
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: dc1
+    user:
+      name: u4
+  match: true
+- id: few0
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: tiny
+    user:
+      name: u1
+  match: true
+- id: few1
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: tiny
+    user:
+      name: u1
+  match: true
+- id: few2
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: tiny
+    user:
+      name: u1
+  match: true
+- id: few3
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: tiny
+    user:
+      name: u1
+  match: true
+- id: few4
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+      event_data:
+        AuthenticationPackageName: NTLM
+    host:
+      name: tiny
+    user:
+      name: u1
+  match: true
+matches: 1

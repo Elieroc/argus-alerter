@@ -1,0 +1,165 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+      name: svchost.exe
+    user:
+      name: bob
+    dll:
+      path: C:\Windows\System32\evilsvc.dll
+      hash:
+        sha256: '1212121212121212121212121212121212121212121212121212121212121212'
+      code_signature:
+        trusted: false
+  match: true
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+      name: svchost.exe
+    user:
+      name: bob
+    dll:
+      path: C:\Windows\System32\evilsvc.dll
+      hash:
+        sha256: '3434343434343434343434343434343434343434343434343434343434343434'
+      code_signature:
+        trusted: false
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+      name: svchost.exe
+    user:
+      name: bob
+    dll:
+      path: C:\Windows\System32\evilsvc.dll
+      hash:
+        sha256: '3434343434343434343434343434343434343434343434343434343434343434'
+      code_signature:
+        trusted: false
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+      name: svchost.exe
+    user:
+      name: bob
+    dll:
+      path: C:\Windows\System32\evilsvc.dll
+      hash:
+        sha256: '3434343434343434343434343434343434343434343434343434343434343434'
+      code_signature:
+        trusted: false
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+      name: svchost.exe
+    user:
+      name: bob
+    dll:
+      path: C:\Windows\System32\evilsvc.dll
+      hash:
+        sha256: '5656565656565656565656565656565656565656565656565656565656565656'
+      code_signature:
+        trusted: true
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: library
+      action: load
+    process:
+      executable: C:\Users\bob\Downloads\setup.exe
+      name: explorer.exe
+    user:
+      name: bob
+    dll:
+      path: C:\Windows\System32\evilsvc.dll
+      hash:
+        sha256: '7878787878787878787878787878787878787878787878787878787878787878'
+      code_signature:
+        trusted: false
+- id: sysmon
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      code: '7'
+      provider: Microsoft-Windows-Sysmon
+      category: process
+    process:
+      executable: C:\ProgramData\app\run.exe
+      name: svchost.exe
+    file:
+      path: C:\ProgramData\s.dll
+      hash:
+        sha256: 9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9a
+      code_signature:
+        status: Unavailable
+  match: true
+- id: sysmon-valid
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      code: '7'
+      provider: Microsoft-Windows-Sysmon
+      category: process
+    process:
+      executable: C:\ProgramData\app\run.exe
+      name: svchost.exe
+    file:
+      path: C:\Windows\System32\ok.dll
+      hash:
+        sha256: 9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b
+      code_signature:
+        status: Valid
+matches: 2

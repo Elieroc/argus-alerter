@@ -1,0 +1,2209 @@
+start: '2026-01-01T09:00:00Z'
+end: '2026-01-01T11:00:00Z'
+docs:
+- id: h1-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-31T10:02:00Z'
+- id: h1-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-31T10:09:00Z'
+- id: h1-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-31T10:16:00Z'
+- id: h1-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-31T10:23:00Z'
+- id: h1-w1-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-31T10:30:00Z'
+- id: h1-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-31T10:02:00Z'
+- id: h1-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-31T10:09:00Z'
+- id: h1-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-31T10:16:00Z'
+- id: h1-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-31T10:23:00Z'
+- id: h2-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-30T10:02:00Z'
+- id: h2-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-30T10:09:00Z'
+- id: h2-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-30T10:16:00Z'
+- id: h2-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-30T10:23:00Z'
+- id: h2-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-30T10:02:00Z'
+- id: h2-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-30T10:09:00Z'
+- id: h2-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-30T10:16:00Z'
+- id: h2-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-30T10:23:00Z'
+- id: h2-w2-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-30T10:30:00Z'
+- id: h2-w2-5
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-30T10:37:00Z'
+- id: h3-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-29T10:02:00Z'
+- id: h3-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-29T10:09:00Z'
+- id: h3-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-29T10:16:00Z'
+- id: h3-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-29T10:23:00Z'
+- id: h3-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-29T10:02:00Z'
+- id: h3-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-29T10:09:00Z'
+- id: h3-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-29T10:16:00Z'
+- id: h3-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-29T10:23:00Z'
+- id: h3-w2-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-29T10:30:00Z'
+- id: h4-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-28T10:02:00Z'
+- id: h4-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-28T10:09:00Z'
+- id: h4-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-28T10:16:00Z'
+- id: h4-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-28T10:23:00Z'
+- id: h4-w1-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-28T10:30:00Z'
+- id: h4-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-28T10:02:00Z'
+- id: h4-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-28T10:09:00Z'
+- id: h4-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-28T10:16:00Z'
+- id: h4-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-28T10:23:00Z'
+- id: h4-w2-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-28T10:30:00Z'
+- id: h5-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-27T10:02:00Z'
+- id: h5-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-27T10:09:00Z'
+- id: h5-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-27T10:16:00Z'
+- id: h5-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-27T10:23:00Z'
+- id: h5-w1-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-27T10:30:00Z'
+- id: h5-w1-5
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-27T10:37:00Z'
+- id: h5-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-27T10:02:00Z'
+- id: h5-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-27T10:09:00Z'
+- id: h5-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-27T10:16:00Z'
+- id: h5-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-27T10:23:00Z'
+- id: h5-w2-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-27T10:30:00Z'
+- id: h6-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-26T10:02:00Z'
+- id: h6-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-26T10:09:00Z'
+- id: h6-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-26T10:16:00Z'
+- id: h6-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-26T10:23:00Z'
+- id: h6-w1-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-26T10:30:00Z'
+- id: h6-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-26T10:02:00Z'
+- id: h6-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-26T10:09:00Z'
+- id: h6-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-26T10:16:00Z'
+- id: h6-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-26T10:23:00Z'
+- id: h7-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-25T10:02:00Z'
+- id: h7-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-25T10:09:00Z'
+- id: h7-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-25T10:16:00Z'
+- id: h7-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-25T10:23:00Z'
+- id: h7-w1-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-25T10:30:00Z'
+- id: h7-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-25T10:02:00Z'
+- id: h7-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-25T10:09:00Z'
+- id: h7-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-25T10:16:00Z'
+- id: h7-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-25T10:23:00Z'
+- id: h8-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-24T10:02:00Z'
+- id: h8-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-24T10:09:00Z'
+- id: h8-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-24T10:16:00Z'
+- id: h8-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-24T10:23:00Z'
+- id: h8-w1-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-24T10:30:00Z'
+- id: h8-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-24T10:02:00Z'
+- id: h8-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-24T10:09:00Z'
+- id: h8-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-24T10:16:00Z'
+- id: h8-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-24T10:23:00Z'
+- id: h8-w2-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-24T10:30:00Z'
+- id: h9-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-23T10:02:00Z'
+- id: h9-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-23T10:09:00Z'
+- id: h9-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-23T10:16:00Z'
+- id: h9-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-23T10:23:00Z'
+- id: h9-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-23T10:02:00Z'
+- id: h9-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-23T10:09:00Z'
+- id: h9-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-23T10:16:00Z'
+- id: h9-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-23T10:23:00Z'
+- id: h10-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-22T10:02:00Z'
+- id: h10-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-22T10:09:00Z'
+- id: h10-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-22T10:16:00Z'
+- id: h10-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-22T10:23:00Z'
+- id: h10-w1-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-22T10:30:00Z'
+- id: h10-w1-5
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-22T10:37:00Z'
+- id: h10-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-22T10:02:00Z'
+- id: h10-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-22T10:09:00Z'
+- id: h10-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-22T10:16:00Z'
+- id: h10-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-22T10:23:00Z'
+- id: h10-w2-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-22T10:30:00Z'
+- id: h11-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-21T10:02:00Z'
+- id: h11-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-21T10:09:00Z'
+- id: h11-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-21T10:16:00Z'
+- id: h11-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-21T10:23:00Z'
+- id: h11-w1-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-21T10:30:00Z'
+- id: h11-w1-5
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-21T10:37:00Z'
+- id: h11-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-21T10:02:00Z'
+- id: h11-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-21T10:09:00Z'
+- id: h11-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-21T10:16:00Z'
+- id: h11-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-21T10:23:00Z'
+- id: h11-w2-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-21T10:30:00Z'
+- id: h11-w2-5
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-21T10:37:00Z'
+- id: h12-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-20T10:02:00Z'
+- id: h12-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-20T10:09:00Z'
+- id: h12-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-20T10:16:00Z'
+- id: h12-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-20T10:23:00Z'
+- id: h12-w1-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-20T10:30:00Z'
+- id: h12-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-20T10:02:00Z'
+- id: h12-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-20T10:09:00Z'
+- id: h12-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-20T10:16:00Z'
+- id: h12-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-20T10:23:00Z'
+- id: h13-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-19T10:02:00Z'
+- id: h13-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-19T10:09:00Z'
+- id: h13-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-19T10:16:00Z'
+- id: h13-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2025-12-19T10:23:00Z'
+- id: h13-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-19T10:02:00Z'
+- id: h13-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-19T10:09:00Z'
+- id: h13-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-19T10:16:00Z'
+- id: h13-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-19T10:23:00Z'
+- id: h13-w2-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-19T10:30:00Z'
+- id: h13-w2-5
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2025-12-19T10:37:00Z'
+- id: cur-w1-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:00:10Z'
+  match: true
+- id: cur-w1-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:00:50Z'
+  match: true
+- id: cur-w1-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:01:30Z'
+  match: true
+- id: cur-w1-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:02:10Z'
+  match: true
+- id: cur-w1-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:02:50Z'
+  match: true
+- id: cur-w1-5
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:03:30Z'
+  match: true
+- id: cur-w1-6
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:04:10Z'
+  match: true
+- id: cur-w1-7
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:04:50Z'
+  match: true
+- id: cur-w1-8
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:05:30Z'
+  match: true
+- id: cur-w1-9
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:06:10Z'
+  match: true
+- id: cur-w1-10
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:06:50Z'
+  match: true
+- id: cur-w1-11
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:07:30Z'
+  match: true
+- id: cur-w1-12
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:08:10Z'
+  match: true
+- id: cur-w1-13
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:08:50Z'
+  match: true
+- id: cur-w1-14
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:09:30Z'
+  match: true
+- id: cur-w1-15
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:10:10Z'
+  match: true
+- id: cur-w1-16
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:10:50Z'
+  match: true
+- id: cur-w1-17
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:11:30Z'
+  match: true
+- id: cur-w1-18
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:12:10Z'
+  match: true
+- id: cur-w1-19
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:12:50Z'
+  match: true
+- id: cur-w1-20
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:13:30Z'
+  match: true
+- id: cur-w1-21
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:14:10Z'
+  match: true
+- id: cur-w1-22
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:14:50Z'
+  match: true
+- id: cur-w1-23
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:15:30Z'
+  match: true
+- id: cur-w1-24
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:16:10Z'
+  match: true
+- id: cur-w1-25
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:16:50Z'
+  match: true
+- id: cur-w1-26
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:17:30Z'
+  match: true
+- id: cur-w1-27
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:18:10Z'
+  match: true
+- id: cur-w1-28
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:18:50Z'
+  match: true
+- id: cur-w1-29
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:19:30Z'
+  match: true
+- id: cur-w1-30
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:20:10Z'
+  match: true
+- id: cur-w1-31
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:20:50Z'
+  match: true
+- id: cur-w1-32
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:21:30Z'
+  match: true
+- id: cur-w1-33
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:22:10Z'
+  match: true
+- id: cur-w1-34
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:22:50Z'
+  match: true
+- id: cur-w1-35
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:23:30Z'
+  match: true
+- id: cur-w1-36
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:24:10Z'
+  match: true
+- id: cur-w1-37
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:24:50Z'
+  match: true
+- id: cur-w1-38
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:25:30Z'
+  match: true
+- id: cur-w1-39
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:26:10Z'
+  match: true
+- id: cur-w1-40
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:26:50Z'
+  match: true
+- id: cur-w1-41
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:27:30Z'
+  match: true
+- id: cur-w1-42
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:28:10Z'
+  match: true
+- id: cur-w1-43
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:28:50Z'
+  match: true
+- id: cur-w1-44
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:29:30Z'
+  match: true
+- id: cur-w1-45
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:30:10Z'
+  match: true
+- id: cur-w1-46
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:30:50Z'
+  match: true
+- id: cur-w1-47
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:31:30Z'
+  match: true
+- id: cur-w1-48
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:32:10Z'
+  match: true
+- id: cur-w1-49
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:32:50Z'
+  match: true
+- id: cur-w1-50
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:33:30Z'
+  match: true
+- id: cur-w1-51
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:34:10Z'
+  match: true
+- id: cur-w1-52
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:34:50Z'
+  match: true
+- id: cur-w1-53
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:35:30Z'
+  match: true
+- id: cur-w1-54
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:36:10Z'
+  match: true
+- id: cur-w1-55
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:36:50Z'
+  match: true
+- id: cur-w1-56
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:37:30Z'
+  match: true
+- id: cur-w1-57
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:38:10Z'
+  match: true
+- id: cur-w1-58
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:38:50Z'
+  match: true
+- id: cur-w1-59
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:39:30Z'
+  match: true
+- id: cur-w1-60
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:40:10Z'
+  match: true
+- id: cur-w1-61
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:40:50Z'
+  match: true
+- id: cur-w1-62
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:41:30Z'
+  match: true
+- id: cur-w1-63
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:42:10Z'
+  match: true
+- id: cur-w1-64
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:42:50Z'
+  match: true
+- id: cur-w1-65
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:43:30Z'
+  match: true
+- id: cur-w1-66
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:44:10Z'
+  match: true
+- id: cur-w1-67
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:44:50Z'
+  match: true
+- id: cur-w1-68
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:45:30Z'
+  match: true
+- id: cur-w1-69
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:46:10Z'
+  match: true
+- id: cur-w1-70
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:46:50Z'
+  match: true
+- id: cur-w1-71
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:47:30Z'
+  match: true
+- id: cur-w1-72
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:48:10Z'
+  match: true
+- id: cur-w1-73
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:48:50Z'
+  match: true
+- id: cur-w1-74
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:49:30Z'
+  match: true
+- id: cur-w1-75
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:50:10Z'
+  match: true
+- id: cur-w1-76
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:50:50Z'
+  match: true
+- id: cur-w1-77
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:51:30Z'
+  match: true
+- id: cur-w1-78
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:52:10Z'
+  match: true
+- id: cur-w1-79
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w1
+    '@timestamp': '2026-01-01T10:52:50Z'
+  match: true
+- id: cur-w2-0
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2026-01-01T10:03:00Z'
+  match: true
+- id: cur-w2-1
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2026-01-01T10:12:00Z'
+  match: true
+- id: cur-w2-2
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2026-01-01T10:21:00Z'
+  match: true
+- id: cur-w2-3
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2026-01-01T10:30:00Z'
+  match: true
+- id: cur-w2-4
+  doc:
+    event:
+      code: '4625'
+    winlog:
+      logon:
+        type: Network
+    host:
+      name: w2
+    '@timestamp': '2026-01-01T10:39:00Z'
+  match: true
+matches: 1

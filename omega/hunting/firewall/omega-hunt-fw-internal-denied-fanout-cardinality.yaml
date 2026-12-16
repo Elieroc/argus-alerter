@@ -1,0 +1,49 @@
+name: omega-hunt-fw-internal-denied-fanout-cardinality
+type: cardinality
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1046, T1018, T1135]
+# Segmentation as a sensor: every denied connection between two internal addresses is a request the policy refused. Kept: the
+# sources refused on 10 or more distinct internal destinations within 14 days, slow scans included.
+filter:
+- term: {event.category: network}
+- term: {event.type: denied}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- terms:
+    destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- bool:
+    must_not:
+    - terms: {destination.ip: [224.0.0.0/4, 255.255.255.255/32]}
+query_key: source.ip
+cardinality_field: destination.ip
+max_cardinality: 9
+timeframe: {days: 14}
+realert: {days: 14}
+alert: []
+alert_subject: 'Internal host {} denied toward 10 or more destinations'
+alert_subject_args: [source.ip]
+include: ['@timestamp', source.ip, destination.ip, destination.port, observer.name, rule.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker on a compromised workstation maps the network with slow scans and share enumeration, and the segmentation
+    policy refuses a part of it; a host that the policy keeps refusing on many internal destinations, for days, is discovering
+    rather than working.
+  description: 'Internal sources that the firewall denied toward 10 or more distinct internal destinations within 14 days. The
+    second branch of the ES|QL (5 destinations over at least 3 days), the denied count, the ports and the days active are not kept:
+    pivot on the source.'
+  source: [firewall]
+  lookback: {days: 14}
+  entities: {ip: source.ip}
+  investigation:
+  - Separate the known scanners and monitoring systems first (vulnerability scanners, inventory, NMS); they top the list.
+  - For an unknown source, read the ports. 445, 135, 3389, 5985 and 22 across a subnet are movement or discovery, a single port
+    on many hosts is a sweep, many ports on one host is a port scan.
+  - Check what the host did right after the denials (allowed admin connections to other hosts) and the account in use.
+  - On the host, find the process that opened the connections.
+  false_positives: Vulnerability scanners, discovery tools, misconfigured clients retrying a retired server, printers searching
+    for peers, backup agents with stale lists.
+  related: [omega-rule-fw-internal-port-scan, omega-rule-fw-internal-blocked-probe-then-admin-connection-allowed, omega-hunt-fw-internal-admin-protocol-fanout-cardinality]
+  references: ['https://github.com/activecm/rita', 'https://attack.mitre.org/techniques/T1046/']

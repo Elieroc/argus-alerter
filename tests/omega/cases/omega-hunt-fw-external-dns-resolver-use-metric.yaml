@@ -1,0 +1,59 @@
+docs:
+- id: a1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.80}
+    destination: {bytes: 3000, ip: 203.0.113.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: a2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.80}
+    destination: {bytes: 3000, ip: 203.0.113.54, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: b1
+  doc:
+    event: {category: network, type: denied}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.81}
+    destination: {bytes: 3000, ip: 1.1.1.1, port: 853}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:00Z'
+  match: true
+- id: res
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.82}
+    destination: {bytes: 3000, ip: 10.0.0.53, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:00Z'
+- id: web
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.83}
+    destination: {bytes: 3000, ip: 203.0.113.9, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:00Z'
+- id: in
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 203.0.113.7}
+    destination: {bytes: 3000, ip: 203.0.113.9, port: 53}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:00Z'
+matches: 2

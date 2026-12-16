@@ -1,0 +1,57 @@
+name: omega-hunt-lnx-odd-executable-name-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1036.004, T1036.005, T1564.001]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- exists: {field: process.executable}
+- bool:
+    should:
+    - regexp: {process.executable: '.*/[.][^/]+'}
+    - regexp: {process.executable: '.*/[.][^/.][^/]*/.*'}
+    - regexp: {process.executable: '.*[.]{3,}.*'}
+    - regexp: {process.name: '[A-Z][A-Z0-9_]+'}
+    - regexp: {process.name: '.*[ ]+'}
+    - regexp: {process.name: '[ ]+.*'}
+    - regexp: {process.executable: '.*[^ -~].*'}
+    minimum_should_match: 1
+fields: [process.executable]
+max_occurrences: 10
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Odd executable name {} on {}'
+alert_subject_args: [process.executable, host.name]
+alert_text: "User: {}\nParent: {}\nCommand line: {}"
+alert_text_args: [user.name, process.parent.executable, process.command_line]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Malware hides its binary with a name or path a person skims over, a dot file or dot directory, dots only, trailing spaces, look-alike
+    Unicode, or an all-capitals name.
+  description: 'Executables whose path or name has a hiding trait (hidden file, hidden directory, three or more dots, all upper case, leading
+    or trailing space, non-ASCII character), reported once per executable that ran at most ten times in the 30 days before the hunted range (new_term
+    with max_occurrences; the original stack kept executables on three hosts or fewer, the host count is not used here). The trait is no longer
+    named in a reason field: read it from process.executable.'
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the path with its exact bytes (ls -lab, stat) and hash the file; a hidden directory under /tmp, /dev/shm, /var/tmp or a home directory
+    is the common miner and implant layout.
+  - Check the parent executable and the process tree; a cron or a shell parent hints at persistence.
+  - Search the fleet for the same hash or file name.
+  false_positives: Tools kept in dot directories by design (~/.vscode-server, ~/.cache, ~/.local/bin, ~/.cargo/bin, ~/.nvm, JetBrains and conda),
+    and a few upper-case vendor binaries. Exclude those directories for your fleet.
+  related: [omega-rule-lnx-hidden-executable-in-temp-directory]
+  references:
+  - 'elastic-hunt: 00461198-9a2d-4823-b4cc-f3d1b5c17935'
+  - 'elastic-hunt: 9d485892-1ca2-464b-9e4e-6b21ab379b9a'
+  - 'elastic-hunt: 11810497-8ce3-4960-9777-9d0e97052682'
+  - https://sandflysecurity.com/blog/hidden-linux-binary-threats-for-intruders-and-malware
+  - https://attack.mitre.org/techniques/T1564/001/
+  - https://attack.mitre.org/techniques/T1036/

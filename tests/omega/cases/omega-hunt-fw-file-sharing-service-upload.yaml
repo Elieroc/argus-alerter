@@ -1,0 +1,63 @@
+docs:
+- id: mega
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 943718400, ip: 10.1.0.170}
+    destination: {bytes: 3000, ip: 198.51.100.170, port: 443}
+    rule: {name: allow-out}
+    url: {domain: g.api.mega.co.nz.mega.nz}
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: mega2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 629145600, ip: 10.1.0.170}
+    destination: {bytes: 3000, ip: 198.51.100.170, port: 443}
+    rule: {name: allow-out}
+    url: {domain: mega.nz}
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: tsh
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 52428800, ip: 10.1.0.171}
+    destination: {bytes: 3000, domain: transfer.sh, ip: 198.51.100.171, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:12:00Z'
+  match: true
+- id: small
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 2000, ip: 10.1.0.172}
+    destination: {bytes: 3000, ip: 198.51.100.172, port: 443}
+    rule: {name: allow-out}
+    url: {domain: pastebin.com}
+    '@timestamp': '2026-01-01T09:13:00Z'
+- id: other
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 94371840, ip: 10.1.0.173}
+    destination: {bytes: 3000, ip: 203.0.113.173, port: 443}
+    rule: {name: allow-out}
+    url: {domain: www.example.com}
+    '@timestamp': '2026-01-01T09:14:00Z'
+- id: denied
+  doc:
+    event: {category: network, type: denied}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 4000}
+    source: {port: 51000, bytes: 94371840, ip: 10.1.0.174}
+    destination: {bytes: 3000, ip: 198.51.100.174, port: 443}
+    rule: {name: allow-out}
+    url: {domain: gofile.io}
+    '@timestamp': '2026-01-01T09:15:00Z'

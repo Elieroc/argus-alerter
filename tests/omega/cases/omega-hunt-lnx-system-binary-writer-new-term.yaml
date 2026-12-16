@@ -1,0 +1,503 @@
+docs:
+- id: replace
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: change}
+    user: {name: root}
+    process: {name: cp, executable: /tmp/cp2}
+    file: {path: /usr/sbin/sshd, name: sshd}
+  match: true
+- id: create
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: curl, executable: /usr/bin/curl}
+    file: {path: /usr/local/bin/x, name: x}
+  match: true
+- id: delete
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: deletion}
+    user: {name: root}
+    process: {name: rm, executable: /usr/bin/rm}
+    file: {path: /bin/ps, name: ps}
+  match: true
+- id: make-common
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+  match: true
+- id: make-common-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: make-common-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: make-common-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: make-common-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: make-common-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: make-common-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: make-common-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: make-common-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: make-common-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: make-common-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: make-common-h10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-06T06:00:00Z'
+- id: make-common-h11
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-06T09:00:00Z'
+- id: make-common-h12
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-06T12:00:00Z'
+- id: make-common-h13
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-06T15:00:00Z'
+- id: make-common-h14
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-06T18:00:00Z'
+- id: make-common-h15
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-06T21:00:00Z'
+- id: make-common-h16
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-07T00:00:00Z'
+- id: make-common-h17
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-07T03:00:00Z'
+- id: make-common-h18
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-07T06:00:00Z'
+- id: make-common-h19
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-07T09:00:00Z'
+- id: make-common-h20
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: make, executable: /usr/bin/make}
+    file: {path: /usr/local/bin/app, name: app}
+    '@timestamp': '2025-12-07T12:00:00Z'
+- id: rare-hist
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+  match: true
+- id: rare-hist-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: rare-hist-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: rare-hist-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: rare-hist-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: rare-hist-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: rare-hist-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: rare-hist-h6
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-05T18:00:00Z'
+- id: rare-hist-h7
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-05T21:00:00Z'
+- id: rare-hist-h8
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-06T00:00:00Z'
+- id: rare-hist-h9
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-06T03:00:00Z'
+- id: rare-hist-h10
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-06T06:00:00Z'
+- id: rare-hist-h11
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-06T09:00:00Z'
+- id: rare-hist-h12
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-06T12:00:00Z'
+- id: rare-hist-h13
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-06T15:00:00Z'
+- id: rare-hist-h14
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-06T18:00:00Z'
+- id: rare-hist-h15
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-06T21:00:00Z'
+- id: rare-hist-h16
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-07T00:00:00Z'
+- id: rare-hist-h17
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-07T03:00:00Z'
+- id: rare-hist-h18
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-07T06:00:00Z'
+- id: rare-hist-h19
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: vendor-install, executable: /opt/vendor/install}
+    file: {path: /usr/libexec/x, name: x}
+    '@timestamp': '2025-12-07T09:00:00Z'
+- id: dpkg
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: dpkg, executable: /usr/bin/dpkg}
+    file: {path: /usr/bin/ls, name: ls}
+- id: alternatives
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process:
+      name: update-alternatives
+      executable: /usr/bin/update-alternatives
+    file: {path: /usr/bin/editor, name: editor}
+- id: dpkg-new
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: sh, executable: /usr/bin/dash}
+    file:
+      path: /usr/bin/ls.dpkg-new
+      name: ls.dpkg-new
+      extension: dpkg-new
+- id: other-dir
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: creation}
+    user: {name: root}
+    process: {name: cp, executable: /usr/bin/cp3}
+    file: {path: /opt/app/bin/x, name: x}
+matches: 4

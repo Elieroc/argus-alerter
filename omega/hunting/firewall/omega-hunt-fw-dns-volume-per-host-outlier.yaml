@@ -1,0 +1,43 @@
+name: omega-hunt-fw-dns-volume-per-host-outlier
+type: outlier
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1048.003, T1071.004, T1572]
+# All DNS sessions, to internal and external resolvers: a tunnel through the internal resolver is still visible in bytes.
+filter:
+- term: {event.category: network}
+- term: {destination.port: 53}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+query_key: source.ip
+metric_agg_key: source.bytes
+metric_agg_type: sum
+timeframe: {days: 1}
+outlier_factor: 20
+min_population: 10
+outlier_reference: median
+terms_size: 5000
+realert: {minutes: 0}
+alert: []
+alert_subject: 'DNS volume outlier: {} sent {} bytes of DNS'
+alert_subject_args: [source.ip, metric_agg_value]
+omega:
+  tier: H
+  method: data
+  hypothesis: A DNS tunnel or DNS exfiltration tool pushes data out in query names, so the host sends far more DNS bytes
+    than its peers even when it goes through the internal resolver.
+  description: Internal hosts whose DNS bytes sent over the last day are 20 times the median of all hosts sending DNS.
+  source: [firewall]
+  lookback: {days: 1}
+  entities: {ip: source.ip}
+  investigation:
+  - Compare the host with the median and with the internal resolvers (which are expected outliers; exclude them).
+  - Pull the host's queries from the resolver or Sysmon event 22; long random subdomains under one parent domain are a tunnel.
+  - Check the timing; steady volume around the clock is a tool, bursts during work hours may be a heavy user.
+  - Find the process sending the queries on the host.
+  false_positives: Internal DNS servers, mail servers doing many lookups (DNSBL), security scanners, proxies. Exclude them
+    with a must_not on source.ip.
+  related: [omega-hunt-fw-external-dns-resolver-use-metric]
+  references: ['https://github.com/activecm/rita', 'https://attack.mitre.org/techniques/T1048/003/',
+    'https://attack.mitre.org/techniques/T1071/004/']

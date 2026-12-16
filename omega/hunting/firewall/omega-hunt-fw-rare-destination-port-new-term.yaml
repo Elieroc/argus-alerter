@@ -1,0 +1,47 @@
+name: omega-hunt-fw-rare-destination-port-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1571, T1095]
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4]
+# A destination port that left the network at most 3 times in the 30 days before: the first uses of a new outbound service.
+fields: [destination.port]
+terms_window_size: {days: 30}
+max_occurrences: 3
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Rare outbound port {} used by {} to {}'
+alert_subject_args: [destination.port, source.ip, destination.ip]
+include: ['@timestamp', source.ip, destination.ip, destination.port, network.transport, network.application, rule.name, observer.name, source.bytes, destination.bytes]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker's channel (reverse shell, C2 listener, tunnel) uses an outbound port that the network has almost
+    never used, and the firewall policy lets it out.
+  description: Allowed outbound connections on a destination port seen at most 3 times leaving the network in the previous
+    30 days; each rare port is reported once, with the host and destination that used it.
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {ip: source.ip, destination: destination.ip, port: destination.port}
+  investigation:
+  - List every connection on the port over the hunt range (source.ip, destination.ip, bytes) to see whether it is one host
+    or a rollout.
+  - Check the policy that allowed it (rule.name); a broad allow-any rule letting a new port out is a finding of its own.
+  - Look up destination.ip and the port against tool defaults; find the process on the host (EDR, Sysmon event 3).
+  false_positives: New business software, vendor support sessions, games and P2P on user networks. The first run after
+    deployment reports every port without history; run it over a short range once the 30 days of history exist.
+  related: [omega-rule-fw-backdoor-port-connection, omega-hunt-fw-nonstandard-port-usage-frequency]
+  references: ['https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Hunting%20Queries/DetectPortMisuseByAnomalyHunting.yaml',
+    'https://attack.mitre.org/techniques/T1571/']

@@ -1,0 +1,64 @@
+name: omega-hunt-lnx-log-file-deletion-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1685.006, T1070.003, T1070.004]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: deletion}
+- bool:
+    should:
+    - prefix: {file.path: /var/log/}
+    - terms: {file.path: [/var/run/utmp, /run/utmp]}
+    - wildcard: {file.path: '*/.bash_history'}
+    - wildcard: {file.path: '*/.zsh_history'}
+    - wildcard: {file.path: '*/.python_history'}
+    - wildcard: {file.path: '*/.mysql_history'}
+    - wildcard: {file.path: '*/.lesshst'}
+    - wildcard: {file.path: '*/.viminfo'}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - regexp: {file.path: '.*\.(gz|xz|bz2|zst|[0-9]+)'}
+    - prefix: {file.path: /var/log/journal/}
+exceptions:
+- name: log rotation, logging daemons and package tools
+  reason: these programs delete and rotate logs by design
+  match:
+    process.name: [logrotate, rsyslogd, syslog-ng, systemd-journald, systemd-tmpfiles, journalctl, cron, crond, dpkg, apt, apt-get, rpm, yum, dnf, cloud-init, tmpreaper, fail2ban-server, auditd, sshd]
+fields: [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 50
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} deleted log or history files on {}, for example {}'
+alert_subject_args: [process.executable, host.name, file.path]
+alert_text: "Deleted: {}\nProgram: {}\nUser: {}\nHost: {}"
+alert_text_args: [file.path, process.executable, user.name, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: Cleaning up after an intrusion removes logs, login records and shell history; the deleting program is not logrotate or the logging
+    daemon.
+  description: File deletion events on /var/log, utmp, wtmp-style records and shell, database client and editor history files, reported once per
+    deleting program that did it 50 times or fewer in the 30 days before the hunted range (new_term with max_occurrences; the original stack also
+    kept programs seen on three hosts or fewer, the host count is not used here). Rotated logs (.gz, .1) and the usual rotation and package tools
+    are excluded by an exception. The process-based rule watches the command line; this one catches removals made by a binary or a script.
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name, file: file.path}
+  investigation:
+  - Read file.path and the other deleted files of the host in the same minute; a removal of auth.log, secure, wtmp or .bash_history together is
+    anti-forensics.
+  - Check the deleting process tree and what ran just before (a login, an exploit, a miner install) and restore the logs from the central collector.
+  - Look at the log gaps of the host in the SIEM (omega-rule-lnx-host-stopped-reporting).
+  false_positives: Disk space clean-up scripts, application installers and uninstallers, containers that remove their own files. Exclude the writer
+    once verified.
+  related:
+  - omega-rule-lnx-history-and-log-tampering
+  - omega-rule-lnx-host-stopped-reporting
+  references:
+  - https://thehackernews.com/2026/02/sshstalker-botnet-uses-irc-c2-to.html
+  - https://attack.mitre.org/techniques/T1070/002/

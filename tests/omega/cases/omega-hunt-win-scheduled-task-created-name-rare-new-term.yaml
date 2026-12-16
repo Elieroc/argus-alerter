@@ -1,0 +1,16 @@
+docs:
+- id: rare
+  doc: {"host": {"name": "w1"}, "event": {"code": "4698"}, "winlog": {"event_data": {"TaskName": "\\Updater", "SubjectUserName": "adm", "TaskContent": "<Task><Actions><Exec><Command>C:\\ProgramData\\x\\u.exe</Command></Exec></Actions></Task>"}}}
+  match: true
+- id: known-now
+  doc: {"host": {"name": "w2"}, "event": {"code": "4698"}, "winlog": {"event_data": {"TaskName": "\\GoogleUpdate", "SubjectUserName": "adm", "TaskContent": "<Task><Actions><Exec><Command>C:\\Users\\bob\\AppData\\Local\\g.exe</Command></Exec></Actions></Task>"}}}
+  match: true
+- id: pf
+  doc: {"host": {"name": "w2"}, "event": {"code": "4698"}, "winlog": {"event_data": {"TaskName": "\\Vendor", "SubjectUserName": "adm", "TaskContent": "<Task><Actions><Exec><Command>\"C:\\Program Files\\V\\v.exe\"</Command></Exec></Actions></Task>"}}}
+- id: other-code
+  doc: {"host": {"name": "w3"}, "event": {"code": "4699"}, "winlog": {"event_data": {"TaskName": "\\Zzz", "SubjectUserName": "adm", "TaskContent": "<Task><Actions><Exec><Command>x</Command></Exec></Actions></Task>"}}}
+- id: known-h0
+  doc: {"host": {"name": "w0"}, "event": {"code": "4698"}, "winlog": {"event_data": {"TaskName": "\\GoogleUpdate", "SubjectUserName": "adm", "TaskContent": "<Task><Actions><Exec><Command>C:\\Users\\bob\\AppData\\Local\\g.exe</Command></Exec></Actions></Task>"}}, "@timestamp": "2025-12-20T10:00:00Z"}
+- id: known-h1
+  doc: {"host": {"name": "w1"}, "event": {"code": "4698"}, "winlog": {"event_data": {"TaskName": "\\GoogleUpdate", "SubjectUserName": "adm", "TaskContent": "<Task><Actions><Exec><Command>C:\\Users\\bob\\AppData\\Local\\g.exe</Command></Exec></Actions></Task>"}}, "@timestamp": "2025-12-20T10:01:00Z"}
+matches: 1

@@ -1,0 +1,96 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    process:
+      name: wscript.exe
+      executable: C:\x\wscript.exe
+    file:
+      name: update.lnk
+      path: C:\Users\bob\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\update.lnk
+  match: true
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    process:
+      name: Teams.exe
+      executable: C:\x\Teams.exe
+    file:
+      name: Teams.lnk
+      path: C:\Users\bob\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Teams.lnk
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    process:
+      name: Teams.exe
+      executable: C:\x\Teams.exe
+    file:
+      name: Teams.lnk
+      path: C:\Users\bob\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Teams.lnk
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    process:
+      name: Teams.exe
+      executable: C:\x\Teams.exe
+    file:
+      name: Teams.lnk
+      path: C:\Users\bob\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Teams.lnk
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    process:
+      name: explorer.exe
+      executable: C:\x\explorer.exe
+    file:
+      name: desktop.ini
+      path: C:\Users\bob\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\desktop.ini
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: file
+      type: creation
+    process:
+      name: wscript.exe
+      executable: C:\x\wscript.exe
+    file:
+      name: x.lnk
+      path: C:\Users\bob\Desktop\x.lnk
+matches: 1

@@ -1,0 +1,72 @@
+docs:
+- id: night
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 60001000}
+    source: {port: 51000, bytes: 60000000, ip: 10.1.0.120}
+    destination: {bytes: 1000, ip: 203.0.113.60, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T22:00:00Z'
+  match: true
+- id: night-early
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 20001000}
+    source: {port: 51000, bytes: 20000000, ip: 10.1.0.120}
+    destination: {bytes: 1000, ip: 203.0.113.60, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-02T03:00:00Z'
+  match: true
+- id: weekend
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 15001000}
+    source: {port: 51000, bytes: 15000000, ip: 10.1.0.121}
+    destination: {bytes: 1000, ip: 203.0.113.60, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-03T12:00:00Z'
+  match: true
+- id: day
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 90001000}
+    source: {port: 51000, bytes: 90000000, ip: 10.1.0.122}
+    destination: {bytes: 1000, ip: 203.0.113.60, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T10:00:00Z'
+  match: true
+- id: small
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 501000}
+    source: {port: 51000, bytes: 500000, ip: 10.1.0.123}
+    destination: {bytes: 1000, ip: 203.0.113.60, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T23:00:00Z'
+- id: denied
+  doc:
+    event: {category: network, type: denied}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 90001000}
+    source: {port: 51000, bytes: 90000000, ip: 10.1.0.124}
+    destination: {bytes: 1000, ip: 203.0.113.60, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T23:10:00Z'
+- id: lan
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: tcp, bytes: 90001000}
+    source: {port: 51000, bytes: 90000000, ip: 10.1.0.125}
+    destination: {bytes: 1000, ip: 10.2.0.9, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T23:20:00Z'
+start: '2025-12-31T00:00:00Z'
+end: '2026-01-04T00:00:00Z'
+ignored: 1
+matches: 4

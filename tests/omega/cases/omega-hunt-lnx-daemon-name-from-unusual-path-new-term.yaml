@@ -1,0 +1,374 @@
+docs:
+- id: bpfdoor
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: dbus-daemon
+      executable: /dev/shm/kdmtmpflush
+      command_line: dbus-daemon --system
+      parent:
+        name: sh
+        executable: /usr/bin/sh
+  match: true
+- id: path
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: systemd-resolved
+      executable: /var/tmp/.r/systemd-resolved
+      command_line: systemd-resolved
+      parent:
+        name: systemd
+        executable: /usr/lib/systemd/systemd
+  match: true
+- id: real
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: sshd
+      executable: /usr/sbin/sshd
+      command_line: sshd -D
+      parent:
+        name: systemd
+        executable: /usr/lib/systemd/systemd
+- id: php
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: php-fpm8.2
+      executable: /usr/sbin/php-fpm8.2
+      command_line: php-fpm
+      parent:
+        name: systemd
+        executable: /usr/lib/systemd/systemd
+- id: xbase
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      type: start
+      action: exec
+    user:
+      id: '0'
+    process:
+      name: upd
+      executable: /tmp/.x/sshd
+      command_line: upd
+      parent:
+        name: sh
+        executable: /usr/bin/sh
+  match: true
+- id: ngx
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv2
+    event:
+      type: start
+      action: exec
+    user:
+      id: '0'
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+      command_line: nginx
+      parent:
+        name: systemd
+        executable: /usr/lib/systemd/systemd
+  match: true
+- id: hng0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hng1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hng2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hng3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hng4
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hng5
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hng6
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hng7
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hng8
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hng9
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hng10
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-20T08:00:10Z'
+- id: hng11
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-21T08:00:11Z'
+- id: hng12
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-22T08:00:12Z'
+- id: hng13
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-23T08:00:13Z'
+- id: hng14
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-24T08:00:14Z'
+- id: hng15
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-25T08:00:15Z'
+- id: hng16
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-26T08:00:16Z'
+- id: hng17
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-27T08:00:17Z'
+- id: hng18
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-28T08:00:18Z'
+- id: hng19
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-29T08:00:19Z'
+- id: hng20
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    process:
+      name: nginx
+      executable: /opt/nginx/sbin/nginx
+    '@timestamp': '2025-12-10T08:00:20Z'
+matches: 3

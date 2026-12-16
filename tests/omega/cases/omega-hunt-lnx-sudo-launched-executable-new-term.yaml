@@ -1,0 +1,100 @@
+docs:
+- id: h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      parent: {name: sudo}
+      executable: /usr/bin/apt
+    '@timestamp': '2025-12-10T10:00:00Z'
+- id: h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      parent: {name: sudo}
+      executable: /usr/bin/apt
+    '@timestamp': '2025-12-11T10:00:00Z'
+- id: h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      parent: {name: sudo}
+      executable: /usr/bin/apt
+    '@timestamp': '2025-12-12T10:00:00Z'
+- id: h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      parent: {name: sudo}
+      executable: /usr/bin/apt
+    '@timestamp': '2025-12-13T10:00:00Z'
+- id: h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      parent: {name: sudo}
+      executable: /usr/bin/apt
+    '@timestamp': '2025-12-14T10:00:00Z'
+- id: apt
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      parent: {name: sudo}
+      executable: /usr/bin/apt
+  match: true
+- id: tmp
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      parent: {name: sudo}
+      executable: /tmp/exploit
+  match: true
+- id: tmp2
+  doc:
+    host:
+      os: {type: linux}
+      name: h2
+    event: {type: start}
+    user: {name: bob}
+    process:
+      parent: {name: sudo}
+      executable: /tmp/exploit
+  match: true
+- id: bash
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      parent: {name: bash}
+      executable: /tmp/other
+matches: 1

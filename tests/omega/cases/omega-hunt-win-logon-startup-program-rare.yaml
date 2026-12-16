@@ -1,0 +1,168 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Roaming\upd.exe
+      hash:
+        sha256: eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee
+      command_line: C:\Users\bob\AppData\Roaming\upd.exe
+      parent:
+        executable: C:\Windows\Explorer.EXE
+      Ext:
+        session_info:
+          relative_logon_time: 20
+      code_signature:
+        trusted: false
+  match: true
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Local\Tool\t.exe
+      hash:
+        sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+      command_line: C:\Users\bob\AppData\Local\Tool\t.exe
+      parent:
+        executable: C:\Windows\Explorer.EXE
+      Ext:
+        session_info:
+          relative_logon_time: 20
+      code_signature:
+        trusted: false
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Local\Tool\t.exe
+      hash:
+        sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+      command_line: C:\Users\bob\AppData\Local\Tool\t.exe
+      parent:
+        executable: C:\Windows\Explorer.EXE
+      Ext:
+        session_info:
+          relative_logon_time: 20
+      code_signature:
+        trusted: false
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Local\Tool\t.exe
+      hash:
+        sha256: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+      command_line: C:\Users\bob\AppData\Local\Tool\t.exe
+      parent:
+        executable: C:\Windows\Explorer.EXE
+      Ext:
+        session_info:
+          relative_logon_time: 20
+      code_signature:
+        trusted: false
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Program Files\Zoom\zoom.exe
+      hash:
+        sha256: '1111111111111111111111111111111111111111111111111111111111111111'
+      command_line: C:\Program Files\Zoom\zoom.exe
+      parent:
+        executable: C:\Windows\Explorer.EXE
+      Ext:
+        session_info:
+          relative_logon_time: 20
+      code_signature:
+        trusted: false
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\Local\Vendor\v.exe
+      hash:
+        sha256: '2222222222222222222222222222222222222222222222222222222222222222'
+      command_line: C:\Users\bob\AppData\Local\Vendor\v.exe
+      parent:
+        executable: C:\Windows\Explorer.EXE
+      Ext:
+        session_info:
+          relative_logon_time: 20
+      code_signature:
+        trusted: true
+        subject_name: Vendor Inc
+- id: neg2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Users\bob\AppData\x.exe
+      hash:
+        sha256: '3333333333333333333333333333333333333333333333333333333333333333'
+      command_line: C:\Users\bob\AppData\x.exe
+      parent:
+        executable: C:\Windows\Explorer.EXE
+      Ext:
+        session_info:
+          relative_logon_time: 900
+      code_signature:
+        trusted: false
+matches: 1

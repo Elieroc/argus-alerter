@@ -1,0 +1,45 @@
+name: omega-hunt-lnx-scheduler-child-command-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1053.003, T1053.002]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- terms: {process.parent.name: [cron, crond, fcron, atd, anacron, busybox-crond]}
+fields: [process.command_line]
+max_occurrences: 5
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'New scheduled command on {}: {}'
+alert_subject_args: [host.name, process.command_line]
+alert_text: "User: {}\nParent: {}\nExecutable: {}"
+alert_text_args: [user.name, process.parent.name, process.executable]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A malicious cron or at job runs on a few hosts only, while legitimate jobs are deployed to whole groups of servers.
+  description: Command lines started directly by cron, fcron, anacron or atd, reported once per command line seen at most five times in the 30
+    days before the hunted range (new_term with max_occurrences). The original stack kept command lines run on three hosts or fewer, whatever
+    their frequency; here the rarity is measured in occurrences, so a job that runs every day on one host is known after a week and a job added
+    after the history is listed. It reads the execution side, so it also finds jobs planted before the file events were collected.
+  source: [process]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the command line; curl or wget piped to a shell, base64, a hidden or temporary path, /dev/tcp, nohup or a binary with a random name are
+    the leads (Kinsing, perfctl and most miners re-infect through cron).
+  - Find the job definition on the host (crontab -l -u <user>, /etc/cron.d, /var/spool/cron, atq) and when it appeared (omega-hunt-lnx-cron-at-file-writer-new-term).
+  - Follow the children and the network connections of the job on the host.
+  false_positives: Jobs added on purpose (a backup, a report, a certificate renewal) appear once when they are new, and a job that runs rarely
+    (monthly) is listed when its previous runs are older than 30 days. Exclude them by command line.
+  related:
+  - omega-rule-lnx-crontab-command-persistence
+  - omega-rule-lnx-cron-job-modified
+  references:
+  - 'elastic-hunt: e1cffb7c-4acf-4e7a-8d72-b8b7657cf7b8'
+  - https://www.aquasec.com/blog/perfctl-a-stealthy-malware-targeting-millions-of-linux-servers/
+  - https://attack.mitre.org/techniques/T1053/003/

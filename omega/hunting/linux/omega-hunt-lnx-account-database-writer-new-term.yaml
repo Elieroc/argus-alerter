@@ -1,0 +1,51 @@
+name: omega-hunt-lnx-account-database-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1136.001, T1098, T1003.008]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.type: [creation, change, rename]
+- bool:
+    should:
+    - terms:
+        file.path: [/etc/passwd, /etc/shadow, /etc/group, /etc/gshadow, /etc/security/opasswd, /etc/subuid, /etc/subgid, /etc/passwd+, /etc/shadow+]
+    - wildcard: {file.path: /etc/passwd.*}
+    - wildcard: {file.path: /etc/shadow.*}
+    - wildcard: {file.path: /etc/nshadow*}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - terms:
+        process.name: [useradd, usermod, userdel, groupadd, groupmod, groupdel, passwd, chpasswd, chage, chsh, chfn, gpasswd, vipw, vigr, adduser,
+          deluser, addgroup, delgroup, newusers, pwconv, grpconv, pwunconv, grpunconv, dpkg, apt, apt-get, rpm, yum, dnf, zypper, cloud-init,
+          systemd-sysusers, sssd, su, sudo, unix_chkpwd]
+    - terms:
+        file.extension: [dpkg-new, dpkg-old, rpmnew, rpmsave]
+fields:
+- [process.executable, file.path]
+terms_window_size: {days: 30}
+max_occurrences: 20
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} wrote {} on {} (new or rare writer of this file in 30 days)'
+alert_subject_args: [process.executable, file.path, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker adds a UID 0 account, sets a password or edits the shadow file directly, with a script or a shell instead of useradd.
+  description: 'Writes to /etc/passwd, shadow, group, gshadow, subuid and their temporary files by programs other than the account-management tools and package managers, keyed by (writer, file): a pair seen 20 times or fewer in the 30 days before the hunt range is reported once, at its first write. Elastic runs OSQuery against the users and shadow tables; this reads the file events that show who changed the files. The fleet-wide host count of the original stack (five hosts or fewer) is not expressible: a pair on many hosts is known through its volume.'
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - 'Diff the file with a backup or a peer host: a second UID 0 line, an account with a shell and an empty or fresh hash, a changed hash for root.'
+  - Look at the writer process tree (bash -c echo ... >> /etc/passwd, python, perl, a web server child) around the match time.
+  - Check the logins of the new account afterwards in the authentication logs.
+  false_positives: Provisioning tools that edit the files directly (Ansible lineinfile, cloud-init variants, LDAP/SSSD sync scripts, container
+    build steps). Exclude their process.executable once confirmed.
+  related: [omega-rule-lnx-privileged-account-creation]
+  references: ['elastic-hunt: f00c9757-d21b-432c-90a6-8372f18075d0', 'https://attack.mitre.org/techniques/T1136/001/']

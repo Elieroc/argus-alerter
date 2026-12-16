@@ -1,0 +1,49 @@
+name: omega-hunt-fw-icmp-volume-per-host-outlier
+type: outlier
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1095, T1048.003, T1572]
+filter:
+- term: {event.category: network}
+- terms:
+    network.transport: [icmp, ipv6-icmp]
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+query_key: source.ip
+metric_agg_key: network.bytes
+metric_agg_type: sum
+timeframe: {days: 1}
+outlier_factor: 50
+min_population: 10
+outlier_reference: median
+terms_size: 5000
+realert: {minutes: 0}
+alert: []
+alert_subject: 'ICMP volume outlier: {} moved {} bytes of ICMP to the Internet'
+alert_subject_args: [source.ip, metric_agg_value]
+omega:
+  tier: H
+  method: data
+  hypothesis: An ICMP tunnel (icmpsh, ptunnel, PingTunnel) carries a shell or data in echo payloads; each packet may stay
+    small, but the total ICMP volume of the host towers over the hosts that only ping.
+  description: Internal hosts whose ICMP bytes to the Internet over the last day are 50 times the median of all hosts sending
+    ICMP out.
+  source: [firewall]
+  lookback: {days: 1}
+  entities: {ip: source.ip}
+  investigation:
+  - List the external addresses the host pinged and the bytes to each; one address taking almost all the volume is a tunnel peer.
+  - Compare request and reply sizes if the firewall logs them; a normal ping has fixed small payloads.
+  - Find the process sending ICMP on the host (raw sockets need admin rights; look for unusual tools).
+  false_positives: Monitoring probes and path MTU tests, network engineers running long pings, SD-WAN health checks. Exclude
+    the monitoring hosts.
+  related: [omega-rule-fw-icmp-large-payload]
+  references: ['soc-hunting: i-tunnel-protocol', 'https://attack.mitre.org/techniques/T1095/',
+    'https://attack.mitre.org/techniques/T1048/003/']

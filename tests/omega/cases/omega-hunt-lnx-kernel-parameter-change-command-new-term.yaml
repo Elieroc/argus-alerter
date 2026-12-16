@@ -1,0 +1,309 @@
+docs:
+- id: core
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      parent:
+        executable: /usr/bin/python3
+      name: bash
+      command_line: bash -c echo "|/tmp/x" > /proc/sys/kernel/core_pattern
+  match: true
+- id: bpf
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.unprivileged_bpf_disabled=0
+  match: true
+- id: read
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -n kernel.yama.ptrace_scope
+- id: reload
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -p /etc/sysctl.d/99-core_pattern.conf
+- id: other
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: echo
+      command_line: echo hello
+- id: c0
+  doc:
+    host:
+      os:
+        type: linux
+      name: k0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+  match: true
+- id: c1
+  doc:
+    host:
+      os:
+        type: linux
+      name: k1
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+  match: true
+- id: c2
+  doc:
+    host:
+      os:
+        type: linux
+      name: k2
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+  match: true
+- id: c3
+  doc:
+    host:
+      os:
+        type: linux
+      name: k3
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+  match: true
+- id: c4
+  doc:
+    host:
+      os:
+        type: linux
+      name: k4
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+  match: true
+- id: c5
+  doc:
+    host:
+      os:
+        type: linux
+      name: k5
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+  match: true
+- id: hkp0
+  doc:
+    host:
+      os:
+        type: linux
+      name: k0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hkp1
+  doc:
+    host:
+      os:
+        type: linux
+      name: k0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hkp2
+  doc:
+    host:
+      os:
+        type: linux
+      name: k0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hkp3
+  doc:
+    host:
+      os:
+        type: linux
+      name: k0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hkp4
+  doc:
+    host:
+      os:
+        type: linux
+      name: k0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hkp5
+  doc:
+    host:
+      os:
+        type: linux
+      name: k0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hkp6
+  doc:
+    host:
+      os:
+        type: linux
+      name: k0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hkp7
+  doc:
+    host:
+      os:
+        type: linux
+      name: k0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hkp8
+  doc:
+    host:
+      os:
+        type: linux
+      name: k0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hkp9
+  doc:
+    host:
+      os:
+        type: linux
+      name: k0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hkp10
+  doc:
+    host:
+      os:
+        type: linux
+      name: k0
+    event:
+      type: start
+    user:
+      name: bob
+    process:
+      name: sysctl
+      command_line: sysctl -w kernel.kptr_restrict=2
+    '@timestamp': '2025-12-20T08:00:10Z'
+matches: 2

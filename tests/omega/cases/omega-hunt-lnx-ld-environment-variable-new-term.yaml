@@ -1,0 +1,476 @@
+docs:
+- id: pre
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: sshd
+      executable: /usr/sbin/sshd
+      command_line: sshd -D
+      parent:
+        name: systemd
+        executable: /usr/lib/systemd/systemd
+      env_vars:
+      - LD_PRELOAD=/dev/shm/libx.so
+      - PATH=/usr/bin
+  match: true
+- id: lib
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: app
+      executable: /opt/app/bin/app
+      command_line: app
+      parent:
+        name: bash
+        executable: /usr/bin/bash
+      env_vars:
+      - LD_LIBRARY_PATH=/opt/app/lib
+  match: true
+- id: none
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: ls
+      executable: /usr/bin/ls
+      command_line: ls
+      parent:
+        name: bash
+        executable: /usr/bin/bash
+      env_vars:
+      - PATH=/usr/bin
+- id: fleet0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: java
+      executable: /usr/bin/java
+      command_line: java
+      parent:
+        name: bash
+        executable: /usr/bin/bash
+      env_vars: &id001
+      - LD_PRELOAD=/usr/lib/libjemalloc.so
+  match: true
+- id: fleet1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: java
+      executable: /usr/bin/java
+      command_line: java
+      parent:
+        name: bash
+        executable: /usr/bin/bash
+      env_vars: *id001
+  match: true
+- id: fleet2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h2
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: java
+      executable: /usr/bin/java
+      command_line: java
+      parent:
+        name: bash
+        executable: /usr/bin/bash
+      env_vars: *id001
+  match: true
+- id: fleet3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h3
+    event:
+      category: process
+      type: start
+      action: exec
+    user:
+      name: alice
+      id: '1000'
+    process:
+      name: java
+      executable: /usr/bin/java
+      command_line: java
+      parent:
+        name: bash
+        executable: /usr/bin/bash
+      env_vars: *id001
+  match: true
+- id: hjv0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: &id002
+      - LD_PRELOAD=/usr/lib/libjemalloc.so
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hjv1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hjv2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hjv3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hjv4
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hjv5
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hjv6
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hjv7
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hjv8
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hjv9
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hjv10
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-20T08:00:10Z'
+- id: hjv11
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-21T08:00:11Z'
+- id: hjv12
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-22T08:00:12Z'
+- id: hjv13
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-23T08:00:13Z'
+- id: hjv14
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-24T08:00:14Z'
+- id: hjv15
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-25T08:00:15Z'
+- id: hjv16
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-26T08:00:16Z'
+- id: hjv17
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-27T08:00:17Z'
+- id: hjv18
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-28T08:00:18Z'
+- id: hjv19
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-29T08:00:19Z'
+- id: hjv20
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      type: start
+    user:
+      name: alice
+    process:
+      name: java
+      executable: /usr/bin/java
+      env_vars: *id002
+    '@timestamp': '2025-12-10T08:00:20Z'
+matches: 2

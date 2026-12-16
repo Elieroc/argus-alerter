@@ -1,0 +1,43 @@
+name: omega-hunt-win-powershell-script-file-path-rare-new-term
+type: new_term
+index: winlogbeat-*,logs-windows.powershell_operational-*,logs-windows.powershell-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1059.001]
+filter:
+- term: {event.code: '4104'}
+- exists: {field: file.path}
+- bool:
+    should:
+    - {wildcard: {file.path: {value: '?:\\Users\\*', case_insensitive: true}}}
+    - {wildcard: {file.path: {value: '?:\\ProgramData\\*', case_insensitive: true}}}
+    - {wildcard: {file.path: {value: '?:\\Windows\\Temp\\*', case_insensitive: true}}}
+    - {wildcard: {file.path: {value: '\\\\*', case_insensitive: true}}}
+    minimum_should_match: 1
+fields: [file.path]
+terms_window_size: {days: 30}
+max_occurrences: 1
+use_keyword_postfix: false
+alert: []
+alert_subject: 'PowerShell ran a script from a new path on {}: {}'
+alert_subject_args: [host.name, file.path]
+alert_text: "User: {}\nScript block id: {}"
+alert_text_args: [user.name, powershell.file.script_block_id]
+omega:
+  tier: H
+  method: data
+  hypothesis: Scripts that operators drop and run from user, ProgramData, Temp or network share locations carry file names that
+    the fleet has not run before, unlike the scripts shipped with software.
+  description: PowerShell script block events (4104) of scripts executed from a file in a user profile, ProgramData, Windows Temp
+    or UNC path, keeping the file paths seen at most once in the 30 days before the hunted range.
+  source: [powershell]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the script block text of the new path (all blocks with the same script block id) and look for downloads, encoded
+    payloads, credential access or discovery.
+  - Find who wrote the file and when (file creation events) and how PowerShell was started (parent, command line).
+  - Check whether the path repeats on other hosts; a share path run on many hosts is a deployment, whether sanctioned or not.
+  false_positives: Administrators running new scripts from their profile or from a share, logon scripts with versioned file names.
+  related: [omega-rule-win-powershell-download-cradle, omega-rule-win-ps-obfuscated-script]
+  references: ['https://github.com/SigmaHQ/sigma/tree/master/rules-threat-hunting/windows', 'https://attack.mitre.org/techniques/T1059/001/']

@@ -1,0 +1,240 @@
+docs:
+- id: miner
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/pkill
+      name: pkill
+      command_line: pkill -f xmrig
+  match: true
+- id: killall-sec
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/killall
+      name: killall
+      command_line: killall -9 auditd rsyslogd
+      parent: {executable: /tmp/k.sh}
+  match: true
+- id: kill-group
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/kill
+      name: kill
+      command_line: kill -9 -1 ; killall falcon-sensor
+  match: true
+- id: upper
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/pkill
+      name: pkill
+      command_line: pkill -f Kinsing
+  match: true
+- id: common
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/killall
+      name: killall
+      command_line: killall -HUP rsyslogd
+  match: true
+- id: common-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/killall
+      name: killall
+      command_line: killall -HUP rsyslogd
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: common-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/killall
+      name: killall
+      command_line: killall -HUP rsyslogd
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: common-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/killall
+      name: killall
+      command_line: killall -HUP rsyslogd
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: common-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/killall
+      name: killall
+      command_line: killall -HUP rsyslogd
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: common-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/killall
+      name: killall
+      command_line: killall -HUP rsyslogd
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: common-h5
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/killall
+      name: killall
+      command_line: killall -HUP rsyslogd
+    '@timestamp': '2025-12-05T15:00:00Z'
+- id: rare-hist
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/pkill
+      name: pkill
+      command_line: pkill -f stratum
+  match: true
+- id: rare-hist-h0
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/pkill
+      name: pkill
+      command_line: pkill -f stratum
+    '@timestamp': '2025-12-05T00:00:00Z'
+- id: rare-hist-h1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/pkill
+      name: pkill
+      command_line: pkill -f stratum
+    '@timestamp': '2025-12-05T03:00:00Z'
+- id: rare-hist-h2
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/pkill
+      name: pkill
+      command_line: pkill -f stratum
+    '@timestamp': '2025-12-05T06:00:00Z'
+- id: rare-hist-h3
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/pkill
+      name: pkill
+      command_line: pkill -f stratum
+    '@timestamp': '2025-12-05T09:00:00Z'
+- id: rare-hist-h4
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/pkill
+      name: pkill
+      command_line: pkill -f stratum
+    '@timestamp': '2025-12-05T12:00:00Z'
+- id: kill-pid
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/kill
+      name: kill
+      command_line: kill -9 1234 5678
+- id: other
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/pkill
+      name: pkill
+      command_line: pkill -f myapp
+- id: not-kill
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {type: start}
+    user: {name: bob}
+    process:
+      executable: /usr/bin/ls
+      name: ls
+      command_line: ls xmrig
+matches: 5

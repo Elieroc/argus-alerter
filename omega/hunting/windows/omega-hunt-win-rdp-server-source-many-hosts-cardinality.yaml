@@ -1,0 +1,39 @@
+name: omega-hunt-win-rdp-server-source-many-hosts-cardinality
+type: cardinality
+index: logs-endpoint.events.network*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1021.001]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: network}
+- term: {network.direction: ingress}
+- term: {destination.port: 3389}
+- {term: {process.name: {value: svchost.exe, case_insensitive: true}}}
+- range: {source.port: {gte: 49152}}
+query_key: source.ip
+cardinality_field: host.name
+max_cardinality: 9
+timeframe: {days: 7}
+realert: {days: 7}
+alert: []
+alert_subject: 'RDP from {} to 10 or more hosts'
+alert_subject_args: [source.ip]
+include: ['@timestamp', source.ip, host.name, user.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: One address connects over RDP to many endpoints of the fleet, the view from the receiving side of the same
+    lateral movement (also when the source machine has no sensor).
+  description: Source addresses seen by the Remote Desktop service (svchost, port 3389 inbound) on 10 or more distinct hosts
+    within 7 days.
+  source: [network]
+  lookback: {days: 7}
+  entities: {ip: source.ip}
+  investigation:
+  - Identify the source machine and its owner; a server in the IT role is expected, a workstation or an unmanaged address is not.
+  - Order the target hosts by time and match them with 4624 type 10 logons (account, success or failure).
+  - Check the source for the first inbound RDP or remote execution that explains how it was reached.
+  false_positives: Jump hosts, management stations and vulnerability scanners. Exclude their addresses.
+  related: [omega-rule-win-rdp-logon-new-source-for-account, omega-rule-win-rdp-logon-from-public-address, omega-rule-win-admin-share-access-fanout]
+  references: ['elastic-hunt: f7d2054f-b571-4cd0-b39e-a779576e9398', 'https://attack.mitre.org/techniques/T1021/001/']

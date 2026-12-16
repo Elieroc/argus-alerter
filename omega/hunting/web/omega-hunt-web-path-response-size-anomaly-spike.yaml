@@ -1,0 +1,51 @@
+name: omega-hunt-web-path-response-size-anomaly-spike
+type: spike_aggregation
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1190, T1213, T1048]
+# Each server and path is compared with its own previous day: the largest successful answer of the day, at least 20 times that of
+# the day before and at least 1 MB, for paths with 20 answers or more that day. Run it over the whole range with the daemon
+# replay (--start and --end), which cuts it in days.
+filter:
+- {term: {event.category: web}}
+- range: {http.response.status_code: {gte: 200, lt: 300}}
+- {exists: {field: http.response.body.bytes}}
+query_key: [host.name, url.path]
+metric_agg_key: http.response.body.bytes
+metric_agg_type: max
+timeframe: {days: 1}
+buffer_time: {days: 1}
+spike_height: 20
+spike_type: up
+threshold_cur: 1000000
+threshold_ref: 1
+min_doc_count: 20
+terms_size: 5000
+realert: {days: 1}
+alert: []
+alert_subject: 'Largest answer of {} bytes on {} (day before: {})'
+alert_subject_args: [spike_count, 'host.name,url.path', reference_count]
+omega:
+  tier: H
+  method: data
+  hypothesis: A successful SQL injection, a broken authorisation or a debug switch makes an endpoint return far more data than
+    it ever does - a whole table instead of one record - with a 200 that no status-based rule notices.
+  description: For each server and path with at least 20 successful answers in a day, the largest response size; the paths whose
+    largest answer is above 1 MB and at least 20 times that of the day before are listed (spike_aggregation, replayed over the
+    range with the daemon --start and --end). The reference is the previous day's largest answer, not the median of the path,
+    and the client count and median of the ES|QL stack are not kept. A path that was already oversized the day before is not
+    listed. A path is judged from its third day with at least 20 answers (the spike rule needs two days of history).
+  source: [web]
+  lookback: {days: 14}
+  entities: {host: host.name, url: url.path}
+  investigation:
+  - 'The match carries the day of the spike and the two sizes: find the request with the largest http.response.body.bytes for
+    host.name and url.path that day (sort the raw events by size) - its source address, query string, account and time.'
+  - Read its query string for injection or for parameters that widen the result (ids lists, wildcards, limit, debug, export).
+  - Check what else the source did - error bursts before (injection tuning) or the same oversized answer on other endpoints.
+  - Ask the application owner whether the endpoint can legitimately return that much (exports, attachments, reports).
+  false_positives: Endpoints that serve files or reports of very different sizes (downloads, exports, images resized on demand),
+    caches that answer an empty body most of the time.
+  related: [omega-rule-web-source-download-volume-outlier, omega-rule-web-bulk-download-per-source, omega-rule-web-sql-injection-payload-in-request]
+  references: ['https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/', 'https://attack.mitre.org/techniques/T1190/']

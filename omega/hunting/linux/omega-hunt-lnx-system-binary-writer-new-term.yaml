@@ -1,0 +1,63 @@
+name: omega-hunt-lnx-system-binary-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1554, T1036.005, T1070.004]
+filter:
+- term: {host.os.type: linux}
+- terms: {event.type: [creation, change, rename, deletion]}
+- bool:
+    should:
+    - prefix: {file.path: /bin/}
+    - prefix: {file.path: /sbin/}
+    - prefix: {file.path: /usr/bin/}
+    - prefix: {file.path: /usr/sbin/}
+    - prefix: {file.path: /usr/local/bin/}
+    - prefix: {file.path: /usr/local/sbin/}
+    - prefix: {file.path: /usr/libexec/}
+    minimum_should_match: 1
+exceptions:
+- name: package managers, container runtimes and alternatives
+  reason: they write the system binaries by design
+  match:
+    process.name: [dpkg, apt, apt-get, unattended-upgr, rpm, yum, dnf, microdnf, zypper, pacman, pamac-daemon, apk, snapd, packagekitd, dockerd, containerd, podman, update-alternatives, alternatives, dpkg-divert, pip, pip3, npm, install]
+- name: package leftovers
+  reason: temporary files
+  match:
+    file.extension: [dpkg-new, dpkg-old, dpkg-remove, dpkg-tmp, rpmnew, rpmsave]
+fields: [process.executable]
+max_occurrences: 20
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} changed a system binary on {}: {}'
+alert_subject_args: [process.executable, host.name, file.path]
+alert_text: "Action: {}\nUser: {}"
+alert_text_args: [event.type, user.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker trojanizes or replaces a system binary (sshd, sudo, ps, ls, netstat, a cron helper) to keep access or hide, outside
+    any package update.
+  description: Programs that created, changed, renamed or deleted files in the system binary directories, other than package managers and alternatives,
+    reported once per writer program seen at most 20 times in the 30 days before the hunted range (new_term with max_occurrences). The original
+    kept the writers active on a single host over the hunted range; a query cannot count hosts, so the rarity is the occurrence count of the writer,
+    and a writer that touches binaries on many hosts is only known when it did so more than 20 times before. The result carries the first file
+    touched; list the others with a search on process.executable.
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name, file: file.path}
+  investigation:
+  - Verify the touched binaries against the package database (debsums -c, rpm -Va) and compare their hashes with the same binary on hosts of the
+    same role.
+  - Read what the writer is (a shell, cp, mv, a script interpreter, a program in /tmp) and rebuild its process tree around the result time.
+  - A deletion followed by a creation of the same path is a replacement; check the new file's size, timestamps (touch -r is common) and strings.
+  false_positives: Software installed with make install or a vendor installer, Python and Node tools installing console scripts in /usr/local/bin,
+    and configuration management copying helper scripts. Exclude by writer once verified.
+  related: [omega-rule-lnx-critical-binary-modified]
+  references:
+  - 'elastic-hunt: c7044817-d9a5-4755-abab-9059e50dab24'
+  - https://attack.mitre.org/techniques/T1554/
+  - https://attack.mitre.org/techniques/T1036/005/

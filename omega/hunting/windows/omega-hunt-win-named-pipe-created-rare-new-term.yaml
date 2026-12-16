@@ -1,0 +1,47 @@
+name: omega-hunt-win-named-pipe-created-rare-new-term
+type: new_term
+index: winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1559, T1570, T1021.002]
+filter:
+- term: {event.code: '17'}
+- exists: {field: winlog.event_data.PipeName}
+- bool:
+    must_not:
+    - wildcard: {winlog.event_data.PipeName: {value: '\\Winsock2\\CatalogChangeListener-*', case_insensitive: true}}
+    - wildcard: {winlog.event_data.PipeName: {value: '\\mojo.*', case_insensitive: true}}
+    - wildcard: {winlog.event_data.PipeName: {value: '\\chrome.*', case_insensitive: true}}
+    - wildcard: {winlog.event_data.PipeName: {value: '\\crashpad_*', case_insensitive: true}}
+    - wildcard: {winlog.event_data.PipeName: {value: '\\PSHost.*', case_insensitive: true}}
+    - wildcard: {winlog.event_data.PipeName: {value: '\\{*}', case_insensitive: true}}
+    - wildcard: {winlog.event_data.PipeName: {value: '\\*-*-*-*-*', case_insensitive: true}}
+fields: [winlog.event_data.PipeName]
+terms_window_size: {days: 30}
+max_occurrences: 1
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Rare named pipe on {}: {}'
+alert_subject_args: [host.name, winlog.event_data.PipeName]
+alert_text: "Created by: {}\nUser: {}"
+alert_text_args: [winlog.event_data.Image, user.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: Post-exploitation frameworks (Cobalt Strike beacons, Meterpreter, PsExec-like tools, custom implants) talk between
+    processes and hosts over named pipes whose names are fixed in the tool's profile, so a pipe name that exists on one or two
+    machines is worth a look.
+  description: Sysmon pipe creation (event 17), minus the pipes of Windows, browsers and PowerShell hosts and names ending in a
+    GUID, keeping the pipe names seen at most once in the 30 days before the hunted range.
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: winlog.event_data.Image}
+  investigation:
+  - Compare the name with public lists of framework pipe names (the detection omega-rule-win-attack-framework-named-pipe holds the
+    best known) and check the process that created it (path, signer, parent).
+  - A pipe created by rundll32, a system process in an odd path, or a freshly written binary is more suspect than one from an
+    installed application.
+  - Look for remote connections to the same pipe name on other hosts (event 18, SMB pipe access, 5145).
+  false_positives: New versions of applications (databases, VPN, security tools) that add pipe names, IPC of developer tools.
+  related: [omega-rule-win-attack-framework-named-pipe, omega-rule-win-ad-ipc-pipe-enumeration-of-many-hosts]
+  references: ['https://attack.mitre.org/techniques/T1559/', 'https://github.com/OTRF/ThreatHunter-Playbook']

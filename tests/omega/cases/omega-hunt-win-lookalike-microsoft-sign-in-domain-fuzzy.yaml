@@ -1,0 +1,52 @@
+docs:
+- id: t1
+  doc:
+    dns:
+      question:
+        registered_domain: micr0softonline.com
+    host:
+      name: w1
+  match: true
+- id: t2
+  doc:
+    url:
+      registered_domain: office356.com
+    host:
+      name: w1
+  match: true
+- id: t3
+  doc:
+    dns:
+      question:
+        registered_domain: microsoft-365.com
+    host:
+      name: w1
+  match: true
+- id: legit1
+  doc:
+    dns:
+      question:
+        registered_domain: microsoftonline.com
+    host:
+      name: w1
+- id: legit2
+  doc:
+    url:
+      registered_domain: office365.com
+    host:
+      name: w1
+- id: other
+  doc:
+    dns:
+      question:
+        registered_domain: example.com
+    host:
+      name: w1
+- id: far
+  doc:
+    dns:
+      question:
+        registered_domain: microsoftstore.com
+    host:
+      name: w1
+matches: 3

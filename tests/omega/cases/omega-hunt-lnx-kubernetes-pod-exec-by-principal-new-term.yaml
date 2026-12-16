@@ -1,0 +1,71 @@
+docs:
+- id: h
+  doc:
+    kubernetes:
+      audit:
+        stage: ResponseComplete
+        verb: create
+        objectRef: {resource: pods, namespace: prod, subresource: exec}
+        user: {username: alice}
+    '@timestamp': '2025-12-15T10:00:00Z'
+- id: known
+  doc:
+    kubernetes:
+      audit:
+        stage: ResponseComplete
+        verb: create
+        objectRef: {resource: pods, namespace: prod, subresource: exec}
+        user: {username: alice}
+  match: true
+- id: bob
+  doc:
+    kubernetes:
+      audit:
+        stage: ResponseComplete
+        verb: create
+        objectRef: {resource: pods, namespace: prod, subresource: exec}
+        user: {username: bob}
+  match: true
+- id: sa
+  doc:
+    kubernetes:
+      audit:
+        stage: ResponseComplete
+        verb: create
+        objectRef: {resource: pods, namespace: prod, subresource: portforward}
+        user: {username: 'system:serviceaccount:prod:app'}
+  match: true
+- id: alicepf
+  doc:
+    kubernetes:
+      audit:
+        stage: ResponseComplete
+        verb: create
+        objectRef: {resource: pods, namespace: prod, subresource: attach}
+        user: {username: alice}
+  match: true
+- id: log
+  doc:
+    kubernetes:
+      audit:
+        stage: ResponseComplete
+        verb: create
+        objectRef: {resource: pods, namespace: prod, subresource: log}
+        user: {username: bob}
+- id: recv
+  doc:
+    kubernetes:
+      audit:
+        stage: RequestReceived
+        verb: create
+        objectRef: {resource: pods, namespace: prod, subresource: exec}
+        user: {username: eve}
+- id: nosub
+  doc:
+    kubernetes:
+      audit:
+        stage: ResponseComplete
+        verb: create
+        objectRef: {resource: pods, namespace: prod}
+        user: {username: eve}
+matches: 3

@@ -1,0 +1,45 @@
+name: omega-hunt-fw-tls-client-fingerprint-rare-new-term
+type: new_term
+index: packetbeat-*,logs-network_traffic.*,logs-zeek.ssl-*,logs-suricata.eve-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071.001, T1573.002, T1095]
+filter:
+- exists: {field: tls.client.ja3}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+- bool:
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4]
+# A JA3 hash of a TLS client that appeared at most 3 times in the 30 days before. Browsers and system libraries share a few
+# hundred hashes across the whole fleet; an implant that carries its own TLS stack (Go, Rust, a C2 framework) does not.
+fields: [tls.client.ja3]
+terms_window_size: {days: 30}
+max_occurrences: 3
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Rare TLS client fingerprint {} from {} to {}'
+alert_subject_args: [tls.client.ja3, source.ip, destination.ip]
+include: ['@timestamp', source.ip, destination.ip, destination.port, tls.client.ja3, tls.client.server_name, tls.server.ja3s, tls.server.x509.subject.common_name, tls.server.x509.issuer.common_name, network.transport]
+omega:
+  tier: H
+  method: data
+  hypothesis: Command-and-control implants and offensive tools speak TLS with their own library, whose ClientHello gives a
+    JA3 hash that almost no other client of the network produces, whatever the destination or the certificate.
+  description: TLS sessions from internal hosts to the Internet whose JA3 client fingerprint was seen at most 3 times in the
+    previous 30 days; each rare hash is reported once, with the host, the server name and the certificate names.
+  source: [network]
+  lookback: {days: 7}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - Look up the JA3 hash in public lists (abuse.ch SSLBL JA3, the JA3 database) and in the history of the whole fleet.
+  - Read the server name (SNI) and the certificate; a missing SNI, a self-signed or freshly issued certificate and a hosting
+    provider address weigh heavily.
+  - Check whether the host talks to the same address at regular intervals (omega-hunt-fw-slow-periodic-connection-beacon).
+  - On the host, find the process with the connection; a new browser build or an updater explains most rare hashes.
+  false_positives: New browser, OS or library versions after an update, new software installed on a few hosts, developer
+    tools and scripting runtimes, IoT firmware with its own TLS stack.
+  related: [omega-hunt-fw-application-port-mismatch, omega-rule-fw-outbound-beaconing]
+  references: ['https://github.com/salesforce/ja3', 'https://github.com/activecm/rita', 'https://attack.mitre.org/techniques/T1573/002/']

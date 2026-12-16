@@ -1,0 +1,53 @@
+name: omega-hunt-web-server-error-path-few-clients-metric
+type: metric_aggregation
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1190, T1595.002]
+filter:
+- {term: {event.category: web}}
+- exists: {field: url.path}
+- range: {http.response.status_code: {gte: 500, lt: 600}}
+# Per server and path with at least 3 5xx answers over the run, the number of distinct clients that got them; fewer than 3 means at most two.
+query_key: [host.name, url.path]
+metric_agg_key: source.ip
+metric_agg_type: cardinality
+min_threshold: 3
+min_doc_count: 3
+terms_size: 5000
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} answers 5xx to {} client(s) on {}'
+alert_subject_args: [url.path, metric_source.ip_cardinality, host.name]
+alert_text: '{} answered 5xx at least 3 times, to {} client(s)'
+alert_text_args: [url.path, metric_source.ip_cardinality]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: data
+  hypothesis: An exploit that fails or half works crashes the handler, so the same path answers 5xx again and again to the one or
+    two addresses trying it (React Server Components and Next.js deserialisation, Struts, Spring, deserialisation gadgets), while
+    the paths that fail for ordinary reasons fail for many visitors.
+  description: 'Paths that answered 5xx at least three times over the run, to at most two distinct client addresses, per server
+    (host.name, url.path, number of clients). The per-source error burst rules count by address; this view counts by path, which
+    keeps slow, patient attackers and low-volume exploitation that a source threshold misses. The clients are those that received
+    a 5xx (the original counted all clients of the path); the addresses and the error count are not in the result: search the path
+    in the raw logs.'
+  source: [web]
+  lookback: {days: 14}
+  entities: {host: host.name, url: url.path}
+  investigation:
+  - Read the paths first - an application route that only a developer calls, a bare / or an RSC endpoint receiving POSTs is suspect;
+    a bug in a page nobody reaches is not.
+  - Search url.path in the raw logs of host.name for the clients and the full requests (url.original, method, user agent, body size)
+    and compare the body size with the normal requests of the path.
+  - Check the application logs and the process events of the server around the first error (child processes of the application runtime,
+    outbound connections).
+  - Search the same addresses on the other paths and servers.
+  false_positives: A broken page requested by one crawler, a monitoring check on a failing health route, a developer testing a new
+    route. Exclude reviewed paths by url.path.
+  related: [omega-rule-web-server-error-burst-per-source, omega-rule-web-site-server-error-rate-high, omega-rule-web-java-expression-or-deserialization-payload]
+  references:
+  - https://www.microsoft.com/en-us/security/blog/2025/12/15/defending-against-the-cve-2025-55182-react2shell-vulnerability-in-react-server-components
+  - https://owasp.org/www-project-top-ten/2017/A9_2017-Using_Components_with_Known_Vulnerabilities
+  - https://attack.mitre.org/techniques/T1190/

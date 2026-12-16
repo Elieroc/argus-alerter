@@ -1,0 +1,41 @@
+name: omega-hunt-web-proxy-slow-beacon
+type: beacon
+index: logs-squid.log-*,logs-zscaler_zia.web-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1071.001, T1029, T1573]
+filter:
+- {term: {event.category: web}}
+- {exists: {field: url.domain}}
+query_key: [source.ip, url.domain]
+timeframe: {hours: 24}
+min_events: 12
+max_jitter: 0.25
+min_interval: {minutes: 10}
+realert: {hours: 24}
+alert: []
+alert_subject: 'Slow beaconing from {} to {}'
+alert_subject_args: [source.ip, url.domain]
+alert_text: 'User {}, user agent {}, last request {}'
+alert_text_args: [user.name, user_agent.original, url.original]
+include: ['@timestamp', source.ip, user.name, url.domain, url.original, http.request.method, user_agent.original]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A patient implant sleeps 10 minutes to a few hours between check-ins and adds jitter, which hides it from beaconing
+    detection tuned for fast intervals over a few hours.
+  description: A client calls the same domain at least 12 times within 24 hours, at intervals of 10 minutes or more whose coefficient
+    of variation stays under 0.25. The detection looks at 6 hours, 30 s intervals and 15 % jitter; this hunt widens the window
+    and the jitter for long sleeps.
+  source: [proxy]
+  lookback: {days: 7}
+  entities: {ip: source.ip, user: user.name, domain: url.domain}
+  investigation:
+  - Exclude update, telemetry, mail and sync services quickly by domain; what remains is a short list.
+  - Check whether the client is a user workstation active at night or at the weekend on that schedule - humans do not keep a
+    regular pace.
+  - Look at the request size and path - identical small GETs or POSTs with a changing token are a check-in.
+  - Find the process on the client (EDR network events) and check its signature and persistence.
+  false_positives: Software update and licence checks, monitoring agents, RSS and calendar sync, chat and mail clients polling.
+  related: [omega-rule-web-proxy-beaconing, omega-rule-web-webshell-callback-beaconing]
+  references: ['https://github.com/activecm/rita', 'https://www.elastic.co/security-labs/identifying-beaconing-malware-using-elastic', 'https://attack.mitre.org/techniques/T1029/']

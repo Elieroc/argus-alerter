@@ -1,0 +1,36 @@
+name: omega-hunt-lnx-dns-subdomain-variety-cardinality
+type: cardinality
+index: logs-endpoint.events.network*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071.004, T1048.003, T1572]
+filter:
+- term: {host.os.type: linux}
+- term: {event.action: lookup_requested}
+- exists: {field: dns.question.name}
+- exists: {field: dns.question.registered_domain}
+query_key: [host.name, dns.question.registered_domain]
+cardinality_field: dns.question.name
+max_cardinality: 99
+timeframe: {hours: 1}
+realert: {hours: 1}
+alert: []
+alert_subject: '{} resolved 100 or more distinct names under {} within one hour'
+alert_subject_args: [host.name, dns.question.registered_domain]
+include: ['@timestamp', host.name, dns.question.name, dns.question.registered_domain, process.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A DNS tunnel or DNS exfiltration channel (iodine, dnscat2, DNS-over-subdomain C2) makes one host resolve many unique names under one domain.
+  description: 'Per host and registered domain (dns.question.registered_domain, the public-suffix-aware replacement of the last two labels): one hundred or more distinct names resolved within a sliding hour, with the process that asked in the match. Cheap to read and hard for a tunnel to avoid. The hourly bucket of the original is a sliding hour here and the longest name is not computed: read dns.question.name in the match.'
+  source: [dns]
+  lookback: {days: 7}
+  entities: {host: host.name}
+  investigation:
+  - Look at sample names under the domain (dns.question.name on that host and hour); long random-looking labels, hex or base32 strings are encoded data.
+  - Check process.name in the match; a shell, an interpreter or an unknown binary asking is a tunnel client, a browser or a resolver is likely benign.
+  - Check the domain registration age and its name servers, and whether other hosts query it.
+  false_positives: 'CDNs, anti-virus and reputation services that encode lookups in DNS (sophosxl, mcafee, spamhaus-like zones),
+    cloud services with per-object names. Hosts whose DNS events lack dns.question.registered_domain are not seen.'
+  related: [omega-rule-lnx-c2-or-tunnel-service-dns-lookup]
+  references: ['https://attack.mitre.org/techniques/T1071/004/', 'https://attack.mitre.org/techniques/T1048/003/']

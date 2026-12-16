@@ -1,0 +1,50 @@
+name: omega-hunt-web-proxy-single-client-domain-metric
+type: metric_aggregation
+index: logs-squid.log-*,logs-zscaler_zia.web-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1071.001, T1102, T1568]
+filter:
+- {term: {event.category: web}}
+- exists: {field: url.domain}
+# Per domain with at least 50 requests over the run, the number of distinct clients; fewer than 2 means exactly one.
+query_key: url.domain
+metric_agg_key: source.ip
+metric_agg_type: cardinality
+min_threshold: 2
+min_doc_count: 50
+terms_size: 20000
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} is reached only by one client'
+alert_subject_args: [url.domain]
+alert_text: '{} has at least 50 requests, all from {} client'
+alert_text_args: [url.domain, metric_source.ip_cardinality]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: data
+  hypothesis: An implant talks to infrastructure that only the infected machine uses, and it talks a lot and on many days, whereas
+    a site visited by one person is usually visited a few times.
+  description: 'Destination domains with at least 50 requests over the run that were reached by exactly one internal client (url.domain).
+    Least-frequency analysis of destinations, which the per-request detections cannot do. The client, users, user agents, active
+    days and bytes are not in the result: search the domain in the raw proxy logs. The domains are the 20000 with the most requests
+    (terms_size), which covers every domain that has 50 requests or more on an ordinary proxy.'
+  source: [proxy]
+  lookback: {days: 30}
+  entities: {domain: url.domain}
+  investigation:
+  - Search url.domain in the raw proxy logs for the client (source.ip), the users, user agents, the days it was active on and the
+    bytes sent.
+  - Check the domain's age, registrar, hosting and reputation (WHOIS, passive DNS, URL scanners); a domain registered weeks ago
+    on a cheap host is suspect.
+  - Look at the request pattern of the client to the domain - regular intervals (see the beaconing hunts), small POSTs, odd paths
+    or a non-browser user agent.
+  - Identify the process that makes the requests on the client (EDR network events) and whether it is a known application; search
+    the domain in the firewall and DNS logs of the other packs.
+  false_positives: Personal services of one user (home router, personal cloud), software licence and update servers of a niche tool
+    installed on one machine, tenant-specific SaaS subdomains (yourcompany.vendor.com). Exclude by url.domain once reviewed.
+  related: [omega-rule-web-proxy-non-browser-client-rare-domain, omega-rule-web-proxy-beaconing]
+  references:
+  - https://www.sans.org/white-papers/37132/
+  - https://attack.mitre.org/techniques/T1071/001/

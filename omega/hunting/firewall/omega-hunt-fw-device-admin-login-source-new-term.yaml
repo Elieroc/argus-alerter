@@ -1,0 +1,51 @@
+name: omega-hunt-fw-device-admin-login-source-new-term
+type: new_term
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1078, T1133, T1190]
+# Logins to the firewalls themselves (GUI, SSH, API), VPN logins left out. An account and source address pair seen twice or fewer in
+# the 30 days before alerts once, at its first login of the range: the regular pairs of the administrators are the baseline.
+filter:
+- term: {event.category: authentication}
+- term: {observer.type: firewall}
+- exists: {field: user.name}
+- bool:
+    must_not:
+    - wildcard: {event.action: {value: '*vpn*', case_insensitive: true}}
+    - wildcard: {event.dataset: {value: '*vpn*', case_insensitive: true}}
+fields:
+- [user.name, source.ip]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Firewall admin {} from {}'
+alert_subject_args: [user.name, source.ip]
+include: ['@timestamp', user.name, source.ip, event.outcome, event.action, observer.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: After exploiting a management interface flaw (FortiOS CVE-2024-55591, PAN-OS CVE-2024-0012, Cisco ASA CVE-2025-20333)
+    or stealing an admin password, an attacker logs in to the firewall from an address the administrators never use, or with an
+    account created for the purpose.
+  description: Administrative logins to the firewalls (VPN logins excluded) whose account and source address pair was seen twice
+    or fewer in the 30 days before, one result per pair at its first login of the range, with the outcome. The success and failure
+    counts, the device count and the Internet flag of the ES|QL stack are not kept (the outcome is on the result).
+  source: [firewall]
+  lookback: {days: 30}
+  entities: {user: user.name, ip: source.ip}
+  investigation:
+  - Check every account name against the list of administrators; an unknown or generic one (admin, support, a random name) with
+    successes is the priority.
+  - A success from the Internet or from a user workstation instead of the admin network needs an owner (check source.ip against
+    the internal ranges).
+  - For each result, read the configuration events of the device that followed the login (new admin, policy, VPN, logging) and
+    count the pair's logins and failures with a search on user.name and source.ip.
+  - Compare the device firmware with the advisories of the vendor; patch and rotate the admin credentials if exposed.
+  false_positives: Administrators working from a new laptop or from home over the VPN, monitoring and backup accounts using the
+    API, vendor support sessions.
+  related: [omega-rule-fw-admin-login-from-internet, omega-rule-fw-admin-login-from-new-address, omega-rule-fw-admin-login-bruteforce]
+  references: ['https://www.cisa.gov/news-events/cybersecurity-advisories/aa25-239a', 'https://nvd.nist.gov/vuln/detail/CVE-2024-55591',
+    'https://nvd.nist.gov/vuln/detail/CVE-2025-20333', 'https://attack.mitre.org/techniques/T1078/']

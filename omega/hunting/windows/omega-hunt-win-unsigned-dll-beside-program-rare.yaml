@@ -1,0 +1,94 @@
+name: omega-hunt-win-unsigned-dll-beside-program-rare
+type: new_term
+index: logs-endpoint.events.library*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1574.001]
+filter:
+- term: {host.os.type: windows}
+- bool:
+    should:
+    - {term: {event.action: {value: load, case_insensitive: true}}}
+    - {wildcard: {event.action: {value: 'Image loaded*', case_insensitive: true}}}
+    minimum_should_match: 1
+- exists: {field: process.executable}
+# an unsigned or untrusted library (Elastic Defend dll.*, Sysmon file.*)
+- bool:
+    should:
+    - bool:
+        must:
+        - exists: {field: dll.code_signature.status}
+        must_not:
+        - {term: {dll.code_signature.status: {value: trusted, case_insensitive: true}}}
+        - {term: {dll.code_signature.status: {value: Valid, case_insensitive: true}}}
+    - bool:
+        must:
+        - exists: {field: file.code_signature.status}
+        must_not:
+        - {term: {file.code_signature.status: {value: trusted, case_insensitive: true}}}
+        - {term: {file.code_signature.status: {value: Valid, case_insensitive: true}}}
+    minimum_should_match: 1
+# side by side: the library sits in the folder of the program that loads it, under another name
+- script:
+    script:
+      lang: painless
+      source: |
+        String d = null;
+        if (doc.containsKey('dll.path') && doc['dll.path'].size() > 0) { d = doc['dll.path'].value; }
+        else if (doc.containsKey('file.path') && doc['file.path'].size() > 0) { d = doc['file.path'].value; }
+        if (d == null || !doc.containsKey('process.executable') || doc['process.executable'].size() == 0) { return false; }
+        String e = doc['process.executable'].value;
+        int i = d.lastIndexOf('\\');
+        int j = e.lastIndexOf('\\');
+        return i > 0 && j > 0 && d.substring(0, i).equalsIgnoreCase(e.substring(0, j)) && !d.substring(i).equalsIgnoreCase(e.substring(j));
+# Defend: dropped less than a day before the load
+- bool:
+    should:
+    - bool:
+        must_not:
+        - exists: {field: dll.Ext.relative_file_creation_time}
+    - range: {dll.Ext.relative_file_creation_time: {lte: 86400}}
+    minimum_should_match: 1
+exceptions:
+- name: system_folders
+  reason: Windows libraries are not side-loaded copies
+  query:
+    bool:
+      should:
+      - {wildcard: {dll.path: {value: '?:\\Windows\\System32\\*', case_insensitive: true}}}
+      - {wildcard: {dll.path: {value: '?:\\Windows\\SysWOW64\\*', case_insensitive: true}}}
+      - {wildcard: {dll.path: {value: '?:\\Windows\\WinSxS\\*', case_insensitive: true}}}
+      - {wildcard: {file.path: {value: '?:\\Windows\\System32\\*', case_insensitive: true}}}
+      - {wildcard: {file.path: {value: '?:\\Windows\\SysWOW64\\*', case_insensitive: true}}}
+      - {wildcard: {file.path: {value: '?:\\Windows\\WinSxS\\*', case_insensitive: true}}}
+fields: [dll.hash.sha256, file.hash.sha256]
+terms_window_size: {days: 30}
+max_occurrences: 10
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Unsigned library loaded by {} from its own folder on {}'
+alert_subject_args: [process.executable, host.name]
+alert_text: "Library: {}{}\nSHA256: {}{}\nUser: {}"
+alert_text_args: [dll.path, file.path, dll.hash.sha256, file.hash.sha256, user.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker drops a malicious library next to a legitimate program that loads it by name (DLL side-loading),
+    so an unsigned library appears beside the program, seen on one host only.
+  description: Library loads where the DLL is unsigned or untrusted, sits in the same folder as the loading program under a
+    different name (script query on the two paths) and was created within the last day (Elastic Defend), keeping the DLL
+    hashes seen at most 10 times in the 30 days before the hunted range. System folders are left out. The folding of temporary
+    installer folders, GUIDs and user names and the host count of the stack are replaced by the hash occurrence count.
+  source: [file]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, process: process.executable}
+  investigation:
+  - Look at the folder (Public, ProgramData and AppData folders are the usual drop places) and at the program (a signed binary
+    copied into a user folder with a DLL is the classic pattern).
+  - Hash the library, check its export names against the genuine DLL, and look at what it does after loading (network, child
+    processes, injection).
+  - Find how both files arrived (archive, ISO, download) and any persistence that starts the program.
+  false_positives: Software that ships its own unsigned runtime libraries and installs per user (open source tools, portable apps),
+    developer build folders. Exclude reviewed folders in exceptions.
+  related: [omega-rule-win-unsigned-dll-loaded-by-system-process-from-user-path, omega-hunt-win-system-dll-name-loaded-outside-system-folder]
+  references: ['elastic-hunt: 34a7aadb-fb0f-45ea-9260-830f39c3343b', 'https://attack.mitre.org/techniques/T1574/001/']

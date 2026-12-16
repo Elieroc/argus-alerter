@@ -1,0 +1,66 @@
+name: omega-hunt-lnx-script-file-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1505.003, T1105]
+filter:
+- term: {host.os.type: linux}
+- terms: {event.type: [creation, rename]}
+- terms: {file.extension: [php, phtml, php5, php7, phar, jsp, jspx, asp, aspx, cgi, pl, py, rb, lua, sh]}
+- bool:
+    should:
+    - prefix: {file.path: /var/www/}
+    - prefix: {file.path: /srv/}
+    - prefix: {file.path: /usr/share/nginx/}
+    - prefix: {file.path: /usr/share/httpd/}
+    - prefix: {file.path: /usr/lib/cgi-bin/}
+    - prefix: {file.path: /tmp/}
+    - prefix: {file.path: /var/tmp/}
+    - prefix: {file.path: /dev/shm/}
+    - wildcard: {file.path: '/opt/*/webapps/*'}
+    - wildcard: {file.path: '/var/lib/tomcat*/webapps/*'}
+    minimum_should_match: 1
+exceptions:
+- name: package managers and deployment tools
+  reason: they write scripts in these directories on purpose
+  match:
+    process.name: [dpkg, apt, apt-get, unattended-upgr, rpm, yum, dnf, microdnf, zypper, pacman, apk, snapd, packagekitd, pip, pip3, composer, npm, git, rsync, vmtoolsd, code]
+fields: [[process.executable, file.name]]
+max_occurrences: 3
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Script {} written by {} on {}'
+alert_subject_args: [file.name, process.executable, host.name]
+alert_text: "Path: {}\nUser: {}\nWriter process: {}"
+alert_text_args: [file.path, user.name, process.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A web shell or dropper script is written into a web root or a temporary directory by the exploited service or by a tool that is
+    not part of deployments.
+  description: 'Server-side scripts (PHP, JSP, CGI, Python, Perl, Ruby, Lua, shell) created or renamed in web roots and temporary directories
+    outside package managers and deployment tools, reported once per (writer, file name) pair seen at most three times in the 30 days before the
+    hunted range (new_term with max_occurrences; the original stack kept pairs on three hosts or fewer, the host count is not used here). The
+    ''written by the web service itself'' class of the original is no longer sorted first: it is the user.name (www-data, apache, nginx...) or
+    the writer process (php-fpm, java, node...) of the result.'
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name, file: file.path}
+  investigation:
+  - Read the file; eval, assert, base64_decode, gzinflate, system, passthru, shell_exec, Runtime.exec or a password check on a request parameter
+    mark a web shell.
+  - Search the web access logs of the host for requests to the file name after the result time (status 200 with POST, unusual user agents), and
+    for the request that preceded the write (an upload, a vulnerable endpoint).
+  - A result written by the web server account (www-data, apache, nginx, php-fpm, java) is the strongest lead. Look for children of the web server
+    afterwards (omega-rule-lnx-webserver-new-child-process) and outbound connections from the server account.
+  false_positives: CMS updates and plugins installed from the admin interface (the web server writes PHP files legitimately), deployment by scp
+    or CI agents, and caches of templating engines. Exclude the deployment writers and the cache paths.
+  related:
+  - omega-rule-lnx-webroot-script-written-by-web-server
+  - omega-rule-lnx-webshell-script-in-upload-directory
+  references:
+  - 'elastic-hunt: e2e4a1ad-5e03-4968-927c-9ef13c49a3b8'
+  - https://attack.mitre.org/techniques/T1505/003/

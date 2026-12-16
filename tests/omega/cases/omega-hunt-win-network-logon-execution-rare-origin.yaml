@@ -1,0 +1,152 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: admin2
+    process:
+      name: cmd.exe
+      Ext:
+        session_info:
+          logon_type: Network
+          relative_logon_time: 3
+          client_address: 10.0.0.66
+  match: true
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: sccm
+    process:
+      name: ccmsetup.exe
+      Ext:
+        session_info:
+          logon_type: Network
+          relative_logon_time: 3
+          client_address: 10.0.0.5
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: sccm
+    process:
+      name: ccmsetup.exe
+      Ext:
+        session_info:
+          logon_type: Network
+          relative_logon_time: 3
+          client_address: 10.0.0.5
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: sccm
+    process:
+      name: ccmsetup.exe
+      Ext:
+        session_info:
+          logon_type: Network
+          relative_logon_time: 3
+          client_address: 10.0.0.5
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: rare
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: helpdesk
+    process:
+      name: powershell.exe
+      Ext:
+        session_info:
+          logon_type: Network
+          relative_logon_time: 3
+          client_address: 10.0.0.7
+  match: true
+- id: rare-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: helpdesk
+    process:
+      name: powershell.exe
+      Ext:
+        session_info:
+          logon_type: Network
+          relative_logon_time: 3
+          client_address: 10.0.0.7
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: admin2
+    process:
+      name: cmd.exe
+      Ext:
+        session_info:
+          logon_type: Network
+          relative_logon_time: 400
+          client_address: 10.0.0.66
+- id: neg1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: admin2
+    process:
+      name: cmd.exe
+      Ext:
+        session_info:
+          logon_type: Interactive
+          relative_logon_time: 3
+          client_address: 10.0.0.66
+matches: 2

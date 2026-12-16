@@ -1,0 +1,80 @@
+name: omega-hunt-web-edge-management-client-many-endpoints-cardinality
+type: cardinality
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1190, T1133, T1595.002]
+filter:
+- {term: {event.category: web}}
+- bool:
+    should:
+    - term: {url.path: {value: '/sajaxintf.cgi', case_insensitive: true}}
+    - term: {url.path: {value: '/pjb.cgi', case_insensitive: true}}
+    - term: {url.path: {value: '/login.cgi', case_insensitive: true}}
+    - term: {url.path: {value: '/help/about.cgi', case_insensitive: true}}
+    - term: {url.path: {value: '/j_security_check', case_insensitive: true}}
+    - prefix: {url.path: {value: '/dataservice/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/mifs/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/api/v2/featureusage', case_insensitive: true}}
+    - prefix: {url.path: {value: '/remote/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/api/v2/cmdb/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/api/v2/monitor/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/vpn/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/nf/auth/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/oauth/idp/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/php/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/global-protect/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/ssl-vpn/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/+cscoe+/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/dana-na/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/dana-ws/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/api/v1/totp/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/api/v1/configuration/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/mgmt/tm/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/tmui/', case_insensitive: true}}
+    - prefix: {url.path: {value: '/webui/', case_insensitive: true}}
+    minimum_should_match: 1
+# Page assets of the portals are not endpoints: a browser loads dozens of them.
+- bool:
+    must_not:
+    - regexp: {url.path: {value: '.*\.(js|css|png|gif|jpe?g|ico|svg|woff2?|ttf|map)', case_insensitive: true}}
+query_key: [source.ip, user_agent.original]
+cardinality_field: url.path
+max_cardinality: 2
+timeframe: {days: 1}
+realert: {days: 1}
+alert: []
+alert_subject: '{} touched more than 2 management endpoints in a day'
+alert_subject_args: [source.ip]
+alert_text: 'User agent {} - last request {} {} on {}, answered {}'
+alert_text_args: [user_agent.original, http.request.method, url.path, host.name, http.response.status_code]
+alert_text_type: alert_text_only
+include: ['@timestamp', host.name, source.ip, user_agent.original, http.request.method, url.path, http.response.status_code]
+omega:
+  tier: H
+  method: data
+  hypothesis: The exploitation of an edge appliance (Cisco FMC and SD-WAN Manager, Ivanti, Fortinet, Citrix, Palo Alto, F5, Pulse
+    Secure) is a short scripted series against several management or portal endpoints, from a client that does little else
+    - unlike administrators and VPN users who make many requests with a browser.
+  description: Requests to the web management and portal endpoints of edge appliances (page assets excluded), counted per source
+    address and user agent; the pairs that touched 3 distinct endpoints or more in a day are listed, one match per pair and day.
+    The 50-request ceiling of the earlier stack is not kept (a cardinality rule cannot cap the request count), so the threshold
+    is 3 endpoints instead of 2 to leave out the portal users; the match carries the last request only. Generalises Splunk's
+    SD-WAN uncommon user agent hunt and Elastic's FMC exploitation artifacts to the other appliances. Point index at the access
+    logs of the appliances (or of the reverse proxy in front of them).
+  source: [web]
+  lookback: {days: 30}
+  entities: {ip: source.ip, host: host.name}
+  investigation:
+  - Search the address and user agent in the raw logs and read the paths in order - a version or about page, then a login or session endpoint, then an upload, license, configuration
+    or command endpoint is an exploitation chain; check it against the advisories of the appliance (e.g. CVE-2026-20079 for FMC
+    sajaxintf.cgi and pjb.cgi).
+  - 2xx answers on the last steps mean it may have worked - collect the appliance's own logs and configuration and look for new
+    admin accounts, files and outbound connections.
+  - Pivot on source.ip in the firewall logs - did the appliance connect back to it or to another unknown address afterwards?
+  - Restrict the management interface to administration networks if it is reachable from where source.ip came from.
+  false_positives: Administrators' scripts and monitoring probes (a few requests on two endpoints), VPN clients that fetch a few
+    portal pages, vulnerability scanners of the organisation.
+  related: [omega-rule-web-edge-vpn-and-firewall-exploit-request, omega-rule-web-exposed-admin-or-management-interface]
+  references: ['elastic-hunt: fc092170-eecf-4177-bb32-43bbd0fe7b46', 'https://github.com/splunk/security_content/blob/develop/detections/network/cisco_sd_wan___uncommon_user_agent_multi_uri_activity.yml',
+    'https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-onprem-fmc-authbypass-5JPp45V2', 'https://attack.mitre.org/techniques/T1190/']

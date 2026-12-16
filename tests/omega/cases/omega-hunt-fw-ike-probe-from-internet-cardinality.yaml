@@ -1,0 +1,69 @@
+docs:
+- id: s1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 198.51.100.20}
+    destination: {bytes: 3000, ip: 203.0.113.1, port: 500}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:10:00Z'
+  match: true
+- id: s2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 198.51.100.20}
+    destination: {bytes: 3000, ip: 203.0.113.2, port: 4500}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:11:00Z'
+  match: true
+- id: peer1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 198.51.100.21}
+    destination: {bytes: 3000, ip: 203.0.113.1, port: 500}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:13:00Z'
+  match: true
+- id: peer2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 198.51.100.21}
+    destination: {bytes: 3000, ip: 203.0.113.1, port: 500}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:14:00Z'
+  match: true
+- id: lan
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 10.1.0.5}
+    destination: {bytes: 3000, ip: 203.0.113.1, port: 500}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:15:00Z'
+- id: web
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 198.51.100.22}
+    destination: {bytes: 3000, ip: 203.0.113.1, port: 443}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:16:00Z'
+- id: to-lan
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    network: {transport: udp, bytes: 4000}
+    source: {port: 51000, bytes: 1000, ip: 198.51.100.23}
+    destination: {bytes: 3000, ip: 10.0.0.1, port: 500}
+    rule: {name: allow-out}
+    '@timestamp': '2026-01-01T09:17:00Z'
+matches: 1

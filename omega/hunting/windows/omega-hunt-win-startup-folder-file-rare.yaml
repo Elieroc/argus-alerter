@@ -1,0 +1,46 @@
+name: omega-hunt-win-startup-folder-file-rare
+type: new_term
+index: logs-endpoint.events.file*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1547.001]
+filter:
+- term: {host.os.type: windows}
+- term: {event.category: file}
+- terms: {event.type: [creation, change]}
+- bool:
+    should:
+    - {wildcard: {file.path: {value: '*\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\*', case_insensitive: true}}}
+    - {wildcard: {file.path: {value: '*\\Microsoft\\Windows\\Start Menu\\Programs\\StartUp\\*', case_insensitive: true}}}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - {term: {file.name: {value: desktop.ini, case_insensitive: true}}}
+fields:
+- [process.name, file.name]
+terms_window_size: {days: 30}
+max_occurrences: 1
+use_keyword_postfix: false
+alert: []
+alert_subject: '{} wrote {} to a Startup folder on {}'
+alert_subject_args: [process.name, file.name, host.name]
+alert_text: "Path: {}\nWriter: {}\nUser: {}"
+alert_text_args: [file.path, process.executable, user.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: Malware persists by dropping a shortcut, script or binary in a user or common Startup folder, with a writer and
+    file name pair that is new to the fleet.
+  description: Files of any type written to the user or All Users Startup folders, keeping the writer + file name pairs seen
+    at most once in the 30 days before the hunted range. Covers shortcuts (.lnk), which the detection rule leaves out.
+  source: [file]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, file: file.path}
+  investigation:
+  - For a .lnk, read its target and arguments (LECmd, or the process that starts from it at the next logon).
+  - Check the writer; a script host, PowerShell, an Office or a browser process writing there is suspect, an installer is not.
+  - Look at the next logon of the user for a process started by explorer.exe from this file.
+  false_positives: Software adding a shortcut at install (Teams, Zoom, sync clients) and users adding their own shortcuts with
+    explorer.exe. Exclude reviewed writer + name pairs.
+  related: [omega-rule-win-startup-folder-executable-or-script-dropped]
+  references: ['elastic-hunt: ea950361-33e4-4045-96a5-d36ca28fbc91', 'https://attack.mitre.org/techniques/T1547/001/']

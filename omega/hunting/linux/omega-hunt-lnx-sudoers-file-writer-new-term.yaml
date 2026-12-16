@@ -1,0 +1,50 @@
+name: omega-hunt-lnx-sudoers-file-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1548.003, T1098]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.type: [creation, change, rename]
+- bool:
+    should:
+    - term: {file.path: /etc/sudoers}
+    - wildcard: {file.path: /etc/sudoers.d/*}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - wildcard: {file.path: '*.dpkg-*'}
+    - wildcard: {file.path: '*.swp'}
+    - wildcard: {file.path: '*~'}
+    - wildcard: {file.path: /etc/sudoers.tmp}
+fields:
+- [process.executable, file.name]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} wrote {} on {} (new writer for this file in 30 days)'
+alert_subject_args: [process.executable, file.path, host.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: An attacker grants itself passwordless root with a NOPASSWD line, written by a program that never edits sudoers (a shell redirection,
+    a script, a web server).
+  description: Writes to /etc/sudoers and /etc/sudoers.d/* keyed by (writing program, file name); pairs seen twice or fewer in the 30 days before
+    the hunt range are reported once. visudo and the configuration manager become known; echo >> by a shell does not. Elastic lists the existing
+    sudoers rules with OSQuery; this watches who changes them.
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - 'Read the file: NOPASSWD, ALL=(ALL), a wildcard command, a user or group that did not have access, a Defaults rule that disables logging or
+    requiretty.'
+  - Compare with the sudoers.d of peers; a file with a random or system-like name (90-cloud-init-users look-alike) is a plant.
+  - Search for sudo or su use by the granted account in the minutes after the write.
+  false_positives: Provisioning (Ansible, cloud-init, Puppet) writing sudoers.d files the first time, administrators using a new editor. Each
+    pair appears once.
+  related: [omega-rule-lnx-sudoers-modified]
+  references: ['elastic-hunt: 6e57e6a6-f150-405d-b8be-e4e666a3a86d', 'https://attack.mitre.org/techniques/T1548/003/']

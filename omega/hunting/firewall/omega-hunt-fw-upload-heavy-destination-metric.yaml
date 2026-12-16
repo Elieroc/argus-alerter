@@ -1,0 +1,57 @@
+name: omega-hunt-fw-upload-heavy-destination-metric
+type: metric_aggregation
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1048, T1041, T1567]
+# Per internal host and external address over the range (7 days): bytes sent minus 5 times the bytes received, kept from 100 MB,
+# that is at least 100 MB sent beyond 5 times what came back.
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- exists: {field: source.bytes}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32]
+query_key: [source.ip, destination.ip]
+metric_agg_key: upload_excess
+metric_agg_type: sum
+metric_agg_script:
+  script:
+    lang: painless
+    source: "long o = doc['source.bytes'].size() == 0 ? 0 : doc['source.bytes'].value; long i = doc['destination.bytes'].size() == 0 ? 0 : doc['destination.bytes'].value; return o - 5 * i;"
+max_threshold: 104857600
+buffer_time: {days: 7}
+terms_size: 10000
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Upload-heavy traffic from {} to {}: {} bytes beyond 5 times the download'
+alert_subject_args: [source.ip, destination.ip, metric_agg_value]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Data stolen before a ransomware detonation or by an insider leaves through an upload to an attacker server or
+    a storage service, so one destination receives far more than it sends back.
+  description: 'Internal host and external address pairs over the hunt range whose bytes sent exceed 5 times the bytes received by at
+    least 100 MB (sum of sent minus 5 times received). The original kept 100 MB sent and a ratio of 5, so a pair with a lot of
+    download needs more upload here. The sessions, ports and exact ratio of the ES|QL stack are not kept: the match carries the
+    excess in metric_agg_value, search the pair for the rest.'
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - Look up destination.ip (owner, ASN, country); a known backup or sync service of the company is expected, a VPS or an
+    unknown storage provider is not.
+  - Check whether the volume is usual for this host (same pair in previous weeks) and when it was sent (nights, weekends).
+  - On the host, find the process that sent the data (rclone, MEGAsync, curl, a browser upload) and the files read just before.
+  - Look for staging before the upload; large internal transfers to the same host from file servers.
+  false_positives: Backups to the cloud, OneDrive or SharePoint sync, video calls with the camera on, software uploads to
+    vendors, log shipping. Exclude the destinations once identified.
+  related: [omega-rule-fw-outbound-volume-per-host, omega-rule-fw-outbound-volume-outlier, omega-rule-fw-internal-bulk-transfer-then-large-upload]
+  references: ['elastic-hunt: 24925575-defd-4581-bfda-a8753dcfb46e', 'soc-hunting: i-outbound-high-volume',
+    'https://attack.mitre.org/techniques/T1048/']

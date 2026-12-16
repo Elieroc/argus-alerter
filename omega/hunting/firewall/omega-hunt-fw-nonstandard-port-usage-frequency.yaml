@@ -1,0 +1,56 @@
+name: omega-hunt-fw-nonstandard-port-usage-frequency
+type: frequency
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1571, T1046, T1095]
+# Outbound destination ports outside the usual services that carry 100 connections or more within 7 days, with who uses them and
+# how much (the match is the 100th connection; the hosts, destinations and bytes are a search on the port away).
+filter:
+- term: {event.category: network}
+- exists: {field: destination.port}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32]
+- bool:
+    must_not:
+    - terms: {destination.port: [0, 20, 21, 22, 25, 53, 80, 110, 123, 143, 443, 465, 500, 587, 853, 993, 995, 3478, 4500, 5060, 5061, 5222, 5223, 5228, 8080, 8443, 33434]}
+query_key: destination.port
+num_events: 100
+timeframe: {days: 7}
+realert: {days: 7}
+alert: []
+alert_subject: 'Outbound traffic on non-standard port {}'
+alert_subject_args: [destination.port]
+alert_text: '{} connections within 7 days, the last from {} to {} ({}/{})'
+alert_text_args: [num_hits, source.ip, destination.ip, event.type, network.transport]
+include: ['@timestamp', source.ip, destination.ip, destination.port, event.type, network.transport, source.bytes, observer.name, rule.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: A C2 channel, tunnel or exfiltration tool runs on a port that no business service uses, and stands out once the outbound
+    ports are stacked with the number of hosts and destinations behind each.
+  description: 'Outbound destination ports outside the common services that carry 100 connections or more within 7 days, one result
+    per port. The number of hosts, destinations and allowed connections, the bytes out and the split by transport of the ES|QL
+    stack are not kept: search the port for source.ip and destination.ip.'
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {port: destination.port}
+  investigation:
+  - 'Count the hosts and destinations of the port (search destination.port): one host and one destination with many connections
+    is a channel (beacon, tunnel); one host and many destinations is a scan or a worm; many hosts and one destination is usually
+    a shared application.'
+  - Pivot on the port to list source.ip and destination.ip; check the port against known tool defaults (4444, 50050, 8888, 1080,
+    9001) and the application field if the firewall logs one.
+  - For allowed traffic, check which policy let it out (rule.name) and whether it should.
+  - On the host, find the process that owns the port (EDR, Sysmon event 3).
+  false_positives: Business applications on custom ports (backup, licence servers, VPN clients, games, streaming). Add their ports
+    to the excluded list.
+  related: [omega-rule-fw-backdoor-port-connection, omega-rule-fw-crypto-mining-pool-port, omega-hunt-fw-rare-destination-port-new-term]
+  references: ['soc-hunting: i-massive-abnormal-port-connections', 'https://github.com/Azure/Azure-Sentinel/blob/master/Solutions/Network%20Session%20Essentials/Hunting%20Queries/DetectPortMisuseByStaticThresholdHunting.yaml',
+    'https://attack.mitre.org/techniques/T1571/']

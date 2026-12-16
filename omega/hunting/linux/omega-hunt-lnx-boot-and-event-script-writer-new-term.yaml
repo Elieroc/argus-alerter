@@ -1,0 +1,62 @@
+name: omega-hunt-lnx-boot-and-event-script-writer-new-term
+type: new_term
+index: logs-endpoint.events.file*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1037, T1037.004, T1546, T1546.003, T1547.010]
+filter:
+- term: {host.os.type: linux}
+- terms:
+    event.type: [creation, change, rename]
+- bool:
+    should:
+    - wildcard: {file.path: /etc/init.d/*}
+    - wildcard: {file.path: /etc/rc.d/*}
+    - wildcard: {file.path: '/etc/rc?.d/*'}
+    - terms:
+        file.path: [/etc/rc.local, /etc/rc.common, /etc/rc.d/rc.local]
+    - wildcard: {file.path: /etc/update-motd.d/*}
+    - wildcard: {file.path: /etc/NetworkManager/dispatcher.d/*}
+    - wildcard: {file.path: /etc/network/if-*.d/*}
+    - wildcard: {file.path: /etc/udev/rules.d/*}
+    - wildcard: {file.path: /run/udev/rules.d/*}
+    - wildcard: {file.path: /usr/lib/udev/rules.d/*}
+    - wildcard: {file.path: /usr/local/lib/udev/rules.d/*}
+    - wildcard: {file.path: /lib/udev/*}
+    minimum_should_match: 1
+- bool:
+    must_not:
+    - terms:
+        process.name: [dpkg, apt, apt-get, unattended-upgr, rpm, yum, dnf, microdnf, zypper, pacman, pamac-daemon, apk, snapd, packagekitd, dockerd,
+          containerd, podman, netplan, systemd-udevd, update-rc.d]
+    - terms:
+        file.extension: [dpkg-new, dpkg-old, dpkg-remove, dpkg-tmp, rpmnew, rpmsave, swp, swx]
+fields:
+- [process.executable, file.path]
+terms_window_size: {days: 30}
+max_occurrences: 20
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Boot or event script {} written by {} on {} (new or rare in 30 days)'
+alert_subject_args: [file.path, process.executable, host.name]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker plants a script that the system runs as root on a trigger (boot, SSH login banner, network change, device plug) instead of a cron job or a service.
+  description: 'Writes outside package managers to the scripts run by an event: SysV init and rc.local (boot), update-motd.d (every SSH or console login, as root), NetworkManager and ifupdown dispatchers (network changes) and udev rules (device events). Keyed by (writer, file): a pair seen 20 times or fewer in the 30 days before the hunt range is reported once. The mechanism is read from the path (init.d or rc*.d = boot, update-motd.d = login banner, dispatcher.d or if-*.d = network, udev = device); the original host count (three hosts or fewer) and the mechanism label are not expressible.'
+  source: [file]
+  lookback: {days: 30}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the script at file.path; a motd or dispatcher script that downloads, opens a socket, writes to /tmp or starts something in the background is the classic backdoor (PANIX implements every one of these mechanisms).
+  - For udev, look at RUN+= entries; a RUN pointing to a script outside /lib/udev or /usr/lib/udev is suspicious, and so is an ACTION=="add" on a device that is always present (it fires at boot).
+  - Check whether the script already ran (omega-hunt-lnx-shell-parent-first-seen-new-term) and what its children did.
+  - Rebuild the writer's process tree around the match time.
+  false_positives: 'Hand-made rc.local on legacy servers, VPN clients and cloud images installing dispatcher hooks, and appliances
+    adding motd banners. Exclude the writer once verified.'
+  related: [omega-rule-lnx-boot-script-modified, omega-rule-lnx-udev-rule-created]
+  references: ['elastic-hunt: 27d76f07-7dc4-49bc-b4a7-6d9a01de171f', 'elastic-hunt: a95f778f-2193-4a3d-bbbe-7b02d5740638',
+    'elastic-hunt: 5984a354-d76c-43e6-bdd9-228456f1b371', 'elastic-hunt: 8f3bf096-2f3b-4d38-9925-0eb120323da3', 'elastic-hunt: 8d42a644-5b60-4165-a8f1-84d5bcdd4ade',
+    'https://www.elastic.co/security-labs/sequel-on-persistence-mechanisms', 'https://github.com/Aegrah/PANIX', 'https://attack.mitre.org/techniques/T1037/004/',
+    'https://attack.mitre.org/techniques/T1546/']

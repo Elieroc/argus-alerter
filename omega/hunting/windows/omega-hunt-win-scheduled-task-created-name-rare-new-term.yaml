@@ -1,0 +1,46 @@
+name: omega-hunt-win-scheduled-task-created-name-rare-new-term
+type: new_term
+index: logs-system.security-*,winlogbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1053.005]
+filter:
+- term: {event.code: '4698'}
+- exists: {field: winlog.event_data.TaskName}
+exceptions:
+- name: program_files_commands
+  reason: installed software creates its own tasks from Program Files
+  query:
+    bool:
+      should:
+      - {wildcard: {winlog.event_data.TaskContent: {value: '*<Command>?:\\Program Files*', case_insensitive: true}}}
+      - {wildcard: {winlog.event_data.TaskContent: {value: '*<Command>"?:\\Program Files*', case_insensitive: true}}}
+fields: [winlog.event_data.TaskName]
+terms_window_size: {days: 30}
+max_occurrences: 1
+use_keyword_postfix: false
+alert: []
+alert_subject: 'Rare scheduled task {} created on {}'
+alert_subject_args: [winlog.event_data.TaskName, host.name]
+alert_text: "Created by: {}\nTask definition: {}"
+alert_text_args: [winlog.event_data.SubjectUserName, winlog.event_data.TaskContent]
+omega:
+  tier: H
+  method: data
+  hypothesis: Persistence and remote execution through a new scheduled task use a task name that is specific to the intruder,
+    so the name exists on one machine only.
+  description: Scheduled task creation events (4698) whose task name (winlog.event_data.TaskName) was seen at most once in the
+    30 days before the hunted range, minus Program Files commands. The engine cannot extract the command from the task XML, so
+    the stack on the pair of command and task name (SID and GUID suffixes removed, user folders and installer temp names folded)
+    is replaced by the task name alone, with the suffixes kept. The analyst reads the command in the TaskContent field.
+  source: [auth]
+  lookback: {days: 7}
+  entities: {host: host.name, user: winlog.event_data.SubjectUserName}
+  investigation:
+  - Read the command in winlog.event_data.TaskContent; a script host, LOLBin, a share or a user-writable folder is a lead; a short random task name is too.
+  - Check the creator account and the logon that preceded the creation (a network logon points to remote task creation).
+  - Look at the first run of the task (TaskScheduler 200/201, process start) and what it did.
+  false_positives: Software that creates per-machine tasks with unique names (updaters, agents), IT scripts run on one machine.
+    Tasks named with a user SID or a GUID suffix (per-user updaters) are rare by name, so exclude them in exceptions once reviewed.
+  related: [omega-rule-win-scheduled-task-created-from-command-line, omega-rule-win-scheduled-task-created-event-with-unusual-action, omega-hunt-win-scheduled-task-child-process-rare]
+  references: ['elastic-hunt: 44223fd6-8241-4c21-9d54-21201fa15b12', 'https://attack.mitre.org/techniques/T1053/005/']

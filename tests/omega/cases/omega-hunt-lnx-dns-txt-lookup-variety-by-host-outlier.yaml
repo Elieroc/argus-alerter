@@ -1,0 +1,790 @@
+docs:
+- id: q0
+  doc:
+    host:
+      os: {type: linux}
+      name: h0
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: spf.example.com}
+  match: true
+- id: q1
+  doc:
+    host:
+      os: {type: linux}
+      name: h1
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: spf.example.com}
+  match: true
+- id: q2
+  doc:
+    host:
+      os: {type: linux}
+      name: h2
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: spf.example.com}
+  match: true
+- id: q3
+  doc:
+    host:
+      os: {type: linux}
+      name: h3
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: spf.example.com}
+  match: true
+- id: q4
+  doc:
+    host:
+      os: {type: linux}
+      name: h4
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: spf.example.com}
+  match: true
+- id: q5
+  doc:
+    host:
+      os: {type: linux}
+      name: h5
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: spf.example.com}
+  match: true
+- id: q6
+  doc:
+    host:
+      os: {type: linux}
+      name: h6
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: spf.example.com}
+  match: true
+- id: q7
+  doc:
+    host:
+      os: {type: linux}
+      name: h7
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: spf.example.com}
+  match: true
+- id: q8
+  doc:
+    host:
+      os: {type: linux}
+      name: h8
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: spf.example.com}
+  match: true
+- id: q9
+  doc:
+    host:
+      os: {type: linux}
+      name: h9
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: spf.example.com}
+  match: true
+- id: q10
+  doc:
+    host:
+      os: {type: linux}
+      name: h10
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: spf.example.com}
+  match: true
+- id: q11
+  doc:
+    host:
+      os: {type: linux}
+      name: h11
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: spf.example.com}
+  match: true
+- id: t0
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 000a9f.t.evil.example}
+  match: true
+- id: t1
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 001a9f.t.evil.example}
+  match: true
+- id: t2
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 002a9f.t.evil.example}
+  match: true
+- id: t3
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 003a9f.t.evil.example}
+  match: true
+- id: t4
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 004a9f.t.evil.example}
+  match: true
+- id: t5
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 005a9f.t.evil.example}
+  match: true
+- id: t6
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 006a9f.t.evil.example}
+  match: true
+- id: t7
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 007a9f.t.evil.example}
+  match: true
+- id: t8
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 008a9f.t.evil.example}
+  match: true
+- id: t9
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 009a9f.t.evil.example}
+  match: true
+- id: t10
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 00aa9f.t.evil.example}
+  match: true
+- id: t11
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 00ba9f.t.evil.example}
+  match: true
+- id: t12
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 00ca9f.t.evil.example}
+  match: true
+- id: t13
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 00da9f.t.evil.example}
+  match: true
+- id: t14
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 00ea9f.t.evil.example}
+  match: true
+- id: t15
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 00fa9f.t.evil.example}
+  match: true
+- id: t16
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 010a9f.t.evil.example}
+  match: true
+- id: t17
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 011a9f.t.evil.example}
+  match: true
+- id: t18
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 012a9f.t.evil.example}
+  match: true
+- id: t19
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 013a9f.t.evil.example}
+  match: true
+- id: t20
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 014a9f.t.evil.example}
+  match: true
+- id: t21
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 015a9f.t.evil.example}
+  match: true
+- id: t22
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 016a9f.t.evil.example}
+  match: true
+- id: t23
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 017a9f.t.evil.example}
+  match: true
+- id: t24
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 018a9f.t.evil.example}
+  match: true
+- id: t25
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 019a9f.t.evil.example}
+  match: true
+- id: t26
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 01aa9f.t.evil.example}
+  match: true
+- id: t27
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 01ba9f.t.evil.example}
+  match: true
+- id: t28
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 01ca9f.t.evil.example}
+  match: true
+- id: t29
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 01da9f.t.evil.example}
+  match: true
+- id: t30
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 01ea9f.t.evil.example}
+  match: true
+- id: t31
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 01fa9f.t.evil.example}
+  match: true
+- id: t32
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 020a9f.t.evil.example}
+  match: true
+- id: t33
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 021a9f.t.evil.example}
+  match: true
+- id: t34
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 022a9f.t.evil.example}
+  match: true
+- id: t35
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 023a9f.t.evil.example}
+  match: true
+- id: t36
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 024a9f.t.evil.example}
+  match: true
+- id: t37
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 025a9f.t.evil.example}
+  match: true
+- id: t38
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 026a9f.t.evil.example}
+  match: true
+- id: t39
+  doc:
+    host:
+      os: {type: linux}
+      name: tun
+    event: {category: network}
+    dns:
+      question: {type: TXT, name: 027a9f.t.evil.example}
+  match: true
+- id: a0
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n0.example.org}
+- id: a1
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n1.example.org}
+- id: a2
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n2.example.org}
+- id: a3
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n3.example.org}
+- id: a4
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n4.example.org}
+- id: a5
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n5.example.org}
+- id: a6
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n6.example.org}
+- id: a7
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n7.example.org}
+- id: a8
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n8.example.org}
+- id: a9
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n9.example.org}
+- id: a10
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n10.example.org}
+- id: a11
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n11.example.org}
+- id: a12
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n12.example.org}
+- id: a13
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n13.example.org}
+- id: a14
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n14.example.org}
+- id: a15
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n15.example.org}
+- id: a16
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n16.example.org}
+- id: a17
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n17.example.org}
+- id: a18
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n18.example.org}
+- id: a19
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n19.example.org}
+- id: a20
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n20.example.org}
+- id: a21
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n21.example.org}
+- id: a22
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n22.example.org}
+- id: a23
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n23.example.org}
+- id: a24
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n24.example.org}
+- id: a25
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n25.example.org}
+- id: a26
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n26.example.org}
+- id: a27
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n27.example.org}
+- id: a28
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n28.example.org}
+- id: a29
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n29.example.org}
+- id: a30
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n30.example.org}
+- id: a31
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n31.example.org}
+- id: a32
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n32.example.org}
+- id: a33
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n33.example.org}
+- id: a34
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n34.example.org}
+- id: a35
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n35.example.org}
+- id: a36
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n36.example.org}
+- id: a37
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n37.example.org}
+- id: a38
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n38.example.org}
+- id: a39
+  doc:
+    host:
+      os: {type: linux}
+      name: plain
+    event: {category: network}
+    dns:
+      question: {type: A, name: n39.example.org}
+matches: 1

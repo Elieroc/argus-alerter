@@ -1,0 +1,302 @@
+docs:
+- id: p0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    user:
+      name: bob
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.1.10
+      port: 3389
+    source:
+      port: 50000
+  match: true
+- id: p1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    user:
+      name: bob
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.1.11
+      port: 3389
+    source:
+      port: 50001
+  match: true
+- id: p2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    user:
+      name: bob
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.1.12
+      port: 3389
+    source:
+      port: 50002
+  match: true
+- id: p3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    user:
+      name: bob
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.1.13
+      port: 3389
+    source:
+      port: 50003
+  match: true
+- id: p4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    user:
+      name: bob
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.1.14
+      port: 3389
+    source:
+      port: 50004
+  match: true
+- id: p5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    user:
+      name: bob
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.1.15
+      port: 3389
+    source:
+      port: 50005
+  match: true
+- id: p6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    user:
+      name: bob
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.1.16
+      port: 3389
+    source:
+      port: 50006
+  match: true
+- id: p7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    user:
+      name: bob
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.1.17
+      port: 3389
+    source:
+      port: 50007
+  match: true
+- id: p8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    user:
+      name: bob
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.1.18
+      port: 3389
+    source:
+      port: 50008
+  match: true
+- id: p9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    user:
+      name: bob
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.1.19
+      port: 3389
+    source:
+      port: 50009
+  match: true
+- id: few0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    user:
+      name: adm
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.2.10
+      port: 3389
+    source:
+      port: 50000
+  match: true
+- id: few1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    user:
+      name: adm
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.2.11
+      port: 3389
+    source:
+      port: 50001
+  match: true
+- id: few2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    user:
+      name: adm
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.2.12
+      port: 3389
+    source:
+      port: 50002
+  match: true
+- id: few3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    user:
+      name: adm
+    event:
+      category: network
+    network:
+      direction: egress
+      transport: tcp
+    destination:
+      ip: 10.0.2.13
+      port: 3389
+    source:
+      port: 50003
+  match: true
+- id: lowport
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    user:
+      name: x
+    event:
+      category: network
+    network:
+      direction: egress
+    destination:
+      ip: 10.0.3.1
+      port: 3389
+    source:
+      port: 3389
+- id: smb
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    user:
+      name: x
+    event:
+      category: network
+    network:
+      direction: egress
+    destination:
+      ip: 10.0.3.2
+      port: 445
+    source:
+      port: 50001
+matches: 1

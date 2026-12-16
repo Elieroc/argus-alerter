@@ -1,0 +1,117 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Windows\Temp\a1b2.exe
+      hash:
+        sha256: abababababababababababababababababababababababababababababababab
+      parent:
+        name: svchost.exe
+        command_line: C:\Windows\system32\svchost.exe -k netsvcs -p -s Schedule
+      name: a1b2.exe
+  match: true
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Windows\System32\agent.exe
+      hash:
+        sha256: cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd
+      parent:
+        name: svchost.exe
+        command_line: C:\Windows\system32\svchost.exe -k netsvcs -p -s Schedule
+      name: agent.exe
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Windows\System32\agent.exe
+      hash:
+        sha256: cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd
+      parent:
+        name: svchost.exe
+        command_line: C:\Windows\system32\svchost.exe -k netsvcs -p -s Schedule
+      name: agent.exe
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Windows\System32\agent.exe
+      hash:
+        sha256: cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd
+      parent:
+        name: svchost.exe
+        command_line: C:\Windows\system32\svchost.exe -k netsvcs -p -s Schedule
+      name: agent.exe
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: known-h2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Windows\System32\agent.exe
+      hash:
+        sha256: cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd
+      parent:
+        name: svchost.exe
+        command_line: C:\Windows\system32\svchost.exe -k netsvcs -p -s Schedule
+      name: agent.exe
+    '@timestamp': '2025-12-20T10:02:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    user:
+      name: bob
+    process:
+      executable: C:\Windows\Temp\a1b2.exe
+      parent:
+        name: explorer.exe
+matches: 1

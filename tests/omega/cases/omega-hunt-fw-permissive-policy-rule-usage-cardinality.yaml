@@ -1,0 +1,326 @@
+docs:
+- id: w1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1001}
+    rule: {name: allow-any}
+  match: true
+- id: w2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1002}
+    rule: {name: allow-any}
+  match: true
+- id: w3
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1003}
+    rule: {name: allow-any}
+  match: true
+- id: w4
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1004}
+    rule: {name: allow-any}
+  match: true
+- id: w5
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1005}
+    rule: {name: allow-any}
+  match: true
+- id: w6
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1006}
+    rule: {name: allow-any}
+  match: true
+- id: w7
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1007}
+    rule: {name: allow-any}
+  match: true
+- id: w8
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1008}
+    rule: {name: allow-any}
+  match: true
+- id: w9
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1009}
+    rule: {name: allow-any}
+  match: true
+- id: w10
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1010}
+    rule: {name: allow-any}
+  match: true
+- id: w11
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1011}
+    rule: {name: allow-any}
+  match: true
+- id: w12
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1012}
+    rule: {name: allow-any}
+  match: true
+- id: w13
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1013}
+    rule: {name: allow-any}
+  match: true
+- id: w14
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1014}
+    rule: {name: allow-any}
+  match: true
+- id: w15
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1015}
+    rule: {name: allow-any}
+  match: true
+- id: w16
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1016}
+    rule: {name: allow-any}
+  match: true
+- id: w17
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1017}
+    rule: {name: allow-any}
+  match: true
+- id: w18
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1018}
+    rule: {name: allow-any}
+  match: true
+- id: w19
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1019}
+    rule: {name: allow-any}
+  match: true
+- id: w20
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1020}
+    rule: {name: allow-any}
+  match: true
+- id: w21
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1021}
+    rule: {name: allow-any}
+  match: true
+- id: w22
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1022}
+    rule: {name: allow-any}
+  match: true
+- id: w23
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1023}
+    rule: {name: allow-any}
+  match: true
+- id: w24
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1024}
+    rule: {name: allow-any}
+  match: true
+- id: w25
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 1025}
+    rule: {name: allow-any}
+  match: true
+- id: n1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 441}
+    rule: {name: allow-web}
+  match: true
+- id: n2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 442}
+    rule: {name: allow-web}
+  match: true
+- id: n3
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 443}
+    rule: {name: allow-web}
+  match: true
+- id: o1
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw2, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 2001}
+    rule: {name: allow-any}
+  match: true
+- id: o2
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw2, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 2002}
+    rule: {name: allow-any}
+  match: true
+- id: o3
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw2, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 2003}
+    rule: {name: allow-any}
+  match: true
+- id: o4
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw2, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 2004}
+    rule: {name: allow-any}
+  match: true
+- id: o5
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw2, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 2005}
+    rule: {name: allow-any}
+  match: true
+- id: o6
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw2, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 2006}
+    rule: {name: allow-any}
+  match: true
+- id: o7
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw2, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 2007}
+    rule: {name: allow-any}
+  match: true
+- id: o8
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw2, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 2008}
+    rule: {name: allow-any}
+  match: true
+- id: o9
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw2, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 2009}
+    rule: {name: allow-any}
+  match: true
+- id: o10
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw2, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 2010}
+    rule: {name: allow-any}
+  match: true
+- id: deny
+  doc:
+    event: {category: network, type: denied}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 9999}
+    rule: {name: allow-web}
+- id: norule
+  doc:
+    event: {category: network, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 9998}
+- id: conn
+  doc:
+    event: {category: configuration, type: allowed}
+    observer: {name: fw1, type: firewall}
+    source: {ip: 10.1.0.5}
+    destination: {ip: 198.51.100.7, port: 9997}
+    rule: {name: allow-any}
+matches: 1

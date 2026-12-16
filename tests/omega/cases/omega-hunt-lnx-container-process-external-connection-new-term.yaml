@@ -1,0 +1,537 @@
+docs:
+- id: xmr
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: network
+      type: start
+      action: connection_attempted
+    user:
+      name: alice
+    network:
+      transport: tcp
+    process:
+      name: xmrig
+      executable: /var/lib/docker/overlay2/abc/merged/usr/bin/xmrig
+    destination:
+      ip: 198.51.100.40
+      port: 3333
+  match: true
+- id: int
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: network
+      type: start
+      action: connection_attempted
+    user:
+      name: alice
+    network:
+      transport: tcp
+    process:
+      name: app
+      executable: /var/lib/docker/overlay2/def/merged/app
+    destination:
+      ip: 10.1.1.1
+      port: 5432
+- id: host
+  doc:
+    host:
+      os:
+        type: linux
+      name: srv1
+    event:
+      category: network
+      type: start
+      action: connection_attempted
+    user:
+      name: alice
+    network:
+      transport: tcp
+    process:
+      name: curl
+      executable: /usr/bin/curl
+    destination:
+      ip: 198.51.100.41
+      port: 443
+- id: fleet0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      category: network
+      type: start
+      action: connection_attempted
+    user:
+      name: alice
+    network:
+      transport: tcp
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+  match: true
+- id: fleet1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h1
+    event:
+      category: network
+      type: start
+      action: connection_attempted
+    user:
+      name: alice
+    network:
+      transport: tcp
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+  match: true
+- id: fleet2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h2
+    event:
+      category: network
+      type: start
+      action: connection_attempted
+    user:
+      name: alice
+    network:
+      transport: tcp
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+  match: true
+- id: fleet3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h3
+    event:
+      category: network
+      type: start
+      action: connection_attempted
+    user:
+      name: alice
+    network:
+      transport: tcp
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+  match: true
+- id: hnode0
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-10T08:00:00Z'
+- id: hnode1
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-11T08:00:01Z'
+- id: hnode2
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-12T08:00:02Z'
+- id: hnode3
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-13T08:00:03Z'
+- id: hnode4
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-14T08:00:04Z'
+- id: hnode5
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-15T08:00:05Z'
+- id: hnode6
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-16T08:00:06Z'
+- id: hnode7
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-17T08:00:07Z'
+- id: hnode8
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-18T08:00:08Z'
+- id: hnode9
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-19T08:00:09Z'
+- id: hnode10
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-20T08:00:10Z'
+- id: hnode11
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-21T08:00:11Z'
+- id: hnode12
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-22T08:00:12Z'
+- id: hnode13
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-23T08:00:13Z'
+- id: hnode14
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-24T08:00:14Z'
+- id: hnode15
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-25T08:00:15Z'
+- id: hnode16
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-26T08:00:16Z'
+- id: hnode17
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-27T08:00:17Z'
+- id: hnode18
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-28T08:00:18Z'
+- id: hnode19
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-29T08:00:19Z'
+- id: hnode20
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-10T08:00:20Z'
+- id: hnode21
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-11T08:00:21Z'
+- id: hnode22
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-12T08:00:22Z'
+- id: hnode23
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-13T08:00:23Z'
+- id: hnode24
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-14T08:00:24Z'
+- id: hnode25
+  doc:
+    host:
+      os:
+        type: linux
+      name: h0
+    event:
+      action: connection_attempted
+    process:
+      name: node
+      executable: /var/lib/docker/overlay2/x/merged/usr/bin/node
+    destination:
+      ip: 198.51.100.42
+      port: 443
+    '@timestamp': '2025-12-15T08:00:25Z'
+matches: 1

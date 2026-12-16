@@ -1,0 +1,50 @@
+name: omega-hunt-web-proxy-remote-admin-tool-few-clients-metric
+type: metric_aggregation
+index: logs-squid.log-*,logs-zscaler_zia.web-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1219, T1133]
+filter:
+- {term: {event.category: web}}
+- regexp: {url.domain: {value: '(.*\.)?(anydesk\.com|net\.anydesk\.com|rustdesk\.com|teamviewer\.com|splashtop\.com|screenconnect\.com|connectwise\.com|atera\.com|ninjarmm\.com|meshcentral\.com|getscreen\.me|supremocontrol\.com|zoho\.com|level\.io|action1\.com|dwservice\.net|remoteutilities\.com|rport\.io|tailscale\.com|zerotier\.com|netbird\.io)', case_insensitive: true}}
+# Per product domain, the number of distinct clients over the run; fewer than 6 means at most five.
+query_key: url.domain
+metric_agg_key: source.ip
+metric_agg_type: cardinality
+min_threshold: 6
+min_doc_count: 1
+terms_size: 5000
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Remote administration service {} used by {} client(s)'
+alert_subject_args: [url.domain, metric_source.ip_cardinality]
+alert_text: '{} was reached by {} client(s)'
+alert_text_args: [url.domain, metric_source.ip_cardinality]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: cti
+  hypothesis: Ransomware and intrusion crews install a legitimate remote administration or mesh VPN tool (AnyDesk, ScreenConnect,
+    Atera, RustDesk, Tailscale, MeshCentral) for persistent interactive access that the antivirus ignores. Its relay domains show
+    up in the proxy log of the few machines where it was installed, not of the whole fleet.
+  description: 'Domains of well-known remote administration, RMM and overlay-network products reached by at most five internal clients
+    over the run (url.domain, number of clients). A product managed by IT is in the logs of every managed machine; one seen on a
+    handful of hosts is a candidate for an unmanaged install. The domain list is a starting point: extend it, and remove your sanctioned
+    tools with exceptions. The users, volumes and request counts are not in the result: search the domain in the raw proxy logs.'
+  source: [proxy]
+  lookback: {days: 30}
+  entities: {domain: url.domain}
+  investigation:
+  - Search url.domain in the raw proxy logs for the clients (source.ip), users and bytes sent - a screen-sharing session streams
+    a lot, a file transfer feature more.
+  - Compare with the tools IT manages - the approved list and the machines that have it.
+  - Find the installation on the client (EDR file and process events for the installer, a service created, a silent-install command
+    line) and who ran it.
+  - If unapproved, isolate the host, collect the tool's logs and look for the account or connection id it was registered with.
+  false_positives: A support session with an outside vendor, a technician working remotely, a user who runs a personal tool. Exclude
+    the domains and users that are approved.
+  related: [omega-rule-web-proxy-tunnel-service-access, omega-rule-web-proxy-hacktool-user-agent]
+  references:
+  - https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-025a
+  - https://thedfirreport.com/
+  - https://attack.mitre.org/techniques/T1219/

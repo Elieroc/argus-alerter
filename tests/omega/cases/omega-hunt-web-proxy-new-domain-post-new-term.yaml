@@ -1,0 +1,76 @@
+docs:
+- id: h3
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.20}
+    user: {name: alice}
+    http:
+      request: {method: POST}
+      response: {status_code: 200}
+    url: {domain: forms.corp.example.com, original: 'https://forms.corp.example.com/'}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2025-12-29T10:00:00Z'
+- id: h9
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.20}
+    user: {name: alice}
+    http:
+      request: {method: POST}
+      response: {status_code: 200}
+    url: {domain: forms.corp.example.com, original: 'https://forms.corp.example.com/'}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2025-12-23T10:00:00Z'
+- id: h20
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.20}
+    user: {name: alice}
+    http:
+      request: {method: POST}
+      response: {status_code: 200}
+    url: {domain: forms.corp.example.com, original: 'https://forms.corp.example.com/'}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2025-12-12T10:00:00Z'
+- id: known
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.21}
+    user: {name: alice}
+    http:
+      request: {method: POST, bytes: 100}
+      response: {status_code: 200}
+    url: {domain: forms.corp.example.com, original: 'https://forms.corp.example.com/'}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:01:00Z'
+  match: true
+- id: new
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.60}
+    user: {name: mallory}
+    http:
+      request: {method: POST, bytes: 180}
+      response: {status_code: 200}
+    url: {domain: c2.example.net, original: 'https://c2.example.net/'}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:02:00Z'
+  match: true
+- id: get-new
+  doc:
+    event: {category: web}
+    host: {name: proxy1}
+    source: {ip: 10.1.0.60}
+    user: {name: alice}
+    http:
+      request: {method: GET}
+      response: {status_code: 200}
+    url: {domain: blog.example.org, original: 'https://blog.example.org/'}
+    user_agent: {original: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'}
+    '@timestamp': '2026-01-01T10:03:00Z'
+matches: 1

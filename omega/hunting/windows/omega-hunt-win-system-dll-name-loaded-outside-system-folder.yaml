@@ -1,0 +1,126 @@
+name: omega-hunt-win-system-dll-name-loaded-outside-system-folder
+type: new_term
+index: logs-endpoint.events.library*,winlogbeat-*,logs-windows.sysmon_operational-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1574.001, T1036.005]
+filter:
+- term: {host.os.type: windows}
+- bool:
+    should:
+    # Elastic Defend library load (dll.*) or Sysmon image load, event 7 (file.*)
+    - bool:
+        must:
+        - term: {event.category: library}
+        - bool:
+            should:
+            - {term: {dll.name: {value: version.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: dbghelp.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: dbgcore.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: winhttp.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: wininet.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: userenv.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: wtsapi32.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: cryptbase.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: cryptsp.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: dwmapi.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: uxtheme.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: winmm.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: iphlpapi.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: secur32.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: sspicli.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: netapi32.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: propsys.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: profapi.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: wldp.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: mpclient.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: msi.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: amsi.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: ntdll.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: kernel32.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: libcurl.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: mscoree.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: oleacc.dll, case_insensitive: true}}}
+            - {term: {dll.name: {value: dpapi.dll, case_insensitive: true}}}
+            minimum_should_match: 1
+        must_not:
+        - {wildcard: {dll.path: {value: '?:\\Windows\\System32\\*', case_insensitive: true}}}
+        - {wildcard: {dll.path: {value: '?:\\Windows\\SysWOW64\\*', case_insensitive: true}}}
+        - {wildcard: {dll.path: {value: '?:\\Windows\\WinSxS\\*', case_insensitive: true}}}
+        - {wildcard: {dll.path: {value: '?:\\Windows\\assembly\\*', case_insensitive: true}}}
+        - {wildcard: {dll.path: {value: '?:\\Windows\\Microsoft.NET\\*', case_insensitive: true}}}
+        - {term: {dll.code_signature.trusted: true}}
+    - bool:
+        must:
+        - term: {event.code: '7'}
+        - term: {event.provider: Microsoft-Windows-Sysmon}
+        - bool:
+            should:
+            - {term: {file.name: {value: version.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: dbghelp.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: dbgcore.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: winhttp.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: wininet.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: userenv.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: wtsapi32.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: cryptbase.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: cryptsp.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: dwmapi.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: uxtheme.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: winmm.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: iphlpapi.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: secur32.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: sspicli.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: netapi32.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: propsys.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: profapi.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: wldp.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: mpclient.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: msi.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: amsi.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: ntdll.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: kernel32.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: libcurl.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: mscoree.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: oleacc.dll, case_insensitive: true}}}
+            - {term: {file.name: {value: dpapi.dll, case_insensitive: true}}}
+            minimum_should_match: 1
+        must_not:
+        - {wildcard: {file.path: {value: '?:\\Windows\\System32\\*', case_insensitive: true}}}
+        - {wildcard: {file.path: {value: '?:\\Windows\\SysWOW64\\*', case_insensitive: true}}}
+        - {wildcard: {file.path: {value: '?:\\Windows\\WinSxS\\*', case_insensitive: true}}}
+        - {wildcard: {file.path: {value: '?:\\Windows\\assembly\\*', case_insensitive: true}}}
+        - {wildcard: {file.path: {value: '?:\\Windows\\Microsoft.NET\\*', case_insensitive: true}}}
+        - {term: {file.code_signature.status: Valid}}
+    minimum_should_match: 1
+fields: [dll.path, file.path]
+terms_window_size: {days: 30}
+max_occurrences: 2
+use_keyword_postfix: false
+alert: []
+alert_subject: 'System DLL name {}{} loaded from an unusual path on {}'
+alert_subject_args: [dll.path, file.path, host.name]
+alert_text: "Process: {}\nUser: {}\nDLL hash: {}{}"
+alert_text_args: [process.executable, user.name, dll.hash.sha256, file.hash.sha256]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: An attacker plants a DLL that carries the name of a Windows system library (version.dll, dbghelp.dll, winhttp.dll...)
+    next to a trusted program, which loads it instead of the real one from System32.
+  description: Loads of an untrusted library named like a commonly hijacked System32 DLL from any folder other than System32,
+    SysWOW64, WinSxS or the .NET folders, keeping the paths seen at most twice in the 30 days before the hunted range.
+  source: [library]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, file: dll.path}
+  investigation:
+  - Compare the folder of the DLL with the folder of the loading process. Same folder and a signed loader is the side-loading
+    pattern (portable signed binary + planted DLL); a user-writable folder (Downloads, AppData, ProgramData, Temp) makes it worse.
+  - Look up the DLL hash, and check whether the loading executable itself was written to that folder recently (file creation
+    events) and by which process (archive tool, browser, mail client).
+  - Read the network connections and children of the loading process after the load.
+  - Search the fleet for the same DLL hash under other paths.
+  false_positives: Applications that ship their own copy of a redistributable library (libcurl, msi, dbghelp in debuggers and
+    crash reporters). Once reviewed, exclude the vendor folder in exceptions.
+  related: [omega-rule-win-unsigned-dll-loaded-by-system-process-from-user-path]
+  references: ['elastic-hunt: d06bc067-6174-412f-b1c9-bf8f15149519', 'https://hijacklibs.net/',
+    'https://attack.mitre.org/techniques/T1574/001/', 'https://attack.mitre.org/techniques/T1574/002/']

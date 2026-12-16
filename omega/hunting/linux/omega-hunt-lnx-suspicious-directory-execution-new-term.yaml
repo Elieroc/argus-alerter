@@ -1,0 +1,74 @@
+name: omega-hunt-lnx-suspicious-directory-execution-new-term
+type: new_term
+index: logs-endpoint.events.process*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1059.004, T1036.005, T1204.002]
+filter:
+- term: {host.os.type: linux}
+- term: {event.type: start}
+- bool:
+    should:
+    - prefix: {process.executable: '/tmp/'}
+    - prefix: {process.executable: '/var/tmp/'}
+    - prefix: {process.executable: '/dev/shm/'}
+    - prefix: {process.executable: '/run/'}
+    - prefix: {process.executable: '/var/run/'}
+    - prefix: {process.executable: '/var/www/'}
+    - prefix: {process.executable: '/boot/'}
+    - prefix: {process.executable: '/srv/'}
+    - prefix: {process.executable: '/var/log/'}
+    - prefix: {process.executable: '/var/spool/'}
+    - prefix: {process.executable: '/var/mail/'}
+    - prefix: {process.executable: '/var/cache/'}
+    - prefix: {process.executable: '/etc/'}
+    - prefix: {process.executable: './'}
+    minimum_should_match: 1
+exceptions:
+- name: system runtime and package paths
+  reason: legitimate programs that live or unpack in these directories
+  match:
+    process.executable|startswith: [/run/containerd/, /var/cache/apt/, /etc/init.d/, /etc/update-motd.d/, /etc/cron.]
+- name: document portal
+  reason: Flatpak document portal paths
+  query:
+    wildcard: {process.executable: '/run/user/*/doc/*'}
+- name: package manager parents
+  reason: maintainer scripts unpack and run helpers from temporary directories
+  match:
+    process.parent.executable: [/usr/sbin/dpkg-preconfigure, /usr/bin/dpkg, /usr/bin/rpm]
+fields: [process.executable]
+max_occurrences: 10
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} run from a writable or unusual directory on {}'
+alert_subject_args: [process.executable, host.name]
+alert_text: "User: {}\nParent: {}\nCommand line: {}"
+alert_text_args: [user.name, process.parent.executable, process.command_line]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: Dropped payloads (miners, implants, exploit binaries) run from directories where programs do not normally live.
+  description: 'Programs started from temporary, runtime, web, boot, log, spool, cache and /etc directories (or a relative path), reported once
+    per executable that ran at most ten times in the 30 days before the hunted range (new_term with max_occurrences; the original stack kept (executable,
+    parent executable) pairs on three hosts or fewer, the parent is in the result but no longer in the key and the host count is not used). Wider
+    than the temp directory rule of omega/rules: more directories and prevalence instead of a list.'
+  source: [process]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Get the file (or /proc/<pid>/exe if it was deleted) and hash it; look at who created it (file events on process.executable) and the download
+    that preceded it.
+  - Read the parent executable; a web server, a database, a Java process or cron as parent is a strong lead.
+  - Check the network connections of the process and its children.
+  false_positives: Installers and updaters that unpack to /tmp (often with random or numeric names), build systems, JIT runtimes and agent self-updates.
+    Exclude their parent executables.
+  related:
+  - omega-rule-lnx-rare-executable-in-temp-directory
+  - omega-rule-lnx-executable-from-temp-directory
+  - omega-rule-lnx-execution-from-shared-memory
+  references:
+  - 'elastic-hunt: 0ea47044-b161-4785-ba99-e11f46d6ac51'
+  - https://attack.mitre.org/techniques/T1059/004/

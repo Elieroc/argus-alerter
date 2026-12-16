@@ -1,0 +1,55 @@
+docs:
+- id: jump
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '10'
+    host:
+      name: srv1
+    user:
+      name: adm
+    source:
+      ip: 10.0.0.10
+- id: other
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '10'
+    host:
+      name: srv1
+    user:
+      name: bob
+    source:
+      ip: 10.5.5.5
+  match: true
+- id: nonrdp
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '3'
+    host:
+      name: srv1
+    user:
+      name: bob
+    source:
+      ip: 10.6.6.6
+- id: mach
+  doc:
+    event:
+      code: '4624'
+    winlog:
+      logon:
+        type: '10'
+    host:
+      name: srv1
+    user:
+      name: PC$
+    source:
+      ip: 10.7.7.7
+matches: 1

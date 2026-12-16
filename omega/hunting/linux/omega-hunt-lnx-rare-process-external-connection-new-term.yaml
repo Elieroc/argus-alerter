@@ -1,0 +1,62 @@
+name: omega-hunt-lnx-rare-process-external-connection-new-term
+type: new_term
+index: logs-endpoint.events.network*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071.001, T1571, T1095]
+filter:
+- term: {host.os.type: linux}
+- terms: {event.action: [connection_attempted, connection_accepted, connected-to]}
+- exists: {field: destination.ip}
+- exists: {field: process.executable}
+- bool:
+    must_not:
+    - term: {destination.ip: '10.0.0.0/8'}
+    - term: {destination.ip: '127.0.0.0/8'}
+    - term: {destination.ip: '169.254.0.0/16'}
+    - term: {destination.ip: '172.16.0.0/12'}
+    - term: {destination.ip: '192.168.0.0/16'}
+    - term: {destination.ip: '100.64.0.0/10'}
+    - term: {destination.ip: '224.0.0.0/4'}
+    - term: {destination.ip: '240.0.0.0/4'}
+    - term: {destination.ip: '0.0.0.0/8'}
+    - term: {destination.ip: '::1/128'}
+    - term: {destination.ip: 'fe80::/10'}
+    - term: {destination.ip: 'fc00::/7'}
+    - term: {destination.ip: 'ff00::/8'}
+fields: [process.executable]
+max_occurrences: 5
+terms_window_size: {days: 30}
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} connected to a public address on {}'
+alert_subject_args: [process.executable, host.name]
+alert_text: "Destination: {}:{}\nUser: {}"
+alert_text_args: [destination.ip, destination.port, user.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: An implant or a one-off tool calls out to the Internet a few times from a few hosts, which hides it in volume-based views but makes
+    it rare in a fleet-wide stack.
+  description: Programs that opened connections to public addresses, reported once per executable that did it five times or fewer in the 30 days
+    before the hunted range (new_term with max_occurrences; the original stack kept programs on three hosts or fewer, the host count is not used
+    here). Each result carries the destination and port of its first connection; the writable-directory class of the original is no longer a field,
+    read it from process.executable (/tmp, /dev/shm, /home, /var/www...).
+  source: [network]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name, ip: destination.ip}
+  investigation:
+  - Look up the destination (reputation, ASN, hosting provider, passive DNS) and check whether other hosts reached it with another program.
+  - Check the executable (package owner, hash, creation time) and its parent; a binary in /tmp, /dev/shm or a home directory calling out is a
+    strong lead.
+  - Compare the port with what the program is meant to speak (a database client on 4444, a shell on 443).
+  false_positives: Rarely used tools (one-off downloads, installers, scripts of administrators) and agents of a single server. Keep the threshold
+    low and exclude the vendors you have reviewed.
+  related:
+  - omega-rule-lnx-temp-directory-binary-network
+  - omega-rule-lnx-shell-outbound-connection
+  references:
+  - 'elastic-hunt: ecd84bc7-32ae-474b-93a8-d1d9736c3464'
+  - 'elastic-hunt: 12526f14-5e35-4f5f-884c-96c6a353a544'
+  - https://attack.mitre.org/techniques/T1071/001/

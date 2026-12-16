@@ -1,0 +1,197 @@
+docs:
+- id: h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w0
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 203.0.113.9
+    source:
+      bytes: 1000000
+  match: true
+- id: h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 203.0.113.9
+    source:
+      bytes: 1001000
+  match: true
+- id: h2
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 203.0.113.9
+    source:
+      bytes: 1002000
+  match: true
+- id: h3
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 203.0.113.9
+    source:
+      bytes: 1003000
+  match: true
+- id: h4
+  doc:
+    host:
+      os:
+        type: windows
+      name: w4
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 203.0.113.9
+    source:
+      bytes: 1004000
+  match: true
+- id: h5
+  doc:
+    host:
+      os:
+        type: windows
+      name: w5
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 203.0.113.9
+    source:
+      bytes: 1005000
+  match: true
+- id: h6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w6
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 203.0.113.9
+    source:
+      bytes: 1006000
+  match: true
+- id: h7
+  doc:
+    host:
+      os:
+        type: windows
+      name: w7
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 203.0.113.9
+    source:
+      bytes: 1007000
+  match: true
+- id: h8
+  doc:
+    host:
+      os:
+        type: windows
+      name: w8
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 203.0.113.9
+    source:
+      bytes: 1008000
+  match: true
+- id: h9
+  doc:
+    host:
+      os:
+        type: windows
+      name: w9
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 203.0.113.9
+    source:
+      bytes: 1009000
+  match: true
+- id: h10
+  doc:
+    host:
+      os:
+        type: windows
+      name: w10
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 203.0.113.9
+    source:
+      bytes: 1010000
+  match: true
+- id: h11
+  doc:
+    host:
+      os:
+        type: windows
+      name: w11
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 203.0.113.9
+    source:
+      bytes: 1011000
+  match: true
+- id: big
+  doc:
+    host:
+      os:
+        type: windows
+      name: wbig
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 203.0.113.9
+    source:
+      bytes: 900000000
+  match: true
+- id: priv
+  doc:
+    host:
+      os:
+        type: windows
+      name: wpriv
+    event:
+      category: network
+      action: disconnect_received
+    destination:
+      ip: 10.0.0.9
+    source:
+      bytes: 900000000
+matches: 1

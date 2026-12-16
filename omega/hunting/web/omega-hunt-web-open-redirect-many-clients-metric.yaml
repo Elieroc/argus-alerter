@@ -1,0 +1,50 @@
+name: omega-hunt-web-open-redirect-many-clients-metric
+type: metric_aggregation
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1566.002, T1550.001, T1528]
+filter:
+- {term: {event.category: web}}
+- range: {http.response.status_code: {gte: 300, lt: 400}}
+# A redirect parameter (redirect, next, returnUrl, redirect_uri, goto...) holding an absolute or protocol-relative URL.
+- regexp: {url.query: {value: '(.*\&)?(redirect|redirect_uri|redirect_url|redirecturl|next|url|return|returnurl|return_url|return_to|returnto|goto|redir|dest|destination|continue|target|forward|callback)=(https?(:|%3A))?(//|%2F%2F|/%5C|%5C%5C|%2F%5C).+', case_insensitive: true}}
+# Per server and endpoint with at least 10 redirects over the run, the number of distinct clients; 10 or more matches.
+query_key: [host.name, url.path]
+metric_agg_key: source.ip
+metric_agg_type: cardinality
+max_threshold: 9
+min_doc_count: 10
+terms_size: 5000
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} redirects clients to another site ({} clients)'
+alert_subject_args: [url.path, metric_source.ip_cardinality]
+alert_text: '{} sent {} distinct clients to a URL given in the query string'
+alert_text_args: [url.path, metric_source.ip_cardinality]
+alert_text_type: alert_text_only
+omega:
+  tier: H
+  method: data
+  hypothesis: A phishing campaign or an OAuth code theft abuses an open redirect of a trusted site - the victims click a link
+    to our domain and are sent on to the attacker's, so one external target collects many distinct clients.
+  description: 3xx answers whose query string carries a redirect parameter (redirect, next, returnUrl, redirect_uri, goto...) with an
+    absolute or protocol-relative URL, counted per server and endpoint over the run; the endpoints that redirected at least 10
+    distinct clients are listed (host.name, url.path, number of clients). The target host is not extracted (a native rule cannot
+    parse the query string) and self-redirects cannot be dropped, so the stack is per endpoint, not per target, so read the targets
+    in the raw queries of each endpoint. The endpoints are the 5000 with the most requests (terms_size).
+  source: [web]
+  lookback: {days: 30}
+  entities: {host: host.name, url: url.path}
+  investigation:
+  - Search the endpoint (host.name, url.path) in the raw logs and list the redirect parameter values (url.query) with their number
+    of clients; mark the expected targets (identity provider, payment provider, partners), everything else is a lead.
+  - For an unknown target, check its age and reputation (WHOIS, passive DNS, URL scanners) and whether it imitates a login page.
+  - Many clients in a short time is a campaign in progress - find the first request to the target and warn the users who were
+    redirected (their source addresses in the raw logs).
+  - A redirect_uri on an OAuth or OpenID endpoint towards an unknown host is an authorisation code theft attempt - check the identity
+    provider logs for codes issued to that redirect.
+  - Fix the endpoint (allow-list of targets) whatever the verdict.
+  false_positives: Single sign-on flows, payment returns, marketing link trackers and partner portals. Exclude them by endpoint (url.path) in exceptions.
+  related: [omega-rule-web-remote-file-inclusion-or-ssrf-url-parameter]
+  references: ['https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html', 'https://attack.mitre.org/techniques/T1566/002/']

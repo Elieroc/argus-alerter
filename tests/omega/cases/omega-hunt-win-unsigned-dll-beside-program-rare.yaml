@@ -1,0 +1,43 @@
+docs:
+- id: defend
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\version.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "h1"}, "Ext": {"relative_file_creation_time": 100}}}
+  match: true
+- id: sysmon
+  doc: {"host": {"os": {"type": "windows"}, "name": "w2"}, "event": {"action": "Image loaded"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Public\\tool.exe"}, "file": {"path": "c:\\users\\bob\\public\\helper.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "h2"}}}
+  match: true
+- id: known-now
+  doc: {"host": {"os": {"type": "windows"}, "name": "w3"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\plug.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "common"}, "Ext": {"relative_file_creation_time": 10}}}
+  match: true
+- id: signed
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\ok.dll", "code_signature": {"status": "trusted"}, "hash": {"sha256": "h3"}}}
+- id: elsewhere
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Other\\x.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "h4"}}}
+- id: old-file
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\old.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "h5"}, "Ext": {"relative_file_creation_time": 999999}}}
+- id: system32
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Windows\\System32\\a.exe"}, "dll": {"path": "C:\\Windows\\System32\\b.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "h6"}}}
+- id: same-name
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\APP.EXE", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "h7"}}}
+- id: known-h0
+  doc: {"host": {"os": {"type": "windows"}, "name": "w0"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\plug.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "common"}, "Ext": {"relative_file_creation_time": 10}}, "@timestamp": "2025-12-20T10:00:00Z"}
+- id: known-h1
+  doc: {"host": {"os": {"type": "windows"}, "name": "w1"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\plug.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "common"}, "Ext": {"relative_file_creation_time": 10}}, "@timestamp": "2025-12-20T10:01:00Z"}
+- id: known-h2
+  doc: {"host": {"os": {"type": "windows"}, "name": "w2"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\plug.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "common"}, "Ext": {"relative_file_creation_time": 10}}, "@timestamp": "2025-12-20T10:02:00Z"}
+- id: known-h3
+  doc: {"host": {"os": {"type": "windows"}, "name": "w3"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\plug.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "common"}, "Ext": {"relative_file_creation_time": 10}}, "@timestamp": "2025-12-20T10:03:00Z"}
+- id: known-h4
+  doc: {"host": {"os": {"type": "windows"}, "name": "w4"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\plug.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "common"}, "Ext": {"relative_file_creation_time": 10}}, "@timestamp": "2025-12-20T10:04:00Z"}
+- id: known-h5
+  doc: {"host": {"os": {"type": "windows"}, "name": "w5"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\plug.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "common"}, "Ext": {"relative_file_creation_time": 10}}, "@timestamp": "2025-12-20T10:05:00Z"}
+- id: known-h6
+  doc: {"host": {"os": {"type": "windows"}, "name": "w6"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\plug.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "common"}, "Ext": {"relative_file_creation_time": 10}}, "@timestamp": "2025-12-20T10:06:00Z"}
+- id: known-h7
+  doc: {"host": {"os": {"type": "windows"}, "name": "w7"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\plug.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "common"}, "Ext": {"relative_file_creation_time": 10}}, "@timestamp": "2025-12-20T10:07:00Z"}
+- id: known-h8
+  doc: {"host": {"os": {"type": "windows"}, "name": "w8"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\plug.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "common"}, "Ext": {"relative_file_creation_time": 10}}, "@timestamp": "2025-12-20T10:08:00Z"}
+- id: known-h9
+  doc: {"host": {"os": {"type": "windows"}, "name": "w9"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\plug.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "common"}, "Ext": {"relative_file_creation_time": 10}}, "@timestamp": "2025-12-20T10:09:00Z"}
+- id: known-h10
+  doc: {"host": {"os": {"type": "windows"}, "name": "w10"}, "event": {"action": "load"}, "user": {"name": "bob"}, "process": {"executable": "C:\\Users\\bob\\Downloads\\app.exe"}, "dll": {"path": "C:\\Users\\bob\\Downloads\\plug.dll", "code_signature": {"status": "errorUntrusted"}, "hash": {"sha256": "common"}, "Ext": {"relative_file_creation_time": 10}}, "@timestamp": "2025-12-20T10:10:00Z"}
+matches: 2

@@ -1,0 +1,58 @@
+name: omega-hunt-fw-long-connection-cumulative-duration
+type: metric_aggregation
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1572, T1071, T1090]
+# One result per internal host, external address and port: the cumulated time of its allowed sessions over the range.
+# event.duration is in nanoseconds (ECS); 28800000000000 ns = 8 h of cumulated connection time.
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- exists: {field: event.duration}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16, 224.0.0.0/4, 255.255.255.255/32]
+- bool:
+    must_not:
+    - terms: {destination.port: [123, 500, 4500, 5060, 5061, 5223, 5228]}
+query_key: [source.ip, destination.ip, destination.port]
+metric_agg_key: event.duration
+metric_agg_type: sum
+max_threshold: 28800000000000
+buffer_time: {days: 7}
+realert: {minutes: 0}
+alert: []
+alert_subject: 'Long cumulative connection {}:{} from {}'
+alert_subject_args: [destination.ip, destination.port, source.ip]
+alert_text: '{} ns of cumulated session time'
+alert_text_args: [metric_agg_value]
+omega:
+  tier: H
+  method: hypothesis
+  hypothesis: A tunnel, reverse shell or command-and-control channel keeps a connection to one external address open for hours,
+    in one long session or in many back-to-back ones.
+  description: 'Allowed outbound connections stacked per internal host, external address and port, whose cumulated session time
+    over the hunt range reaches 8 hours (RITA long connections); the match carries the cumulated time in nanoseconds. The session
+    count, the longest session and the bytes each way of the ES|QL stack are not kept: search the triple for them.'
+  source: [firewall]
+  lookback: {days: 7}
+  entities: {ip: source.ip, destination: destination.ip}
+  investigation:
+  - Search the triple and compare source.bytes with destination.bytes; a long session with little traffic is a keep-alive channel,
+    a long session with source.bytes far above destination.bytes is an upload.
+  - Look up destination.ip (ASN, hosting provider or residential range, reputation, first time seen in the firewall logs).
+  - Check whether other internal hosts reach the same destination.ip and port; a single host is more suspicious than a fleet-wide
+    SaaS endpoint.
+  - On the internal host, find the process that owns the connection (EDR, Sysmon event 3) and its parent.
+  - For SSH, VPN or unknown ports to a VPS, ask the owner of the host whether the tunnel is known.
+  false_positives: Video conferencing, VPN clients of vendors, websockets of SaaS applications, push notification and monitoring
+    agents. Exclude their destination ports or addresses with exceptions.
+  related: [omega-rule-fw-outbound-ssh-to-internet-allowed, omega-rule-fw-remote-access-or-tunnel-application-allowed]
+  references: ['soc-hunting: i-long-session', 'https://www.activecountermeasures.com/ac-hunter-features/long-connections-module/',
+    'https://github.com/activecm/rita', 'elastic-hunt: 5e5aa9c2-96a8-4d5b-bbca-ff2ec8fefa5b', 'https://attack.mitre.org/techniques/T1572/']

@@ -1,0 +1,43 @@
+name: omega-hunt-lnx-cloud-metadata-access-by-process-new-term
+type: new_term
+index: logs-endpoint.events.network*,auditbeat-*
+timestamp_field: '@timestamp'
+priority: 2
+mitre_attack: [T1552.005]
+filter:
+- term: {host.os.type: linux}
+- term: {event.category: network}
+- terms:
+    event.action: [connection_attempted, connected-to]
+- terms:
+    destination.ip: [169.254.169.254, 169.254.170.2, 100.100.100.200, 'fd00:ec2::254']
+- exists: {field: process.executable}
+fields: [process.executable]
+terms_window_size: {days: 30}
+max_occurrences: 3
+use_keyword_postfix: false
+realert: {minutes: 0}
+alert: []
+alert_subject: '{} contacted the cloud metadata service on {} (rare caller in the last 30 days)'
+alert_subject_args: [process.executable, host.name, user.name]
+omega:
+  tier: H
+  method: data
+  hypothesis: 'Credential theft from the instance metadata service (IMDS) comes from a program that has no reason to call it: a web shell, a miner
+    dropper, a shell, an interpreter.'
+  description: Programs that connected to the metadata address (AWS/Azure/GCP 169.254.169.254, ECS 169.254.170.2, Alibaba 100.100.100.200) and
+    did so three times or fewer in the 30 days before; each program is reported once. Cloud agents and SDK-based services are learned. It reads
+    connections, so it also sees tools that never show the address on a command line.
+  source: [network]
+  lookback: {days: 7}
+  entities: {host: host.name, user: user.name}
+  investigation:
+  - Read the process command line and parent; curl, wget, python and a web server child reading /latest/meta-data/iam/security-credentials is
+    credential theft.
+  - Check in the cloud audit logs whether the instance role credentials were used from another address after the call.
+  - Enforce IMDSv2 with a hop limit of 1 and review which containers can reach the address.
+  false_positives: New cloud agents and SDK-based applications on first start, configuration tools (cloud-init variants). Reported once per program.
+  related: [omega-rule-lnx-cloud-metadata-service-query, omega-rule-lnx-cloud-and-kubernetes-credential-access]
+  references:
+  - https://attack.mitre.org/techniques/T1552/005/
+  - https://www.huntress.com/blog/evolving-linux-threat-landscape

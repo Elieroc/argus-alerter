@@ -1,0 +1,171 @@
+docs:
+- id: p0
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv0
+    event:
+      category: file
+      action: creation
+    process:
+      pid: 4
+    file:
+      Ext:
+        header_bytes: 4d5a9000030000000400
+      path: C:\Windows\a0.exe
+    user:
+      name: svc-deploy
+      id: S-1-5-21-1-2-3-500
+  match: true
+- id: p1
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv1
+    event:
+      category: file
+      action: creation
+    process:
+      pid: 4
+    file:
+      Ext:
+        header_bytes: 4d5a9000030000000400
+      path: C:\Windows\a1.exe
+    user:
+      name: svc-deploy
+      id: S-1-5-21-1-2-3-500
+  match: true
+- id: p2
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv2
+    event:
+      category: file
+      action: creation
+    process:
+      pid: 4
+    file:
+      Ext:
+        header_bytes: 4d5a9000030000000400
+      path: C:\Windows\a2.exe
+    user:
+      name: svc-deploy
+      id: S-1-5-21-1-2-3-500
+  match: true
+- id: p3
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv3
+    event:
+      category: file
+      action: creation
+    process:
+      pid: 4
+    file:
+      Ext:
+        header_bytes: 4d5a9000030000000400
+      path: C:\Windows\a3.exe
+    user:
+      name: svc-deploy
+      id: S-1-5-21-1-2-3-500
+  match: true
+- id: p4
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv4
+    event:
+      category: file
+      action: creation
+    process:
+      pid: 4
+    file:
+      Ext:
+        header_bytes: 4d5a9000030000000400
+      path: C:\Windows\a4.exe
+    user:
+      name: svc-deploy
+      id: S-1-5-21-1-2-3-500
+  match: true
+- id: few0
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv0
+    event:
+      category: file
+      action: creation
+    process:
+      pid: 4
+    file:
+      Ext:
+        header_bytes: 4d5a9000030000000400
+      path: C:\Windows\b0.exe
+    user:
+      name: bob
+      id: S-1-5-21-1-2-3-1001
+  match: true
+- id: few1
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv1
+    event:
+      category: file
+      action: creation
+    process:
+      pid: 4
+    file:
+      Ext:
+        header_bytes: 4d5a9000030000000400
+      path: C:\Windows\b1.exe
+    user:
+      name: bob
+      id: S-1-5-21-1-2-3-1001
+  match: true
+- id: text
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv1
+    event:
+      category: file
+      action: creation
+    process:
+      pid: 4
+    file:
+      Ext:
+        header_bytes: 68656c6c6f
+      path: C:\x.txt
+    user:
+      name: bob
+      id: S-1-5-21-1-2-3-1001
+- id: local
+  doc:
+    host:
+      os:
+        type: windows
+      name: srv1
+    event:
+      category: file
+      action: creation
+    process:
+      pid: 4
+    file:
+      Ext:
+        header_bytes: 4d5a9000030000000400
+      path: C:\y.exe
+    user:
+      name: SYSTEM
+      id: S-1-5-18
+matches: 1

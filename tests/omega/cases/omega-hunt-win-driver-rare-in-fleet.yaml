@@ -1,0 +1,114 @@
+docs:
+- id: new0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: driver
+      action: load
+    dll:
+      name: x.sys
+      path: C:\Windows\System32\drivers\x.sys
+      hash:
+        sha256: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  match: true
+- id: known
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: driver
+      action: load
+    dll:
+      name: x.sys
+      path: C:\Windows\System32\drivers\x.sys
+      hash:
+        sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  match: true
+- id: known-h0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: driver
+      action: load
+    dll:
+      name: x.sys
+      path: C:\Windows\System32\drivers\x.sys
+      hash:
+        sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    '@timestamp': '2025-12-20T10:00:00Z'
+- id: known-h1
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: driver
+      action: load
+    dll:
+      name: x.sys
+      path: C:\Windows\System32\drivers\x.sys
+      hash:
+        sha256: bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    '@timestamp': '2025-12-20T10:01:00Z'
+- id: neg0
+  doc:
+    host:
+      os:
+        type: windows
+      name: w1
+    event:
+      category: process
+      type: start
+    dll:
+      hash:
+        sha256: cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+- id: sysmon6
+  doc:
+    host:
+      os:
+        type: windows
+      name: w2
+    event:
+      code: '6'
+      provider: Microsoft-Windows-Sysmon
+    file:
+      path: C:\Users\a\AppData\Local\Temp\RTCore64.sys
+      hash:
+        sha256: dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd
+  match: true
+- id: svc7045
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      code: '7045'
+    winlog:
+      event_data:
+        ServiceType: kernel mode driver
+        ServiceName: kd
+        ImagePath: \??\C:\ProgramData\kd.sys
+  match: true
+- id: svc7045-user
+  doc:
+    host:
+      os:
+        type: windows
+      name: w3
+    event:
+      code: '7045'
+    winlog:
+      event_data:
+        ServiceType: user mode service
+        ImagePath: C:\x.exe
+matches: 3
