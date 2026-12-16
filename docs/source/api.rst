@@ -100,7 +100,7 @@ Alerts, silences and errors
 ===================================== ==== ==========================================================================
 Endpoint                              read
 ===================================== ==== ==========================================================================
-``GET /alerts``                       yes  ``from``, ``to``, ``rule``, ``sent`` (``false``: pending), ``triage`` (``new``: not triaged),
+``GET /alerts``                       yes  ``from``, ``to``, ``rule``, ``sent`` (``false``: pending), ``triage`` (``new``: not triaged, and not judged ``false_positive`` or ``benign_true_positive`` by the LLM unless ``verdict`` is set),
                                            ``verdict`` (LLM, ``none``: no triage), ``case`` (``none``, ``any`` or an id), ``technique``,
                                            ``entity`` (risk value), ``q``, ``size``, ``offset``; comma-separated lists for ``triage`` and
                                            ``verdict``. Also counts per rule, triage, verdict and technique

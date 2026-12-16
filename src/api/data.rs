@@ -130,7 +130,7 @@ pub struct AlertQuery {
     /// Text searched in the rule name, the alert subject, the alert exception, the risk entities and the ATT&CK
     /// techniques; an alert id finds that alert.
     q: Option<String>,
-    /// Triage status (`new` = not triaged yet); several separated by commas.
+    /// Triage status (`new` = not triaged yet and not judged harmless by the model); several separated by commas.
     triage: Option<String>,
     /// LLM verdict (`none` = no triage by the model); several separated by commas.
     verdict: Option<String>,
@@ -143,6 +143,9 @@ pub struct AlertQuery {
     size: Option<u64>,
     offset: Option<u64>,
 }
+
+/// LLM verdicts that need no human look.
+const HARMLESS: [&str; 2] = ["false_positive", "benign_true_positive"];
 
 /// `field` is one of `values` (comma separated); `empty` stands for a missing field.
 fn one_of(field: &str, values: &str, empty: &str) -> Value {
@@ -166,7 +169,15 @@ pub async fn alerts(State(s): S, Query(q): Query<AlertQuery>) -> ApiResult {
         filter.push(json!({"term": {"alert_sent": sent}}));
     }
     if let Some(t) = q.triage.as_deref().filter(|t| !t.is_empty()) {
-        filter.push(one_of("triage.status", t, "new"));
+        let mut f = one_of("triage.status", t, "new");
+        // "To triage" leaves out what the model judged harmless, unless a verdict is asked for explicitly.
+        if q.verdict.as_deref().is_none_or(str::is_empty) && t.split(',').any(|v| v.trim() == "new") {
+            f = json!({"bool": {"should": [
+                {"bool": {"must_not": [{"exists": {"field": "triage.status"}}, {"terms": {"llm_verdict": HARMLESS}}]}},
+                {"bool": {"filter": [{"exists": {"field": "triage.status"}}, f]}},
+            ], "minimum_should_match": 1}});
+        }
+        filter.push(f);
     }
     if let Some(v) = q.verdict.as_deref().filter(|v| !v.is_empty()) {
         filter.push(one_of("llm_verdict", v, "none"));
