@@ -36,7 +36,7 @@ const COMMON: [(&str, &str, &str); 14] = [
     ("alert_text_type", "string", "alert"),
     ("include", "list", "alert"),
 ];
-const SPECIAL: [&str; 3] = ["type", "filter", "alert"];
+const SPECIAL: [&str; 4] = ["type", "filter", "alert", "exceptions"];
 
 pub fn parse(text: &str) -> Option<Y> {
     match serde_yaml_ng::from_str::<Y>(text) {
@@ -195,8 +195,8 @@ pub fn RuleForm(content: RwSignal<String>, #[prop(into)] doc: Signal<Option<Y>>)
         view! {
             <div class="rule-form">
                 <Show when=comments><Banner variant="info" text=t("form.comments").to_string()/></Show>
-                <fieldset class="form-section">
-                    <legend>{t("form.general")}</legend>
+                <section class="form-section">
+                    {head("file", "form.general", "form.general_sub")}
                     <div class="form-grid">
                         <label class="field">
                             <span class="label hstack gap-1"><span class="mono">"type"</span><span class="t-error">"*"</span></span>
@@ -214,16 +214,22 @@ pub fn RuleForm(content: RwSignal<String>, #[prop(into)] doc: Signal<Option<Y>>)
                         </label>
                         {section("general")}
                     </div>
-                </fieldset>
-                <fieldset class="form-section">
-                    <legend>{t("form.query")}</legend>
+                </section>
+                <section class="form-section">
+                    {head("search", "form.query", "form.query_sub")}
                     <FilterInput content=content doc=doc path=vec!["filter".into()]/>
-                </fieldset>
-                <fieldset class="form-section">
-                    <legend class="hstack gap-2">
-                        <span class="token mono">{move || ty.get()}</span>{t("form.type_opts")}
-                        {move || catalog.get().map(|c| view! { <a class="link supporting" href=c["doc"].as_str().unwrap_or_default().to_string() target="_blank" rel="noopener"><Icon name="external" size=14/></a> })}
-                    </legend>
+                </section>
+                <section class="form-section">
+                    <header class="form-head">
+                        <span class="form-icon"><Icon name="layers" size=16/></span>
+                        <div class="vstack fill">
+                            <span class="form-title hstack gap-2">
+                                <span class="token mono">{move || ty.get()}</span>{move || t("form.type_opts")}
+                                {move || catalog.get().map(|c| view! { <a class="link supporting" href=c["doc"].as_str().unwrap_or_default().to_string() target="_blank" rel="noopener"><Icon name="external" size=14/></a> })}
+                            </span>
+                            <span class="hint">{move || t("form.type_sub")}</span>
+                        </div>
+                    </header>
                     {move || match catalog.get() {
                         None => view! { <span class="supporting secondary">{t("form.no_catalog")}</span> }.into_any(),
                         Some(c) => {
@@ -248,22 +254,23 @@ pub fn RuleForm(content: RwSignal<String>, #[prop(into)] doc: Signal<Option<Y>>)
                             }.into_any()
                         }
                     }}
-                </fieldset>
-                <fieldset class="form-section">
-                    <legend>{t("form.schedule")}</legend>
+                </section>
+                <ExceptionsEditor content=content doc=doc/>
+                <section class="form-section">
+                    {head("clock", "form.schedule", "form.schedule_sub")}
                     <div class="form-grid">{section("schedule")}</div>
-                </fieldset>
-                <fieldset class="form-section">
-                    <legend>{t("form.alerting")}</legend>
+                </section>
+                <section class="form-section">
+                    {head("bell", "form.alerting", "form.alerting_sub")}
                     <div class="form-grid">
                         <AlertInput content=content doc=doc/>
                         {section("alert")}
                     </div>
-                </fieldset>
-                <fieldset class="form-section">
-                    <legend>{t("form.other")}</legend>
+                </section>
+                <section class="form-section">
+                    {head("code", "form.other", "form.other_hint")}
                     <OtherInput content=content doc=doc known=type_opts/>
-                </fieldset>
+                </section>
             </div>
         }
         .into_any()
@@ -287,7 +294,7 @@ fn Field(content: RwSignal<String>, #[prop(into)] doc: Signal<Option<Y>>, path: 
     let set = move |v: Option<Y>| write(content, &path.get_value(), v);
     let key = opt.name.clone();
     let mono = is_mono(&key);
-    let wide = matches!(opt.kind.as_str(), "text" | "object" | "string|object" | "list") || opt.desc.len() > 140;
+    let wide = matches!(opt.kind.as_str(), "text" | "object" | "string|object" | "list") || opt.desc.len() > 140 || key == "alert_subject";
     let kind = if !matches!(opt.kind.as_str(), "string" | "text" | "integer" | "number" | "boolean" | "timedelta" | "list" | "string|list") { "yaml".to_string() } else { opt.kind.clone() };
     let placeholder = opt.default.clone().map(|d| format!("{} {d}", t("form.default"))).unwrap_or_default();
     let control = match kind.as_str() {
@@ -413,13 +420,19 @@ fn Field(content: RwSignal<String>, #[prop(into)] doc: Signal<Option<Y>>, path: 
 
 /// A YAML value in a text area, checked when it loses focus.
 #[component]
-fn YamlInput(#[prop(into)] value: Signal<Y>, on_set: impl Fn(Option<Y>) + Copy + Send + Sync + 'static, error: RwSignal<Option<&'static str>>, #[prop(optional)] rows: Option<usize>) -> impl IntoView {
+fn YamlInput(
+    #[prop(into)] value: Signal<Y>,
+    on_set: impl Fn(Option<Y>) + Copy + Send + Sync + 'static,
+    error: RwSignal<Option<&'static str>>,
+    #[prop(optional)] rows: Option<usize>,
+    #[prop(optional)] placeholder: &'static str,
+) -> impl IntoView {
     let text = move || match value.get() {
         Y::Null => String::new(),
         v => serde_yaml_ng::to_string(&v).unwrap_or_default(),
     };
     view! {
-        <textarea class="textarea mono" spellcheck="false" class:is-invalid=move || error.get().is_some()
+        <textarea class="textarea mono" spellcheck="false" placeholder=placeholder class:is-invalid=move || error.get().is_some()
             rows=move || rows.unwrap_or_else(|| text().lines().count().clamp(3, 16)).to_string()
             prop:value=text
             on:change=move |e| {
@@ -565,7 +578,151 @@ fn OtherInput(content: RwSignal<String>, #[prop(into)] doc: Signal<Option<Y>>, #
     view! {
         <YamlInput value=Signal::derive(move || { let o = others(); if o.is_empty() { Y::Null } else { Y::Mapping(o) } }) on_set=set error=error/>
         {move || error.get().map(|e| view! { <span class="hint t-error">{t(e)}</span> })}
-        <span class="hint">{t("form.other_hint")}</span>
+    }
+}
+
+/// Header of a form section: icon, title, one line of help.
+fn head(icon: &'static str, title: &'static str, sub: &'static str) -> impl IntoView {
+    view! {
+        <header class="form-head">
+            <span class="form-icon"><Icon name=icon size=16/></span>
+            <div class="vstack fill">
+                <span class="form-title">{move || t(title)}</span>
+                <span class="hint">{move || t(sub)}</span>
+            </div>
+        </header>
+    }
+}
+
+/// `exceptions`: one card per entry (name, reason, expires, then a Sigma `match` or a raw `query`).
+#[component]
+fn ExceptionsEditor(content: RwSignal<String>, #[prop(into)] doc: Signal<Option<Y>>) -> impl IntoView {
+    let raw = move || doc.get().map(|d| d["exceptions"].clone()).unwrap_or(Y::Null);
+    // None when `exceptions` is set but is not a list: then it stays YAML.
+    let count = Memo::new(move |_| match raw() {
+        Y::Null => Some(0),
+        Y::Sequence(s) => Some(s.len()),
+        _ => None,
+    });
+    let mutate = move |f: &dyn Fn(&mut Vec<Y>)| {
+        let Some(Y::Mapping(mut m)) = parse(&content.get_untracked()) else { return };
+        let mut list = m.get("exceptions").and_then(|l| l.as_sequence().cloned()).unwrap_or_default();
+        f(&mut list);
+        if list.is_empty() {
+            m.shift_remove("exceptions");
+        } else {
+            m.insert("exceptions".into(), Y::Sequence(list));
+        }
+        content.set(serde_yaml_ng::to_string(&Y::Mapping(m)).unwrap_or_default());
+    };
+    let set = move |i: usize, key: &'static str, v: Option<Y>| {
+        mutate(&|l: &mut Vec<Y>| {
+            let Some(Y::Mapping(e)) = l.get_mut(i) else { return };
+            match &v {
+                Some(v) => drop(e.insert(key.into(), v.clone())),
+                None => drop(e.shift_remove(key)),
+            }
+        })
+    };
+    let add = move |_| {
+        mutate(&|l: &mut Vec<Y>| {
+            let taken = |n: &str| l.iter().any(|e| e["name"].as_str() == Some(n));
+            let name = (1..).map(|i| format!("exception_{i}")).find(|n| !taken(n)).expect("a free name");
+            let mut e = Mapping::new();
+            e.insert("name".into(), Y::String(name));
+            l.push(Y::Mapping(e));
+        })
+    };
+    let today = String::from(js_sys::Date::new_0().to_iso_string()).chars().take(10).collect::<String>();
+    let today = StoredValue::new(today);
+    let error = RwSignal::new(None::<&'static str>);
+    view! {
+        <section class="form-section">
+            <header class="form-head">
+                <span class="form-icon"><Icon name="shield" size=16/></span>
+                <div class="vstack fill">
+                    <span class="form-title hstack gap-2">{move || t("form.exceptions")}{move || (count.get().unwrap_or(0) > 0).then(|| view! { <span class="badge">{count.get()}</span> })}</span>
+                    <span class="hint">{move || t("form.exceptions_sub")}</span>
+                </div>
+                <button type="button" class="btn outline sm" on:click=add disabled=move || count.get().is_none()><Icon name="plus" size=14/>{move || t("form.ex_add")}</button>
+            </header>
+            {move || match count.get() {
+                None => view! {
+                    <Banner variant="warning" text=t("form.ex_bad").to_string()/>
+                    <YamlInput value=Signal::derive(raw) on_set=move |v| write(content, &["exceptions".into()], v) error=error/>
+                    {move || error.get().map(|e| view! { <span class="hint t-error">{t(e)}</span> })}
+                }.into_any(),
+                Some(0) => view! { <div class="form-empty"><Icon name="shield" size=16/>{t("form.ex_none")}</div> }.into_any(),
+                Some(n) => view! {
+                    <div class="leaf-list">
+                        {(0..n).map(|i| view! { <ExceptionCard i=i raw=Signal::derive(raw) set=set mutate=mutate today=today/> }).collect_view()}
+                    </div>
+                }.into_any(),
+            }}
+        </section>
+    }
+}
+
+#[component]
+fn ExceptionCard(
+    i: usize,
+    #[prop(into)] raw: Signal<Y>,
+    set: impl Fn(usize, &'static str, Option<Y>) + Copy + Send + Sync + 'static,
+    mutate: impl Fn(&dyn Fn(&mut Vec<Y>)) + Copy + Send + Sync + 'static,
+    today: StoredValue<String>,
+) -> impl IntoView {
+    let field = move |k: &str| raw.with(|r| r.get(i).map(|e| e[k].clone()).unwrap_or(Y::Null));
+    let text = move |k: &'static str| move |e: leptos::ev::Event| { let v = event_target_value(&e); set(i, k, (!v.trim().is_empty()).then_some(Y::String(v))) };
+    // `query` when the entry has one, else `match`; switching moves the value over.
+    let kind = Memo::new(move |_| if field("query").is_null() { "match" } else { "query" });
+    let switch = move |to: &'static str| {
+        if kind.get_untracked() == to {
+            return;
+        }
+        let from = kind.get_untracked();
+        mutate(&move |l: &mut Vec<Y>| {
+            let Some(Y::Mapping(e)) = l.get_mut(i) else { return };
+            let v = e.shift_remove(from).unwrap_or_else(|| Y::Mapping(Mapping::new()));
+            e.insert(to.into(), v);
+        })
+    };
+    let expired = move || { let e = show(&field("expires")); !e.is_empty() && e.get(..10).is_some_and(|d| today.with_value(|t| d < t.as_str())) };
+    let error = RwSignal::new(None::<&'static str>);
+    view! {
+        <div class="leaf-card ex-card" class:is-expired=expired style=format!("--leaf-color: {}", crate::ui::color(i))>
+            <div class="hstack gap-2">
+                <span class="leaf-dot"></span>
+                <input class="input mono leaf-name" aria-label="name" prop:value=move || show(&field("name")) on:input=text("name")/>
+                {move || expired().then(|| view! { <span class="badge warning">{t("form.ex_expired")}</span> })}
+                <span class="fill"></span>
+                <button type="button" class="btn ghost sm" title=t("delete") on:click=move |_| mutate(&move |l: &mut Vec<Y>| { if i < l.len() { l.remove(i); } })><Icon name="trash" size=14/></button>
+            </div>
+            <div class="ex-meta">
+                <label class="field">
+                    <span class="label">{move || t("form.ex_reason")}<span class="kind"> " reason"</span></span>
+                    <input class="input" placeholder="weekly vulnerability scan" prop:value=move || show(&field("reason")) on:input=text("reason")/>
+                </label>
+                <label class="field">
+                    <span class="label">{move || t("form.ex_expires")}<span class="kind"> " expires"</span></span>
+                    <input class="input mono" placeholder="2026-12-31" prop:value=move || show(&field("expires")) on:input=text("expires")/>
+                </label>
+            </div>
+            <div class="field">
+                <span class="label hstack gap-2">
+                    <div class="segmented" role="group">
+                        <button type="button" aria-pressed=move || (kind.get() == "match").to_string() on:click=move |_| switch("match")>{move || t("form.ex_match")}</button>
+                        <button type="button" aria-pressed=move || (kind.get() == "query").to_string() on:click=move |_| switch("query")>{move || t("form.ex_query")}</button>
+                    </div>
+                </span>
+                {move || {
+                    let k = kind.get();
+                    let placeholder = if k == "match" { "user.name|startswith: svc_\nhost.name: [bastion01, bastion02]" } else { "range:\n  process.pid: {lt: 10}" };
+                    view! { <YamlInput value=Signal::derive(move || field(k)) on_set=move |v| set(i, k, v) error=error placeholder=placeholder/> }
+                }}
+                {move || error.get().map(|e| view! { <span class="hint t-error">{t(e)}</span> })}
+                <span class="hint">{move || if kind.get() == "match" { t("form.ex_match_hint") } else { t("form.ex_query_hint") }}</span>
+            </div>
+        </div>
     }
 }
 
