@@ -1,8 +1,9 @@
-"""Shared helpers of the omega-rules tools: repo paths, rule loading with `import:` resolved (same merge as elastalert)."""
+"""Shared helpers of the omega tools: repo paths, rule loading with `import:` resolved (same merge as elastalert)."""
 import os, yaml
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-PACKS = os.path.join(ROOT, 'omega-rules')
+PACKS = os.path.join(ROOT, 'omega', 'rules')
+HUNTS = os.path.join(ROOT, 'omega', 'hunting')
 CASES = os.path.join(ROOT, 'tests', 'omega', 'cases')
 PREFIX = {'linux': 'lnx', 'windows': 'win', 'web': 'web', 'firewall': 'fw'}
 

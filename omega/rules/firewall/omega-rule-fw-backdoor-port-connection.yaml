@@ -1,0 +1,33 @@
+name: omega-rule-fw-backdoor-port-connection
+type: any
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1571, T1219]
+risk_score: 12
+risk_objects: {ip: source.ip}
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- terms:
+    destination.port: [4444, 4445, 31337, 12345, 54321, 1337]
+realert: {minutes: 30}
+query_key: [source.ip, destination.ip, destination.port]
+alert: []
+alert_subject: 'Backdoor port connection from {} to {}:{}'
+alert_subject_args: [source.ip, destination.ip, destination.port]
+omega:
+  tier: T1
+  description: An internal host connects to a public address on a port that is the default of a remote access tool or backdoor
+    (Metasploit 4444, 4445, Back Orifice 31337, NetBus 12345, 54321, 1337).
+  source: [firewall]
+  false_positives: 'Unrelated services that happen to use the port; web applications on 4444 or 1337. Silent: it adds risk.'
+  references: ['https://attack.mitre.org/techniques/T1571/']

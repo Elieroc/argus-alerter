@@ -11,7 +11,7 @@ tests/omega/cases/<rule-name>.yaml:
   matches: 1                     # optional: what the rule type produces (default for `any`/`blacklist`: the number of match: true docs)
 `mappings:` (optional) adds ES field mappings; strings are keyword and `*.ip` fields are ip by default.
 `match: true` docs must be returned by the rule's query and no other doc may be. `matches` is checked on the rule's matches."""
-import datetime, json, os, subprocess, sys, tempfile, urllib.error, urllib.request
+import datetime, fcntl, json, os, subprocess, sys, tempfile, urllib.error, urllib.request
 import yaml
 import lib
 
@@ -22,6 +22,9 @@ if '--bin' in args:
 if not args:
     raise SystemExit(__doc__)
 es, only = args[0].rstrip('/'), set(args[1:])
+# One run at a time per machine: concurrent runs on the same Elasticsearch would delete each other's indices.
+lock = open(os.path.join(tempfile.gettempdir(), 'omega-run.lock'), 'w')
+fcntl.flock(lock, fcntl.LOCK_EX)
 BASE = datetime.datetime(2026, 1, 1, 10, 0, 0, tzinfo=datetime.timezone.utc)
 iso = lambda t: t.strftime('%Y-%m-%dT%H:%M:%SZ')
 
@@ -37,7 +40,7 @@ def call(method, path, body=None, ndjson=False):
         return {'error': e.read().decode(), 'status': e.code}
 
 
-rules = {os.path.basename(f).rsplit('.', 1)[0]: f for p in lib.PREFIX for f in lib.rule_files(os.path.join(lib.PACKS, p))}
+rules = {os.path.basename(f).rsplit('.', 1)[0]: f for root in (lib.PACKS, lib.HUNTS) for p in lib.PREFIX for f in lib.rule_files(os.path.join(root, p))}
 cases = sorted(f[:-5] for f in os.listdir(lib.CASES) if f.endswith('.yaml')) if os.path.isdir(lib.CASES) else []
 failed = ran = 0
 with tempfile.TemporaryDirectory() as tmp:
@@ -127,7 +130,7 @@ with tempfile.TemporaryDirectory() as tmp:
             problems.append(f'query hit {sorted(hit)}, expected {sorted(want)}')
         status = next((v for k, v in res.get('writeback', {}).items() if k.endswith('_status')), {})
         expect = case.get('matches', len(want) if rule['type'] in ('any', 'blacklist') else None)
-        if benign_hit and rule['type'] in ('any', 'blacklist') and (rule.get('omega') or {}).get('tier') == 'T1' and expect is not None:
+        if benign_hit and rule['type'] in ('any', 'blacklist') and (rule.get('omega') or {}).get('tier') in ('T1', 'H') and expect is not None:
             expect += len(benign_hit)
         if expect is not None and status.get('matches') != expect:
             problems.append(f'{status.get("matches")} match(es), expected {expect}')
@@ -137,7 +140,7 @@ with tempfile.TemporaryDirectory() as tmp:
             want_ignored = case['ignored'] + len(benign_hit)
             if ignored != want_ignored:
                 problems.append(f'{ignored} match(es) ignored by active_hours, expected {want_ignored}')
-        if benign_hit and (rule.get('omega') or {}).get('tier') != 'T1':
+        if benign_hit and (rule.get('omega') or {}).get('tier') not in ('T1', 'H'):
             problems.append(f'hit legitimate activity: {benign_hit}')
         elif benign_hit:
             note = f' (signal hits {len(benign_hit)} benign doc(s))'

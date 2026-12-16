@@ -1,4 +1,4 @@
-"""Conventions of omega-rules, then `elastalert validate` on every pack. Usage: python3 lint.py [--strict] [pack ...]
+"""Conventions of omega/rules and omega/hunting, then `elastalert validate` on every pack. Usage: python3 lint.py [--strict] [pack ...]
 --strict: a rule without tests/omega/cases/<name>.yaml is an error (default: a warning)."""
 import os, re, subprocess, sys, tempfile
 import lib
@@ -15,9 +15,12 @@ def err(f, msg):
     print(f'ERROR {os.path.relpath(f, lib.ROOT)}: {msg}')
 
 
-for pack in packs:
-    pdir = os.path.join(lib.PACKS, pack)
+for root, pack in [(r, p) for r in (lib.PACKS, lib.HUNTS) for p in packs]:
+    hunt = root == lib.HUNTS
+    pdir = os.path.join(root, pack)
     prefix = lib.PREFIX[pack]
+    kind = 'hunt' if hunt else 'rule'
+    pack = os.path.relpath(pdir, lib.ROOT)
     names = {}
     files = lib.rule_files(pdir)
     for f in files:
@@ -25,8 +28,8 @@ for pack in packs:
         stem = os.path.basename(f).rsplit('.', 1)[0]
         if not f.endswith('.yaml'):
             err(f, 'extension must be .yaml')
-        if not re.fullmatch(rf'omega-{prefix}(-[a-z0-9]+){{2,}}', stem):
-            err(f, f'name must look like omega-{prefix}-<what>-<how> (lowercase, digits, dashes)')
+        if not re.fullmatch(rf'omega-{kind}-{prefix}(-[a-z0-9]+){{2,}}', stem):
+            err(f, f'name must look like omega-{kind}-{prefix}-<what>-<how> (lowercase, digits, dashes)')
         try:
             r, _ = lib.load(f)
         except Exception as e:
@@ -45,11 +48,25 @@ for pack in packs:
         if r.get('priority') not in (1, 2, 3, 4, 5):
             err(f, 'priority must be 1..5')
         o = r.get('omega') or {}
-        for k in ('tier', 'description', 'source', 'false_positives', 'references'):
+        keys = ('tier', 'description', 'source', 'false_positives', 'references')
+        if hunt:
+            keys += ('hypothesis', 'method', 'lookback', 'entities', 'investigation')
+        for k in keys:
             if not o.get(k):
                 err(f, f'omega.{k} missing or empty')
         tier = o.get('tier')
-        if tier not in ('T0', 'T1', 'T2'):
+        if hunt:
+            if tier != 'H':
+                err(f, 'a hunt has omega.tier H')
+            if r.get('alert') != [] or 'risk_score' in r or 'risk_objects' in r:
+                err(f, 'a hunt is silent and adds no risk: alert: [], no risk_score/risk_objects (entities go in omega.entities)')
+            if o.get('method') not in ('hypothesis', 'cti', 'data'):
+                err(f, 'omega.method must be hypothesis, cti or data')
+            if not isinstance(o.get('investigation'), list):
+                err(f, 'omega.investigation is a list of steps')
+            if not isinstance(o.get('entities'), dict):
+                err(f, 'omega.entities maps entity type to field, e.g. {host: host.name}')
+        elif tier not in ('T0', 'T1', 'T2'):
             err(f, 'omega.tier must be T0, T1 or T2')
         alert = r.get('alert')
         score, objs = r.get('risk_score'), r.get('risk_objects')
@@ -82,6 +99,6 @@ for pack in packs:
                 errors += 1
                 print(out.stdout + out.stderr)
     else:
-        print(f'{pack}: no rules yet')
+        pass
 print(f'{total} rule(s), {errors} error(s), {warnings} warning(s)')
 sys.exit(1 if errors else 0)

@@ -1,0 +1,34 @@
+name: omega-rule-fw-ldap-or-directory-port-to-internet
+type: any
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1190, T1048]
+risk_score: 12
+risk_objects: {ip: source.ip}
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- terms:
+    destination.port: [389, 636, 3268, 3269]
+realert: {minutes: 30}
+query_key: [source.ip, destination.ip]
+alert: []
+alert_subject: 'LDAP or directory port to internet from {} to {}:{}'
+alert_subject_args: [source.ip, destination.ip, destination.port]
+omega:
+  tier: T1
+  description: 'An internal host is allowed to open an LDAP, LDAPS or global catalog connection to a public address: a JNDI callback
+    from an exploited application, or directory data going out.'
+  source: [firewall]
+  false_positives: 'Cloud directory synchronisation (Entra Connect uses 443 not LDAP) and SaaS integrations over LDAPS (exclude
+    the destination). Silent: it adds risk.'
+  references: ['https://attack.mitre.org/techniques/T1190/']

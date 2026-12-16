@@ -1,0 +1,36 @@
+name: omega-rule-fw-remote-service-connection-flood
+type: frequency
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1110.001, T1110.003, T1110.004]
+risk_score: 15
+risk_objects: {ip: source.ip}
+filter:
+- term: {event.category: network}
+- bool:
+    must:
+    - exists: {field: source.ip}
+    must_not:
+    - terms:
+        source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- terms:
+    destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- terms:
+    destination.port: [21, 22, 23, 445, 1433, 3306, 3389, 5432, 5900]
+num_events: 40
+timeframe: {minutes: 5}
+query_key: [source.ip, destination.ip, destination.port]
+realert: {minutes: 30}
+alert: []
+alert_subject: 'Remote service connection flood from {} to {}:{}'
+alert_subject_args: [source.ip, destination.ip, destination.port]
+omega:
+  tier: T1
+  description: 'One public address opens 40 or more connections within 5 minutes to the same SSH, Telnet, FTP, SMB, RDP, VNC or
+    database port of an internal host: password guessing seen from the firewall.'
+  source: [firewall]
+  false_positives: 'Monitoring checks and applications that open many short connections to a published service (exclude the address).
+    Silent: it adds risk.'
+  references: ['https://github.com/elastic/detection-rules/blob/main/rules/network/credential_access_potential_remote_service_brute_force.toml',
+    'https://attack.mitre.org/techniques/T1110/001/', 'https://attack.mitre.org/techniques/T1110/004/']

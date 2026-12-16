@@ -1,0 +1,102 @@
+name: omega-rule-web-offensive-tool-user-agent
+type: any
+index: logs-nginx.access-*,logs-apache.access-*,logs-apache_tomcat.access-*,logs-iis.access-*,logs-traefik.access-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 4
+mitre_attack: [T1595.002, T1595.003]
+risk_score: 8
+risk_objects: {ip: source.ip, host: host.name}
+filter:
+- {term: {event.category: web}}
+- bool:
+    should:
+    - wildcard: {user_agent.original: {value: sqlmap*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: nikto*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*nikto/*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*nmap scripting engine*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*nmap*nse*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: wfuzz*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*wfuzz/*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: feroxbuster*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: gobuster*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*fuzz faster u fool*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: dirbuster*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*dirbuster*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: dirb*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: dirsearch*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*acunetix*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*nessus*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*openvas*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: wpscan*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*wpscan v*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: nuclei*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*nuclei - open-source*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: masscan*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*zgrab*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*havij*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: commix*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*commix/*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: hydra*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*(hydra)*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*arachni*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: w3af*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*w3af.org*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: skipfish*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*burp*suite*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*zaproxy*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*owasp zap*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*netsparker*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*appscan*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*webinspect*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*qualys*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*jaeles*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*cmsmap*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*joomscan*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*droopescan*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*whatweb*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*recon-ng*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*metasploit*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*sqlninja*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*pangolin*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*sqlmate*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*dotdotpwn*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*morfeus*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*grendel-scan*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*webshag*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*vega/*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*libredtail*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*l9explore*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*l9tcpid*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*wp2shell*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*antsword*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*project vision*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*httpx - fast*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*katana*projectdiscovery*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*projectdiscovery*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*gospider*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*xray/*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*kxss*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*dalfox*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*sqliv*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*nessus*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: mozilla/5.0 zgrab*, case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*bsqlbf*', case_insensitive: true}}
+    - wildcard: {user_agent.original: {value: '*absinthe*', case_insensitive: true}}
+    minimum_should_match: 1
+realert: {minutes: 30}
+query_key: [source.ip]
+alert: []
+alert_subject: 'Offensive tool user agent from {} on {}'
+alert_subject_args: [source.ip, host.name]
+omega:
+  tier: T1
+  description: A request whose user agent names a scanner, fuzzer, brute-forcer or exploitation tool (sqlmap, nikto, nmap scripting
+    engine, wfuzz, ffuf, gobuster, feroxbuster, nuclei, acunetix, nessus, wpscan, hydra, zgrab, masscan, libredtail...).
+  source: [web]
+  false_positives: 'Your own vulnerability scanners and authorised tests (exclude their addresses). Internet scanners are constant:
+    this is a signal for the risk rules, not an alert.'
+  references:
+  - https://github.com/SigmaHQ/sigma/blob/master/rules/web/webserver_generic/web_susp_useragents.yml
+  - https://github.com/SigmaHQ/sigma/blob/master/rules/web/proxy_generic/proxy_ua_hacktool.yml
+  - https://github.com/elastic/detection-rules/blob/main/rules/cross-platform/reconnaissance_web_server_unusual_user_agents.toml
+  - https://attack.mitre.org/techniques/T1595/002/

@@ -1,0 +1,36 @@
+name: omega-rule-fw-outbound-irc-or-tor-port-allowed
+type: any
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071.001, T1090.003, T1571]
+risk_score: 15
+risk_objects: {ip: source.ip}
+filter:
+- term: {event.category: network}
+- term: {event.type: allowed}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- terms:
+    destination.port: [6660, 6661, 6662, 6663, 6664, 6665, 6666, 6667, 6668, 6669, 6697, 7000, 9001, 9030, 9050, 9051, 9150]
+realert: {minutes: 30}
+query_key: [source.ip, destination.ip]
+alert: []
+alert_subject: 'Outbound IRC or Tor port allowed from {} to {}:{}'
+alert_subject_args: [source.ip, destination.ip, destination.port]
+omega:
+  tier: T1
+  description: An internal host connects to a public address on an IRC port (6660-6669, 6697, 7000) or on a Tor relay or control
+    port (9001, 9030, 9050, 9051, 9150).
+  source: [firewall]
+  false_positives: 'Chat servers on port 7000, other services on port 9001 (it is also used by some applications). Silent: it
+    adds risk.'
+  references: ['https://github.com/elastic/detection-rules/blob/main/rules/network/command_and_control_tor_activity_to_the_internet.toml',
+    'https://github.com/elastic/detection-rules/blob/main/rules/network/command_and_control_irc_internet_relay_chat_protocol_activity_to_the_internet.toml',
+    'https://attack.mitre.org/techniques/T1090/003/', 'https://attack.mitre.org/techniques/T1571/']

@@ -1,7 +1,7 @@
 """Inventory of the Sigma and Elastic detection-rules sources for one pack, as TSV, to pick and merge rules.
 Usage: python3 triage.py {linux|windows|web|firewall} [-o FILE] [--sigma DIR] [--elastic DIR]
 Columns: source, id, level, status, kind, datasource, techniques, title, path.
-The sources are third-party (Sigma DRL 1.1, Elastic ELv2): read them, rewrite the logic, never copy files into omega-rules."""
+The sources are third-party (Sigma DRL 1.1, Elastic ELv2): read them, rewrite the logic, never copy files into omega/rules."""
 import argparse, os, sys, tomllib
 import yaml
 

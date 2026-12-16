@@ -48,4 +48,4 @@ if a.layer:
         cfg = os.path.join(t, 'config.yaml')
         open(cfg, 'w').write(f'rules_folder: {pdir}\nscan_subdirectories: true\nes_host: 127.0.0.1\nes_port: 9200\nwriteback_index: x\n'
                              'run_every: {minutes: 1}\nbuffer_time: {minutes: 15}\n')
-        subprocess.run([lib.binary(), '--config', cfg, 'mitre-layer', '-o', a.layer, '--name', f'omega-rules {a.pack}'], check=True)
+        subprocess.run([lib.binary(), '--config', cfg, 'mitre-layer', '-o', a.layer, '--name', f'omega {a.pack}'], check=True)

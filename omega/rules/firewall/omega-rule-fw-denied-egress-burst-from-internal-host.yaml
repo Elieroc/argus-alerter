@@ -1,0 +1,34 @@
+name: omega-rule-fw-denied-egress-burst-from-internal-host
+type: frequency
+index: logs-fortinet_fortigate.log-*,logs-panw.panos-*,logs-cisco_asa.log-*,logs-checkpoint.firewall-*,logs-sophos.xg-*,logs-juniper_srx.log-*,logs-pfsense.log-*,filebeat-*
+timestamp_field: '@timestamp'
+priority: 3
+mitre_attack: [T1071, T1571]
+risk_score: 12
+risk_objects: {ip: source.ip}
+filter:
+- term: {event.category: network}
+- term: {event.type: denied}
+- terms:
+    source.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+- bool:
+    must:
+    - exists: {field: destination.ip}
+    must_not:
+    - terms:
+        destination.ip: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, 169.254.0.0/16]
+num_events: 100
+timeframe: {minutes: 5}
+query_key: source.ip
+realert: {minutes: 30}
+alert: []
+alert_subject: 'Denied egress burst from internal host {}'
+alert_subject_args: [source.ip]
+omega:
+  tier: T1
+  description: 'One internal host collects 100 or more denied connections to public addresses within 5 minutes: malware that tries
+    to reach blocked command servers, or a host that scans the Internet.'
+  source: [firewall]
+  false_positives: 'Applications that retry against a blocked service (exclude the host or fix the application). Silent: it adds
+    risk.'
+  references: ['https://attack.mitre.org/techniques/T1071/', 'https://attack.mitre.org/techniques/T1571/']
