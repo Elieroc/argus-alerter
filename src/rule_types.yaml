@@ -330,7 +330,6 @@ risk:
   optional:
   - {name: risk_object_type, type: string, description: Only the entities of this type are judged.}
   - {name: min_distinct_rules, type: integer, default: 1, description: Number of different rules that must contribute.}
-  - {name: usual_hours, type: object, description: Same syntax as active_hours. An alert outside it adds off_hours_bonus. Goes with off_hours_bonus.}
-  - {name: off_hours_bonus, type: number, description: Risk added to each entity of an alert raised outside usual_hours. Goes with usual_hours.}
+  - {name: risk_malus_hours, type: object, description: 'Same syntax as active_hours plus score, a positive number added to each entity of an alert raised inside the windows (nights, weekends).'}
   - {name: risk_ratio, type: number, description: Also require this many times the usual risk of the entity per timeframe. Above 1. Goes with risk_history.}
   - {name: risk_history, type: timedelta, description: 'Window the usual risk is learned over; a multiple of timeframe, at least twice as long. Goes with risk_ratio.'}

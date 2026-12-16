@@ -8,5 +8,5 @@ out = subprocess.run([exe, '--config', 'config.yaml', '--debug', '--start', '202
 text = out.stdout + out.stderr
 matches = sorted(re.findall(r'Alert for (\S+) at .*:\n.*\n\n?Risk of host (\w+): score (\d+)', text))
 print(matches)
-assert matches == [('risk-off-hours', 'night', '120'), ('risk-off-hours', 'weekend', '120')], f'unexpected matches\n{text[-3000:]}'
+assert matches == [('risk-malus-hours', 'night', '120'), ('risk-malus-hours', 'weekend', '120')], f'unexpected matches\n{text[-3000:]}'
 print('ok')

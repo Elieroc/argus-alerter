@@ -1,6 +1,7 @@
 //! `correlation_query` of a `correlation` rule: the boolean expression over the rule's leaves, and its progress for one chain.
 
-use anyhow::{Context, Result, bail};
+use super::*;
+use anyhow::{Context, bail};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Op {
@@ -442,6 +443,190 @@ impl Progress {
     }
 }
 
+/// Progress of one pivot value through the `correlation_query` of a `correlation` rule.
+struct Chain {
+    /// Time of the first event; the window `timeframe` is measured from here.
+    first_ts: Ts,
+    positive: Progress,
+    negated: Vec<Progress>,
+    /// With a `NOT` in the query: the event that completed the positive part, waiting for the end of the window.
+    completed: Option<Event>,
+    leaves: Vec<LeafRec>,
+}
+
+#[derive(Clone, Default)]
+struct LeafRec {
+    count: u64,
+    first: Ts,
+    last: Ts,
+    /// The newest event of the leaf.
+    doc: Option<Doc>,
+}
+
+/// `correlation`: the leaves happen on the same `query_key` value within `timeframe` of the first one, as the
+/// `correlation_query` combines them. One match per completed chain; with a `NOT`, at the end of the window.
+pub struct Correlation {
+    names: Vec<String>,
+    need: Vec<u64>,
+    /// Leaves that can start a chain; other events of a pivot without one are skipped before anything is allocated.
+    starts: Vec<bool>,
+    query: Query,
+    chains: FxHashMap<String, Chain>,
+    /// Matches completing at or before this time were alerted by a previous run; replaying them only rebuilds state.
+    pub(super) suppress_until: Option<Ts>,
+}
+
+impl Correlation {
+    pub(super) fn new(rule: &Rule) -> Self {
+        let spec = rule.correlation.as_ref().expect("correlation rules always have leaves");
+        let mut starts = vec![false; spec.leaves.len()];
+        first_leaves(&spec.query.positive, &mut starts);
+        Correlation {
+            names: spec.leaves.iter().map(|l| l.name.clone()).collect(),
+            need: spec.leaves.iter().map(|l| l.num_events).collect(),
+            starts,
+            query: spec.query.clone(),
+            chains: FxHashMap::default(),
+            suppress_until: None,
+        }
+    }
+
+    pub(super) fn add_events(&mut self, rule: &Rule, events: Vec<(Vec<usize>, Event)>, matches: &mut Vec<Doc>) {
+        for (tags, ev) in events {
+            self.add_event(rule, &tags, ev, matches);
+        }
+    }
+
+    fn add_event(&mut self, rule: &Rule, tags: &[usize], ev: Event, matches: &mut Vec<Doc>) {
+        let key = group_key(rule, &ev.doc);
+        if self.chains.get(&key).is_some_and(|c| ev.ts - c.first_ts > tf(rule)) {
+            let chain = self.chains.remove(&key).expect("checked above");
+            self.expired(rule, &key, chain, matches);
+        }
+        let q = &self.query;
+        let fresh = !self.chains.contains_key(&key);
+        if fresh && !tags.iter().any(|t| self.starts[*t]) {
+            return;
+        }
+        let chain = self.chains.entry(key.clone()).or_insert_with(|| Chain {
+            first_ts: ev.ts,
+            positive: Progress::new(&q.positive),
+            negated: q.negated.iter().map(Progress::new).collect(),
+            completed: None,
+            leaves: vec![LeafRec::default(); self.names.len()],
+        });
+        let was_done = chain.positive.done;
+        let mut took = vec![false; self.names.len()];
+        let fed = chain.positive.feed(&q.positive, tags, &self.need, &mut took);
+        if chain.positive.violated {
+            // A `NOT` between two steps happened before the next step.
+            self.chains.remove(&key);
+            return;
+        }
+        if fed {
+            for (rec, _) in chain.leaves.iter_mut().zip(&took).filter(|(_, t)| **t) {
+                if rec.count == 0 {
+                    rec.first = ev.ts;
+                }
+                rec.count += 1;
+                rec.last = ev.ts;
+                rec.doc = Some(ev.doc.clone());
+            }
+        } else if fresh {
+            // Only an event of the positive part starts a chain.
+            self.chains.remove(&key);
+            return;
+        }
+        // `THEN NOT x`: x counts only after the positive part, and not with the event that completed it.
+        if !q.after || was_done {
+            let mut violated = false;
+            for (p, x) in chain.negated.iter_mut().zip(&q.negated) {
+                p.feed(x, tags, &self.need, &mut took);
+                violated |= p.done;
+            }
+            if violated {
+                self.chains.remove(&key);
+                return;
+            }
+        }
+        if chain.positive.done && !was_done {
+            if !q.waits() {
+                let chain = self.chains.remove(&key).expect("present");
+                self.emit(rule, &key, &chain, ev, None, matches);
+            } else {
+                chain.completed = Some(ev);
+            }
+        }
+    }
+
+    /// A chain whose window ended: with a `NOT` in the query and the positive part complete, that is the match.
+    fn expired(&mut self, rule: &Rule, key: &str, mut chain: Chain, matches: &mut Vec<Doc>) {
+        if let Some(ev) = chain.completed.take() {
+            self.emit(rule, key, &chain, ev, Some(chain.first_ts + tf(rule)), matches);
+        }
+    }
+
+    /// `event` completed the positive part; `window_end` is set when the match is the end of the window (a `NOT` held).
+    fn emit(&self, rule: &Rule, key: &str, chain: &Chain, event: Event, window_end: Option<Ts>, matches: &mut Vec<Doc>) {
+        let completed = window_end.unwrap_or(event.ts);
+        if self.suppress_until.is_some_and(|t| completed <= t) {
+            return;
+        }
+        let mut leaves = Map::new();
+        for (name, rec) in self.names.iter().zip(&chain.leaves) {
+            if rec.count == 0 {
+                leaves.insert(name.clone(), Value::Null);
+                continue;
+            }
+            let mut o = rec.doc.clone().unwrap_or_default();
+            o.insert("count".into(), json!(rec.count));
+            o.insert("first".into(), json!(to_iso(rec.first)));
+            o.insert("last".into(), json!(to_iso(rec.last)));
+            leaves.insert(name.clone(), Value::Object(o));
+        }
+        // What did not happen: the operands of a `XOR` other than the one that did, and the negated parts.
+        let absent: Vec<&str> =
+            self.query.xor.iter().enumerate().filter(|(i, _)| !chain.positive.operand_done(*i)).map(|(_, t)| t.as_str()).chain(self.query.negated_text.iter().map(String::as_str)).collect();
+        let info = json!({
+            "key": key_value(key),
+            "query": self.query.text,
+            "first": to_iso(chain.first_ts),
+            "last": to_iso(completed),
+            "absent": if window_end.is_some() { json!(absent) } else { Value::Null },
+            "leaves": leaves,
+        });
+        let mut m = into_match(rule, event);
+        m.insert("correlation".into(), info);
+        matches.push(m);
+    }
+
+    /// Drops chains whose window has ended; with a `NOT` in the query, the complete ones become matches.
+    pub(super) fn garbage_collect(&mut self, rule: &Rule, ts: Ts, matches: &mut Vec<Doc>) {
+        let mut due: Vec<(Ts, String)> = self.chains.iter().filter(|(_, c)| ts - c.first_ts > tf(rule)).map(|(k, c)| (c.first_ts, k.clone())).collect();
+        due.sort();
+        for (_, key) in due {
+            if let Some(chain) = self.chains.remove(&key) {
+                self.expired(rule, &key, chain, matches);
+            }
+        }
+    }
+
+    pub(super) fn match_str(&self, rule: &Rule, m: &Doc, ts_fmt: Option<&str>) -> String {
+        let Some(info) = m.get("correlation") else { return String::new() };
+        let when = |k: &str| info.get(k).and_then(Value::as_str).and_then(crate::time::parse_iso).map(|t| pretty(t, rule.use_local_time, ts_fmt));
+        let (Some(first), Some(last)) = (when("first"), when("last")) else { return String::new() };
+        let key = info.get("key").map_or_else(|| "None".into(), py_str);
+        let query = &self.query.text;
+        match info.get("absent").and_then(Value::as_array) {
+            Some(absent) => {
+                let absent: Vec<&str> = absent.iter().filter_map(Value::as_str).collect();
+                format!("Correlated events for {key} ({query}) started at {first} and no {} within {}\n\n", absent.join(" or "), pretty_duration(tf(rule)))
+            }
+            None => format!("Correlated events for {key} ({query}) between {first} and {last}\n\n"),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -574,7 +759,16 @@ mod tests {
         assert!(err("a AND OR b").contains("OR needs a leaf"));
         assert!(err("a AND b AND c AND d AND").contains("unexpected end"));
         assert!(err("a AND b, c AND d").contains("unexpected character ','"));
-        for s in ["NOT (a AND b AND c AND d)", "a OR NOT b OR c OR d", "NOT a THEN b THEN c THEN d", "a THEN NOT b THEN NOT c THEN d THEN NOT NOT d", "a THEN (b AND NOT c) THEN d", "(a AND NOT b) THEN c THEN d", "NOT a AND NOT b AND NOT c AND NOT d", "a AND b AND c AND NOT NOT d"] {
+        for s in [
+            "NOT (a AND b AND c AND d)",
+            "a OR NOT b OR c OR d",
+            "NOT a THEN b THEN c THEN d",
+            "a THEN NOT b THEN NOT c THEN d THEN NOT NOT d",
+            "a THEN (b AND NOT c) THEN d",
+            "(a AND NOT b) THEN c THEN d",
+            "NOT a AND NOT b AND NOT c AND NOT d",
+            "a AND b AND c AND NOT NOT d",
+        ] {
             assert!(err(s).contains("NOT can only be used at the top"), "{s}: {}", err(s));
         }
         assert!(parse("a", &names(&["a"])).unwrap_err().to_string().contains("at least two leaves"));
@@ -598,11 +792,13 @@ mod tests {
         let need = [3, 1, 1, 1];
         assert_eq!(run("(a THEN b) OR (c AND d)", &need, &[0, 0, 1, 0, 1]), (vec![true, true, false, true, true], true));
         // One event does not complete two THEN operands of the same leaf.
-        let (took, done) = parse("a THEN a", &names(&["a"])).map(|query| {
-            let mut p = Progress::new(&query.positive);
-            let took = p.feed(&query.positive, &[0], &[1], &mut [false]);
-            (took, p.done)
-        }).unwrap();
+        let (took, done) = parse("a THEN a", &names(&["a"]))
+            .map(|query| {
+                let mut p = Progress::new(&query.positive);
+                let took = p.feed(&query.positive, &[0], &[1], &mut [false]);
+                (took, p.done)
+            })
+            .unwrap();
         assert!(took && !done);
         // A document matching both sides of a THEN counts for the first one only, whatever the leaf order.
         for src in ["a THEN b", "b THEN a"] {
@@ -625,5 +821,286 @@ mod tests {
         assert_eq!(run("a THEN (b AND c) THEN d", &one, &[0, 2, 3, 1]).1, false);
         // Events of a done operand are not taken anymore.
         assert_eq!(run("a THEN (b AND c AND d)", &one, &[0, 0, 1]).0, vec![true, false, true]);
+    }
+
+    /// A correlation rule over leaves named in `leaves` (sorted, so leaf `i` is the i-th name), with `query`.
+    fn corr_rule(leaves: &[(&str, u64)], query: &str, hours: i64) -> (Rule, RuleType) {
+        let list: String = leaves.iter().map(|(n, k)| format!("  {n}: {{num_events: {k}, filter: [{{term: {{k: {n}}}}}]}}\n")).collect();
+        let rule = rule_from(&format!("type: correlation\nquery_key: host.name\ntimeframe: {{hours: {hours}}}\ncorrelation_query: '{query}'\ncorrelation_leaves:\n{list}"));
+        let rt = RuleType::new(&rule).unwrap();
+        (rule, rt)
+    }
+
+    /// `outbound` is leaf 0, `tool` leaf 1.
+    fn corr() -> (Rule, RuleType) {
+        corr_rule(&[("outbound", 1), ("tool", 1)], "tool THEN outbound", 1)
+    }
+
+    fn cev(leaf: usize, host: &str, minute: i64) -> (usize, Event) {
+        let ts = 1_700_000_000_000_000 + minute * MIN;
+        (leaf, Event { ts, doc: Doc::from_iter([("host".to_string(), json!({"name": host})), ("@timestamp".into(), json!(to_iso(ts))), ("who".into(), json!(format!("{host}-{leaf}-{minute}")))]) })
+    }
+
+    fn feed(rule: &Rule, rt: &mut RuleType, events: Vec<(usize, Event)>) -> Vec<Doc> {
+        let mut out = Vec::new();
+        rt.add_correlation(rule, events.into_iter().map(|(leaf, ev)| (vec![leaf], ev)).collect(), &mut out);
+        out
+    }
+
+    const OUT: usize = 0;
+
+    const TOOL: usize = 1;
+
+    #[test]
+    fn correlation_then_matches_once_per_chain() {
+        let (rule, mut rt) = corr();
+        let m = feed(&rule, &mut rt, vec![cev(TOOL, "a", 0), cev(OUT, "a", 10)]);
+        assert_eq!(m.len(), 1);
+        assert_eq!(m[0]["who"], json!("a-0-10"), "the match is the event that completed the chain");
+        let info = &m[0]["correlation"];
+        assert_eq!(info["key"], json!("a"));
+        assert_eq!(info["query"], json!("tool THEN outbound"));
+        assert_eq!(info["absent"], Value::Null);
+        assert_eq!(info["leaves"]["tool"]["who"], json!("a-1-0"));
+        assert_eq!(info["leaves"]["tool"]["count"], json!(1));
+        assert_eq!(info["leaves"]["outbound"]["host"], json!({"name": "a"}));
+        // The chain was reset: a second outbound alone is nothing.
+        assert!(feed(&rule, &mut rt, vec![cev(OUT, "a", 20)]).is_empty());
+        let text = rt.match_str(&rule, &m[0], None);
+        assert!(text.starts_with("Correlated events for a (tool THEN outbound) between "), "{text}");
+    }
+
+    #[test]
+    fn correlation_then_needs_order_window_and_same_pivot() {
+        let (rule, mut rt) = corr();
+        assert!(feed(&rule, &mut rt, vec![cev(OUT, "a", 0), cev(TOOL, "a", 5)]).is_empty(), "wrong order");
+        let (rule, mut rt) = corr();
+        assert!(feed(&rule, &mut rt, vec![cev(TOOL, "a", 0), cev(OUT, "a", 61)]).is_empty(), "outside the window of the first event");
+        let (rule, mut rt) = corr();
+        assert!(feed(&rule, &mut rt, vec![cev(TOOL, "a", 0), cev(OUT, "b", 5)]).is_empty(), "different pivot");
+        let (rule, mut rt) = corr();
+        // The window is measured from the first event: a later start event does not move it.
+        assert!(feed(&rule, &mut rt, vec![cev(TOOL, "a", 0), cev(TOOL, "a", 50), cev(OUT, "a", 70)]).is_empty());
+        let (rule, mut rt) = corr();
+        assert_eq!(feed(&rule, &mut rt, vec![cev(TOOL, "a", 0), cev(OUT, "a", 60)]).len(), 1, "exactly timeframe is inside");
+    }
+
+    #[test]
+    fn correlation_state_survives_between_runs_and_pivots_are_independent() {
+        let (rule, mut rt) = corr();
+        assert!(feed(&rule, &mut rt, vec![cev(TOOL, "a", 0), cev(TOOL, "b", 1)]).is_empty());
+        let m = feed(&rule, &mut rt, vec![cev(OUT, "b", 5), cev(OUT, "a", 6)]);
+        assert_eq!(m.iter().map(|d| d["correlation"]["key"].clone()).collect::<Vec<_>>(), vec![json!("b"), json!("a")]);
+    }
+
+    #[test]
+    fn correlation_and_or_and_num_events() {
+        let (rule, mut rt) = corr_rule(&[("outbound", 1), ("tool", 1)], "tool and outbound", 1);
+        assert_eq!(feed(&rule, &mut rt, vec![cev(OUT, "a", 0), cev(TOOL, "a", 3)]).len(), 1, "AND takes any order");
+        // ok is leaf 1: it must follow the third failure, the one before does not count.
+        let (rule, mut rt) = corr_rule(&[("fail", 3), ("ok", 1)], "fail THEN ok", 1);
+        let m = feed(&rule, &mut rt, vec![cev(0, "a", 0), cev(0, "a", 1), cev(1, "a", 2), cev(0, "a", 3), cev(1, "a", 4)]);
+        assert_eq!(m.len(), 1);
+        assert_eq!(m[0]["who"], json!("a-1-4"));
+        assert_eq!(m[0]["correlation"]["leaves"]["fail"]["count"], json!(3));
+        assert_eq!(m[0]["correlation"]["leaves"]["ok"]["count"], json!(1));
+        // Either failure kind, then a success; the other branch's leaf stays null.
+        let (rule, mut rt) = corr_rule(&[("rdp", 2), ("ssh", 2), ("success", 1)], "(ssh OR rdp) THEN success", 1);
+        let m = feed(&rule, &mut rt, vec![cev(1, "a", 0), cev(0, "a", 1), cev(0, "a", 2), cev(2, "a", 3)]);
+        assert_eq!(m.len(), 1);
+        let leaves = &m[0]["correlation"]["leaves"];
+        assert_eq!((&leaves["rdp"]["count"], &leaves["ssh"]["count"]), (&json!(2), &json!(1)));
+        let (rule, mut rt) = corr_rule(&[("rdp", 2), ("ssh", 2), ("success", 1)], "(ssh OR rdp) THEN success", 1);
+        let m = feed(&rule, &mut rt, vec![cev(0, "a", 1), cev(0, "a", 2), cev(2, "a", 3)]);
+        assert_eq!(m[0]["correlation"]["leaves"]["ssh"], Value::Null);
+        assert!(feed(&rule, &mut rt, vec![cev(1, "a", 10), cev(0, "a", 11), cev(2, "a", 12)]).is_empty(), "one of each is not enough");
+    }
+
+    #[test]
+    fn correlation_count_sums_leaves() {
+        // 5 failures over ssh, rdp and vpn together, then a success; per-leaf counts are reported.
+        let (rule, mut rt) = corr_rule(&[("rdp", 1), ("ssh", 1), ("success", 1), ("vpn", 1)], "COUNT{5}(ssh OR rdp OR vpn) THEN success", 1);
+        let fails = vec![cev(1, "a", 0), cev(0, "a", 1), cev(3, "a", 2), cev(1, "a", 3)];
+        assert!(feed(&rule, &mut rt, fails).is_empty());
+        assert!(feed(&rule, &mut rt, vec![cev(2, "a", 4)]).is_empty(), "4 events are not enough");
+        let (rule, mut rt) = corr_rule(&[("rdp", 1), ("ssh", 1), ("success", 1), ("vpn", 1)], "COUNT{5}(ssh OR rdp OR vpn) THEN success", 1);
+        let fails = vec![cev(1, "a", 0), cev(0, "a", 1), cev(3, "a", 2), cev(1, "a", 3), cev(3, "a", 4)];
+        assert!(feed(&rule, &mut rt, fails).is_empty());
+        let m = feed(&rule, &mut rt, vec![cev(2, "a", 5)]);
+        assert_eq!(m.len(), 1);
+        let leaves = &m[0]["correlation"]["leaves"];
+        assert_eq!((&leaves["ssh"]["count"], &leaves["rdp"]["count"], &leaves["vpn"]["count"]), (&json!(2), &json!(1), &json!(2)));
+        assert_eq!(m[0]["correlation"]["query"], json!("COUNT{5}(ssh OR rdp OR vpn) THEN success"));
+        // Under NOT: fewer than 3 events in total.
+        let (rule, mut rt) = corr_rule(&[("a", 1), ("b", 1), ("c", 1)], "a THEN NOT COUNT{3}(b OR c)", 1);
+        let mut out = feed(&rule, &mut rt, vec![cev(0, "x", 0), cev(1, "x", 1), cev(2, "x", 2), cev(0, "y", 0), cev(1, "y", 1), cev(2, "y", 2), cev(1, "y", 3)]);
+        rt.garbage_collect(&rule, 1_700_000_000_000_000 + 90 * MIN, &mut out);
+        assert_eq!(out.iter().map(|d| d["correlation"]["key"].clone()).collect::<Vec<_>>(), vec![json!("x")]);
+    }
+
+    #[test]
+    fn correlation_xor_alerts_at_the_end_of_the_window_with_one_side() {
+        let q = "ssh XOR rdp";
+        let end = |rule: &Rule, rt: &mut RuleType, mut out: Vec<Doc>| {
+            rt.garbage_collect(rule, 1_700_000_000_000_000 + 90 * MIN, &mut out);
+            out
+        };
+        let (rule, mut rt) = corr_rule(&[("rdp", 1), ("ssh", 1)], q, 1);
+        let out = feed(&rule, &mut rt, vec![cev(1, "x", 0), cev(1, "x", 5), cev(1, "y", 0), cev(0, "y", 5), cev(0, "z", 0)]);
+        assert!(out.is_empty(), "nothing before the window ends");
+        let out = end(&rule, &mut rt, out);
+        let keys: Vec<_> = out.iter().map(|d| d["correlation"]["key"].clone()).collect();
+        assert_eq!(keys, vec![json!("x"), json!("z")], "y had both");
+        assert_eq!(out[0]["correlation"]["absent"], json!(["rdp"]));
+        assert_eq!(out[1]["correlation"]["absent"], json!(["ssh"]));
+        assert_eq!(out[0]["who"], json!("x-1-0"), "the match is the event that completed the operand");
+        // Both in the same document: violated at once. A second event after the window is a new chain.
+        let (rule, mut rt) = corr_rule(&[("rdp", 1), ("ssh", 1)], q, 1);
+        let mut out = Vec::new();
+        rt.add_correlation(&rule, vec![(vec![0, 1], cev(0, "x", 0).1)], &mut out);
+        assert!(end(&rule, &mut rt, out).is_empty());
+        // With a NOT: the negated part ends the chain too, and absent lists both kinds.
+        let (rule, mut rt) = corr_rule(&[("c", 1), ("rdp", 1), ("ssh", 1)], "(ssh XOR rdp) AND NOT c", 1);
+        let out = feed(&rule, &mut rt, vec![cev(2, "x", 0), cev(2, "y", 0), cev(0, "y", 1)]);
+        let out = end(&rule, &mut rt, out);
+        assert_eq!(out.len(), 1);
+        assert_eq!(out[0]["correlation"]["key"], json!("x"));
+        assert_eq!(out[0]["correlation"]["absent"], json!(["rdp", "c"]));
+    }
+
+    #[test]
+    fn correlation_document_matching_several_leaves_counts_once() {
+        let both = |minute| {
+            let (_, ev) = cev(0, "a", minute);
+            vec![(vec![0, 1], ev)]
+        };
+        let mut out = Vec::new();
+        // AND: the document completes the chain and does not start the next one.
+        let (rule, mut rt) = corr_rule(&[("x", 1), ("y", 1)], "x AND y", 1);
+        rt.add_correlation(&rule, both(0), &mut out);
+        assert_eq!(out.len(), 1);
+        assert!(feed(&rule, &mut rt, vec![cev(0, "a", 1)]).is_empty());
+        // THEN is strict whatever the leaf order: the second side needs a later document.
+        for query in ["x THEN y", "y THEN x"] {
+            let (rule, mut rt) = corr_rule(&[("x", 1), ("y", 1)], query, 1);
+            let mut out = Vec::new();
+            rt.add_correlation(&rule, both(0), &mut out);
+            assert!(out.is_empty(), "{query}");
+            let second = if query == "x THEN y" { 1 } else { 0 };
+            assert_eq!(feed(&rule, &mut rt, vec![cev(second, "a", 1)]).len(), 1, "{query}");
+        }
+    }
+
+    #[test]
+    fn correlation_events_outside_the_query_start_nothing() {
+        // finished (leaf 0) alone does not open a chain that started would then complete late.
+        let (rule, mut rt) = corr_rule(&[("finished", 1), ("started", 1)], "started THEN NOT finished", 2);
+        let mut out = feed(&rule, &mut rt, vec![cev(0, "a", 0)]);
+        rt.garbage_collect(&rule, 1_700_000_000_000_000 + 500 * MIN, &mut out);
+        assert!(out.is_empty());
+    }
+
+    /// `finished` is leaf 0, `started` leaf 1.
+    fn absent_rule() -> (Rule, RuleType) {
+        corr_rule(&[("finished", 1), ("started", 1)], "started THEN NOT finished", 2)
+    }
+
+    #[test]
+    fn correlation_then_not_fires_at_the_deadline() {
+        let (rule, mut rt) = absent_rule();
+        let mut out = Vec::new();
+        assert!(feed(&rule, &mut rt, vec![cev(1, "a", 0), cev(1, "b", 1), cev(0, "b", 30)]).is_empty());
+        rt.garbage_collect(&rule, 1_700_000_000_000_000 + 119 * MIN, &mut out);
+        assert!(out.is_empty(), "still inside the window");
+        rt.garbage_collect(&rule, 1_700_000_000_000_000 + 121 * MIN, &mut out);
+        assert_eq!(out.len(), 1, "only a lacks its end");
+        assert_eq!(out[0]["correlation"]["key"], json!("a"));
+        assert_eq!(out[0]["correlation"]["absent"], json!(["finished"]));
+        assert_eq!(out[0]["who"], json!("a-1-0"));
+        assert_eq!(out[0]["correlation"]["last"], json!(to_iso(1_700_000_000_000_000 + 120 * MIN)));
+        let text = rt.match_str(&rule, &out[0], None);
+        assert!(text.contains("(started THEN NOT finished) started at ") && text.contains(" and no finished within 2:00:00"), "{text}");
+        rt.garbage_collect(&rule, 1_700_000_000_000_000 + 200 * MIN, &mut out);
+        assert_eq!(out.len(), 1, "fires once");
+    }
+
+    #[test]
+    fn correlation_then_not_fires_when_a_late_event_arrives() {
+        let (rule, mut rt) = absent_rule();
+        // The end shows up after the deadline: too late, the first chain is a match and the late event starts nothing.
+        let m = feed(&rule, &mut rt, vec![cev(1, "a", 0), cev(0, "a", 130)]);
+        assert_eq!(m.len(), 1);
+        // A new start after the deadline opens a fresh chain.
+        let m = feed(&rule, &mut rt, vec![cev(1, "c", 0), cev(1, "c", 150)]);
+        assert_eq!(m.len(), 1);
+    }
+
+    #[test]
+    fn correlation_not_between_steps_guards_the_gap() {
+        // a (leaf 0) THEN NOT b (leaf 1) THEN c (leaf 2).
+        let q = "a THEN NOT b THEN c";
+        let leaves = [("a", 1), ("b", 1), ("c", 1)];
+        let (rule, mut rt) = corr_rule(&leaves, q, 1);
+        let m = feed(&rule, &mut rt, vec![cev(0, "x", 0), cev(2, "x", 5)]);
+        assert_eq!(m.len(), 1, "no b between a and c");
+        assert_eq!(m[0]["correlation"]["query"], json!(q));
+        assert_eq!(m[0]["correlation"]["leaves"]["b"], Value::Null);
+        let (rule, mut rt) = corr_rule(&leaves, q, 1);
+        assert!(feed(&rule, &mut rt, vec![cev(0, "x", 0), cev(1, "x", 2), cev(2, "x", 5)]).is_empty(), "b between a and c kills the chain");
+        // The killed chain is gone: c alone starts nothing, and a new a opens a fresh one.
+        assert!(feed(&rule, &mut rt, vec![cev(2, "x", 6)]).is_empty());
+        assert_eq!(feed(&rule, &mut rt, vec![cev(0, "x", 10), cev(2, "x", 11)]).len(), 1);
+        // A b before a, or another pivot's b, is not in the gap.
+        let (rule, mut rt) = corr_rule(&leaves, q, 1);
+        assert_eq!(feed(&rule, &mut rt, vec![cev(1, "x", 0), cev(0, "x", 1), cev(1, "y", 2), cev(2, "x", 3)]).len(), 1);
+        // A b after c is out of the gap too.
+        let (rule, mut rt) = corr_rule(&leaves, q, 1);
+        let mut out = feed(&rule, &mut rt, vec![cev(0, "x", 0), cev(2, "x", 1), cev(1, "x", 2)]);
+        assert_eq!(out.len(), 1);
+        out.clear();
+        // A document matching both b and c is a b: the chain is dead.
+        let (rule, mut rt) = corr_rule(&leaves, q, 1);
+        rt.add_correlation(&rule, vec![(vec![0], cev(0, "x", 0).1), (vec![1, 2], cev(1, "x", 1).1)], &mut out);
+        assert!(out.is_empty());
+    }
+
+    #[test]
+    fn correlation_and_not_counts_from_the_start_of_the_chain() {
+        // a (leaf 0) and c (leaf 2) without any b (leaf 1) in the window.
+        let (rule, mut rt) = corr_rule(&[("a", 1), ("b", 1), ("c", 1)], "a AND c AND NOT b", 1);
+        let mut out = feed(&rule, &mut rt, vec![cev(0, "x", 0), cev(1, "x", 1), cev(2, "x", 2)]);
+        out.extend(feed(&rule, &mut rt, vec![cev(0, "y", 0), cev(2, "y", 2)]));
+        rt.garbage_collect(&rule, 1_700_000_000_000_000 + 90 * MIN, &mut out);
+        assert_eq!(out.len(), 1, "x saw a b");
+        assert_eq!(out[0]["correlation"]["key"], json!("y"));
+        assert_eq!(out[0]["who"], json!("y-2-2"), "the match is the event that completed the positive part");
+        // THEN NOT: a b before the positive part completed does not count.
+        let (rule, mut rt) = corr_rule(&[("a", 1), ("b", 1), ("c", 1)], "(a AND c) THEN NOT b", 1);
+        let mut out = feed(&rule, &mut rt, vec![cev(0, "x", 0), cev(1, "x", 1), cev(2, "x", 2)]);
+        rt.garbage_collect(&rule, 1_700_000_000_000_000 + 90 * MIN, &mut out);
+        assert_eq!(out.len(), 1);
+        // A leaf may be positive and negated: one start and no second one.
+        let (rule, mut rt) = corr_rule(&[("a", 1)], "a THEN NOT a", 1);
+        let mut out = feed(&rule, &mut rt, vec![cev(0, "x", 0), cev(0, "x", 5), cev(0, "y", 0)]);
+        rt.garbage_collect(&rule, 1_700_000_000_000_000 + 90 * MIN, &mut out);
+        assert_eq!(out.iter().map(|d| d["correlation"]["key"].clone()).collect::<Vec<_>>(), vec![json!("y")]);
+        // num_events on a negated leaf: fewer than that many.
+        let (rule, mut rt) = corr_rule(&[("a", 1), ("b", 2)], "a THEN NOT b", 1);
+        let mut out = feed(&rule, &mut rt, vec![cev(0, "x", 0), cev(1, "x", 5), cev(0, "y", 0), cev(1, "y", 5), cev(1, "y", 6)]);
+        rt.garbage_collect(&rule, 1_700_000_000_000_000 + 90 * MIN, &mut out);
+        assert_eq!(out.iter().map(|d| d["correlation"]["key"].clone()).collect::<Vec<_>>(), vec![json!("x")]);
+    }
+
+    #[test]
+    fn correlation_replay_does_not_alert_twice() {
+        let (rule, mut rt) = corr();
+        rt.suppress_until(1_700_000_000_000_000 + 10 * MIN);
+        assert!(feed(&rule, &mut rt, vec![cev(TOOL, "a", 0), cev(OUT, "a", 10)]).is_empty());
+        assert_eq!(feed(&rule, &mut rt, vec![cev(TOOL, "a", 11), cev(OUT, "a", 12)]).len(), 1);
+        // A chain started before the restart still completes after it.
+        let (rule, mut rt) = corr();
+        rt.suppress_until(1_700_000_000_000_000 + 10 * MIN);
+        assert!(feed(&rule, &mut rt, vec![cev(TOOL, "a", 5)]).is_empty());
+        assert_eq!(feed(&rule, &mut rt, vec![cev(OUT, "a", 20)]).len(), 1);
     }
 }

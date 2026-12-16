@@ -85,9 +85,9 @@ mod tests {
     #[test]
     fn every_loadable_type_has_an_entry() {
         let src = include_str!("rule.rs");
-        let body = &src[src.find("let kind = match raw[\"type\"].as_str()").unwrap()..];
-        let body = &body[..body.find("other => bail!").unwrap()];
-        let loadable: Vec<&str> = body.lines().filter_map(|l| l.trim().strip_prefix("Some(\"")?.split('"').next()).collect();
+        let body = &src[src.find("pub fn from_name").unwrap()..];
+        let body = &body[..body.find("_ => return None").unwrap()];
+        let loadable: Vec<&str> = body.lines().filter_map(|l| l.trim().strip_prefix('"')?.split('"').next()).collect();
         assert_eq!(loadable.len(), catalog().len());
         for t in loadable {
             assert!(catalog().contains_key(t), "{t} has no entry in rule_types.yaml");

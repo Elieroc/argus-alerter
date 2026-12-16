@@ -742,7 +742,8 @@ impl RuleState {
     }
 
     /// `baseline`: once per complete bucket, the counts per bucket (and per `query_key` value) over the history
-    /// that ends with it, as `[start, end)` ranges so the date histogram buckets line up.
+    /// that ends with it (only the buckets after the cached history), as `[start, end)` ranges so the date
+    /// histogram buckets line up.
     async fn baseline_query(&mut self, ctx: &Ctx, end: Ts, matches: &mut Vec<Doc>) -> Result<()> {
         let Some((bs, be, hs)) = self.rtype.baseline_due(end) else { return Ok(()) };
         let rule = &self.rule;
@@ -762,7 +763,7 @@ impl RuleState {
         let (lt, fmt) = (self.rule.use_local_time, ctx.ts_fmt.as_deref());
         log::info!("Queried rule {} from {} to {}: {} hits", self.rule.name, pretty(hs, lt, fmt), pretty(be, lt, fmt), total);
         if let Some(payload) = resp.get("aggregations") {
-            self.rtype.add_baseline(&self.rule, (bs, be), payload, matches);
+            self.rtype.add_baseline(&self.rule, (bs, be), hs, payload, matches);
         }
         Ok(())
     }

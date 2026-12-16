@@ -103,6 +103,16 @@ it ran the query for a given rule, and periodically query from that time until t
 this field is a nested unit of time, such as ``minutes: 5``. This is how time is defined in every ElastAlert 3
 configuration.
 
+.. _run_every_by_type:
+
+``run_every_by_type``: A default ``run_every`` per rule type, as a map of rule type to time, such as ``baseline: {hours: 1}``.
+
+.. admonition:: ElastAlert 3
+   :class: ea3
+
+   New in ElastAlert 3. The ``run_every`` of a rule is, by priority: its own ``run_every``, the one of its type in
+   ``run_every_by_type``, then the global ``run_every``. An unknown rule type or a time of 0 or less is rejected at load.
+
 ``misfire_grace_time``: If the rule scheduler is running behind, due to large numbers of rules or long-running rules, this grace time settings allows a rule to still be executed, provided its next scheduled runt time is no more than this grace period, in seconds, overdue. The default is 5 seconds.
 
 .. admonition:: ElastAlert 3

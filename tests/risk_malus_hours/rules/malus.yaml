@@ -1,0 +1,12 @@
+name: risk-malus-hours
+type: risk
+timeframe: {hours: 1}
+risk_threshold: 100
+risk_malus_hours:
+  score: 10
+  timezone: UTC
+  windows:
+  - {days: [mon, tue, wed, thu], from: "19:00", to: "08:00"}
+  - {days: [fri, sat, sun], from: "19:00", to: "08:00"}
+  - {days: [sat, sun], from: "08:00", to: "19:00"}
+alert: [debug]

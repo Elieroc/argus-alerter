@@ -1,8 +1,10 @@
 //! Global `config.yaml`: env expansion, env overrides, required keys, defaults.
 
 use crate::mitre::Attack;
+use crate::rule::Kind;
 use crate::time::{Dur, MINUTE, parse_duration_map};
 use anyhow::{Context, Result, bail};
+use rustc_hash::FxHashMap;
 use serde_json::{Map, Value, json};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
@@ -11,6 +13,8 @@ pub struct Config {
     /// Every key from the file (after overrides). Rules inherit the ones they don't set.
     pub raw: Map<String, Value>,
     pub run_every: Dur,
+    /// Default `run_every` of the rules of a type, from `run_every_by_type`; a rule's own `run_every` wins.
+    pub run_every_by_type: FxHashMap<Kind, Dur>,
     pub buffer_time: Dur,
     pub old_query_limit: Dur,
     pub alert_time_limit: Dur,
@@ -155,9 +159,25 @@ impl Config {
             Some(Value::String(p)) => Arc::new(Attack::from_stix_file(Path::new(p))?),
             Some(_) => bail!("mitre_attack_data must be the path of an enterprise-attack.json STIX bundle"),
         };
+        let mut run_every_by_type = FxHashMap::default();
+        match raw.get("run_every_by_type") {
+            None | Some(Value::Null) => {}
+            Some(Value::Object(m)) => {
+                for (name, v) in m {
+                    let kind = Kind::from_name(name).with_context(|| format!("run_every_by_type: {name:?} is not a rule type"))?;
+                    let every = parse_duration_map(v).with_context(|| format!("invalid time format for run_every_by_type.{name}"))?;
+                    if every <= 0 {
+                        bail!("run_every_by_type.{name} must be above 0");
+                    }
+                    run_every_by_type.insert(kind, every);
+                }
+            }
+            Some(_) => bail!("run_every_by_type must be a map of rule type to duration"),
+        }
         Ok(Config {
             attack,
             run_every: dur("run_every", 0)?,
+            run_every_by_type,
             buffer_time: dur("buffer_time", 0)?,
             old_query_limit: dur("old_query_limit", 7 * 24 * 60 * MINUTE)?,
             alert_time_limit: dur("alert_time_limit", 2 * 24 * 60 * MINUTE)?,

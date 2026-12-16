@@ -7,13 +7,12 @@ timeframe: {hours: 24}
 risk_object_type: host
 min_distinct_rules: 2
 realert: {hours: 12}
-usual_hours:
+risk_malus_hours:
+  score: 20
   timezone: UTC
   windows:
-  - days: [mon, tue, wed, thu, fri]
-    from: 07:00
-    to: '19:00'
-off_hours_bonus: 20
+  - {days: [mon, tue, wed, thu, fri, sat, sun], from: '19:00', to: '07:00'}
+  - {days: [sat, sun], from: '07:00', to: '19:00'}
 alert: [debug]
 alert_subject: 'Windows host risk threshold reached on {} ({} pts)'
 alert_subject_args: [risk_object.value, risk_score_total]

@@ -66,6 +66,7 @@ See [Getting Started](https://elastalert3.neopipe.fr/running_elastalert.html).
 - [`risk`](https://elastalert3.neopipe.fr/ruletypes.html#risk) rule type: behavioural alerts, when the `risk_score` of the alerts of a host or a user adds up to a limit.
 - [`new_term` with `max_occurrences`](https://elastalert3.neopipe.fr/ruletypes.html#new-term): alert on rare terms, not only never-seen ones.
 - [`active_hours`](https://elastalert3.neopipe.fr/ruletypes.html#active-hours): ignore matches outside time windows.
+- [`run_every_by_type`](https://elastalert3.neopipe.fr/configuration.html#run-every-by-type) in `config.yaml`: a default `run_every` per rule type (`baseline: {hours: 1}`); a rule's own `run_every` wins, then the global one.
 - [`exceptions`](https://elastalert3.neopipe.fr/ruletypes.html#exceptions): named documents a rule ignores (a Sigma selection or a Query DSL query, with an optional expiry), excluded in the query.
 - [`ingest_timestamp_field`](https://elastalert3.neopipe.fr/ruletypes.html#ingest-timestamp-field): late documents found exactly once.
 - [Sigma rules](https://elastalert3.neopipe.fr/sigma.html) compiled natively into the rule filter (`sigma`, `sigma_folders`, correlation rules, `sigma-convert`).

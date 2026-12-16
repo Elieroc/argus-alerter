@@ -127,7 +127,7 @@ others are benign and must not be hit) and optionally `matches: N`, what the rul
 - Tiers: an attempt (payload, probe, scan, tool user agent) is T1, silent, and only adds risk; a success, a chain
   (`correlation`: brute force then login, upload then script, exploit then web shell) or an attack from an internal
   address is T0. T2 holds baselines, log loss, beaconing and the three risk rules (`omega-web-source-ip-risk`,
-  `-host-risk` with `risk_ratio`, `-user-risk` with `usual_hours`). The host risk rule also adds up the alerts of the
+  `-host-risk` with `risk_ratio`, `-user-risk` with `risk_malus_hours`). The host risk rule also adds up the alerts of the
   `linux` and `windows` packs for the same `host.name`.
 - Rule types used: any, blacklist, whitelist, frequency (also with `use_terms_query`), cardinality, percentage_match,
   metric_aggregation, spike, spike_aggregation, flatline, change, new_term (with `max_occurrences` and composite
@@ -138,14 +138,14 @@ others are benign and must not be hit) and optionally `matches: N`, what the rul
 - Rules that need GeoIP or authentication fields (`omega-web-impossible-travel-login`, `-session-country-change`,
   `-admin-access-from-new-network`, `-user-new-browser-or-system`) stay silent when the field is missing.
 - Proxy rules (`omega-web-proxy-*`) read `logs-squid.log-*` and `logs-zscaler_zia.web-*`.
-- Time windows (`active_hours`, `usual_hours`) default to UTC and Monday to Friday 07:00-19:00: set them to your site.
+- Time windows (`active_hours`) default to UTC and Monday to Friday 07:00-19:00, and `risk_malus_hours` to the nights and weekends around it: set them to your site.
 
 ## Firewall pack notes
 
 - Tiers: a probe, a blocked attack or an odd protocol is T1 (silent, adds risk); an exposed management port, a Windows admin protocol going to the Internet,
   an IPS command-and-control signature that was allowed, tampering with the firewall itself, and the chains (`correlation`: scan then open door,
   brute force then login, staging then upload) are T0. T2 holds baselines, silence detection, beaconing and the three risk rules
-  (`omega-fw-source-ip-risk`, `-internal-host-risk` with `risk_ratio`, `-vpn-user-risk` with `usual_hours`).
+  (`omega-fw-source-ip-risk`, `-internal-host-risk` with `risk_ratio`, `-vpn-user-risk` with `risk_malus_hours`).
 - Rule types used: any, whitelist, blacklist, frequency, cardinality, percentage_match, metric_aggregation, spike, flatline, change, new_term (composite fields),
   correlation, geo_velocity, beacon, baseline, log_loss, outlier, risk, plus `active_hours`.
 - Direction is computed from the address ranges (RFC 1918, loopback, link-local are internal), not from `network.direction`, because vendors fill the latter differently.
@@ -153,7 +153,7 @@ others are benign and must not be hit) and optionally `matches: N`, what the rul
 - `blacklist` and `whitelist` compare string values only: port rules are `any` rules on `destination.port`.
 - Rules that need a field the log may lack stay silent: GeoIP (`source.geo.*`), `network.application`, `threat.indicator.*`, `rule.category` on IPS events, and
   `message` on configuration events (the wording of the config-tampering rules covers FortiGate and Cisco commands: extend it for other vendors).
-- `omega-fw-dns-to-unlisted-external-resolver` lists public resolvers: put yours in the whitelist. Time windows (`active_hours`, `usual_hours`) default to UTC.
+- `omega-fw-dns-to-unlisted-external-resolver` lists public resolvers: put yours in the whitelist. Time windows (`active_hours`, `risk_malus_hours`) default to UTC.
 - The host and risk rules of the three packs can be combined: set the same `risk_object_type` (ip) to add up firewall, web and endpoint alerts on one address.
 
 ## Active Directory rules of the Windows pack

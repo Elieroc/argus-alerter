@@ -9,7 +9,7 @@ use serde_json::{Map, Value, json};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Kind {
     Any,
     Frequency,
@@ -33,6 +33,32 @@ pub enum Kind {
 }
 
 impl Kind {
+    /// The rule type named by the `type` option.
+    pub fn from_name(name: &str) -> Option<Kind> {
+        Some(match name {
+            "any" => Kind::Any,
+            "frequency" => Kind::Frequency,
+            "spike" => Kind::Spike,
+            "flatline" => Kind::Flatline,
+            "blacklist" => Kind::Blacklist,
+            "whitelist" => Kind::Whitelist,
+            "change" => Kind::Change,
+            "new_term" => Kind::NewTerm,
+            "cardinality" => Kind::Cardinality,
+            "metric_aggregation" => Kind::MetricAggregation,
+            "percentage_match" => Kind::PercentageMatch,
+            "spike_aggregation" => Kind::SpikeAggregation,
+            "correlation" => Kind::Correlation,
+            "geo_velocity" => Kind::GeoVelocity,
+            "beacon" => Kind::Beacon,
+            "baseline" => Kind::Baseline,
+            "log_loss" => Kind::LogLoss,
+            "outlier" => Kind::Outlier,
+            "risk" => Kind::Risk,
+            _ => return None,
+        })
+    }
+
     /// Types answered by one aggregation query per segment instead of by hits.
     pub fn is_agg_query(self) -> bool {
         matches!(self, Kind::MetricAggregation | Kind::PercentageMatch | Kind::SpikeAggregation | Kind::Outlier)
@@ -104,7 +130,7 @@ pub struct Leaf {
 #[derive(Clone, Debug)]
 pub struct CorrelationSpec {
     pub leaves: Vec<Leaf>,
-    pub query: crate::correlation::Query,
+    pub query: crate::types::correlation::Query,
 }
 
 /// When an aggregated alert is sent after its first match.
@@ -637,6 +663,8 @@ pub fn load(file: &Path, conf: &Config) -> Result<Rule> {
             bail!("per-rule Elasticsearch connection ({k}) is not supported: set it in config.yaml");
         }
     }
+    // Taken before the merge below, which fills in the global `run_every` the rule does not set.
+    let own_run_every = dur_opt(&raw, "run_every")?;
     for (k, v) in &conf.raw {
         raw.entry(k.clone()).or_insert_with(|| v.clone());
     }
@@ -655,27 +683,9 @@ pub fn load(file: &Path, conf: &Config) -> Result<Rule> {
             bail!("missing required option: {key}");
         }
     }
-    let kind = match raw["type"].as_str() {
-        Some("any") => Kind::Any,
-        Some("frequency") => Kind::Frequency,
-        Some("spike") => Kind::Spike,
-        Some("flatline") => Kind::Flatline,
-        Some("blacklist") => Kind::Blacklist,
-        Some("whitelist") => Kind::Whitelist,
-        Some("change") => Kind::Change,
-        Some("new_term") => Kind::NewTerm,
-        Some("cardinality") => Kind::Cardinality,
-        Some("metric_aggregation") => Kind::MetricAggregation,
-        Some("percentage_match") => Kind::PercentageMatch,
-        Some("spike_aggregation") => Kind::SpikeAggregation,
-        Some("correlation") => Kind::Correlation,
-        Some("geo_velocity") => Kind::GeoVelocity,
-        Some("beacon") => Kind::Beacon,
-        Some("baseline") => Kind::Baseline,
-        Some("log_loss") => Kind::LogLoss,
-        Some("outlier") => Kind::Outlier,
-        Some("risk") => Kind::Risk,
-        other => bail!("rule type {other:?} is not supported yet"),
+    let kind = match raw["type"].as_str().and_then(Kind::from_name) {
+        Some(kind) => kind,
+        None => bail!("rule type {:?} is not supported yet", raw["type"].as_str()),
     };
     for unsupported in ["include_rule_params_in_matches"] {
         if raw.get(unsupported).is_some_and(|v| !matches!(v, Value::Bool(false) | Value::Null)) {
@@ -695,7 +705,7 @@ pub fn load(file: &Path, conf: &Config) -> Result<Rule> {
     };
     let active_hours = match raw.get("active_hours") {
         None | Some(Value::Null) => None,
-        Some(v) => Some(crate::hours::ActiveHours::parse(v)?),
+        Some(v) => Some(crate::hours::ActiveHours::parse(v, "active_hours")?),
     };
     let mitre_attack = crate::mitre::parse(raw.get("mitre_attack"), &conf.attack, &name)?;
     let (kibana_discover, opensearch_discover) = (flag(&raw, "generate_kibana_discover_url"), flag(&raw, "generate_opensearch_discover_url"));
@@ -851,15 +861,8 @@ pub fn load(file: &Path, conf: &Config) -> Result<Rule> {
             if raw.get("risk_object_type").is_some_and(|v| !v.as_str().is_some_and(|s| !s.is_empty())) {
                 bail!("risk_object_type must be a non-empty string");
             }
-            match (raw.get("usual_hours"), raw.get("off_hours_bonus")) {
-                (None, None) => {}
-                (Some(h), Some(b)) => {
-                    crate::hours::ActiveHours::parse(h).map_err(|e| anyhow::anyhow!("{e}").context("usual_hours"))?;
-                    if !b.as_f64().is_some_and(|n| n.is_finite() && n > 0.0) {
-                        bail!("off_hours_bonus must be a positive number");
-                    }
-                }
-                _ => bail!("usual_hours and off_hours_bonus go together"),
+            if let Some(h) = raw.get("risk_malus_hours") {
+                crate::hours::ActiveHours::parse_malus(h)?;
             }
             match (raw.get("risk_ratio"), dur_opt(&raw, "risk_history")?) {
                 (None, None) => {}
@@ -917,7 +920,7 @@ pub fn load(file: &Path, conf: &Config) -> Result<Rule> {
         }
     }
     let buffer_time = dur_opt(&raw, "buffer_time")?.unwrap_or(conf.buffer_time);
-    let run_every = dur_opt(&raw, "run_every")?.unwrap_or(conf.run_every);
+    let run_every = own_run_every.or_else(|| conf.run_every_by_type.get(&kind).copied()).unwrap_or(conf.run_every);
     let use_run_every_query_size = raw.get("use_run_every_query_size").and_then(Value::as_bool).unwrap_or(false);
     let (agg_query, bucket_interval) = if kind.is_agg_query() {
         if raw.contains_key("ingest_timestamp_field") {
@@ -1143,10 +1146,10 @@ fn correlation_options(raw: &Map<String, Value>, query_key: Option<&str>, compou
     let map = raw["correlation_leaves"].as_object().context("correlation_leaves must be a map of leaf name to leaf")?;
     let mut leaves: Vec<Leaf> = Vec::new();
     for (name, item) in map {
-        if name.is_empty() || !name.chars().all(crate::correlation::is_name_char) {
+        if name.is_empty() || !name.chars().all(crate::types::correlation::is_name_char) {
             bail!("correlation leaf {name:?}: a name may only contain letters, digits, '_' and '-'");
         }
-        if crate::correlation::KEYWORDS.contains(&name.to_ascii_uppercase().as_str()) {
+        if crate::types::correlation::KEYWORDS.contains(&name.to_ascii_uppercase().as_str()) {
             bail!("correlation leaf {name:?}: AND, OR, XOR, THEN and NOT are keywords of correlation_query");
         }
         let m = item.as_object().with_context(|| format!("correlation leaf {name} must be a map"))?;
@@ -1185,7 +1188,7 @@ fn correlation_options(raw: &Map<String, Value>, query_key: Option<&str>, compou
     }
     let src = raw["correlation_query"].as_str().context("correlation_query must be a string")?;
     let names: Vec<String> = leaves.iter().map(|l| l.name.clone()).collect();
-    let query = crate::correlation::parse(src, &names).with_context(|| format!("correlation_query {src:?}"))?;
+    let query = crate::types::correlation::parse(src, &names).with_context(|| format!("correlation_query {src:?}"))?;
     Ok(CorrelationSpec { leaves, query })
 }
 
@@ -1609,6 +1612,36 @@ mod tests {
     }
 
     #[test]
+    fn run_every_by_type_is_the_default_of_a_rule_type_and_a_rule_overrides_it() {
+        let dir = std::env::temp_dir().join(format!("ea-run-every-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let base = "rules_folder: x\nes_host: h\nes_port: 9200\nwriteback_index: wb\nrun_every: {minutes: 5}\nbuffer_time: {minutes: 5}\n";
+        let conf_with = |extra: &str| {
+            std::fs::write(dir.join("config.yaml"), format!("{base}{extra}")).unwrap();
+            Config::load(&dir.join("config.yaml"))
+        };
+        let conf = conf_with("run_every_by_type:\n  baseline: {hours: 1}\n  any: {minutes: 1}\n").unwrap();
+        let run_every = |body: &str| {
+            std::fs::write(dir.join("r.yaml"), format!("name: r\nindex: l\nalert: debug\n{body}")).unwrap();
+            load(&dir.join("r.yaml"), &conf).unwrap().run_every
+        };
+        assert_eq!(run_every("type: baseline\nbucket: {hours: 1}\nhistory: {days: 2}\n"), 3600 * crate::time::SECOND);
+        assert_eq!(run_every("type: any\n"), 60 * crate::time::SECOND);
+        assert_eq!(run_every("type: any\nrun_every: {seconds: 10}\n"), 10 * crate::time::SECOND);
+        assert_eq!(run_every("type: frequency\nnum_events: 1\ntimeframe: {minutes: 1}\n"), 5 * 60 * crate::time::SECOND);
+        for (extra, want) in [
+            ("run_every_by_type: {baselin: {hours: 1}}\n", "not a rule type"),
+            ("run_every_by_type: {any: {minutes: 0}}\n", "above 0"),
+            ("run_every_by_type: {any: 0}\n", "invalid time format"),
+            ("run_every_by_type: {any: soon}\n", "invalid time format"),
+            ("run_every_by_type: [any]\n", "must be a map"),
+        ] {
+            assert!(format!("{:#}", conf_with(extra).err().unwrap()).contains(want), "{extra}");
+        }
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
     fn risk_options_are_checked_at_load() {
         let src = "type: any\nindex: l\n";
         let r = risk_load(&format!("{src}risk_score: 40\nrisk_objects: {{host: host.name}}\n")).unwrap().risk.unwrap();
@@ -1637,9 +1670,9 @@ mod tests {
             ("timeframe: {hours: 1}\nrisk_threshold: 5\nattach_related: true\n", "attach_related"),
             ("timeframe: {hours: 1}\nrisk_threshold: 5\nrisk_score: 5\nrisk_objects: {host: h}\n", "not to a risk rule"),
             ("timeframe: {hours: 1}\nrisk_threshold: 5\nrisk_ratio: 3\n", "go together"),
-            ("timeframe: {hours: 1}\nrisk_threshold: 5\noff_hours_bonus: 5\n", "go together"),
-            ("timeframe: {hours: 1}\nrisk_threshold: 5\nusual_hours: {windows: [{from: '08:00', to: '19:00'}]}\noff_hours_bonus: 0\n", "positive number"),
-            ("timeframe: {hours: 1}\nrisk_threshold: 5\nusual_hours: {windows: []}\noff_hours_bonus: 5\n", "usual_hours"),
+            ("timeframe: {hours: 1}\nrisk_threshold: 5\nrisk_malus_hours: {windows: [{from: '19:00', to: '08:00'}]}\n", "positive number"),
+            ("timeframe: {hours: 1}\nrisk_threshold: 5\nrisk_malus_hours: {score: 0, windows: [{from: '19:00', to: '08:00'}]}\n", "positive number"),
+            ("timeframe: {hours: 1}\nrisk_threshold: 5\nrisk_malus_hours: {score: 5, windows: []}\n", "risk_malus_hours: `windows`"),
             ("timeframe: {hours: 1}\nrisk_threshold: 5\nrisk_history: {days: 1}\n", "go together"),
             ("timeframe: {hours: 1}\nrisk_threshold: 5\nrisk_ratio: 1\nrisk_history: {days: 1}\n", "above 1"),
             ("timeframe: {hours: 1}\nrisk_threshold: 5\nrisk_ratio: 3\nrisk_history: {minutes: 90}\n", "multiple of timeframe"),

@@ -2540,7 +2540,10 @@ than this: too little history to judge.
 - A ``baseline`` field is added to the match: ``count``, ``expected``, ``spread``, ``score``, ``samples``, ``method``,
   ``bucket_start`` and ``bucket_end``. The ``query_key`` field is set to the value, and ``@timestamp`` is the end of the
   bucket. For example ``alert_text_args: [baseline.count, baseline.expected]``.
-- No state is kept besides the end of the last judged bucket. After a restart or a rule reload the buckets that ended
+- The counts of the ``history`` are kept in memory between buckets, so that a search only reads the buckets after the
+  cached ones. The whole ``history`` is read again once a day (documents indexed late), after a gap longer than the
+  ``history`` and whenever the ``query_key`` values exceed ``terms_size`` (the counts of the others are unknown).
+- Nothing else is kept than that cache and the end of the last judged bucket. After a restart or a rule reload the buckets that ended
   before the last run are not judged again.
 - ``test-rule --data`` cannot replay this type: the history is read from Elasticsearch.
 
@@ -2766,19 +2769,20 @@ noisy rule cannot reach the threshold alone.
 
 ``risk_object_type`` (string, optional): Only the entities of this type are judged.
 
-``usual_hours`` (same syntax as :ref:`active_hours <active_hours>`) and ``off_hours_bonus`` (number > 0; both or neither):
-Every alert whose time falls **outside** ``usual_hours`` (a weekend, the night...) adds ``off_hours_bonus`` to the score of
-each of its entities, on top of the ``risk_score`` of its rule. The time is the ``@timestamp`` of the alert doc, in the
-time zone of ``usual_hours``. The bonus is counted in the ``risk_score`` of the contributing rule in ``risk_rules``, and
-only entities that a rule put in ``risk_objects`` get it, as an alert without ``risk_objects`` adds no risk at all.
+``risk_malus_hours`` (optional): Every alert whose time falls **inside** its windows (a weekend, the night...) adds ``score``
+(number > 0) to the score of each of its entities, on top of the ``risk_score`` of its rule. The syntax is that of
+:ref:`active_hours <active_hours>` (``timezone``, ``windows``) plus ``score``. The time is the ``@timestamp`` of the alert
+doc, in the time zone of the option. The malus is counted in the ``risk_score`` of the contributing rule in ``risk_rules``,
+and only entities that a rule put in ``risk_objects`` get it, as an alert without ``risk_objects`` adds no risk at all.
 
 .. code-block:: yaml
 
-    usual_hours:
+    risk_malus_hours:
+      score: 20
       timezone: Europe/Paris
       windows:
-      - {days: [mon, tue, wed, thu, fri], from: "08:00", to: "19:00"}
-    off_hours_bonus: 20
+      - {days: [mon, tue, wed, thu, fri, sat, sun], from: "19:00", to: "08:00"}
+      - {days: [sat, sun], from: "08:00", to: "19:00"}
 
 ``risk_ratio`` (number > 1) and ``risk_history`` (time, a multiple of ``timeframe``, at least twice as long; both or neither):
 An unusual-risk threshold per entity, on top of ``risk_threshold`` (which stays the floor, as an entity with no history
@@ -2824,4 +2828,4 @@ Rejected at load: ``risk_score`` without ``risk_objects`` or the other way round
 number, ``risk_objects`` that is not a non-empty map of entity types to field names, ``risk_score`` / ``risk_objects`` on a
 ``risk`` rule, and on a ``risk`` rule a missing ``risk_threshold`` or ``timeframe``, a non-positive ``risk_threshold``, a
 ``min_distinct_rules`` under 1, an empty ``risk_object_type``, ``risk_ratio`` without ``risk_history`` (or the other way
-round), ``usual_hours`` without ``off_hours_bonus`` (or the other way round), an invalid ``usual_hours``, an ``off_hours_bonus`` that is not a positive number, a ``risk_ratio`` of 1 or less and a ``risk_history`` that is not a multiple of ``timeframe`` or shorter than twice it.
+round), an invalid ``risk_malus_hours`` (a ``score`` that is not a positive number, bad windows), a ``risk_ratio`` of 1 or less and a ``risk_history`` that is not a multiple of ``timeframe`` or shorter than twice it.

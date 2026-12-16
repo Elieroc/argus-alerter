@@ -171,8 +171,8 @@ fn detection<'a>(reference: &str, ctx: &Ctx<'a>) -> Result<(Arc<Doc>, Built<'a>)
 
 /// Leaf names: the reference when it is a valid name (letters, digits, `_`, `-`), else made valid, never a keyword.
 fn leaf_name(reference: &str, taken: &[String]) -> String {
-    let mut n: String = reference.chars().map(|c| if crate::correlation::is_name_char(c) { c } else { '_' }).collect();
-    if n.is_empty() || crate::correlation::KEYWORDS.contains(&n.to_ascii_uppercase().as_str()) {
+    let mut n: String = reference.chars().map(|c| if crate::types::correlation::is_name_char(c) { c } else { '_' }).collect();
+    if n.is_empty() || crate::types::correlation::KEYWORDS.contains(&n.to_ascii_uppercase().as_str()) {
         n = format!("rule_{n}");
     }
     let mut candidate = n.clone();

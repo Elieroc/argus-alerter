@@ -2,7 +2,6 @@ mod alert;
 mod alerters;
 mod api;
 mod config;
-mod correlation;
 mod discover;
 mod engine;
 mod enhancements;
