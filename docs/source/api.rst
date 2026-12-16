@@ -83,6 +83,10 @@ Endpoint                              read
 ``POST /rule/generate``               no   ``{"description", "path"?, "current"?, "lang"?}``: the LLM of ``llm:`` writes a rule (job, ``{"id"}``)
 ``GET /rule/generate?id=``            yes  The job: ``steps``, ``done``, ``content``, ``explanation``, ``error``, tokens (kept an hour)
 ``GET /rule/history?path=``           yes  Versions of a rule
+``GET /rule/state?path=``             yes  The running rule's state after its last run: for ``risk``, the entities that carry risk
+                                           (``score``, ``alerts``, contributing ``rules``, ``first``/``last``, ``usual``,
+                                           ``tactics``, top 300), with ``threshold``, ``min_distinct_rules`` and ``ratio``;
+                                           ``null`` for other types
 ``GET /rule/version?path=&id=``       yes  One version
 ``POST /rule/restore``                no   ``{"path", "id"}``
 ``GET /trash``                        yes  Deleted rules

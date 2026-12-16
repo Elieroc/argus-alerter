@@ -569,6 +569,7 @@ async fn main() -> Result<()> {
         alert_time_limit: conf.alert_time_limit,
         scroll_keepalive: conf.scroll_keepalive.clone(),
         ts_fmt: conf.custom_pretty_ts_format.clone(),
+        views: Default::default(),
     });
 
     if args.silence.is_some() {

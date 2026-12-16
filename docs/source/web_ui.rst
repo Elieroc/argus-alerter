@@ -35,7 +35,10 @@ What it does
   selection or a Query DSL query) and checks values as they are typed; options it does not
   know stay editable as YAML. A change in the form rewrites the YAML, which loses its comments. A ``correlation`` rule
   gets its ``correlation_query`` drawn as a tree (operators, leaves with their filter, the steps of a ``THEN`` in
-  order) and its leaves edited one card each; renaming a leaf renames it in the query.
+  order) and its leaves edited one card each; renaming a leaf renames it in the query. A saved ``risk`` rule shows the
+  entities it holds in the daemon after its last run (``GET /rule/state``): a scatter of summed score against distinct
+  contributing rules with the alert zone (``risk_threshold`` x ``min_distinct_rules``), a log scale when one entity is
+  far above the rest, the ranking, and per entity the score of each rule; a click opens the entity's alerts.
   A new rule can be written by the LLM of the ``llm:`` block from a description in plain words (*Create with AI*,
   administrators only): it lists the indices and fields, searches sample events, picks the rule type and submits a rule
   that the daemon must load, fixing it when refused. The rule lands in the editor, nothing is saved; a second

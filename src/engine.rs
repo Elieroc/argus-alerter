@@ -90,6 +90,8 @@ pub struct Ctx {
     pub alert_time_limit: Dur,
     pub scroll_keepalive: String,
     pub ts_fmt: Option<String>,
+    /// Web API: what a rule's state looks like after its last run, by rule name (the entities of a `risk` rule).
+    pub views: Arc<Mutex<FxHashMap<String, Value>>>,
 }
 
 /// An alert that has not reached every alerter yet. Kept in memory and mirrored in ES (`alert_sent: false`).
@@ -1090,6 +1092,9 @@ impl RuleState {
             return Ok(0);
         } else {
             endtime = start;
+        }
+        if let Some(v) = self.rtype.view(&self.rule, endtime) {
+            ctx.views.lock().unwrap().insert(self.rule.name.clone(), v);
         }
         self.enrich(ctx, &mut matches).await;
 

@@ -6,6 +6,7 @@ mod corr_tree;
 mod editor;
 mod i18n;
 mod pages;
+mod risk_view;
 mod rule_form;
 mod ui;
 

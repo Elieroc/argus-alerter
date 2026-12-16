@@ -17,7 +17,7 @@ const PAD_T: f64 = 10.0;
 const PAD_B: f64 = 26.0;
 
 /// A round upper bound for the axis.
-fn nice_max(v: f64) -> f64 {
+pub fn nice_max(v: f64) -> f64 {
     if v <= 0.0 {
         return 4.0;
     }

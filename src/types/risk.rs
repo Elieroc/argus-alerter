@@ -129,6 +129,66 @@ impl Risk {
         }
     }
 
+    /// Web API: the entities that carry risk at `now` (entries within `timeframe`), highest score first, with what the
+    /// rule needs to alert on them. Entries already spent by an alert are gone, as in the rule.
+    pub(super) fn view(&self, rule: &Rule, now: Ts) -> Value {
+        const TOP: usize = 300;
+        let w = tf(rule);
+        let mut all: Vec<(f64, &(String, String), Vec<&RiskHit>)> = self
+            .hits
+            .iter()
+            .filter_map(|(k, q)| {
+                let live: Vec<&RiskHit> = q.iter().filter(|h| h.ts > now - w && h.ts <= now).collect();
+                let score: f64 = live.iter().map(|h| h.score).sum();
+                (score > 0.0).then_some((score, k, live))
+            })
+            .collect();
+        all.sort_by(|a, b| b.0.total_cmp(&a.0).then_with(|| a.1.cmp(b.1)));
+        let total = all.len();
+        let entities: Vec<Value> = all
+            .into_iter()
+            .take(TOP)
+            .map(|(score, key, live)| {
+                let mut by_rule: std::collections::BTreeMap<&str, (f64, usize)> = std::collections::BTreeMap::new();
+                for h in &live {
+                    let e = by_rule.entry(&h.rule).or_default();
+                    e.0 += h.score;
+                    e.1 += 1;
+                }
+                let mut rules: Vec<(&str, (f64, usize))> = by_rule.into_iter().collect();
+                rules.sort_by(|a, b| b.1.0.total_cmp(&a.1.0).then(a.0.cmp(b.0)));
+                // Same "usual" as in add_data: the windows before the one that holds the start of the judged window.
+                let usual = self.ratio.and_then(|(_, span)| {
+                    let before = live[0].ts.div_euclid(w);
+                    self.history.get(key).map(|h| h.iter().filter(|e| e.0 < before).map(|e| e.1).sum::<f64>() / (span / w) as f64)
+                });
+                let tactics = self.mitre.get(key).map(|m| m.1.iter().cloned().collect::<Vec<_>>()).unwrap_or_default();
+                json!({
+                    "type": key.0,
+                    "value": key.1,
+                    "score": score,
+                    "alerts": live.len(),
+                    "rules": rules.iter().map(|(r, (s, n))| json!({"rule_name": r, "risk_score": s, "alerts": n})).collect::<Vec<_>>(),
+                    "first": to_iso(live[0].ts),
+                    "last": to_iso(live[live.len() - 1].ts),
+                    "usual": usual.map(|u| (u * 100.0).round() / 100.0),
+                    "tactics": tactics,
+                })
+            })
+            .collect();
+        json!({
+            "kind": "risk",
+            "time": to_iso(now),
+            "threshold": self.threshold.is_finite().then_some(self.threshold),
+            "min_distinct_rules": self.min_rules,
+            "ratio": self.ratio.map(|r| r.0),
+            "object_type": self.object_type,
+            "timeframe_seconds": w / crate::time::SECOND,
+            "entities_total": total,
+            "entities": entities,
+        })
+    }
+
     pub(super) fn match_str(rule: &Rule, m: &Doc, ts_fmt: Option<&str>) -> String {
         let Some(o) = m.get("risk_object") else { return String::new() };
         // 120.0 reads as 120
@@ -183,6 +243,22 @@ mod tests {
         rt.add_data(&rule, vec![risk_ev("a", 130, &[("host", "h1", 60.0), ("user", "u1", 40.0)])], &mut m);
         assert_eq!(m.len(), 2);
         assert_eq!((&m[1]["risk_object"]["value"], &m[1]["risk_score_total"]), (&json!("u1"), &json!(105.0)));
+    }
+
+    #[test]
+    fn risk_view_lists_live_entities_by_score() {
+        let (rule, mut rt) = risk_rule("min_distinct_rules: 2");
+        let mut m = vec![];
+        rt.add_data(&rule, vec![risk_ev("a", 0, &[("host", "h1", 40.0)]), risk_ev("b", 60, &[("host", "h1", 30.0), ("user", "u1", 80.0)]), risk_ev("a", 4000, &[("host", "h2", 10.0)])], &mut m);
+        let now = 1_700_000_000_000_000 + 4000 * crate::time::SECOND;
+        let v = rt.view(&rule, now).unwrap();
+        // h1 and u1 fell out of the hour before `now`: only h2 is left.
+        assert_eq!((v["entities_total"].clone(), v["entities"][0]["value"].clone()), (json!(1), json!("h2")));
+        let v = rt.view(&rule, 1_700_000_000_000_000 + 100 * crate::time::SECOND).unwrap();
+        assert_eq!((v["threshold"].clone(), v["min_distinct_rules"].clone(), v["entities_total"].clone()), (json!(100.0), json!(2), json!(2)));
+        assert_eq!((v["entities"][0]["value"].clone(), v["entities"][0]["score"].clone()), (json!("u1"), json!(80.0)));
+        assert_eq!((v["entities"][1]["value"].clone(), v["entities"][1]["score"].clone(), v["entities"][1]["rules"].as_array().unwrap().len()), (json!("h1"), json!(70.0), 2));
+        assert!(RuleType::Any.view(&rule, now).is_none());
     }
 
     #[test]

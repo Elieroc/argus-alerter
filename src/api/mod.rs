@@ -212,6 +212,7 @@ pub fn router(shared: Arc<Shared>) -> Router {
         .route("/rule/test", post(rules::test))
         .route("/rule/test-alert", post(rules::test_alert))
         .route("/rule/history", get(rules::history))
+        .route("/rule/state", get(rules::state))
         .route("/rule/version", get(rules::version))
         .route("/rule/restore", post(rules::restore))
         .route("/trash", get(rules::trash))

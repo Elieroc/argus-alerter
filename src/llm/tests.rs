@@ -72,6 +72,7 @@ fn env(es_url: Option<&str>) -> Env {
         alert_time_limit: 0,
         scroll_keepalive: "1m".into(),
         ts_fmt: None,
+        views: Default::default(),
     };
     Env { ctx, captured }
 }

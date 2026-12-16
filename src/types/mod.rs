@@ -424,6 +424,14 @@ impl RuleType {
         }
     }
 
+    /// Web API: the rule's state after a run ending at `now`, for the types that have one to show (`risk`).
+    pub fn view(&self, rule: &Rule, now: Ts) -> Option<Value> {
+        match self {
+            RuleType::Risk(r) => Some(r.view(rule, now)),
+            _ => None,
+        }
+    }
+
     /// Query filters this type adds (blacklist / whitelist terms, the docs that carry risk).
     pub fn extra_filter(&self, rule: &Rule) -> Option<Value> {
         match self {

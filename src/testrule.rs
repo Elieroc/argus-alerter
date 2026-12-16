@@ -340,6 +340,7 @@ pub async fn dry_run(conf: &Config, es: &Es, mut rule: rule::Rule, start: Ts, en
         alert_time_limit: conf.alert_time_limit,
         scroll_keepalive: conf.scroll_keepalive.clone(),
         ts_fmt: conf.custom_pretty_ts_format.clone(),
+        views: Default::default(),
     };
     // The alerters must not run: their title and text are kept instead.
     st.previews = Some(Vec::new());
@@ -400,6 +401,7 @@ async fn run_rule(
         alert_time_limit: conf.alert_time_limit,
         scroll_keepalive: conf.scroll_keepalive.clone(),
         ts_fmt: conf.custom_pretty_ts_format.clone(),
+        views: Default::default(),
     };
     let result = st.run(&ctx, end, Some(start)).await;
     st.flush_due(&ctx, true).await;

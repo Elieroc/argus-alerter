@@ -87,6 +87,7 @@ pub fn RuleEdit() -> impl IntoView {
     Effect::new(move |_| crate::storage_set("ea3-rule-mode", &mode.get()));
     let doc = Memo::new(move |_| content.with(|c| crate::rule_form::parse(c)));
     let is_corr = Memo::new(move |_| doc.with(|d| d.as_ref().is_some_and(|d| d["type"].as_str() == Some("correlation"))));
+    let is_risk = Memo::new(move |_| doc.with(|d| d.as_ref().is_some_and(|d| d["type"].as_str() == Some("risk"))));
 
     // Load the file, or start a new one from the draft or a template.
     Effect::new(move |_| {
@@ -278,6 +279,12 @@ pub fn RuleEdit() -> impl IntoView {
             <Show when=move || is_corr.get()>
                 <Card class="rule-corr" title=Signal::derive(|| t("corr.title").to_string()) sub=Signal::derive(|| t("corr.sub").to_string())>
                     <crate::corr_tree::CorrTree doc=doc/>
+                </Card>
+            </Show>
+            // The entities of a saved risk rule, as the running daemon holds them.
+            <Show when=move || is_risk.get() && !is_new.get()>
+                <Card class="rule-risk" title=Signal::derive(|| t("risk.title").to_string()) sub=Signal::derive(|| t("risk.sub").to_string())>
+                    <crate::risk_view::RiskView path=path/>
                 </Card>
             </Show>
             <div class="rule-grid">

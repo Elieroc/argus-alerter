@@ -525,6 +525,14 @@ fn versions(s: &Shared, path: &Path) -> Vec<(String, Ts, String, Option<String>)
     out
 }
 
+/// What the running rule holds after its last run (`null` for a type with nothing to show, or before the first run).
+pub async fn state(State(s): S, Query(q): Query<PathQuery>) -> ApiResult {
+    let p = existing(&s, &q.path)?;
+    let name = s.status.lock().unwrap().get(&p).map(|st| st.name.clone());
+    let view = name.as_ref().and_then(|n| s.ctx.views.lock().unwrap().get(n).cloned());
+    Ok(Json(json!({"path": q.path, "name": name, "state": view})))
+}
+
 pub async fn history(State(s): S, Query(q): Query<PathQuery>) -> ApiResult {
     let v: Vec<Value> = versions(&s, Path::new(&q.path)).into_iter().map(|(id, t, action, user)| json!({"id": id, "time": to_iso(t), "action": action, "user": user})).collect();
     Ok(Json(json!({"path": q.path, "versions": v})))
