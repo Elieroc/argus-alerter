@@ -10,5 +10,9 @@ es_host: localhost
 es_port: 9200
 writeback_index: elastalert
 run_every: {minutes: 1}
+# Hourly buckets and learned thresholds do not need a query a minute: these types run less often (a rule's own run_every wins).
+run_every_by_type:
+  baseline: {minutes: 10}
+  log_loss: {minutes: 5}
 buffer_time: {minutes: 15}
 # T0 and T2 rules use `alert: [debug]`; replace it in the rules (sed -i 's/^alert: \[debug\]/alert: [slack]/' omega-rules/linux/*.yaml). T1 rules are silent.
