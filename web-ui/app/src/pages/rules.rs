@@ -96,6 +96,17 @@ pub fn Rules(#[prop(optional)] packs: bool) -> impl IntoView {
         });
         r
     });
+    // Paging: 20 rows by default; the table only renders the current page.
+    let page = RwSignal::new(0usize);
+    let size = RwSignal::new(20usize);
+    Effect::new(move |_| {
+        (q.get(), state.get(), kind.get(), pack.get(), sort.get(), size.get());
+        page.set(0);
+    });
+    let shown = Memo::new(move |_| {
+        let (p, n) = (page.get(), size.get());
+        rows.with(|r| r.iter().skip(p * n).take(n).cloned().collect::<Vec<_>>())
+    });
     let types = move || all().iter().map(|r| s(r, "type")).collect::<BTreeSet<_>>();
     let count = move |st: &str| all().iter().filter(|r| r["state"] == st).count();
     let th = move |key: &'static str, label: &'static str| {
@@ -201,8 +212,8 @@ pub fn Rules(#[prop(optional)] packs: bool) -> impl IntoView {
                         <table class="table">
                             <thead><tr>
                                 <th class="col-check"><input type="checkbox" aria-label=move || t("rules.select_all")
-                                    prop:checked=move || { let s = selected.get(); !rows.get().is_empty() && rows.get().iter().all(|r| s.contains(&crate::ui::s(r, "path"))) }
-                                    on:change=move |e| if event_target_checked(&e) { selected.set(rows.get_untracked().iter().map(|r| s(r, "path")).collect()) } else { selected.set(BTreeSet::new()) }/></th>
+                                    prop:checked=move || { let s = selected.get(); !shown.get().is_empty() && shown.get().iter().all(|r| s.contains(&crate::ui::s(r, "path"))) }
+                                    on:change=move |e| if event_target_checked(&e) { selected.set(shown.get_untracked().iter().map(|r| s(r, "path")).collect()) } else { selected.set(BTreeSet::new()) }/></th>
                                 <th>{move || t("rules.on")}</th>
                                 {th("name", "rules.name")}
                                 {th("type", "rules.type")}
@@ -214,7 +225,7 @@ pub fn Rules(#[prop(optional)] packs: bool) -> impl IntoView {
                                 <th></th>
                             </tr></thead>
                             <tbody>
-                                <For each=move || rows.get() key=|r| format!("{}{}{}{}", s(r, "path"), s(r, "state"), r["counters"]["last_success"], r["enabled"]) let:r>
+                                <For each=move || shown.get() key=|r| format!("{}{}{}{}", s(r, "path"), s(r, "state"), r["counters"]["last_success"], r["enabled"]) let:r>
                                     {
                                         let path = s(&r, "path");
                                         let (p1, p2, p3, p4) = (path.clone(), path.clone(), path.clone(), path.clone());
@@ -260,7 +271,16 @@ pub fn Rules(#[prop(optional)] packs: bool) -> impl IntoView {
                             </tbody>
                         </table>
                     </div>
-                    <div class="pad-4 supporting secondary">{move || format!("{} / {} {}", rows.get().len(), all().len(), t("rules.count"))}</div>
+                    <div class="hstack between pad-4">
+                        <span class="supporting secondary">{move || format!("{} – {} / {} ({} {})", page.get() * size.get() + 1, page.get() * size.get() + shown.get().len(), rows.get().len(), all().len(), t("rules.count"))}</span>
+                        <div class="hstack gap-2">
+                            <select class="select" aria-label=move || t("rules.per_page") on:change=move |e| size.set(event_target_value(&e).parse().unwrap_or(20)) prop:value=move || size.get().to_string()>
+                                {[20, 50, 100].map(|n| view! { <option value=n.to_string()>{n.to_string()}</option> })}
+                            </select>
+                            <button class="btn outline sm" disabled=move || page.get() == 0 on:click=move |_| page.update(|p| *p -= 1)><Icon name="chevron-left" size=16/>{move || t("prev")}</button>
+                            <button class="btn outline sm" disabled=move || (page.get() + 1) * size.get() >= rows.get().len() on:click=move |_| page.update(|p| *p += 1)>{move || t("next")}<Icon name="chevron-right" size=16/></button>
+                        </div>
+                    </div>
                 </Show>
             </div>
             </Show>

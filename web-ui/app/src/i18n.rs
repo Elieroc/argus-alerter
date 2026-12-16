@@ -347,6 +347,7 @@ const TEXTS: &[(&str, &str, &str)] = &[
     ("rules.new", "Nouvelle règle", "New rule"),
     ("rules.edit", "Modifier la règle", "Edit rule"),
     ("rules.selected", "sélectionnée(s)", "selected"),
+    ("rules.per_page", "Règles par page", "Rules per page"),
     ("rules.select_all", "Tout sélectionner", "Select all"),
     ("rules.enable", "Activer", "Enable"),
     ("rules.disable", "Désactiver", "Disable"),
