@@ -44,10 +44,28 @@ fn files(s: &Shared) -> anyhow::Result<Vec<PathBuf>> {
     rule::discover(&s.conf, s.only.as_deref())
 }
 
-/// A rule file the daemon loads (as `discover` lists it).
-fn existing(s: &Shared, path: &str) -> ApiResult<PathBuf> {
+/// The hunt files (`hunts_folder`): rule files the daemon does not run, edited and tested through the same routes.
+pub(super) fn hunt_files(s: &Shared) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    for d in s.conf.hunts_folders.iter().filter(|d| d.exists()) {
+        let _ = rule::walk(d, true, &mut out);
+    }
+    out.sort();
+    out
+}
+
+pub(super) fn is_hunt(s: &Shared, p: &Path) -> bool {
+    s.conf.hunts_folders.iter().any(|d| p.starts_with(d) && p != *d)
+}
+
+/// A rule file the daemon loads (as `discover` lists it), or a hunt file.
+pub(super) fn existing(s: &Shared, path: &str) -> ApiResult<PathBuf> {
     let p = PathBuf::from(path);
-    if files(s)?.contains(&p) { Ok(p) } else { Err(not_found(format!("no rule file {path}"))) }
+    if files(s)?.contains(&p) || (is_hunt(s, &p) && p.is_file() && !p.components().any(|c| matches!(c, Component::ParentDir))) {
+        Ok(p)
+    } else {
+        Err(not_found(format!("no rule file {path}")))
+    }
 }
 
 /// A path the API may write a rule to: a YAML file inside a rules folder (or a Sigma folder), without `..`.
@@ -62,9 +80,10 @@ fn writable(s: &Shared, path: &str) -> ApiResult<PathBuf> {
     if p.file_name().and_then(|n| n.to_str()).is_none_or(|n| n.starts_with('.')) {
         return Err(bad("a rule file name must not start with a dot"));
     }
-    let inside = s.conf.rules_folders.iter().chain(&s.conf.sigma_folders).any(|d| p.starts_with(d) && p != *d);
+    let inside = s.conf.rules_folders.iter().chain(&s.conf.sigma_folders).chain(&s.conf.hunts_folders).any(|d| p.starts_with(d) && p != *d);
     if !inside {
-        return Err(bad(format!("{path} is not inside a rules folder ({})", folders(s).join(", "))));
+        let all: Vec<String> = s.conf.rules_folders.iter().chain(&s.conf.hunts_folders).map(|d| d.display().to_string()).collect();
+        return Err(bad(format!("{path} is not inside a rules or hunts folder ({})", all.join(", "))));
     }
     Ok(p)
 }
@@ -84,7 +103,7 @@ fn secs(d: i64) -> Value {
 }
 
 /// What the rules table shows about a file, cached until the file (or what it imports) changes.
-fn summary(s: &Shared, path: &Path) -> Value {
+pub(super) fn summary(s: &Shared, path: &Path) -> Value {
     let hash = rule::file_hash(path, &s.conf);
     if let Some((h, v)) = s.summaries.lock().unwrap().get(path)
         && *h == hash
@@ -194,7 +213,12 @@ pub(super) fn check(s: &Shared, path: &Path, content: &str) -> anyhow::Result<Ru
     let _ = std::fs::remove_file(&tmp);
     // Errors name the file being written, not the temporary copy.
     let r = loaded.map_err(|e| anyhow::anyhow!("{}", format!("{e:#}").replace(&tmp.display().to_string(), &path.display().to_string())))?;
-    let taken = s.status.lock().unwrap().iter().any(|(p, st)| p != path && st.name == r.name);
+    // A hunt is not a running rule: only another hunt of the same name conflicts with it.
+    let taken = if is_hunt(s, path) {
+        hunt_files(s).iter().any(|p| p != path && summary(s, p)["name"].as_str() == Some(r.name.as_str()))
+    } else {
+        s.status.lock().unwrap().iter().any(|(p, st)| p != path && st.name == r.name)
+    };
     if taken {
         anyhow::bail!("A rule with the name {} already exists", r.name);
     }
@@ -229,7 +253,7 @@ fn write_atomic(path: &Path, content: &str) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn save(s: &Shared, path: &Path, content: &str, action: &str) -> anyhow::Result<()> {
+pub(super) fn save(s: &Shared, path: &Path, content: &str, action: &str) -> anyhow::Result<()> {
     // The file as it was before the first change made here is kept too.
     if let Ok(old) = std::fs::read_to_string(path)
         && versions(s, path).is_empty()

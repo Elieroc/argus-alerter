@@ -20,6 +20,8 @@ pub struct Config {
     pub alert_time_limit: Dur,
     pub writeback_index: String,
     pub rules_folders: Vec<PathBuf>,
+    /// `hunts_folder` (extension): folders of threat hunts, rule files the daemon never runs; the API lists, edits and runs them.
+    pub hunts_folders: Vec<PathBuf>,
     pub scan_subdirectories: bool,
     /// `sigma_folders`: folders of plain Sigma rule files, each loaded as a rule with `sigma_defaults`.
     pub sigma_folders: Vec<PathBuf>,
@@ -140,6 +142,12 @@ impl Config {
             Some(Value::Array(a)) => a.iter().filter_map(|v| v.as_str().map(PathBuf::from)).collect(),
             _ => bail!("{} must contain rules_folder", path.display()),
         };
+        let hunts_folders = match raw.get("hunts_folder") {
+            None | Some(Value::Null) => vec![],
+            Some(Value::String(s)) => vec![PathBuf::from(s)],
+            Some(Value::Array(a)) => a.iter().map(|v| v.as_str().map(PathBuf::from).context("hunts_folder must be a folder or a list of folders")).collect::<Result<_>>()?,
+            Some(_) => bail!("hunts_folder must be a folder or a list of folders"),
+        };
         let sigma_folders = match raw.get("sigma_folders") {
             None | Some(Value::Null) => vec![],
             Some(Value::String(s)) => vec![PathBuf::from(s)],
@@ -183,6 +191,7 @@ impl Config {
             alert_time_limit: dur("alert_time_limit", 2 * 24 * 60 * MINUTE)?,
             writeback_index: raw["writeback_index"].as_str().context("writeback_index must be a string")?.into(),
             rules_folders: folders,
+            hunts_folders,
             scan_subdirectories: raw.get("scan_subdirectories").and_then(Value::as_bool).unwrap_or(true),
             sigma_folders,
             sigma_defaults,

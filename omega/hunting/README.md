@@ -8,7 +8,8 @@ elastalert --config config.yaml test-rule omega/hunting/linux/omega-hunt-lnx-<wh
 ```
 
 Do not put `omega/hunting/` in the daemon's `rules_folder`: hunts are wide nets, tuned for an analyst reading the results, not
-for alerting.
+for alerting. Put it in `hunts_folder` instead (`hunts_folder: omega/hunting` in `config.yaml`): the daemon ignores it, and the web
+interface lists the hunts on its Threat hunting page (filters by pack and method, run one, edit it, launch a campaign with a journal).
 
 ## Hunt files
 

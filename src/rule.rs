@@ -300,7 +300,7 @@ pub fn is_yaml(p: &Path) -> bool {
     matches!(p.extension().and_then(|e| e.to_str()), Some("yaml" | "yml"))
 }
 
-fn walk(dir: &Path, recurse: bool, out: &mut Vec<PathBuf>) -> Result<()> {
+pub fn walk(dir: &Path, recurse: bool, out: &mut Vec<PathBuf>) -> Result<()> {
     for entry in std::fs::read_dir(dir).with_context(|| format!("reading rules folder {}", dir.display()))? {
         let path = entry?.path();
         let hidden_k8s = path.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with(".."));

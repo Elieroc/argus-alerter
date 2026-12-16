@@ -26,6 +26,13 @@ What it does
   observables (addresses, hosts, accounts, URLs, hashes taken from the alerts, plus the ones added by hand) are
   recomputed when alerts are added or removed. A timeline keeps every change and comment. Closing a case with a verdict
   gives that verdict to all its alerts.
+- **Threat hunting**: the catalogue of hunts (``hunts_folder``, for instance the ``omega/hunting`` pack): search by name,
+  hypothesis or ATT&CK technique, filter by pack, method (hypothesis, CTI, data) and rule type, run one hunt over its
+  ``omega.lookback`` and read the result in a window, or launch a *campaign* on the selection or on every hunt the
+  filters leave. A campaign runs its hunts one after the other and keeps a journal (hits, matches, errors and a sample
+  of the documents for each hunt) that the Campaigns tab shows live. A hunt is edited with the rule editor (validation,
+  form or YAML, dry run over 1 to 90 days, history), plus a guide taken from its ``omega:`` block: hypothesis,
+  investigation steps, false positives, related rules and references. Cancelling a campaign skips the hunts not started.
 - **Rules**: enable, disable, delete and import rules (ElastAlert or Sigma files), edit them with validation by the
   daemon as you type, test them over past data without sending anything (dry run), send a test alert through the
   rule's alerters, see the history of every change and restore an older version. Deleted rules stay in a trash.

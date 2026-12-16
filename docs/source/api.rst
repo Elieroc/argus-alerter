@@ -23,12 +23,16 @@ environment variable overrides it; prefer the variable. Required when ``web_api_
 ``web_api_read_token``: A second token that reads and tests but changes nothing, at least 16 characters, different
 from ``web_api_token``. The ``ELASTALERT_WEB_API_READ_TOKEN`` environment variable overrides it. (Optional)
 
+``hunts_folder``: Folder (or list of folders) of threat hunts: rule files that the daemon never loads as rules. The API
+lists, edits and runs them, and the web interface shows them on its Threat hunting page. A folder per pack (``linux``,
+``windows``...) gives the pack of a hunt. (Optional, string or list, no default)
+
 ``web_api_history``: Folder of the previous versions of the rules the API writes, of the trash and of the backups of
 ``config.yaml``. (Optional, string, default ``.elastalert3-history`` next to ``config.yaml``)
 
 The API is not started with ``--end``. With ``--pin_rules`` the rules are read-only through the API. Every rule written
 through it is first loaded and checked like at startup, then written atomically; the daemon reloads it at once and
-keeps its state. It only writes inside ``rules_folder`` and ``sigma_folders``.
+keeps its state. It only writes inside ``rules_folder``, ``sigma_folders`` and ``hunts_folder``.
 
 .. warning::
 
@@ -96,6 +100,27 @@ Endpoint                              read
 ``POST /reload``                      no   Reload the rule files now
 ``GET /rule-types``                   yes  The rule types with their summary
 ``GET /rule-types/{type}``            yes  The options of a type, as ``elastalert rule-types`` prints them
+===================================== ==== ==========================================================================
+
+Threat hunts and campaigns
+--------------------------
+
+A *hunt* is a rule file in ``hunts_folder``, which the daemon never runs. It is read, validated, written, tested and
+versioned with the ``/rule`` routes above (they accept the files of ``hunts_folder`` too; the name of a hunt only has to
+differ from the other hunts). A *campaign* runs a list of hunts one after the other, each over its own ``omega.lookback``
+(or a common range), and keeps a journal: one JSON file per campaign in ``<web_api_history>/campaigns``.
+
+===================================== ==== ==========================================================================
+Endpoint                              read
+===================================== ==== ==========================================================================
+``GET /hunts``                        yes  Every hunt with its summary, its ``pack`` (its folder under ``hunts_folder``, else the prefix of
+                                           its name) and its ``lookback`` in seconds
+``GET /campaigns``                    yes  The journals without their runs, newest first, with ``totals``
+``POST /campaigns``                   no   ``{"paths", "name"?, "start"?, "end"?, "days"?}``: start a campaign (at most 500 hunts), answers ``{"id"}``
+``GET /campaign?id=``                 yes  One journal: ``status`` (``running``, ``done``, ``cancelled``, ``interrupted`` after a restart),
+                                           ``runs`` (``state``, ``hits``, ``matches``, ``error``, ``seconds``, ``alerts``, ``sample``) and ``totals``
+``POST /campaign/cancel``             no   ``{"id"}``: the hunts not started yet are skipped
+``DELETE /campaign?id=``              no   Delete the journal of a campaign that is not running
 ===================================== ==== ==========================================================================
 
 Alerts, silences and errors

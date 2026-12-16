@@ -7,6 +7,7 @@ mod cases;
 mod data;
 mod explore;
 mod generate;
+mod hunts;
 mod llm;
 mod rules;
 mod settings;
@@ -54,6 +55,8 @@ pub struct Shared {
     /// Second token that reads and tests but changes nothing.
     read_token: Option<String>,
     history: PathBuf,
+    /// Campaigns this process is running, with their cancel flag.
+    campaigns: Mutex<BTreeMap<String, Arc<std::sync::atomic::AtomicBool>>>,
     /// Rule summaries by file, with the `file_hash` they were built from.
     summaries: Mutex<BTreeMap<PathBuf, (u64, Value)>>,
 }
@@ -216,6 +219,10 @@ pub fn router(shared: Arc<Shared>) -> Router {
         .route("/rule/version", get(rules::version))
         .route("/rule/restore", post(rules::restore))
         .route("/trash", get(rules::trash))
+        .route("/hunts", get(hunts::list))
+        .route("/campaigns", get(hunts::campaigns).post(hunts::create))
+        .route("/campaign", get(hunts::campaign).delete(hunts::delete))
+        .route("/campaign/cancel", post(hunts::cancel))
         .route("/alerts", get(data::alerts))
         .route("/alert", get(data::alert))
         .route("/alerts/triage", post(cases::triage))
@@ -263,6 +270,7 @@ pub async fn serve(opts: Options, init: Init) -> Result<()> {
         token: opts.token,
         read_token: opts.read_token,
         history: opts.history,
+        campaigns: Mutex::default(),
         summaries: Mutex::default(),
     });
     let listener = tokio::net::TcpListener::bind(&opts.listen).await.with_context(|| format!("web_api_listen {}", opts.listen))?;

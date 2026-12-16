@@ -53,13 +53,14 @@ New in ElastAlert 3
 - Rules written by an LLM from a description (``POST /rule/generate``, *Create with AI* in the :doc:`web UI <web_ui>`), checked by loading them before they are shown.
 - The ``validate`` subcommand (``validate --es`` checks the filters and fields against the mappings), and ``--es_debug_trace`` with responses.
 - A :doc:`REST API <api>` in the daemon (``web_api_listen``, ``web_api_token``, ``web_api_read_token``): rules with history and dry run, alerts, runs, errors, silences, statistics, Sigma conversion, ATT&CK coverage, read-only views of the indices, a live feed. Silences it lifts are marked with ``lifted: true`` documents in the ``_silence`` index (see :doc:`elastalert_status`).
+- Threat hunts: ``hunts_folder`` holds rule files the daemon does not run; the API and the web interface list, edit and run them, and run campaigns of hunts with a journal (``/hunts``, ``/campaigns``).
 - A :ref:`web interface <web_ui>` (``web-ui/``, its own container) over that API: dashboard, alerts with triage, cases (investigations with threat summary, observables and timeline), rule editing, silences, ATT&CK coverage, Sigma workbench, LLM triage, configuration and accounts.
 - An :ref:`Android app <mobile>` (``mobile/``): a notification for every alert, from the live feed of the web interface server, and the web interface in the app.
 - The ``rule-types`` subcommand (``rule-types [TYPE]`` prints the options specific to a rule type, required and optional, as JSON), also served by the API as ``GET /rule-types``.
 - Hot reload keeps the state of a changed rule; pending alerts and aggregation groups survive restarts.
 
 A rule using ``correlation``, ``geo_velocity``, ``beacon``, ``baseline``, ``log_loss``, ``outlier``, ``risk``, ``risk_score``, ``max_occurrences`` on ``new_term`` or a ``rust.*`` enhancement does not load in ElastAlert 2. ElastAlert 2 ignores
-``active_hours``, ``mitre_attack``, ``sigma``, ``sigma_folders``, ``ingest_timestamp_field``, ``fetch_full_source``, ``search_timeout``, ``terminate_after``, ``preference``, ``routing``, ``split_on_limit``, ``read_doc_values``, ``filter_terms_file``, ``exceptions`` and the ``web_api_*`` options.
+``active_hours``, ``mitre_attack``, ``sigma``, ``sigma_folders``, ``hunts_folder``, ``ingest_timestamp_field``, ``fetch_full_source``, ``search_timeout``, ``terminate_after``, ``preference``, ``routing``, ``split_on_limit``, ``read_doc_values``, ``filter_terms_file``, ``exceptions`` and the ``web_api_*`` options.
 
 Behaviour differences
 =====================

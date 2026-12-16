@@ -60,12 +60,17 @@ pub fn Diff(#[prop(into)] old: Signal<String>, #[prop(into)] new: Signal<String>
     }
 }
 
+/// What a new hunt starts from (the omega hunt conventions: silent, no risk, an `omega:` block to fill).
+pub const HUNT_TEMPLATE: &str = "name: omega-hunt-lnx-my-hunt-new-term\ntype: new_term\nindex: logs-endpoint.events.process*,auditbeat-*\ntimestamp_field: '@timestamp'\npriority: 3\nmitre_attack: [T1059]\nfilter:\n  - term: {host.os.type: linux}\n  - term: {event.type: start}\nfields: [process.executable]\nterms_window_size: {days: 30}\nmax_occurrences: 2\nuse_keyword_postfix: false\nalert: []\nomega:\n  tier: H\n  method: hypothesis\n  hypothesis: What the attacker does, and where it shows in the logs.\n  description: What the hunt lists.\n  source: [process]\n  lookback: {days: 30}\n  entities: {host: host.name, user: user.name}\n  investigation:\n    - First step an analyst takes on a result.\n  false_positives: Legitimate activity that looks the same.\n  related: []\n  references: []\n";
+
 #[component]
-pub fn RuleEdit() -> impl IntoView {
+pub fn RuleEdit(#[prop(optional)] hunt: bool) -> impl IntoView {
     let location = use_location();
     let query = use_query_map();
     let navigate = use_navigate();
-    let is_new = Memo::new(move |_| location.pathname.get() == "/rules/new");
+    // A hunt is edited with the same page: its own routes, its own folders, no enable switch or alerter test.
+    let base = if hunt { "/hunting" } else { "/rules" };
+    let is_new = Memo::new(move |_| location.pathname.get() == format!("{base}/new"));
     let path = RwSignal::new(String::new());
     let content = RwSignal::new(String::new());
     let saved = RwSignal::new(String::new());
@@ -97,16 +102,16 @@ pub fn RuleEdit() -> impl IntoView {
         if new {
             info.set(None);
             let draft = crate::draft().get_untracked();
-            template.set(if draft.is_some() { String::new() } else { TEMPLATES[0].0.to_string() });
-            let text = draft.unwrap_or_else(|| TEMPLATES[0].1.to_string());
+            template.set(if draft.is_some() || hunt { String::new() } else { TEMPLATES[0].0.to_string() });
+            let text = draft.unwrap_or_else(|| if hunt { HUNT_TEMPLATE.to_string() } else { TEMPLATES[0].1.to_string() });
             crate::draft().set(None);
             content.set(text);
             saved.set(String::new());
             spawn_local(async move {
-                if let Ok(v) = api::get("/rules").await {
+                if let Ok(v) = api::get(if hunt { "/hunts" } else { "/rules" }).await {
                     let f: Vec<String> = arr(&v, "folders").iter().filter_map(|x| x.as_str().map(String::from)).collect();
                     if path.get_untracked().is_empty() {
-                        path.set(format!("{}/new-rule.yaml", f.first().cloned().unwrap_or_else(|| "rules".into())));
+                        path.set(format!("{}/{}", f.first().cloned().unwrap_or_else(|| if hunt { "hunts".into() } else { "rules".into() }), if hunt { "new-hunt.yaml" } else { "new-rule.yaml" }));
                     }
                     folders.set(f);
                 }
@@ -167,7 +172,7 @@ pub fn RuleEdit() -> impl IntoView {
                     saved.set(content.get_untracked());
                     save_open.set(false);
                     if new {
-                        navigate(&format!("/rules/edit?path={}", enc(&path.get_untracked())), Default::default());
+                        navigate(&format!("{base}/edit?path={}", enc(&path.get_untracked())), Default::default());
                     }
                 }
                 Err(e) => err_toast(e),
@@ -182,7 +187,7 @@ pub fn RuleEdit() -> impl IntoView {
             match api::send("DELETE", &format!("/rule?path={}", enc(&path.get_untracked())), &json!({})).await {
                 Ok(_) => {
                     ok_toast(t("rules.deleted_done"));
-                    navigate("/rules", Default::default());
+                    navigate(base, Default::default());
                 }
                 Err(e) => err_toast(e),
             }
@@ -240,7 +245,7 @@ pub fn RuleEdit() -> impl IntoView {
                                 <input class="input mono" prop:value=move || path.get() on:input=move |e| path.set(event_target_value(&e))/>
                                 <span class="hint">{move || format!("{} {}", t("edit.path_hint"), folders.get().join(", "))}</span>
                             </label>
-                            <label class="field">
+                            <label class="field" class:hidden=hunt>
                                 <span class="label">{t("edit.template")}</span>
                                 <select class="select" on:change=move |e| {
                                     let k = event_target_value(&e);
@@ -265,9 +270,11 @@ pub fn RuleEdit() -> impl IntoView {
                             </div>
                             <span class="supporting secondary mono">{move || path.get()}</span>
                         </div>
-                        <span class="hstack gap-2 label"><Switch checked=Signal::derive(enabled) label=t("rules.on").to_string() disabled=Signal::derive(api::read_only) on_change=toggle/>{move || t(if enabled() { "rules.on" } else { "state.disabled" })}</span>
-                        <button class="btn outline sm admin-only" on:click=test_alert><Icon name="send" size=16/>{t("edit.test_alert")}</button>
-                        <button class="btn outline sm admin-only" on:click=move |_| { silence_path.set(path.get_untracked()); silence_qk.set(String::new()); silence_open.set(true); }><Icon name="bell-off" size=16/>{t("alerts.silence")}</button>
+                        {(!hunt).then(|| view! {
+                            <span class="hstack gap-2 label"><Switch checked=Signal::derive(enabled) label=t("rules.on").to_string() disabled=Signal::derive(api::read_only) on_change=toggle/>{move || t(if enabled() { "rules.on" } else { "state.disabled" })}</span>
+                            <button class="btn outline sm admin-only" on:click=test_alert><Icon name="send" size=16/>{t("edit.test_alert")}</button>
+                            <button class="btn outline sm admin-only" on:click=move |_| { silence_path.set(path.get_untracked()); silence_qk.set(String::new()); silence_open.set(true); }><Icon name="bell-off" size=16/>{t("alerts.silence")}</button>
+                        })}
                         <button class="btn outline sm admin-only" on:click=move |_| delete_open.set(true)><Icon name="trash" size=16/>{t("delete")}</button>
                     }.into_any()
                 }}
@@ -289,7 +296,7 @@ pub fn RuleEdit() -> impl IntoView {
             </Show>
             <div class="rule-grid">
                 <div class="rule-col is-main">
-                    <Show when=move || is_new.get() && !api::read_only()>
+                    <Show when=move || is_new.get() && !api::read_only() && !hunt>
                         <Card class="rule-ai" title=Signal::derive(|| t("ai.title").to_string()) sub=Signal::derive(|| t("ai.help").to_string())>
                             <AiPanel path=path content=content/>
                         </Card>
@@ -314,10 +321,15 @@ pub fn RuleEdit() -> impl IntoView {
                         {move || validation.get().filter(|v| v["ok"] != Value::Bool(true)).map(|v| view! { <Banner variant="error" text=s(&v, "error")/> })}
                     </Card>
                     <Card class="rule-test" title=Signal::derive(|| t("edit.tab_test").to_string()) sub=Signal::derive(|| t("edit.test_help").to_string())>
-                        <TestPanel path=path content=content/>
+                        <TestPanel path=path content=content hunt=hunt/>
                     </Card>
                 </div>
                 <div class="rule-col">
+                    {hunt.then(|| view! {
+                        <Card class="rule-hunt" title=Signal::derive(|| t("hunt.guide").to_string())>
+                            <HuntGuide summary=Signal::derive(summary)/>
+                        </Card>
+                    })}
                     <Card class="rule-preview" title=Signal::derive(|| t("edit.tab_preview").to_string())>
                         <Preview summary=Signal::derive(summary)/>
                     </Card>
@@ -527,8 +539,8 @@ fn Preview(#[prop(into)] summary: Signal<Option<Value>>) -> impl IntoView {
 }
 
 #[component]
-fn TestPanel(path: RwSignal<String>, content: RwSignal<String>) -> impl IntoView {
-    let hours = RwSignal::new("24".to_string());
+fn TestPanel(path: RwSignal<String>, content: RwSignal<String>, #[prop(optional)] hunt: bool) -> impl IntoView {
+    let hours = RwSignal::new(if hunt { "720" } else { "24" }.to_string());
     let result: RwSignal<Option<Result<Value, String>>> = RwSignal::new(None);
     let busy = RwSignal::new(false);
     let run = move |_| {
@@ -552,18 +564,27 @@ fn TestPanel(path: RwSignal<String>, content: RwSignal<String>) -> impl IntoView
     view! {
         <div class="hstack gap-2">
             <select class="select fill" on:change=move |e| hours.set(event_target_value(&e))>
-                <option value="1">{move || t("range.1h")}</option>
-                <option value="6">"6 h"</option>
-                <option value="24" selected>{move || t("range.24h")}</option>
+                <option value="1" class:hidden=hunt>{move || t("range.1h")}</option>
+                <option value="6" class:hidden=hunt>"6 h"</option>
+                <option value="24" selected=!hunt>{move || t("range.24h")}</option>
                 <option value="72">"3 j / 3 d"</option>
                 <option value="168">{move || t("range.7d")}</option>
+                <option value="720" selected=hunt>{move || t("range.30d")}</option>
+                <option value="2160">{move || t("range.90d")}</option>
             </select>
             <button class="btn primary" disabled=move || busy.get() on:click=run><Icon name="play" size=16/>{move || t("edit.run_test")}</button>
         </div>
         {move || busy.get().then(|| view! { <div class="empty"><Spinner/><span class="supporting">{t("edit.running")}</span></div> })}
         {move || result.get().map(|r| match r {
             Err(e) => view! { <Banner variant="error" text=e/> }.into_any(),
-            Ok(v) => {
+            Ok(v) => test_result(&v).into_any(),
+        })}
+    }
+}
+
+/// What a dry run found (hits, matches, the alerts it would send, a sample of the documents), shared by the rule test and the hunts.
+pub fn test_result(v: &Value) -> impl IntoView + use<> {
+    let v = v.clone();
                 let alerts = arr(&v, "alerts");
                 let errors = arr(&v, "errors");
                 view! {
@@ -589,9 +610,37 @@ fn TestPanel(path: RwSignal<String>, content: RwSignal<String>) -> impl IntoView
                             <pre class="code-block mt-2">{serde_json::to_string_pretty(&v["sample"]).unwrap_or_default()}</pre>
                         </details>
                     })}
-                }.into_any()
+                }
+}
+
+/// What an analyst needs to run a hunt: the hypothesis, the investigation steps, the known false positives, the related
+/// detection rules and the references, all from the rule's `omega:` block.
+#[component]
+fn HuntGuide(summary: Signal<Option<Value>>) -> impl IntoView {
+    view! {
+        {move || {
+            let o = summary.get().map(|v| v["omega"].clone()).filter(|o| o.is_object());
+            match o {
+                None => view! { <p class="supporting secondary">{t("hunt.no_guide")}</p> }.into_any(),
+                Some(o) => {
+                    let list = |k: &str| o[k].as_array().map(|a| a.iter().map(|x| x.as_str().map(String::from).unwrap_or_else(|| x.to_string())).collect::<Vec<_>>()).unwrap_or_default();
+                    let (steps, related, refs) = (list("investigation"), list("related"), list("references"));
+                    view! {
+                        <div class="vstack gap-3">
+                            <div class="hstack gap-2 wrap">
+                                <Badge label=s(&o, "method") variant="teal".to_string()/>
+                                {list("source").into_iter().map(|x| view! { <span class="token mono">{x}</span> }).collect_view()}
+                            </div>
+                            <div class="vstack"><span class="label">{t("hunt.hypothesis")}</span><span class="supporting">{s(&o, "hypothesis")}</span></div>
+                            <div class="vstack"><span class="label">{t("hunt.investigation")}</span><ol class="supporting" style="padding-inline-start: var(--spacing-5); list-style: decimal">{steps.into_iter().map(|x| view! { <li>{x}</li> }).collect_view()}</ol></div>
+                            <div class="vstack"><span class="label">{t("hunt.false_positives")}</span><span class="supporting">{s(&o, "false_positives")}</span></div>
+                            {(!related.is_empty()).then(|| view! { <div class="vstack"><span class="label">{t("hunt.related")}</span><div class="hstack gap-1 wrap">{related.into_iter().map(|x| view! { <span class="token mono">{x}</span> }).collect_view()}</div></div> })}
+                            {(!refs.is_empty()).then(|| view! { <div class="vstack"><span class="label">{t("hunt.references")}</span>{refs.into_iter().map(|x| { let h = x.clone(); view! { <span class="supporting truncate mono" title=h>{x}</span> } }).collect_view()}</div> })}
+                        </div>
+                    }.into_any()
+                }
             }
-        })}
+        }}
     }
 }
 

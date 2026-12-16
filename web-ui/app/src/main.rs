@@ -161,6 +161,7 @@ const NAV: [(&str, &[NavItem]); 3] = [
     ]),
     ("nav.detect", &[
         NavItem { href: "/rules", icon: "rules", label: "nav.rules", admin: false },
+        NavItem { href: "/hunting", icon: "search", label: "nav.hunting", admin: false },
         NavItem { href: "/attack", icon: "target", label: "nav.attack", admin: false },
         NavItem { href: "/sigma", icon: "code", label: "nav.sigma", admin: false },
     ]),
@@ -183,6 +184,7 @@ fn page_title(path: &str) -> (&'static str, &'static str) {
         "/rules/edit" => ("rules.edit", "sub.edit"),
         "/rules/new" => ("rules.new", "sub.new"),
         p if p.starts_with("/rules") => ("nav.rules", "sub.rules"),
+        p if p.starts_with("/hunting") => ("nav.hunting", "sub.hunting"),
         p if p.starts_with("/attack") => ("nav.attack", "sub.attack"),
         p if p.starts_with("/sigma") => ("nav.sigma", "sub.sigma"),
         p if p.starts_with("/health") => ("nav.health", "sub.health"),
@@ -322,8 +324,13 @@ fn Shell() -> impl IntoView {
                         <Route path=path!("/cases/view") view=pages::cases::CaseView/>
                         <Route path=path!("/rules") view=|| view! { <pages::rules::Rules/> }/>
                         <Route path=path!("/rules/packs") view=|| view! { <pages::rules::Rules packs=true/> }/>
-                        <Route path=path!("/rules/edit") view=pages::rule_edit::RuleEdit/>
-                        <Route path=path!("/rules/new") view=pages::rule_edit::RuleEdit/>
+                        <Route path=path!("/rules/edit") view=|| view! { <pages::rule_edit::RuleEdit/> }/>
+                        <Route path=path!("/rules/new") view=|| view! { <pages::rule_edit::RuleEdit/> }/>
+                        <Route path=path!("/hunting") view=pages::hunting::Hunting/>
+                        <Route path=path!("/hunting/campaigns") view=pages::hunting::Campaigns/>
+                        <Route path=path!("/hunting/campaign") view=pages::hunting::CampaignView/>
+                        <Route path=path!("/hunting/edit") view=|| view! { <pages::rule_edit::RuleEdit hunt=true/> }/>
+                        <Route path=path!("/hunting/new") view=|| view! { <pages::rule_edit::RuleEdit hunt=true/> }/>
                         <Route path=path!("/silences") view=pages::silences::Silences/>
                         <Route path=path!("/health") view=pages::health::Health/>
                         <Route path=path!("/llm") view=pages::llm::LlmPage/>
