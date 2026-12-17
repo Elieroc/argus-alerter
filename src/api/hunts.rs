@@ -4,14 +4,16 @@
 
 use super::rules::{existing, hunt_files, summary};
 use super::{ApiResult, Shared, bad, not_found};
+use crate::llm::hunt::{self, Job};
 use crate::time::{SECOND, Ts, now, parse_iso, to_iso};
 use axum::Json;
+use futures_util::StreamExt;
 use axum::extract::{Query, State};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
 
 type S = State<Arc<Shared>>;
 
@@ -19,6 +21,9 @@ type S = State<Arc<Shared>>;
 const MAX_HUNTS: usize = 500;
 /// Matches kept in the journal for one hunt.
 const KEPT_ALERTS: usize = 5;
+/// Hunts the LLM investigates in one campaign (the ones with most matches first), and how many at the same time.
+const MAX_AI_RUNS: usize = 40;
+const AI_PARALLEL: usize = 3;
 /// Default range of a hunt without `omega.lookback`.
 const DEFAULT_LOOKBACK: i64 = 7 * 86_400;
 
@@ -130,7 +135,15 @@ fn totals(v: &Value) -> Value {
     let matches: i64 = runs.iter().filter_map(|r| r["matches"].as_i64()).sum();
     let with_matches = runs.iter().filter(|r| r["matches"].as_i64().unwrap_or(0) > 0).count();
     let errors = runs.iter().filter(|r| r["state"] == "error").count();
-    json!({"total": runs.len(), "finished": finished, "matches": matches, "hunts_with_matches": with_matches, "errors": errors})
+    let mut t = json!({"total": runs.len(), "finished": finished, "matches": matches, "hunts_with_matches": with_matches, "errors": errors});
+    if v["ai"]["enabled"] == true {
+        let planned = runs.iter().filter(|r| matches!(r["ai_state"].as_str(), Some("pending" | "running" | "done" | "error"))).count();
+        let over = runs.iter().filter(|r| matches!(r["ai_state"].as_str(), Some("done" | "error"))).count();
+        let verdict = |k: &str| runs.iter().filter(|r| r["ai"]["verdict"] == k).count();
+        t["ai"] = json!({"planned": planned, "finished": over, "true_positive": verdict("true_positive"), "needs_review": verdict("needs_review"),
+            "false_positive": verdict("false_positive"), "benign_true_positive": verdict("benign_true_positive")});
+    }
+    t
 }
 
 pub async fn campaigns(State(s): S) -> ApiResult {
@@ -170,6 +183,10 @@ pub struct NewCampaign {
     start: Option<String>,
     end: Option<String>,
     days: Option<f64>,
+    /// The LLM of `llm:` investigates the hunts that returned something and writes the report.
+    ai: Option<bool>,
+    /// Language of the user (`fr`, `en`), for the texts of the LLM.
+    lang: Option<String>,
 }
 
 fn ts(v: &Option<String>, what: &str) -> ApiResult<Option<Ts>> {
@@ -193,6 +210,10 @@ pub async fn create(State(s): S, Json(b): Json<NewCampaign>) -> ApiResult {
     if start.is_none() && b.days.is_some_and(|d| d <= 0.0) {
         return Err(bad("days must be positive"));
     }
+    let ai = b.ai == Some(true);
+    if ai && !s.conf.raw.get("llm").is_some_and(Value::is_object) {
+        return Err(bad("no `llm:` block in config.yaml: the AI needs an LLM provider"));
+    }
     let mut runs = Vec::new();
     for p in &b.paths {
         let path = existing(&s, p)?;
@@ -206,6 +227,10 @@ pub async fn create(State(s): S, Json(b): Json<NewCampaign>) -> ApiResult {
         "id": id, "name": name, "created": to_iso(now()), "by": super::user(), "status": "running",
         "start": start.map(to_iso), "end": end.map(to_iso), "days": b.days, "runs": runs,
     });
+    let mut doc = doc;
+    if ai {
+        doc["ai"] = json!({"enabled": true, "lang": if b.lang.as_deref() == Some("fr") { "fr" } else { "en" }, "state": "pending"});
+    }
     write(&s, &id, &doc)?;
     let cancel = Arc::new(AtomicBool::new(false));
     s.campaigns.lock().unwrap().insert(id.clone(), cancel.clone());
@@ -263,10 +288,162 @@ async fn run_campaign(s: Arc<Shared>, id: String, mut doc: Value, cancel: Arc<At
         r["ended"] = json!(to_iso(now()));
         let _ = write(&s, &id, &doc);
     }
+    if doc["ai"]["enabled"] == true && !cancelled {
+        doc = pilot(&s, &id, doc, &cancel).await;
+        cancelled = cancel.load(Ordering::Relaxed);
+    }
     doc["status"] = json!(if cancelled { "cancelled" } else { "done" });
+    doc.as_object_mut().map(|o| o.remove("phase"));
     doc["ended"] = json!(to_iso(now()));
     let _ = write(&s, &id, &doc);
     s.campaigns.lock().unwrap().remove(&id);
+}
+
+fn eligible(r: &Value) -> bool {
+    r["state"] == "done" && (r["matches"].as_i64().unwrap_or(0) > 0 || r["hits"].as_i64().unwrap_or(0) > 0)
+}
+
+/// The LLM investigates the hunts that returned something, a few at a time, then writes the report of the campaign.
+/// The journal is written after each step, so the page shows the queries as they run.
+async fn pilot(s: &Arc<Shared>, id: &str, mut doc: Value, cancel: &Arc<AtomicBool>) -> Value {
+    let Some(llm) = s.conf.raw.get("llm").filter(|v| v.is_object()).cloned() else {
+        doc["ai"]["state"] = json!("error");
+        doc["ai"]["error"] = json!("no `llm:` block in config.yaml");
+        return doc;
+    };
+    let lang = doc["ai"]["lang"].as_str().unwrap_or("en").to_string();
+    let mut order: Vec<usize> = (0..doc["runs"].as_array().map_or(0, Vec::len)).filter(|i| eligible(&doc["runs"][*i])).collect();
+    order.sort_by_key(|i| (std::cmp::Reverse(doc["runs"][*i]["matches"].as_i64().unwrap_or(0)), std::cmp::Reverse(doc["runs"][*i]["hits"].as_i64().unwrap_or(0))));
+    for (n, i) in order.iter().enumerate() {
+        doc["runs"][*i]["ai_state"] = json!(if n < MAX_AI_RUNS { "pending" } else { "skipped" });
+        if n >= MAX_AI_RUNS {
+            doc["runs"][*i]["ai_reason"] = json!("limit");
+        }
+    }
+    order.truncate(MAX_AI_RUNS);
+    doc["phase"] = json!("analysis");
+    doc["ai"]["state"] = json!("running");
+    doc["ai"]["started"] = json!(to_iso(now()));
+    let _ = write(s, id, &doc);
+    let doc = Arc::new(Mutex::new(doc));
+    let save = |f: &dyn Fn(&mut Value)| {
+        let mut d = doc.lock().unwrap();
+        f(&mut d);
+        let _ = write(s, id, &d);
+    };
+    futures_util::stream::iter(order.clone())
+        .for_each_concurrent(AI_PARALLEL, |i| {
+            let (doc, llm, lang) = (doc.clone(), llm.clone(), lang.clone());
+            async move {
+                let save = |f: &dyn Fn(&mut Value)| {
+                    let mut d = doc.lock().unwrap();
+                    f(&mut d);
+                    let _ = write(s, id, &d);
+                };
+                if cancel.load(Ordering::Relaxed) {
+                    save(&|d| {
+                        d["runs"][i]["ai_state"] = json!("skipped");
+                        d["runs"][i]["ai_reason"] = json!("cancelled");
+                    });
+                    return;
+                }
+                save(&|d| {
+                    d["runs"][i]["ai_state"] = json!("running");
+                    d["runs"][i]["ai_started"] = json!(to_iso(now()));
+                });
+                let run = doc.lock().unwrap()["runs"][i].clone();
+                let outcome = investigate(s, &llm, &lang, &run, |steps| {
+                    save(&|d| d["runs"][i]["ai_live"] = json!(steps));
+                })
+                .await;
+                save(&|d| {
+                    let r = &mut d["runs"][i];
+                    r.as_object_mut().map(|o| o.remove("ai_live"));
+                    match &outcome {
+                        Ok(v) => {
+                            r["ai_state"] = json!("done");
+                            r["ai"] = v.clone();
+                        }
+                        Err(e) => {
+                            r["ai_state"] = json!("error");
+                            r["ai_error"] = json!(e);
+                        }
+                    }
+                    r["ai_ended"] = json!(to_iso(now()));
+                });
+            }
+        })
+        .await;
+    let snapshot = doc.lock().unwrap().clone();
+    let items: Vec<Value> = snapshot["runs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|r| r["ai_state"] == "done")
+        .map(|r| json!({"name": r["name"], "pack": r["pack"], "matches": r["matches"], "hits": r["hits"], "verdict": r["ai"]["verdict"], "severity": r["ai"]["severity"],
+            "confidence": r["ai"]["confidence"], "summary": r["ai"]["summary"], "mitre": r["ai"]["mitre"], "iocs": r["ai"]["iocs"]}))
+        .collect();
+    if cancel.load(Ordering::Relaxed) {
+        save(&|d| d["ai"]["state"] = json!("cancelled"));
+    } else if items.is_empty() {
+        // Nothing to investigate is an answer, not a failure.
+        save(&|d| {
+            if order.is_empty() {
+                d["ai"]["state"] = json!("nothing");
+            } else {
+                d["ai"]["state"] = json!("error");
+                d["ai"]["error"] = json!("no investigation succeeded");
+            }
+            d["ai"]["ended"] = json!(to_iso(now()));
+        });
+    } else {
+        save(&|d| d["ai"]["state"] = json!("reporting"));
+        let name = snapshot["name"].as_str().unwrap_or_default().to_string();
+        let r = hunt::report(&llm, &lang, &name, &items).await;
+        save(&|d| {
+            match &r {
+                Ok(v) => {
+                    d["ai"]["report"] = v.clone();
+                    d["ai"]["state"] = json!("done");
+                }
+                Err(e) => {
+                    d["ai"]["state"] = json!("error");
+                    d["ai"]["error"] = json!(format!("report: {e}"));
+                }
+            }
+            d["ai"]["ended"] = json!(to_iso(now()));
+        });
+    }
+    doc.lock().unwrap().clone()
+}
+
+/// One hunt run of the journal, investigated by the LLM. `live` receives the steps as they happen.
+async fn investigate(s: &Shared, llm: &Value, lang: &str, run: &Value, live: impl Fn(&[Value])) -> Result<Value, String> {
+    let path = run["path"].as_str().unwrap_or_default();
+    let p = existing(s, path).map_err(|e| e.1)?;
+    let rule = crate::rule::load(&p, &s.conf).map_err(|e| format!("{e:#}"))?;
+    let (start, end) = (run["start"].as_str().and_then(parse_iso), run["end"].as_str().and_then(parse_iso));
+    let (Some(start), Some(end)) = (start, end) else { return Err("the run has no range".into()) };
+    let alerts: Vec<Value> = run["alerts"].as_array().cloned().unwrap_or_default();
+    let job = Job { rule: &rule, start, end, hits: run["hits"].as_i64(), matches: run["matches"].as_i64().unwrap_or(0), alerts: &alerts, sample: &run["sample"] };
+    let progress = Mutex::new(hunt::Progress::default());
+    let fut = hunt::investigate(llm, &s.ctx, &job, lang, &progress);
+    tokio::pin!(fut);
+    let mut tick = tokio::time::interval(std::time::Duration::from_secs(2));
+    let mut shown = 0;
+    let doc = loop {
+        tokio::select! {
+            r = &mut fut => break r,
+            _ = tick.tick() => {
+                let steps = progress.lock().unwrap_or_else(|e| e.into_inner()).steps.clone();
+                if steps.len() != shown {
+                    shown = steps.len();
+                    live(&steps);
+                }
+            }
+        }
+    };
+    doc.map(Value::Object)
 }
 
 async fn run_one(s: &Shared, path: &str, start: Ts, end: Ts) -> anyhow::Result<Value> {

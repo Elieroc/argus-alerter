@@ -33,6 +33,9 @@ What it does
   of the documents for each hunt) that the Campaigns tab shows live. A hunt is edited with the rule editor (validation,
   form or YAML, dry run over 1 to 90 days, history), plus a guide taken from its ``omega:`` block: hypothesis,
   investigation steps, false positives, related rules and references. Cancelling a campaign skips the hunts not started.
+  The *Run the campaign with AI* button of the launch window has the LLM investigate every hunt that returned something: it
+  queries the logs, gives a verdict per hunt (shown in the table, with the queries it ran) and writes a report of the
+  campaign (risk, priorities, next steps).
 - **Rules**: enable, disable, delete and import rules (ElastAlert or Sigma files), edit them with validation by the
   daemon as you type, test them over past data without sending anything (dry run), send a test alert through the
   rule's alerters, see the history of every change and restore an older version. Deleted rules stay in a trash.

@@ -77,7 +77,7 @@ pub fn Analysis(llm: Value) -> impl IntoView {
                     <span class="supporting secondary">{format!("{} {:.0} % · {} {}", t("llm.confidence"), f(&llm, "confidence") * 100.0, t("llm.severity"), text("severity"))}</span>
                 })}
                 {(!ok).then(|| view! { <Badge label=format!("{} · {}", t("llm.failed"), text("status")) variant="error".to_string()/> })}
-                <Badge label=t(&format!("action.{}", text("action"))).to_string() variant="info".to_string()/>
+                {(!text("action").is_empty()).then(|| view! { <Badge label=t(&format!("action.{}", text("action"))).to_string() variant="info".to_string()/> })}
             </div>
             {(!text("error").is_empty()).then(|| view! { <crate::ui::Banner variant="warning" text=text("error")/> })}
             {ok.then(|| view! { <p>{text("summary")}</p> })}

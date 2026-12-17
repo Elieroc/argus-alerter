@@ -153,19 +153,29 @@ impl Toolbox {
         all.into_iter().filter(|t| enabled.contains(&t.name)).collect()
     }
 
-    /// Runs a tool. The text is what the model reads, truncated to `max_result`; an error text starts with `error:`.
-    pub async fn run(&self, name: &str, args: &Value, scope: &Scope<'_>) -> (String, bool) {
+    /// Runs a tool: its result, or the error text (secrets removed).
+    pub async fn exec(&self, name: &str, args: &Value, scope: &Scope<'_>) -> Result<Value, String> {
         let res = match name {
             "search_logs" => self.search_logs(args, scope).await,
             "aggregate_logs" => self.aggregate_logs(args, scope).await,
             "alert_history" => self.alert_history(args, scope).await,
             _ => self.external(name, args).await,
         };
-        let (text, ok) = match res {
+        res.map_err(|e| self.scrub(&format!("{e:#}")))
+    }
+
+    /// Runs a tool. The text is what the model reads, truncated to `max_result`; an error text starts with `error:`.
+    pub async fn run(&self, name: &str, args: &Value, scope: &Scope<'_>) -> (String, bool) {
+        let (text, ok) = match self.exec(name, args, scope).await {
             Ok(v) => (v.to_string(), true),
-            Err(e) => (format!("error: {}", self.scrub(&format!("{e:#}"))), false),
+            Err(e) => (format!("error: {e}"), false),
         };
         (truncate(&text, self.max_result), ok)
+    }
+
+    /// Days of logs one query may cover.
+    pub fn max_range_days(&self) -> i64 {
+        self.max_range / DAY
     }
 
     fn scrub(&self, s: &str) -> String {
@@ -382,11 +392,11 @@ fn base(o: &Map<String, Value>, default: &str) -> String {
 
 // ---- argument checks ----
 
-fn valid_field(f: &str) -> bool {
+pub(super) fn valid_field(f: &str) -> bool {
     !f.is_empty() && f.len() <= 120 && f.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '.' | '@' | '-'))
 }
 
-fn check_field(f: &str) -> Result<()> {
+pub(super) fn check_field(f: &str) -> Result<()> {
     if valid_field(f) { Ok(()) } else { bail!("invalid field name {f}") }
 }
 
@@ -505,7 +515,7 @@ pub fn is_noise(key: &str) -> bool {
 }
 
 /// Long strings and lists cut, nesting limited: a log document is mostly noise for the model.
-fn shrink(v: &Value, depth: u8) -> Value {
+pub(super) fn shrink(v: &Value, depth: u8) -> Value {
     match v {
         Value::String(s) => Value::String(truncate(s, 200)),
         Value::Array(a) => Value::Array(a.iter().take(20).map(|x| shrink(x, depth)).collect()),

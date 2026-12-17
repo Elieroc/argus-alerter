@@ -114,7 +114,7 @@ fn unfence(s: &str) -> String {
 }
 
 /// An index pattern as the Elasticsearch URL takes it.
-fn pattern(p: &str) -> std::result::Result<&str, String> {
+pub(super) fn pattern(p: &str) -> std::result::Result<&str, String> {
     let ok = !p.is_empty() && p.len() <= 256 && !p.starts_with('_') && p.chars().all(|c| c.is_ascii_alphanumeric() || ".-_*,:".contains(c));
     if ok { Ok(p) } else { Err(format!("invalid index pattern {p:?}")) }
 }

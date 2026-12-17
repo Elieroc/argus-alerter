@@ -3,6 +3,7 @@
 
 use crate::api::{self, enc, load};
 use crate::i18n::t;
+use crate::pages::llm::{Analysis, verdict_label, verdict_variant};
 use crate::pages::rule_edit::test_result;
 use crate::ui::{Badge, Banner, Dialog, Dot, Empty, Icon, Spinner, ago, arr, dur, err_toast, f, num, ok_toast, s, state_view, when};
 use leptos::prelude::*;
@@ -318,11 +319,13 @@ fn LaunchDialog(open: RwSignal<bool>, count: Signal<usize>, paths: Callback<(), 
     let name = RwSignal::new(String::new());
     let own = RwSignal::new(true);
     let days = RwSignal::new("30".to_string());
+    let ai = RwSignal::new(false);
     let busy = RwSignal::new(false);
     let navigate = use_navigate();
     let go = move || {
         let navigate = navigate.clone();
-        let mut body = json!({"paths": paths.run(()), "name": name.get_untracked()});
+        let lang = if crate::i18n::lang().get_untracked() == crate::i18n::Lang::Fr { "fr" } else { "en" };
+        let mut body = json!({"paths": paths.run(()), "name": name.get_untracked(), "ai": ai.get_untracked(), "lang": lang});
         if !own.get_untracked() {
             body["days"] = json!(days.get_untracked().parse::<f64>().unwrap_or(30.0));
         }
@@ -345,7 +348,9 @@ fn LaunchDialog(open: RwSignal<bool>, count: Signal<usize>, paths: Callback<(), 
                 let go = go.clone();
                 view! {
                     <button class="btn ghost" on:click=move |_| open.set(false)>{t("cancel")}</button>
-                    <button class="btn primary" disabled=move || busy.get() on:click=move |_| go()><Icon name="play" size=16/>{t("hunt.launch")}</button>
+                    <button class="btn primary" disabled=move || busy.get() on:click=move |_| go()>
+                        <Icon name=if ai.get() { "sparkles" } else { "play" } size=16/>{move || if ai.get() { t("camp.launch_ai") } else { t("hunt.launch") }}
+                    </button>
                 }
             }>
             <p class="supporting secondary">{move || format!("{} {} — {}", count.get(), t("hunt.count"), t("hunt.campaign_text"))}</p>
@@ -357,7 +362,255 @@ fn LaunchDialog(open: RwSignal<bool>, count: Signal<usize>, paths: Callback<(), 
             <label class="hstack gap-2"><input type="radio" name="camp-range" prop:checked=move || !own.get() on:change=move |_| own.set(false)/>{t("hunt.range_days")}
                 <input class="input" style="width: calc(var(--spacing-12) * 2)" type="number" min="1" aria-label=t("hunt.days") disabled=move || own.get() prop:value=move || days.get() on:input=move |e| days.set(event_target_value(&e))/>
             </label>
+            <button type="button" class="ai-pilot admin-only" class:is-on=move || ai.get() aria-pressed=move || ai.get().to_string() on:click=move |_| ai.update(|a| *a = !*a)>
+                <span class="ai-pilot-icon"><Icon name="sparkles" size=20/></span>
+                <span class="vstack gap-1">
+                    <span class="label">{move || t("camp.ai_pilot")}</span>
+                    <span class="supporting secondary">{move || t("camp.ai_pilot_text")}</span>
+                </span>
+                <span class="ai-pilot-check"><Icon name="check" size=14/></span>
+            </button>
+            <Show when=move || ai.get()>
+                <div class="ai-note"><Icon name="info" size=14/><span>{move || t("camp.ai_pilot_note")}</span></div>
+            </Show>
         </Dialog>
+    }
+}
+
+// ---- AI pilot ----
+
+fn risk_variant(r: &str) -> &'static str {
+    match r {
+        "critical" => "error",
+        "high" => "orange",
+        "medium" => "warning",
+        "low" => "info",
+        "none" => "success",
+        _ => "neutral",
+    }
+}
+
+fn prio_variant(p: &str) -> &'static str {
+    match p {
+        "high" => "error",
+        "medium" => "warning",
+        _ => "info",
+    }
+}
+
+/// Threats first, then what needs a look, the benign ones last; hunts the AI has not reached yet in between.
+fn verdict_rank(r: &Value) -> u8 {
+    match r["ai"]["verdict"].as_str() {
+        Some("true_positive") => 0,
+        Some("needs_review") => 1,
+        Some("benign_true_positive") => 3,
+        Some("false_positive") => 4,
+        _ => 2,
+    }
+}
+
+fn is_ai(d: &Value) -> bool {
+    d["ai"]["enabled"] == Value::Bool(true)
+}
+
+fn ai_badge() -> impl IntoView {
+    view! { <span class="badge purple ai-badge"><Icon name="sparkles" size=12/>{move || t("camp.ai_badge")}</span> }
+}
+
+/// The queries the AI ran for one hunt: tool, what it asked, how many documents answered.
+#[component]
+fn Steps(steps: Vec<Value>, #[prop(optional)] live: bool) -> impl IntoView {
+    view! {
+        <ol class="steps">
+            {steps.into_iter().map(|st| {
+                let err = st["ok"] == Value::Bool(false);
+                let tool = s(&st, "tool");
+                let total = st["total"].as_f64();
+                let note = s(&st, "error");
+                view! {
+                    <li class="step" class:is-error=err>
+                        <div class="step-head"><span class=format!("token mono tool-{tool}")>{tool.clone()}</span></div>
+                        <div class="step-meta">
+                            {total.map(|n| view! { <span class="step-total">{format!("{} {}", num(n), t("camp.ai_docs"))}</span> })}
+                            <span>{dur(f(&st, "ms") / 1000.0)}</span>
+                        </div>
+                        <div class="step-input">{s(&st, "input")}</div>
+                        {err.then(|| view! { <div class="step-input" style="color: var(--color-error)">{note}</div> })}
+                    </li>
+                }
+            }).collect_view()}
+            {live.then(|| view! { <li class="step is-live"><div class="step-head"><Spinner/><span class="supporting secondary">{move || t("camp.ai_steps_live")}</span></div></li> })}
+        </ol>
+    }
+}
+
+/// The verdict of the AI on one hunt, in the table.
+fn verdict_cell(r: &Value) -> AnyView {
+    let st = s(r, "ai_state");
+    match st.as_str() {
+        "done" => {
+            let v = s(&r["ai"], "verdict");
+            view! { <span class="hstack gap-2"><Badge label=verdict_label(&v) variant=verdict_variant(&v).to_string()/><span class="supporting secondary num">{format!("{:.0} %", f(&r["ai"], "confidence") * 100.0)}</span></span> }.into_any()
+        }
+        "running" => view! { <span class="hstack gap-2 supporting"><Spinner/>{format!("{} · {}", t("camp.ai_investigating"), arr(r, "ai_live").len())}</span> }.into_any(),
+        "pending" => view! { <span class="supporting secondary">{t("camp.ai_queued")}</span> }.into_any(),
+        "error" => view! { <Badge label=t("camp.ai_failed").to_string() variant="error".to_string()/> }.into_any(),
+        "skipped" => view! { <span class="supporting secondary">{if r["ai_reason"] == "cancelled" { t("camp.ai_cancelled") } else { t("camp.ai_limit") }}</span> }.into_any(),
+        _ => view! { <span class="supporting secondary">"—"</span> }.into_any(),
+    }
+}
+
+/// Everything about one hunt run, under its row: the verdict and the investigation of the AI, then the raw results.
+fn run_panel(r: &Value) -> AnyView {
+    let st = s(r, "ai_state");
+    let err = r["error"].as_str().map(String::from);
+    let ai_err = r["ai_error"].as_str().map(String::from);
+    let alerts = arr(r, "alerts");
+    let sample = r["sample"].clone();
+    let steps = if st == "running" { arr(r, "ai_live") } else { arr(&r["ai"], "steps") };
+    let running = st == "running";
+    let ai = r["ai"].is_object().then(|| r["ai"].clone());
+    let show_ai = running || ai.is_some() || ai_err.is_some();
+    view! {
+        <div class="run-panel">
+            {show_ai.then(|| view! {
+                <section>
+                    <span class="label hstack gap-2"><Icon name="sparkles" size=14/>{t("camp.ai_verdict")}</span>
+                    {ai.map(|a| view! { <Analysis llm=a/> })}
+                    {running.then(|| view! { <span class="supporting secondary">{t("camp.ai_steps_live")}</span> })}
+                    {ai_err.map(|e| view! { <Banner variant="error" text=e/> })}
+                </section>
+                <section>
+                    <span class="label hstack gap-2"><Icon name="search" size=14/>{format!("{} ({})", t("camp.ai_steps"), steps.len())}</span>
+                    {if steps.is_empty() && !running { view! { <span class="supporting secondary">{t("camp.ai_no_steps")}</span> }.into_any() } else { view! { <Steps steps=steps.clone() live=running/> }.into_any() }}
+                </section>
+            })}
+            {err.map(|e| view! { <section class="span-2"><Banner variant="error" text=e/></section> })}
+            {(!alerts.is_empty()).then(|| view! {
+                <section class="span-2">
+                    <span class="label">{format!("Matches ({})", alerts.len())}</span>
+                    {alerts.iter().map(|a| view! { <pre class="code-block">{format!("{}\n{}", s(a, "title"), s(a, "body"))}</pre> }).collect_view()}
+                </section>
+            })}
+            {sample.as_array().filter(|a| !a.is_empty()).map(|_| view! {
+                <section class="span-2">
+                    <details>
+                        <summary class="label" style="cursor: pointer">{t("camp.sample")}</summary>
+                        <pre class="code-block mt-2">{serde_json::to_string_pretty(&sample).unwrap_or_default()}</pre>
+                    </details>
+                </section>
+            })}
+        </div>
+    }
+    .into_any()
+}
+
+/// The report of the AI at the top of a campaign: where it stands, then what it concluded and what to do first.
+#[component]
+fn AiReport(doc: Value, open: RwSignal<BTreeSet<String>>, verdict: RwSignal<String>) -> impl IntoView {
+    let ai = doc["ai"].clone();
+    let state = s(&ai, "state");
+    let tot = doc["totals"]["ai"].clone();
+    let planned = f(&tot, "planned");
+    let finished = f(&tot, "finished");
+    let report = ai["report"].clone();
+    let risk = s(&report, "risk");
+    let working = matches!(state.as_str(), "running" | "reporting") || (state == "pending" && doc["status"] == "running");
+    let runs = arr(&doc, "runs");
+    let live: Vec<(String, String)> = runs
+        .iter()
+        .filter(|r| r["ai_state"] == "running")
+        .take(3)
+        .map(|r| (s(r, "name"), arr(r, "ai_live").last().map(|l| format!("{}  {}", s(l, "tool"), s(l, "input"))).unwrap_or_else(|| t("camp.ai_steps_live").to_string())))
+        .collect();
+    // A finding opens the row of its hunt and scrolls to it.
+    let names: Vec<(String, String)> = runs.iter().map(|r| (s(r, "name"), s(r, "path"))).collect();
+    let jump = move |hunt: String| {
+        if let Some((_, path)) = names.iter().find(|(n, _)| *n == hunt) {
+            verdict.set(String::new());
+            open.update(|o| {
+                o.insert(path.clone());
+            });
+            set_timeout(
+                move || {
+                    if let Some(el) = document().get_element_by_id(&format!("run-{hunt}")) {
+                        el.scroll_into_view();
+                    }
+                },
+                std::time::Duration::from_millis(80),
+            );
+        }
+    };
+    let chips = [("true_positive", "error"), ("needs_review", "warning"), ("benign_true_positive", "teal"), ("false_positive", "success")];
+    let model = s(&report, "model");
+    let findings = arr(&report, "findings");
+    let next = arr(&report, "next_steps");
+    let headline = s(&report, "headline");
+    let error = ai["error"].as_str().map(String::from);
+    view! {
+        <div class="card ai-report" class:is-working=working>
+            <div class="card-head wrap gap-3">
+                <span class="tile-icon is-purple"><Icon name="sparkles" size=16/></span>
+                <span class="h3 fill">{move || t("camp.ai_report")}</span>
+                {(!risk.is_empty()).then(|| view! { <Badge label=format!("{} · {}", t("camp.risk"), t(&format!("camp.risk_{risk}"))) variant=risk_variant(&risk).to_string()/> })}
+                {(!model.is_empty()).then(|| view! { <span class="supporting secondary">{format!("{model} · {} → {} tokens", num(f(&report, "tokens_in")), num(f(&report, "tokens_out")))}</span> })}
+            </div>
+            <div class="vstack gap-4 pad-4">
+                {(state == "pending" && working).then(|| view! { <span class="supporting secondary hstack gap-2"><Spinner/>{t("camp.ai_waiting")}</span> })}
+                {(state == "running").then(|| view! {
+                    <div class="vstack gap-2">
+                        <div class="hstack between"><span class="label hstack gap-2"><Spinner/>{t("camp.ai_running")}</span><span class="supporting secondary num">{format!("{} / {} {}", num(finished), num(planned), t("camp.ai_running_text"))}</span></div>
+                        <div class="progress"><span style=format!("width: {}%", if planned > 0.0 { finished * 100.0 / planned } else { 0.0 })></span></div>
+                    </div>
+                })}
+                {(state == "nothing").then(|| view! { <span class="supporting secondary hstack gap-2"><Icon name="check" size=16/>{t("camp.ai_nothing")}</span> })}
+                {(state == "reporting").then(|| view! { <span class="label hstack gap-2"><Spinner/>{t("camp.ai_reporting")}</span> })}
+                {(!live.is_empty() && state == "running").then(|| view! {
+                    <div class="ai-live" aria-label=t("camp.ai_live")>
+                        {live.into_iter().map(|(n, step)| view! {
+                            <div class="ai-live-row"><Dot variant="info".to_string() pulsing=true/><div class="vstack" style="min-width: 0"><span class="label truncate">{n}</span><span class="supporting secondary mono truncate">{step}</span></div></div>
+                        }).collect_view()}
+                    </div>
+                })}
+                {error.map(|e| view! { <Banner variant=if report.is_object() { "warning" } else { "error" } text=e/> })}
+                {(!headline.is_empty()).then(|| view! { <p class="ai-headline">{headline}</p> })}
+                {(planned > 0.0).then(|| view! {
+                    <div class="ai-counts">
+                        {chips.into_iter().map(|(v, tone)| {
+                            let n = f(&tot, v);
+                            view! {
+                                <button type="button" class=format!("ai-count is-{tone}") class:is-zero=n == 0.0 style="cursor: pointer" title=verdict_label(v)
+                                    on:click=move |_| verdict.update(|x| *x = if x == v { String::new() } else { v.into() })>
+                                    <b>{num(n)}</b>{verdict_label(v)}
+                                </button>
+                            }
+                        }).collect_view()}
+                    </div>
+                })}
+                {(!findings.is_empty() || !next.is_empty()).then(|| view! {
+                    <div class="ai-cols">
+                        <div class="vstack gap-2">
+                            <span class="label">{t("camp.ai_findings")}</span>
+                            {findings.into_iter().map(|x| {
+                                let hunt = s(&x, "hunt");
+                                let jump = jump.clone();
+                                let prio = s(&x, "priority");
+                                view! {
+                                    <button type="button" class="ai-finding" title=t("camp.expand") on:click=move |_| jump(hunt.clone())>
+                                        <Badge label=t(&format!("camp.prio_{prio}")).to_string() variant=prio_variant(&prio).to_string()/>
+                                        <span class="vstack gap-1" style="min-width: 0"><span class="label mono truncate">{s(&x, "hunt")}</span><span class="supporting">{s(&x, "why")}</span></span>
+                                    </button>
+                                }
+                            }).collect_view()}
+                        </div>
+                        <div class="vstack gap-2">
+                            <span class="label">{t("camp.ai_next")}</span>
+                            <ol class="ai-next">{next.into_iter().map(|n| view! { <li class="supporting">{n.as_str().unwrap_or_default().to_string()}</li> }).collect_view()}</ol>
+                        </div>
+                    </div>
+                })}
+            </div>
+        </div>
     }
 }
 
@@ -388,22 +641,31 @@ pub fn Campaigns() -> impl IntoView {
                             <thead><tr>
                                 <th>{move || t("camp.name")}</th><th>{move || t("camp.status")}</th><th>{move || t("camp.progress")}</th>
                                 <th class="num">{move || t("camp.matches")}</th><th class="num">{move || t("camp.with_matches")}</th><th class="num">{move || t("camp.errors")}</th>
+                                <th>{move || t("camp.ai_verdict")}</th>
                                 <th>{move || t("camp.created")}</th><th>{move || t("camp.by")}</th>
                             </tr></thead>
                             <tbody>
-                                <For each=rows key=|c| format!("{}{}{}", s(c, "id"), s(c, "status"), c["totals"]["finished"]) let:c>
+                                <For each=rows key=|c| format!("{}{}{}{}{}", s(c, "id"), s(c, "status"), c["totals"]["finished"], s(&c["ai"], "state"), c["totals"]["ai"]["finished"]) let:c>
                                     {
                                         let st = s(&c, "status");
                                         let tot = c["totals"].clone();
                                         let href = format!("/hunting/campaign?id={}", enc(&s(&c, "id")));
+                                        let ai = is_ai(&c);
+                                        let risk = s(&c["ai"]["report"], "risk");
+                                        let ai_state = s(&c["ai"], "state");
+                                        let threats = f(&tot["ai"], "true_positive");
                                         view! {
                                             <tr>
-                                                <td><a class="label" href=href>{s(&c, "name")}</a></td>
+                                                <td><span class="hstack gap-2"><a class="label" href=href>{s(&c, "name")}</a>{ai.then(ai_badge)}</span></td>
                                                 <td><span class="hstack gap-2"><Dot variant=state_dot(&st).to_string() pulsing=st == "running"/>{state_text(&st)}</span></td>
                                                 <td class="num">{format!("{} / {}", num(f(&tot, "finished")), num(f(&tot, "total")))}</td>
                                                 <td class="num">{num(f(&tot, "matches"))}</td>
                                                 <td class="num">{num(f(&tot, "hunts_with_matches"))}</td>
                                                 <td class="num">{num(f(&tot, "errors"))}</td>
+                                                <td>{if !ai { view! { <span class="supporting secondary">"—"</span> }.into_any() }
+                                                    else if !risk.is_empty() { view! { <span class="hstack gap-2"><Badge label=t(&format!("camp.risk_{risk}")).to_string() variant=risk_variant(&risk).to_string()/>{(threats > 0.0).then(|| view! { <span class="supporting secondary">{format!("{} {}", num(threats), verdict_label("true_positive").to_lowercase())}</span> })}</span> }.into_any() }
+                                                    else if matches!(ai_state.as_str(), "running" | "reporting" | "pending") && st == "running" { view! { <span class="hstack gap-2 supporting"><Spinner/>{t("camp.ai_investigating")}</span> }.into_any() }
+                                                    else { view! { <span class="supporting secondary">"—"</span> }.into_any() }}</td>
                                                 <td class="secondary" title=when(&s(&c, "created"))>{ago(&s(&c, "created"))}</td>
                                                 <td class="secondary">{s(&c, "by")}</td>
                                             </tr>
@@ -431,6 +693,8 @@ pub fn CampaignView() -> impl IntoView {
         }
     });
     let only = RwSignal::new(false);
+    let verdict = RwSignal::new(String::new());
+    let open: RwSignal<BTreeSet<String>> = RwSignal::new(BTreeSet::new());
     let nav = StoredValue::new_local(use_navigate());
     let doc = move || data.ok().unwrap_or(Value::Null);
     let running = move || doc()["status"] == "running";
@@ -456,13 +720,29 @@ pub fn CampaignView() -> impl IntoView {
         })
     };
     let runs = move || {
-        let mut r = arr(&doc(), "runs");
+        let d = doc();
+        let mut r = arr(&d, "runs");
         if only.get() {
             r.retain(|x| x["matches"].as_i64().unwrap_or(0) > 0);
         }
-        // Hunts with results first, then the errors, in the order they ran.
-        r.sort_by_key(|x| (std::cmp::Reverse(x["matches"].as_i64().unwrap_or(0)), x["state"] != "error"));
+        let v = verdict.get();
+        if !v.is_empty() {
+            r.retain(|x| x["ai"]["verdict"] == v.as_str());
+        }
+        // Hunts with results first, then the errors, in the order they ran; with the AI, by its verdict.
+        if is_ai(&d) {
+            r.sort_by_key(|x| (verdict_rank(x), std::cmp::Reverse(x["matches"].as_i64().unwrap_or(0))));
+        } else {
+            r.sort_by_key(|x| (std::cmp::Reverse(x["matches"].as_i64().unwrap_or(0)), x["state"] != "error"));
+        }
         r
+    };
+    let toggle = move |path: String| {
+        open.update(|o| {
+            if !o.remove(&path) {
+                o.insert(path);
+            }
+        })
     };
     view! {
         <div class="page">
@@ -472,16 +752,18 @@ pub fn CampaignView() -> impl IntoView {
                 let st = s(&d, "status");
                 let tot = d["totals"].clone();
                 let pct = if f(&tot, "total") > 0.0 { f(&tot, "finished") * 100.0 / f(&tot, "total") } else { 0.0 };
+                let ai = is_ai(&d);
                 view! {
                     <div class="hstack gap-3 wrap">
                         <div class="vstack fill">
-                            <div class="hstack gap-2"><span class="h3 truncate">{s(&d, "name")}</span><Badge label=state_text(&st) variant=state_dot(&st).to_string()/></div>
+                            <div class="hstack gap-2 wrap"><span class="h3 truncate">{s(&d, "name")}</span><Badge label=state_text(&st) variant=state_dot(&st).to_string()/>{ai.then(ai_badge)}</div>
                             <span class="supporting secondary">{format!("{} · {}", when(&s(&d, "created")), s(&d, "by"))}</span>
                         </div>
                         <a class="btn ghost" href="/hunting/campaigns"><Icon name="chevron-left" size=16/>{t("camp.back")}</a>
                         <button class="btn outline admin-only" disabled=move || !running() on:click=cancel><Icon name="x" size=16/>{t("camp.cancel")}</button>
                         <button class="btn outline admin-only" disabled=move || running() on:click=delete><Icon name="trash" size=16/>{t("camp.delete")}</button>
                     </div>
+                    {ai.then(|| view! { <AiReport doc=d.clone() open=open verdict=verdict/> })}
                     <div class="grid grid-4">
                         <div class="card tile"><span class="label">{t("camp.progress")}</span><div class="display">{format!("{} / {}", num(f(&tot, "finished")), num(f(&tot, "total")))}</div><div class="progress"><span style=format!("width: {pct}%")></span></div></div>
                         <div class="card tile"><span class="label">{t("camp.matches")}</span><div class="display">{num(f(&tot, "matches"))}</div></div>
@@ -491,43 +773,58 @@ pub fn CampaignView() -> impl IntoView {
                 }
             })}
             <div class="card">
-                <div class="card-head">
+                <div class="card-head wrap gap-3">
                     <label class="hstack gap-2"><input type="checkbox" prop:checked=move || only.get() on:change=move |e| only.set(event_target_checked(&e))/>{t("camp.only_matches")}</label>
+                    <Show when=move || is_ai(&doc())>
+                        <select class="select" aria-label=move || t("camp.ai_verdict") prop:value=move || verdict.get() on:change=move |e| verdict.set(event_target_value(&e))>
+                            <option value="">{move || t("camp.ai_all_verdicts")}</option>
+                            {["true_positive", "needs_review", "benign_true_positive", "false_positive"].map(|v| view! { <option value=v>{move || verdict_label(v)}</option> })}
+                        </select>
+                    </Show>
                 </div>
                 <div class="table-wrap">
                     <table class="table">
                         <thead><tr>
                             <th>{move || t("hunt.name")}</th><th>{move || t("hunt.pack")}</th><th>{move || t("camp.status")}</th>
+                            <Show when=move || is_ai(&doc())><th>{move || t("camp.ai_verdict")}</th></Show>
                             <th class="num">{move || t("camp.matches")}</th><th class="num">{move || t("camp.hits")}</th><th class="num">{move || t("camp.seconds")}</th>
                         </tr></thead>
                         <tbody>
-                            <For each=runs key=|r| format!("{}{}{}", s(r, "path"), s(r, "state"), r["matches"]) let:r>
+                            <For each=runs key=|r| format!("{}{}{}{}{}{}", s(r, "path"), s(r, "state"), r["matches"], s(r, "ai_state"), arr(r, "ai_live").len(), r["ai"]["verdict"]) let:r>
                                 {
                                     let st = s(&r, "state");
-                                    let edit = format!("/hunting/edit?path={}", enc(&s(&r, "path")));
-                                    let err = r["error"].as_str().map(String::from);
-                                    let alerts = arr(&r, "alerts");
-                                    let sample = r["sample"].clone();
-                                    let has_detail = err.is_some() || !alerts.is_empty() || sample.as_array().is_some_and(|a| !a.is_empty());
+                                    let path = s(&r, "path");
+                                    let name = s(&r, "name");
+                                    let row_id = format!("run-{name}");
+                                    let edit = format!("/hunting/edit?path={}", enc(&path));
+                                    let has_detail = r["error"].is_string() || r["ai_state"].is_string() && r["ai_state"] != "skipped" || r["alerts"].as_array().is_some_and(|a| !a.is_empty()) || r["sample"].as_array().is_some_and(|a| !a.is_empty());
+                                    let ai_col = is_ai(&doc());
+                                    let class = match r["ai"]["verdict"].as_str() { Some("true_positive") => "is-threat", Some("needs_review") => "is-review", _ => "" };
+                                    let (p1, p2, p3) = (path.clone(), path.clone(), path.clone());
+                                    let panel = r.clone();
                                     view! {
-                                        <tr>
+                                        <tr id=row_id class=class>
                                             <td style="max-width: calc(var(--spacing-12) * 9)">
-                                                <a class="label truncate" href=edit>{s(&r, "name")}</a>
-                                                {has_detail.then(|| view! {
-                                                    <details>
-                                                        <summary class="supporting secondary" style="cursor: pointer">{t("camp.detail")}</summary>
-                                                        {err.map(|e| view! { <Banner variant="error" text=e/> })}
-                                                        {alerts.into_iter().map(|a| view! { <pre class="code-block mt-2">{format!("{}\n{}", s(&a, "title"), s(&a, "body"))}</pre> }).collect_view()}
-                                                        {sample.as_array().filter(|a| !a.is_empty()).map(|_| view! { <span class="label">{t("camp.sample")}</span><pre class="code-block mt-2">{serde_json::to_string_pretty(&sample).unwrap_or_default()}</pre> })}
-                                                    </details>
-                                                })}
+                                                <span class="hstack gap-1">
+                                                    {has_detail.then(|| view! {
+                                                        <button class="btn ghost icon sm" aria-expanded=move || open.get().contains(&p1).to_string() aria-label=t("camp.expand") title=t("camp.expand") on:click=move |_| toggle(p2.clone())>
+                                                            <span class="expander" class:is-open=move || open.get().contains(&p3)><Icon name="chevron-right" size=16/></span>
+                                                        </button>
+                                                    })}
+                                                    <a class="label truncate" href=edit>{name}</a>
+                                                </span>
                                             </td>
                                             <td>{pack_label(&s(&r, "pack"))}</td>
                                             <td><span class="hstack gap-2"><Dot variant=state_dot(&st).to_string() pulsing=st == "running"/>{state_text(&st)}</span></td>
+                                            {ai_col.then(|| view! { <td>{verdict_cell(&r)}</td> })}
                                             <td class="num">{r["matches"].as_f64().map(num).unwrap_or_else(|| "—".into())}</td>
                                             <td class="num">{r["hits"].as_f64().map(num).unwrap_or_else(|| "—".into())}</td>
                                             <td class="num">{r["seconds"].as_f64().map(dur).unwrap_or_else(|| "—".into())}</td>
                                         </tr>
+                                        {
+                                            let key = path.clone();
+                                            move || open.get().contains(&key).then(|| { let body = run_panel(&panel); view! { <tr class="run-detail"><td colspan="7">{body}</td></tr> } })
+                                        }
                                     }
                                 }
                             </For>

@@ -116,12 +116,25 @@ Endpoint                              read
 ``GET /hunts``                        yes  Every hunt with its summary, its ``pack`` (its folder under ``hunts_folder``, else the prefix of
                                            its name) and its ``lookback`` in seconds
 ``GET /campaigns``                    yes  The journals without their runs, newest first, with ``totals``
-``POST /campaigns``                   no   ``{"paths", "name"?, "start"?, "end"?, "days"?}``: start a campaign (at most 500 hunts), answers ``{"id"}``
+``POST /campaigns``                   no   ``{"paths", "name"?, "start"?, "end"?, "days"?, "ai"?, "lang"?}``: start a campaign (at most 500 hunts), answers ``{"id"}``;
+                                           ``"ai": true`` has the LLM investigate the results (see below)
 ``GET /campaign?id=``                 yes  One journal: ``status`` (``running``, ``done``, ``cancelled``, ``interrupted`` after a restart),
-                                           ``runs`` (``state``, ``hits``, ``matches``, ``error``, ``seconds``, ``alerts``, ``sample``) and ``totals``
+                                           ``runs`` (``state``, ``hits``, ``matches``, ``error``, ``seconds``, ``alerts``, ``sample``, and with the AI
+                                           ``ai_state``, ``ai``, ``ai_live``) and ``totals``
 ``POST /campaign/cancel``             no   ``{"id"}``: the hunts not started yet are skipped
 ``DELETE /campaign?id=``              no   Delete the journal of a campaign that is not running
 ===================================== ==== ==========================================================================
+
+A campaign started with ``"ai": true`` (it needs the ``llm:`` block of ``config.yaml``) is *piloted by the LLM*. Once the
+hunts have run, the LLM investigates the ones that returned hits or matches (up to 40, the ones with most matches first,
+three at a time). For each it reads the hunt (its filter, its ``omega`` guide), the matches and a sample, then queries the
+logs like an analyst: the hits of the hunt itself (``hunt_hits``: counts by field, distinct values, documents), ``search_logs``
+and ``aggregate_logs`` on the indices of the hunt, ``list_fields`` and the threat-intel tools of ``llm.tools``. It ends with a
+verdict of the same shape as the one of ``rust.llm_triage`` (``verdict``, ``confidence``, ``severity``, ``summary``,
+``indicators``, ``evidence``, ``iocs``, ``mitre``, ``recommended_actions``) plus the ``steps`` it took (tool, input, number of
+documents). A last call writes ``ai.report`` (``headline``, ``risk``, ``findings``, ``next_steps``). The journal shows the
+steps while they run (``ai_live``). Every query is read-only and capped like the tools of the triage (``llm.tools.search_logs``);
+the tokens are spent on the provider of ``llm:`` and the hourly budget of the triages is not used.
 
 Alerts, silences and errors
 ---------------------------

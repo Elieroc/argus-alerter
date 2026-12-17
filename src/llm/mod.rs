@@ -10,6 +10,7 @@
 mod cache;
 mod client;
 pub mod generate;
+pub mod hunt;
 mod stamp;
 mod tools;
 
