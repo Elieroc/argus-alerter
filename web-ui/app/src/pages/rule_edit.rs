@@ -156,6 +156,7 @@ pub fn RuleEdit(#[prop(optional)] hunt: bool) -> impl IntoView {
     let valid = move || validation.get().is_some_and(|v| v["ok"] == Value::Bool(true));
     let dirty = move || content.get() != saved.get();
     let summary = move || validation.get().filter(|v| v["ok"] == Value::Bool(true)).map(|v| v["summary"].clone()).or_else(|| info.get().map(|i| i["summary"].clone()));
+    let playbook_id = move || summary().and_then(|v| v["omega"]["playbook"].as_str().map(String::from)).unwrap_or_default();
     let error_line = Signal::derive(move || validation.get().and_then(|v| v["line"].as_u64()));
 
     let nav_save = navigate.clone();
@@ -343,6 +344,13 @@ pub fn RuleEdit(#[prop(optional)] hunt: bool) -> impl IntoView {
                     </Show>
                 </div>
             </div>
+            {(!hunt).then(|| view! {
+                <Show when=move || !playbook_id().is_empty()>
+                    <Card class="rule-playbook" title=Signal::derive(|| t("pb.title").to_string()) sub=Signal::derive(|| t("pb.sub").to_string())>
+                        <crate::pages::playbook::Playbook id=Signal::derive(playbook_id)/>
+                    </Card>
+                </Show>
+            })}
         </div>
         <Dialog title=Signal::derive(|| t("edit.confirm_save").to_string()) open=save_open wide=true
             footer=move || {

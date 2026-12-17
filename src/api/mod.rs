@@ -9,6 +9,7 @@ mod explore;
 mod generate;
 mod hunts;
 mod llm;
+mod playbooks;
 mod rules;
 mod schedules;
 mod settings;
@@ -221,6 +222,8 @@ pub fn router(shared: Arc<Shared>) -> Router {
         .route("/rule/version", get(rules::version))
         .route("/rule/restore", post(rules::restore))
         .route("/trash", get(rules::trash))
+        .route("/playbooks", get(playbooks::list))
+        .route("/playbook", get(playbooks::read))
         .route("/hunts", get(hunts::list))
         .route("/campaigns", get(hunts::campaigns).post(hunts::create))
         .route("/campaign", get(hunts::campaign).delete(hunts::delete))

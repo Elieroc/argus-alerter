@@ -5,6 +5,7 @@
 use crate::api::{enc, load};
 use crate::i18n::t;
 use crate::pages::llm::{Analysis, verdict_label, verdict_variant};
+use crate::pages::playbook::Playbook;
 use crate::pages::silences::SilenceDialog;
 use crate::pages::triage::{CaseDialog, TriageButtons, alert_triage, triage_label, triage_variant};
 use crate::ui::{Badge, Dot, Icon, ago, arr, copy, s, state_view, when};
@@ -86,6 +87,8 @@ pub fn AlertDrawer(
     let silence_qk = RwSignal::new(String::new());
     let case_open = RwSignal::new(false);
     let rule_info = move |name: &str| rules.ok().and_then(|v| arr(&v, "rules").into_iter().find(|r| r["name"] == name).map(|r| (s(&r, "path"), s(&r, "query_key"))));
+    // The playbook the rule points to (`omega.playbook`), empty when it has none.
+    let rule_playbook = move |name: &str| rules.ok().and_then(|v| arr(&v, "rules").into_iter().find(|r| r["name"] == name).map(|r| s(&r["omega"], "playbook"))).unwrap_or_default();
     let refresh = Callback::new(move |_| {
         detail.refresh();
         changed.run(());
@@ -154,6 +157,8 @@ pub fn AlertDrawer(
                                 let children = arr(&d, "children");
                                 let name = s(&a, "rule_name");
                                 let found = rule_info(&name);
+                                let pb_id = rule_playbook(&name);
+                                let alert_id = s(&a, "_id");
                                 let navigate = navigate.clone();
                                 let body = a["match_body"].clone();
                                 let llm = body["llm"].clone();
@@ -175,6 +180,18 @@ pub fn AlertDrawer(
                                 let risks = arr(&a, "risk_objects");
                                 let iocs = arr(&llm, "iocs");
                                 let exception = s(&a, "alert_exception");
+                                // The values the playbook puts in: the fields of the event, then the alert's entities for what is missing
+                                // (a risk alert carries the address, host or account as an entity, not as a field).
+                                let mut pb_values = fields.clone();
+                                for r in &risks {
+                                    let keys: &[&str] = match s(r, "type").as_str() { "ip" => &["source.ip", "source_ip"], "host" => &["host.name", "host_name"], "user" => &["user.name", "user_name"], _ => &[] };
+                                    for k in keys {
+                                        if !pb_values.iter().any(|(x, _)| x == k) {
+                                            pb_values.push((k.to_string(), s(r, "value")));
+                                        }
+                                    }
+                                }
+                                let pb_sv = StoredValue::new(pb_values);
                                 let fields_sv = StoredValue::new(fields);
                                 let filter = move |k: &str, v: String| if let Some(f) = on_filter { f.run((k.to_string(), v)); selected.set(None); };
                                 view! {
@@ -216,6 +233,7 @@ pub fn AlertDrawer(
                                     <div class="tabs" role="tablist">
                                         <button role="tab" aria-selected=move || (tab.get() == "summary").to_string() on:click=move |_| tab.set("summary".into())>{t("alert.tab_summary")}</button>
                                         {has_llm.then(|| view! { <button role="tab" aria-selected=move || (tab.get() == "llm").to_string() on:click=move |_| tab.set("llm".into())>{t("nav.llm")}</button> })}
+                                        {(!pb_id.is_empty()).then(|| view! { <button role="tab" aria-selected=move || (tab.get() == "playbook").to_string() on:click=move |_| tab.set("playbook".into())>{t("pb.title")}</button> })}
                                         <button role="tab" aria-selected=move || (tab.get() == "fields").to_string() on:click=move |_| tab.set("fields".into())>{format!("{} ({n_fields})", t("alert.tab_fields"))}</button>
                                         {(!children.is_empty()).then(|| view! { <button role="tab" aria-selected=move || (tab.get() == "grouped").to_string() on:click=move |_| tab.set("grouped".into())>{format!("{} ({})", t("alert.grouped"), children.len())}</button> })}
                                         <button role="tab" aria-selected=move || (tab.get() == "json").to_string() on:click=move |_| tab.set("json".into())>"JSON"</button>
@@ -224,8 +242,10 @@ pub fn AlertDrawer(
                                         let llm = llm.clone();
                                         let children = children.clone();
                                         let a = a.clone();
+                                        let pb_id = pb_id.clone();
                                         move || match tab.get().as_str() {
                                             "llm" if has_llm => view! { <Analysis llm=llm.clone()/> }.into_any(),
+                                            "playbook" if !pb_id.is_empty() => view! { <Playbook id=pb_id.clone() values=pb_sv.get_value() progress=alert_id.clone()/> }.into_any(),
                                             "fields" => view! {
                                                 <div class="vstack gap-2">
                                                     <div class="input-icon">
@@ -308,6 +328,15 @@ pub fn AlertDrawer(
                                                             {iocs.iter().map(|r| view! {
                                                                 <span class="entity"><span class="secondary">{s(r, "type")}</span><span class="mono">{s(r, "value")}</span><span class="badge purple">"IA"</span></span>
                                                             }).collect_view()}
+                                                        </div>
+                                                    </section>
+                                                })}
+                                                {(!pb_id.is_empty()).then(|| view! {
+                                                    <section class="vstack gap-2 llm-brief">
+                                                        <div class="hstack gap-2">
+                                                            <Icon name="book" size=16/>
+                                                            <span class="label fill">{t("pb.title")}</span>
+                                                            <button class="btn outline sm" on:click=move |_| tab.set("playbook".into())>{t("pb.open")}<Icon name="chevron-right" size=14/></button>
                                                         </div>
                                                     </section>
                                                 })}

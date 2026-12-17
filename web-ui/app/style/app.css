@@ -592,6 +592,27 @@
   .drawer-title { overflow-wrap: anywhere; }
   .drawer-grid { gap: var(--spacing-5); }
   .entity { display: inline-flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-1) var(--spacing-2); border-radius: var(--radius-inner); border: var(--border-width) solid var(--color-border); background: var(--color-background-surface); font-size: var(--font-size-sm); }
+  .playbook { max-width: 60rem; }
+  .pb-step { display: flex; flex-direction: column; gap: var(--spacing-2); padding: var(--spacing-3) var(--spacing-4); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); background: var(--color-background-surface); }
+  .pb-step.is-done { opacity: 0.6; }
+  .pb-step.is-done .label.fill { text-decoration: line-through; }
+  .pb-phase { text-transform: uppercase; letter-spacing: 0.04em; }
+  .pb-num { min-width: 1.5em; text-align: end; }
+  .pb-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .pb-decide { white-space: pre-wrap; padding-inline-start: var(--spacing-3); border-inline-start: 2px solid var(--color-border); }
+  .pb-val { padding: 0 var(--spacing-1); border-radius: var(--radius-inner); background: var(--color-success-muted); color: var(--color-on-success-muted); }
+  .pb-ph { padding: 0 var(--spacing-1); border-radius: var(--radius-inner); background: var(--color-background-muted); color: var(--color-text-secondary); }
+  .pb-args .code-block { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .pb-list { margin: 0; padding-inline-start: var(--spacing-5); list-style: disc; }
+  .pb-list li { margin-block: var(--spacing-1); }
+  .pb-check { flex: none; }
+  .pb-end { display: grid; grid-template-columns: 1fr; gap: var(--spacing-4); }
+  /* On the rule page the playbook has the whole width: the steps flow in columns, the closing conditions sit side by side. */
+  .rule-playbook .pb-steps { display: block; columns: 2 24rem; column-gap: var(--spacing-4); }
+  .rule-playbook .pb-steps > * { break-inside: avoid; margin-block-end: var(--spacing-3); }
+  .rule-playbook .pb-steps > .pb-phase { break-after: avoid; margin-block-end: var(--spacing-2); }
+  .rule-playbook .playbook { max-width: none; }
+  .rule-playbook .pb-end { grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); }
   .llm-brief { padding: var(--spacing-3) var(--spacing-4); border-radius: var(--radius-element); background: var(--color-background-muted); }
   .llm-brief p { margin: 0; }
   .kv-fields dt { font-size: var(--font-size-sm); }

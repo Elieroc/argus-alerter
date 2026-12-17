@@ -52,6 +52,7 @@ New in Argus Alerter
 - The ``rust.add_field``, ``rust.drop_if`` and ``rust.lookup`` :doc:`match enhancements <enhancements>`, and ``rust.llm_triage``: an LLM (Anthropic, OpenAI, DeepSeek or a compatible server) qualifies the match, writes a short summary and an indicator table to ``llm.analysis`` and can drop false positives, with tools to search your logs and query VirusTotal, AbuseIPDB, MISP, Shodan and RDAP.
 - Rules written by an LLM from a description (``POST /rule/generate``, *Create with AI* in the :doc:`web UI <web_ui>`), checked by loading them before they are shown. The same LLM proposes an ``exceptions`` entry for an alert (*Exception with AI*, ``"alert"`` in the request), tested on the data and loaded inside the rule before it is shown. The same goes for threat hunts (``"hunt": true``: the ``omega:`` guide is required).
 - The ``validate`` subcommand (``validate --es`` checks the filters and fields against the mappings), and ``--es_debug_trace`` with responses.
+- Playbooks: ``playbooks_folder`` (the ``omega/playbooks`` pack) holds the steps an analyst follows for a family of rules, linked by ``omega.playbook``; the API serves them (``/playbooks``, ``/playbook``) and the web interface shows them in the rule and in its alerts. Nothing runs them yet.
 - A :doc:`REST API <api>` in the daemon (``web_api_listen``, ``web_api_token``, ``web_api_read_token``): rules with history and dry run, alerts, runs, errors, silences, statistics, Sigma conversion, ATT&CK coverage, read-only views of the indices, a live feed. Silences it lifts are marked with ``lifted: true`` documents in the ``_silence`` index (see :doc:`elastalert_status`).
 - Threat hunts: ``hunts_folder`` holds rule files the daemon does not run; the API and the web interface list, edit and run them, and run campaigns of hunts with a journal (``/hunts``, ``/campaigns``), optionally piloted by the LLM (verdict per hunt from its own queries, campaign report) and scheduled (once or repeated: ``/schedules``).
 - A :ref:`web interface <web_ui>` (``web-ui/``, its own container) over that API: dashboard, alerts with triage, cases (investigations with threat summary, observables and timeline), rule editing, silences, ATT&CK coverage, Sigma workbench, LLM triage, configuration and accounts.
@@ -60,7 +61,7 @@ New in Argus Alerter
 - Hot reload keeps the state of a changed rule; pending alerts and aggregation groups survive restarts.
 
 A rule using ``correlation``, ``geo_velocity``, ``beacon``, ``baseline``, ``log_loss``, ``outlier``, ``risk``, ``risk_score``, ``max_occurrences`` on ``new_term`` or a ``rust.*`` enhancement does not load in ElastAlert 2. ElastAlert 2 ignores
-``active_hours``, ``mitre_attack``, ``sigma``, ``sigma_folders``, ``hunts_folder``, ``ingest_timestamp_field``, ``fetch_full_source``, ``search_timeout``, ``terminate_after``, ``preference``, ``routing``, ``split_on_limit``, ``read_doc_values``, ``filter_terms_file``, ``exceptions`` and the ``web_api_*`` options.
+``active_hours``, ``mitre_attack``, ``sigma``, ``sigma_folders``, ``hunts_folder``, ``playbooks_folder``, ``ingest_timestamp_field``, ``fetch_full_source``, ``search_timeout``, ``terminate_after``, ``preference``, ``routing``, ``split_on_limit``, ``read_doc_values``, ``filter_terms_file``, ``exceptions`` and the ``web_api_*`` options.
 
 Behaviour differences
 =====================

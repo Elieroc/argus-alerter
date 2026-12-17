@@ -30,6 +30,11 @@ What it does
   observables (addresses, hosts, accounts, URLs, hashes taken from the alerts, plus the ones added by hand) are
   recomputed when alerts are added or removed. A timeline keeps every change and comment. Closing a case with a verdict
   gives that verdict to all its alerts.
+- **Playbooks** (``playbooks_folder``, the ``omega/playbooks`` pack): a rule that points to a playbook (``omega.playbook``) shows it in
+  its own card on the rule page, and its alerts have a *Playbook* tab: the steps by phase (qualify, scope, contain, eradicate,
+  recover, close) with the alert's field values put in, each step can be ticked off (kept in the browser), the read-only tool
+  a step names with what it would search, and, for a response action, what it risks and who must approve it. Nothing is run
+  from the page: the steps are done by hand.
 - **Threat hunting**: the catalogue of hunts (``hunts_folder``, for instance the ``omega/hunting`` pack): search by name,
   hypothesis or ATT&CK technique, filter by pack, method (hypothesis, CTI, data) and rule type, run one hunt over its
   ``omega.lookback`` and read the result in a window, or launch a *campaign* on the selection or on every hunt the

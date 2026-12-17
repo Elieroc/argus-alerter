@@ -43,6 +43,30 @@ pub fn t(key: &str) -> &'static str {
 
 /// (key, French, English)
 const TEXTS: &[(&str, &str, &str)] = &[
+    // playbooks
+    ("pb.title", "Playbook", "Playbook"),
+    ("pb.sub", "Que faire quand cette règle se déclenche", "What to do when this rule fires"),
+    ("pb.open", "Ouvrir le playbook", "Open the playbook"),
+    ("pb.qualify", "Qualifier", "Qualify"),
+    ("pb.scope", "Délimiter", "Scope"),
+    ("pb.contain", "Contenir", "Contain"),
+    ("pb.eradicate", "Éradiquer", "Eradicate"),
+    ("pb.recover", "Rétablir", "Recover"),
+    ("pb.close", "Clôturer", "Close"),
+    ("pb.inputs", "Champs de l'alerte utilisés", "Alert fields used"),
+    ("pb.decide", "Décision :", "Decision:"),
+    ("pb.steps_done", "étapes faites", "steps done"),
+    ("pb.tool_note", "Outil en lecture seule : une IA peut lancer cette recherche", "Read-only tool: an AI can run this search"),
+    ("pb.action_note", "Action de réponse : à lancer à la main aujourd'hui", "Response action: done by hand today"),
+    ("pb.risk_write", "Modifie un système", "Changes a system"),
+    ("pb.risk_destructive", "Destructif", "Destructive"),
+    ("pb.approval_none", "Sans validation", "No approval"),
+    ("pb.approval_analyst", "Validation d'un analyste", "Analyst approval"),
+    ("pb.approval_two", "Validation par deux personnes", "Two-person approval"),
+    ("pb.protected", "Jamais sur un actif critique sans humain", "Never on a critical asset without a human"),
+    ("pb.rollback", "Annulation", "Rollback"),
+    ("pb.escalate", "Escalader si", "Escalate if"),
+    ("pb.close_if", "Clôturer si", "Close if"),
     // exception with AI
     ("alerts.exception", "Exception avec l'IA", "Add exception with AI"),
     ("exc.title", "Exception avec l'IA", "Exception with AI"),

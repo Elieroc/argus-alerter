@@ -11,6 +11,7 @@ pub mod health;
 pub mod hunting;
 pub mod llm;
 pub mod login;
+pub mod playbook;
 pub mod rule_edit;
 pub mod rules;
 pub mod sigma;

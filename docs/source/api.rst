@@ -27,6 +27,11 @@ from ``web_api_token``. The ``ARGUS_WEB_API_READ_TOKEN`` environment variable ov
 lists, edits and runs them, and the web interface shows them on its Threat hunting page. A folder per pack (``linux``,
 ``windows``...) gives the pack of a hunt. (Optional, string or list, no default)
 
+``playbooks_folder``: Folder (or list of folders) of playbooks: a folder per pack (``linux``, ``windows``...) of playbook files,
+and ``actions.yaml``, the catalogue of response actions, at the root (the ``omega/playbooks`` folder of the repository). The
+rules point to a playbook with ``omega.playbook``; the web interface shows it in the rule and in its alerts. Read only: the
+API never writes there. (Optional, string or list, no default)
+
 ``web_api_history``: Folder of the previous versions of the rules the API writes, of the trash and of the backups of
 ``config.yaml``. (Optional, string, default ``.argus-history`` next to ``config.yaml``)
 
@@ -120,6 +125,10 @@ differ from the other hunts). A *campaign* runs a list of hunts one after the ot
 ===================================== ==== ==========================================================================
 Endpoint                              read
 ===================================== ==== ==========================================================================
+``GET /playbooks``                    yes  ``{"folders", "playbooks"}``: every playbook of ``playbooks_folder`` with its ``id``, ``pack``, ``title``, ``summary``,
+                                           ``mitre_attack`` and number of ``steps``
+``GET /playbook?id=``                 yes  ``{"pack", "playbook", "actions"}``: the playbook file as JSON, and what the response actions its steps name
+                                           risk and need (``risk``, ``approval``, ``rollback``, ``protected``) from ``actions.yaml``. 404 when the id is unknown
 ``GET /hunts``                        yes  Every hunt with its summary, its ``pack`` (its folder under ``hunts_folder``, else the prefix of
                                            its name) and its ``lookback`` in seconds
 ``GET /campaigns``                    yes  The journals without their runs, newest first, with ``totals``
