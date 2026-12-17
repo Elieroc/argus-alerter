@@ -90,7 +90,7 @@ pub fn ForcedPassword() -> impl IntoView {
         <div class="login">
             <div class="card login-card">
                 <div class="hstack gap-3">
-                    <img class="brand-logo lg" src="/logo.svg" alt=""/>
+                    <img class="brand-logo lg" src="/argus.svg" alt=""/>
                     <div class="vstack fill">
                         <span class="brand-name">"Argus"</span>
                         <span class="supporting secondary">{move || api::me().get().user}</span>

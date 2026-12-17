@@ -33,7 +33,7 @@ pub fn Login() -> impl IntoView {
         <div class="login">
             <form class="card login-card" on:submit=submit>
                 <div class="hstack gap-3">
-                    <img class="brand-logo lg" src="/logo.svg" alt=""/>
+                    <img class="brand-logo lg" src="/argus.svg" alt=""/>
                     <div class="vstack fill">
                         <span class="brand-name">"Argus"</span>
                         <span class="supporting secondary">{move || t("login.subtitle")}</span>

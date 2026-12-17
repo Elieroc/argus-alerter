@@ -239,7 +239,7 @@ fn Shell() -> impl IntoView {
         <div class="shell" class:is-collapsed=move || collapsed.get()>
             <nav class="sidenav" class:is-open=move || menu.get() aria-label=move || t("nav.main")>
                 <div class="brand">
-                    <img class="brand-logo" src="/logo.svg" alt=""/>
+                    <img class="brand-logo" src="/argus.svg" alt=""/>
                     <div class="brand-text vstack">
                         <span class="brand-name">"Argus"</span>
                         <span class="brand-sub">{move || t("brand.sub")}</span>
