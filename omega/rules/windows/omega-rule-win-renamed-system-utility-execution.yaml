@@ -138,6 +138,7 @@ alert_subject: 'Renamed system utility on {}: {}'
 alert_subject_args: [host.name, process.executable]
 omega:
   tier: T0
+  playbook: omega-playbook-win-masquerading-unusual-path
   description: 'A program whose file name is not the name it was built with, for a system utility that attackers copy and rename
     (cmd, PowerShell, rundll32, regsvr32, mshta, certutil, wmic, MSBuild, bitsadmin, schtasks, psexec...): the original file name
     in the PE header gives it away.'

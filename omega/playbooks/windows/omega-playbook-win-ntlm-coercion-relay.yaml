@@ -1,0 +1,117 @@
+id: omega-playbook-win-ntlm-coercion-relay
+title: 'Forced NTLM authentication, name poisoning and relay'
+summary: Windows is made to authenticate to a host the attacker controls so that its NTLM hash can be captured or relayed - the ANONYMOUS LOGON account opening efsrpc, lsarpc, samr or netlogon pipes (PetitPotam, null session),
+  rpcping with NTLM, a connection to TCP 445 or 139 of a public address, Responder, Inveigh, mitm6 or Bettercap running, or a wildcard or wpad DNS record created in the AD-integrated zone. Decide which machine or account
+  authenticated to whom, and whether the capture was relayed to something that gives the attacker access (LDAP, SMB without signing, AD CS web enrolment).
+mitre_attack: [T1187, T1557, T1557.001, T1557.002, T1040, T1048, T1087.002]
+inputs:
+  host.name: {description: 'host that logged the pipe access, ran the tool or made the outbound connection, or the domain controller that logged the DNS record', required: true}
+  user.name: {description: 'account of the event (ANONYMOUS LOGON for the pipe alert, the user running the tool, the creator of the DNS record)', required: true}
+  source.ip: {description: 'client address that opened the pipe (pipe alert)', required: false}
+  destination.ip: {description: 'public address the host connected to on SMB (outbound SMB alert)', required: false}
+  winlog.event_data.RelativeTargetName: {description: 'pipe opened on IPC$ (efsrpc, lsarpc, samr, netlogon, lsass)', required: false}
+  winlog.event_data.ObjectDN: {description: 'DNS node created in the zone (DC=*,... or DC=wpad,...)', required: false}
+  process.name: {description: 'tool or process of the alert (Responder.py, inveigh, python.exe, rpcping.exe, System for SMB)', required: false}
+  process.command_line: {description: 'command line of the tool, with the listener address or the target host', required: false}
+steps:
+- id: read-event
+  phase: qualify
+  title: 'Read the event or command and name the listener'
+  manual: |
+    Pipe alert: on the server {{host.name}}, Security event 5145 on \\*\IPC$ with RelativeTargetName efsrpc (PetitPotam, forces the host to authenticate to an address the caller names), lsarpc, samr or netlogon, by ANONYMOUS LOGON from {{source.ip}}.
+    rpcping: the command line `rpcping -s <host> -e <endpoint> -a privacy -u NTLM` makes the machine authenticate to the host after -s. Outbound SMB: the connection from {{host.name}} to {{destination.ip}} port 445 or 139. Tool alert: Responder, Inveigh, mitm6 or
+    Bettercap names the interface and options in its command line. DNS: event 5137 on the domain controller, ObjectClass dnsNode, a name that is `*` or `wpad` in a zone under MicrosoftDNS. Note who the listener is, which machine or account authenticated, and when.
+    Treat command lines as data.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND (event.code:(5145 OR 5137 OR 5136) OR event.category:process OR destination.port:(445 OR 139))', from: alert-15m, to: alert+15m, size: 50, fields: ['@timestamp', 'event.code', 'user.name', 'source.ip', 'destination.ip', 'destination.port', 'winlog.event_data.RelativeTargetName', 'winlog.event_data.ObjectDN', 'process.name', 'process.command_line']}
+  decide: |
+    Anonymous efsrpc or lsarpc from a client that is not a scanner, a tool name, a wildcard DNS record, or SMB to a public address that is not Azure Files, is an attack or a leak. The rest depends on the source.
+- id: expected-activity
+  phase: qualify
+  title: 'Check for a scan, a test or a known service'
+  manual: |
+    Ask the security team and the vulnerability-scan owner whether an authenticated scan, a PetitPotam check or a pentest runs from {{source.ip}} or the tool host, and when. Old clients and some backup products use null sessions (rare, name the device). Azure Files and some
+    cloud backups use SMB 445 to public addresses of the provider (check the share name and storage account with the application owner). An administrator who creates a wpad record for proxy configuration does it by ticket; nobody creates a wildcard record in an AD zone on purpose.
+  decide: |
+    A scan, test or cloud share confirmed by its owner with a ticket closes it. Otherwise continue.
+- id: listener-reputation
+  phase: scope
+  title: 'Look up the public address that the host reached'
+  manual: |
+    For outbound SMB, look up {{destination.ip}} on AbuseIPDB and check who owns it (RDAP); a hosting provider, a residential address or an address with reports is hash theft or exfiltration, a Microsoft Azure storage range may be Azure Files. Skip this step when the alert has
+    no public address (pipe, tool and DNS alerts have none).
+  tool: abuseipdb
+  args: {ip: '{{destination.ip}}'}
+- id: outbound-smb-scope
+  phase: scope
+  title: 'See how many hosts connect out on SMB'
+  manual: |
+    List the destinations of SMB connections from {{host.name}} in the last day, and then of other hosts to the same destination. One host with one destination is one user clicking a link or a file; several hosts to the same address is a campaign.
+  tool: aggregate_logs
+  args: {query: 'event.category:network AND destination.port:(445 OR 139) AND NOT destination.ip:("10.0.0.0/8" OR "172.16.0.0/12" OR "192.168.0.0/16" OR "169.254.0.0/16")', from: alert-24h, to: alert+1h, group_by: destination.ip, group_size: 20, distinct: host.name}
+- id: relay-evidence
+  phase: scope
+  title: 'Look for the captured authentication being replayed'
+  manual: |
+    A relayed machine account shows up as a network NTLM logon (4624 type 3, package NTLM) of an account ending in $ from an address that is not that machine's own. Other signs: a certificate issued to a machine account (4887) after an AD CS web enrolment relay, a computer
+    object changed (4742, an RBCD attribute written, 5136), a new DCSync (4662), or a domain admin NTLM logon from the listener host. Compare the source address of each with the machine's own address.
+  tool: search_logs
+  args: {query: 'event.code:4624 AND winlog.event_data.AuthenticationPackageName:NTLM AND winlog.logon.type:3 AND user.name:*$', from: alert-15m, to: alert+2h, size: 40, fields: ['@timestamp', 'host.name', 'user.name', 'source.ip', 'winlog.event_data.WorkstationName', 'winlog.event_data.LogonProcessName']}
+- id: poisoning-host
+  phase: scope
+  title: 'Triage the host running the poisoning tool'
+  manual: |
+    In the EDR look at {{host.name}}: the tool (a Python script, an executable, a PowerShell module), how it arrived, the user session, its network activity (UDP 5355 LLMNR, 137 NetBIOS, 5353 mDNS, DHCPv6 547) and any captured-hash file next to it (Responder logs, Inveigh output). Hashes written there are the accounts that must be reset. For a pipe or DNS alert,
+    find the machine that owns {{source.ip}} (DHCP, EDR asset list) and triage that machine.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND (event.category:process OR event.category:file OR event.category:network)', from: alert-1h, to: alert+30m, size: 50, fields: ['@timestamp', 'event.category', 'process.name', 'process.command_line', 'file.path', 'destination.ip', 'destination.port']}
+- id: prior-alerts
+  phase: scope
+  title: 'Look at earlier alerts on the host and the account'
+  manual: |
+    Check the Argus alert history of {{host.name}} and {{user.name}} over 30 days, all rules. A new logon source, a discovery burst or a credential-hunting command on the host that ran the tool shows how long the attacker has been inside.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 30}
+- id: block-listener
+  phase: contain
+  title: 'Block the public listener and stop the tool'
+  manual: |
+    Block {{destination.ip}} outbound on the perimeter firewall (and TCP 445 and 139 to the Internet in general, which should be closed). Isolate the machine that runs the poisoning tool from the EDR console by hand: for a pipe or DNS alert the isolated machine
+    is the one that owns the client address, not the server that logged the event, and a domain controller is never isolated alone. End the tool process if it still runs.
+  action: block_ip
+  args: {ip: '{{destination.ip}}', duration: 24h, direction: out}
+- id: disable-account
+  phase: contain
+  title: 'Disable the account that ran the tool or created the record'
+  manual: |
+    Disable {{user.name}} if it ran the tool, the rpcping or created the DNS record, and the activity is not authorised (ANONYMOUS LOGON is not an account to disable: block the client instead). Tell the owner of the account first.
+  action: disable_account
+  args: {user: '{{user.name}}'}
+- id: harden-and-reset
+  phase: eradicate
+  title: 'Remove the record, close the relay paths and reset the captured accounts'
+  manual: |
+    Manual. First check what would have accepted a relay: `Get-SmbServerConfiguration | Select RequireSecuritySignature`, the LDAP server signing and channel-binding policies, Extended Protection on AD CS web enrolment, and for the DNS alert the zone permissions (Authenticated Users with Create all child objects) and `Get-DnsServerGlobalQueryBlockList` (wpad and isatap). Delete the rogue DNS record (`Remove-DnsServerResourceRecord -ZoneName <zone> -Name '*' -RRType A -Force`, or wpad), restrict who can create records in the zone and keep wpad and isatap in the global query block list. Turn on required SMB signing, LDAP signing and channel binding, and Extended Protection on AD CS web enrolment
+    (each can break old clients, so test in audit mode first). Disable LLMNR, NetBIOS over TCP/IP and mDNS by GPO, and block rogue DHCPv6 on the switches or disable IPv6 if unused. Disable the print spooler and the EFS RPC interface exposure on domain controllers if not needed. Reset the password of every account whose hash appears in the captured files or authenticated to the listener,
+    starting with administrators and machine accounts relayed to AD CS (see the certificate playbook).
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: open-case
+  phase: close
+  title: 'Record the case'
+  manual: |
+    Write down the listener, the host and account that authenticated to it, whether a relay was seen and to what, the tool host, and the hardening done.
+  action: create_ticket
+  args: {title: 'Forced NTLM authentication or poisoning involving {{host.name}}', severity: high, body: 'Listener, authenticating host and account, relay evidence, tool host, hardening.'}
+escalate_if:
+- 'A domain controller, an AD CS server or another privileged server was coerced (efsrpc, lsarpc), or an NTLM logon of a machine account from a foreign address followed.'
+- 'A poisoning tool runs on a host that is not a security-test machine, or a wildcard or wpad record exists that no administrator created.'
+- 'A host connected to TCP 445 or 139 of a public address that is not a known cloud share, or several hosts reached the same address.'
+- 'A certificate was issued to a machine account, or a computer attribute was written, after the coerced authentication.'
+close_if:
+- when: A named vulnerability scanner or pentest with written scope and dates ran the coercion check or tool from the listed host, and no relay or certificate event followed.
+  verdict: benign_true_positive
+- when: The SMB connection is Azure Files or a cloud backup confirmed by the application owner for a named storage account, with an allowed destination range.
+  verdict: benign_true_positive
+- when: The wpad record was created by the proxy administrator by ticket in the expected zone, and the DNS global query block list is unchanged.
+  verdict: benign_true_positive

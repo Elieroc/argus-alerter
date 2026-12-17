@@ -71,6 +71,7 @@ alert_subject: 'Cloud metadata SSRF request from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-rce-ssrf-callback
   description: 'A request that carries the address of a cloud metadata service (169.254.169.254 in any notation, metadata.google.internal,
     latest/meta-data, IAM credentials path) and reached the application: SSRF going after instance credentials.'
   source: [web]

@@ -26,6 +26,7 @@ alert_subject: 'LDAP or directory port to internet from {} to {}:{}'
 alert_subject_args: [source.ip, destination.ip, destination.port]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-outbound-unwanted-service
   description: 'An internal host is allowed to open an LDAP, LDAPS or global catalog connection to a public address: a JNDI callback
     from an exploited application, or directory data going out.'
   source: [firewall]

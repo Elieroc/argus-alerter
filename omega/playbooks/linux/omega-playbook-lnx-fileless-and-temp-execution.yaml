@@ -1,0 +1,111 @@
+id: omega-playbook-lnx-fileless-and-temp-execution
+title: Program run from a temporary, hidden or in-memory location
+summary: >-
+  A binary or script starts from /tmp, /var/tmp, /dev/shm, /run/user, a hidden directory, a memfd or an O_TEMPFILE path, runs through ld.so, loads shellcode from python ctypes, calls home from a temporary path or deletes itself. Decide whether it is a dropped implant or a build or installer, and get the file before it disappears.
+mitre_attack: [T1059, T1620, T1055, T1070.004, T1036, T1574.006]
+inputs:
+  host.name: {description: 'host that ran the program', required: true}
+  user.name: {description: 'account the program ran as', required: true}
+  process.name: {description: 'name of the program', required: false}
+  process.executable: {description: 'path the program was started from', required: false}
+  process.command_line: {description: 'full command line', required: false}
+  process.parent.name: {description: 'parent that started it', required: false}
+  process.pid: {description: 'pid, if the sensor fills it; otherwise ps or the EDR console', required: false}
+  file.path: {description: 'path of the file deleted (self-deletion rule only)', required: false}
+  destination.ip: {description: 'public address the program contacted (network rule only)', required: false}
+steps:
+- id: read-execution
+  phase: qualify
+  title: Read what ran, from where, and who started it
+  manual: |
+    Note the path ({{process.executable}}), the command line and the parent. A program under /tmp, /var/tmp, /run/user, a path starting with `.` or `/tmp/.x`,
+    a `memfd:` or `/proc/self/fd/N` path, `/tmp/#123456` (O_TEMPFILE) or `/dev/shm` is suspect on a server. Normal on a build host or CI runner (make, cmake, npm, pip,
+    JetBrains and Electron updaters unpack to /tmp) and for Chrome helpers running from memfd on a workstation. A parent such as bash from an ssh session, a web server,
+    python or curl is not normal; apt, dpkg, rpm, ansible, puppet, cloud-init is.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert+30m, size: 100, fields: ['@timestamp', 'process.name', 'process.executable', 'process.command_line', 'process.parent.name', 'process.parent.executable']}
+  decide: >-
+    A known build or packaging parent and a path you recognise goes to the benign conditions; a shell, interpreter, web server or download tool as parent goes on.
+- id: recover-binary
+  phase: qualify
+  title: Get a copy of the file while it exists
+  manual: |
+    On the host, while the process is alive: `ls -l /proc/<pid>/exe` (a `(deleted)` suffix means it removed its own file), `cp /proc/<pid>/exe /root/sample.bin`, `sha256sum /root/sample.bin`,
+    `cat /proc/<pid>/maps | head`, `ls -l /proc/<pid>/fd`. For a memfd: `cp /proc/<pid>/fd/<n> /root/memfd.bin`. Do not execute the sample. Otherwise ask the EDR for the file.
+    Look the hash up on VirusTotal (never upload the file); an unknown hash of a stripped ELF in /tmp is a dropper until proven otherwise.
+  decide: >-
+    A hash known as malicious, a UPX-packed or static binary with no package owner (`dpkg -S <path>`, `rpm -qf <path>` return nothing) is an implant; go to the contain phase.
+- id: network-activity
+  phase: scope
+  title: See what the program connected to
+  manual: >-
+    Read the network events of the program in the minutes after it started. A public address the program reaches repeatedly, a mining-pool port (3333, 4444, 5555, 14444) or a port outside the usual services means command and control or a miner.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:network AND event.action:connection_attempted AND process.executable:"{{process.executable}}"', from: alert-5m, to: alert+2h, size: 50, fields: ['@timestamp', 'destination.ip', 'destination.port', 'process.executable']}
+- id: dropper-origin
+  phase: scope
+  title: Find what put the file there
+  manual: |
+    Look for a download tool (curl, wget, tftp, python urllib), a `chmod +x`, an `scp` or a web-server child just before the first execution, and for who logged in.
+    `stat <path>` gives birth and change times; compare them with `last -i` and the SSH log (`/var/log/auth.log`, `journalctl -u sshd`).
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND (process.name:(curl OR wget OR tftp OR chmod OR scp OR sftp OR rsync))', from: alert-1h, to: alert, size: 30, fields: ['@timestamp', 'user.name', 'process.command_line', 'process.parent.name']}
+  decide: >-
+    A download followed by chmod and execution within minutes is the drop-and-run sequence; find the user and the entry point.
+- id: same-path-fleet
+  phase: scope
+  title: Check whether other hosts ran the same file
+  manual: >-
+    Count the hosts that executed the same path or program name in the last 30 days. One host and one run is a dropper; the same name on many hosts at the same hour is a build, a deployment or a worm.
+  tool: aggregate_logs
+  args: {query: 'event.category:process AND event.type:start AND process.executable:"{{process.executable}}"', from: now-30d, to: now, group_by: host.name, group_size: 20}
+- id: prior-alerts
+  phase: scope
+  title: Look at the other alerts of the host
+  manual: >-
+    Open the earlier alerts for {{host.name}} (all rules, 7 days). A download, an SSH login or a webserver alert before this one tells you the entry point; a persistence or credential alert after it tells you the intruder stayed.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: collect-evidence
+  phase: contain
+  title: Collect a triage package
+  manual: >-
+    Before killing the process, ask the EDR for a triage package (process memory, open files, connections, autoruns). Memory is the only copy of an in-memory payload.
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: kill-and-quarantine
+  phase: contain
+  title: Kill the process and quarantine the file
+  manual: >-
+    Terminate the process tree (`kill -9 <pid>`), then move the file to the EDR quarantine. If the file was already deleted, you keep the copy from `/proc/<pid>/exe` taken above; keep it off the host.
+  action: kill_process
+  args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.executable}}'}
+- id: quarantine-file
+  phase: contain
+  title: Quarantine the dropped file
+  manual: >-
+    Quarantine the file at its path. Do not delete it: the hash, the timestamps and the strings are the indicators you search the fleet with.
+  action: quarantine_file
+  args: {host: '{{host.name}}', path: '{{process.executable}}'}
+- id: persistence-check
+  phase: eradicate
+  title: Look for persistence and a second payload
+  manual: |
+    A dropper rarely stays alone. On the host check `crontab -l -u {{user.name}}`, `/etc/cron.*`, `systemctl list-units --type=service --state=running` and `systemctl list-unit-files --state=enabled`
+    for units you do not know, `~/.ssh/authorized_keys`, shell profiles, `/etc/ld.so.preload`, new accounts in `/etc/passwd`. If the intruder reached root, rebuild the host.
+  decide: >-
+    Anything new written after the first execution is part of the intrusion; escalate.
+- id: close-case
+  phase: close
+  title: Record the case
+  manual: >-
+    Write down the path, hash, parent, entry point and what was removed. Search the fleet for the hash and the path with the indicators you recorded. If the host stays in service, keep it on the watchlist for 30 days.
+  action: add_to_watchlist
+  args: {type: host, value: '{{host.name}}', days: 30}
+escalate_if:
+- 'The file is unknown to reputation services and has no package owner, or the process made outbound connections to a public address.'
+- 'The program was started by a shell, a web server or an interpreter, or the user is a service account.'
+- 'The same path or hash ran on more than one host, or persistence (cron, systemd, SSH key, ld.so.preload) appeared after it.'
+close_if:
+- {when: 'The parent is a package manager, a build or CI system, or a configuration-management agent, the path and hash match the vendor installer, and the build owner confirms', verdict: benign_true_positive}
+- {when: 'The program is a known browser or container-runtime helper using memfd on a workstation, with no network or persistence follow-up', verdict: false_positive}

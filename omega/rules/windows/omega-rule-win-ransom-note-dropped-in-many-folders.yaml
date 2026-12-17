@@ -81,6 +81,7 @@ alert_subject: 'Ransom note {} dropped in many folders on {}'
 alert_subject_args: [file.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ransomware-impact
   description: 'The same ransom-note-style file name created in 20 or more different folders by one host within 5 minutes:
     a ransomware walking the file system and leaving its note in each folder.'
   source: [file]

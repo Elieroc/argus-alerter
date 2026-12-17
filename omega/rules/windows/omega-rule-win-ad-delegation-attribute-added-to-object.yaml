@@ -24,6 +24,7 @@ alert_subject: 'Kerberos delegation set on {} by {}'
 alert_subject_args: [winlog.event_data.ObjectDN, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-kerberos-delegation-abuse
   description: 'A Kerberos delegation attribute is set on an object: msDS-AllowedToActOnBehalfOfOtherIdentity (resource-based
     constrained delegation) or msDS-AllowedToDelegateTo (constrained delegation). An attacker who can write it takes over the
     target with a forged service ticket.'

@@ -44,6 +44,7 @@ alert_subject: 'Risky container deployment with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-container-escape-and-abuse
   description: 'A workload started in a risky way: kubectl apply/create from a URL, or docker/podman run with the Docker
     socket, SYS_ADMIN, unconfined AppArmor/seccomp.'
   source: [process]

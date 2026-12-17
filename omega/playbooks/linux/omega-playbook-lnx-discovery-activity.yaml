@@ -1,0 +1,88 @@
+id: omega-playbook-lnx-discovery-activity
+title: Discovery commands and discovery bursts
+summary: >-
+  System, user, network, process, service, software, share, group, password-policy and virtualisation discovery commands, alone (silent signals that add a little risk) or six or more different ones by one account on one host within ten minutes (hands-on-keyboard reconnaissance). Decide whether the commands belong to an administrator, an inventory agent or an intruder who just arrived.
+mitre_attack: [T1082, T1033, T1016, T1049, T1057, T1007, T1518, T1135, T1069.001, T1201, T1497.001]
+inputs:
+  host.name: {description: 'host where the commands ran', required: true}
+  user.name: {description: 'account that ran them', required: true}
+  process.name: {description: 'discovery command (id, whoami, uname, ifconfig, ss, ps, dpkg, getent, dmidecode...)', required: true}
+  process.command_line: {description: 'command line (absent on the burst rule, which counts distinct commands)', required: false}
+  process.parent.name: {description: 'parent process', required: false}
+steps:
+- id: list-commands
+  phase: qualify
+  title: List the commands in order
+  manual: |
+    List what {{user.name}} ran on {{host.name}} in the 15 minutes around the alert, in order. Typical intruder first minutes: `id`, `whoami`, `uname -a`, `hostname`, `cat /etc/os-release`, `ip a` or `ifconfig`, `ss -tulpn` or `netstat -antp`,
+    `ps aux`, `cat /etc/passwd`, `last`, `env`, `sudo -l`, `crontab -l`, `find / -perm -4000`, `systemd-detect-virt`. Typical administrator or agent: the same commands from a known automated parent (a monitoring or inventory agent, Ansible, cron), spaced and always the same.
+    A single `id` or `uname` is nothing; ordered discovery within minutes by a person on a shell is the signal.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.executable']}
+  decide: >-
+    A hands-on sequence from an interactive shell, or discovery after a download or a login from a new address, goes on. The fixed list of an inventory or monitoring agent goes to the close conditions.
+- id: parent-and-session
+  phase: qualify
+  title: Check the parent and the session
+  manual: >-
+    A parent that is `sshd`, `bash`, `sh` or a web server is a person or an exploited service; `cron`, `systemd`, an Ansible or monitoring agent is automation. Check whether the same account runs these commands at this hour on other days (aggregation below): a daily pattern is a job, a first time is new.
+  tool: aggregate_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start AND process.name:(id OR whoami OR uname OR hostname OR ifconfig OR netstat OR ss OR ps OR last OR env OR getent OR dmidecode OR lscpu)', from: now-14d, to: alert, group_by: process.parent.name, group_size: 10, interval: 1d}
+  decide: >-
+    A parent and a rhythm already present for two weeks is routine. No history, or an interactive parent never seen, goes on.
+- id: login-origin
+  phase: scope
+  title: See how the account got on the host
+  manual: >-
+    Read the logins of {{user.name}} (`last -i`, `/var/log/auth.log`). A login from an address that is not the user's usual one, a service account, or a login right after failed attempts ties the discovery to an intrusion.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:authentication', from: alert-6h, to: alert+15m, size: 30, fields: ['@timestamp', 'event.action', 'event.outcome', 'source.ip', 'system.auth.ssh.method']}
+- id: what-came-next
+  phase: scope
+  title: See what the account did after discovery
+  manual: >-
+    Discovery is the beginning. Read the next two hours for privilege escalation, credential reads, downloads, scans, new accounts, SSH to other hosts, and tunnels. Nothing after it, from an account with a known role, makes it administration.
+  tool: aggregate_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert, to: alert+2h, group_by: process.name, group_size: 30}
+- id: same-actor-elsewhere
+  phase: scope
+  title: Check the same account on other hosts
+  manual: >-
+    Count the hosts where {{user.name}} ran discovery commands in the last day. One host and one account is a session; the same account touching many hosts in sequence is lateral movement with a stolen account.
+  tool: aggregate_logs
+  args: {query: 'user.name:"{{user.name}}" AND event.category:process AND event.type:start AND process.name:(id OR whoami OR uname OR hostname OR ifconfig OR netstat OR ss OR ps OR last)', from: alert-1d, to: now, group_by: host.name, group_size: 20}
+- id: prior-alerts
+  phase: scope
+  title: Look at the other alerts of the host and the user
+  manual: >-
+    Check the earlier alerts for {{host.name}} (all rules, 7 days). Discovery next to a login anomaly, a shell, a download or an escalation alert is hands-on activity; a roll-up of the host by risk is the same view.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: watch-host
+  phase: contain
+  title: Put the host on the watchlist, or contact the user
+  manual: >-
+    If the identity of the person is unclear but nothing harmful happened, call the account owner and confirm the session; add the host to the watchlist for 7 days so later alerts are raised higher. An intruder confirmed in the steps above uses the reverse-shell playbook for containment.
+  action: add_to_watchlist
+  args: {type: host, value: '{{host.name}}', days: 7}
+- id: lock-account
+  phase: contain
+  title: Lock the account when the session is not the owner's
+  manual: >-
+    If the owner denies the session or logged in from elsewhere, lock the account (`usermod -L {{user.name}}`, `pkill -KILL -u {{user.name}}`) and reset it.
+  action: disable_account
+  args: {user: '{{user.name}}'}
+- id: close-case
+  phase: close
+  title: Record the case
+  manual: >-
+    Record the commands, the account, the login origin, the owner's answer. If it is an inventory or an audit job, add an exception on the exact parent process and account with an expiry.
+  action: create_ticket
+  args: {title: 'Discovery activity on {{host.name}} by {{user.name}}', severity: medium, body: 'Commands, login origin, owner answer, actions.'}
+escalate_if:
+- 'The account never ran these commands before, logged in from a new address, or is a service account.'
+- 'Discovery was followed by credential reads, privilege escalation, downloads, scans, new accounts or SSH to other hosts.'
+- 'The same account ran discovery on several hosts in sequence, or other alerts exist on the host.'
+close_if:
+- {when: 'An inventory, monitoring or configuration-management agent runs the same commands on its schedule from a known parent', verdict: false_positive}
+- {when: 'An administrator inspecting a new or troubled machine confirms the session, the login is from their usual address, and nothing else followed', verdict: benign_true_positive}

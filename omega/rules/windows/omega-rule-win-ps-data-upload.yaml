@@ -33,6 +33,7 @@ alert_subject: 'PowerShell data upload by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-data-staging-exfiltration
   description: 'PowerShell script block uploading data: Invoke-WebRequest/Invoke-RestMethod with -Method Post/Put and -InFile
     or -Body of file contents, WebClient UploadFile/UploadString/UploadData, FTP uploads.'
   source: [powershell]

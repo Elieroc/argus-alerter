@@ -18,6 +18,7 @@ alert_subject: 'Burst of 401/403 responses from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-content-discovery-error-burst
   description: 'One source address collects 60 or more 401 or 403 answers within 5 minutes: it is probing for protected resources
     or testing stolen credentials against an API.'
   source: [web]

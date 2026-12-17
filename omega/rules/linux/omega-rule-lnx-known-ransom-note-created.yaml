@@ -107,6 +107,7 @@ alert_subject: 'Known ransom note created: {} on {}'
 alert_subject_args: [file.path, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-ransomware-and-destruction
   description: 'A file with the name of a known ransom note is created: LockBit, Babuk, Cheerscrypt, Akira, Hive, Royal,
     Play, Qilin, ALPHV, Trigona, Rhysida, Cuba, Medusa, Interlock, Mallox, ESXiArgs, Ech0raix, Hunters, Black Basta, ransomware
     families that target Linux and ESXi. Generic names (readme.txt, README.md) are left out on purpose.'

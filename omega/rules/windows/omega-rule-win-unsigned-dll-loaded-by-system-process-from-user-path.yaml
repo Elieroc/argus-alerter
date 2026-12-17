@@ -51,6 +51,7 @@ alert_subject: 'Unsigned user-path DLL loaded on {}: {}'
 alert_subject_args: [host.name, dll.path]
 omega:
   tier: T1
+  playbook: omega-playbook-win-masquerading-unusual-path
   description: 'A system process (svchost, explorer, services, spoolsv, wmiprvse, lsass...) loads a DLL that is not signed from
     a user-writable folder (Users, ProgramData, Temp): DLL search-order hijacking or side-loading.'
   source: [library]

@@ -102,6 +102,7 @@ alert_subject: 'Shadow copy/backup deletion by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ransomware-impact
   description: 'Recovery points destroyed: vssadmin/wmic/diskshadow deleting shadow copies, wbadmin deleting catalog or
     backups, bcdedit turning off recovery, resizing shadow storage.'
   source: [process]

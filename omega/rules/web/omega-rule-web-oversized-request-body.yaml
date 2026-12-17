@@ -22,6 +22,7 @@ alert_subject: 'Oversized request body from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-data-transfer-volume
   description: 'A POST or PUT with a body of 50 MB or more that reached the application: a bulk upload, an exfiltration through
     the site or a resource exhaustion attempt.'
   source: [web]

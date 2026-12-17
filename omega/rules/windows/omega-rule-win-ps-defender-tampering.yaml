@@ -30,6 +30,7 @@ alert_subject: 'PowerShell Defender tampering by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-security-control-tampering
   description: 'PowerShell script block that disables Defender, adds exclusions or removes definitions: Set-MpPreference
     -Disable*, Add-MpPreference -Exclusion*, Remove-MpPreference, Uninstall-WindowsFeature Windows-Defender.'
   source: [powershell]

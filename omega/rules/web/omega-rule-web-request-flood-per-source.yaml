@@ -20,6 +20,7 @@ alert_subject: 'Request flood from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-traffic-flood-anomaly
   description: 'One source address sends 1500 or more requests within one minute (25 per second): an application-layer flood or
     an aggressive scraper.'
   source: [web]

@@ -24,6 +24,7 @@ alert_subject: 'Firewall admin login by {} from internet IP {}'
 alert_subject_args: [user.name, source.ip]
 omega:
   tier: T0
+  playbook: omega-playbook-fw-admin-access
   description: 'A successful administrator login on the firewall itself from a public address: the management interface is exposed
     and its credentials worked.'
   source: [firewall]

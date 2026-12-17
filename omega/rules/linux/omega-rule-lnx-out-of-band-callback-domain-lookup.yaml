@@ -32,6 +32,7 @@ alert_subject: 'Out-of-band callback domain {} resolved on {}'
 alert_subject_args: [dns.question.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-tunnel-c2-remote-access
   description: 'A server resolves an out-of-band interaction domain (interact.sh, oast.*, Burp Collaborator, dnslog.cn,
     ceye.io, canarytokens): the callback of a remote code execution or SSRF being tested against this host.'
   source: [network]

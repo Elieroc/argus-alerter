@@ -26,6 +26,7 @@ alert_subject: 'Executable run from temp directory: {} on {}'
 alert_subject_args: [process.executable, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-fileless-and-temp-execution
   description: A binary started straight out of /tmp, /var/tmp or /run/user (not through an interpreter).
   source: [process]
   false_positives: Installers, build and test tooling, some self-updating agents. Exclude known build hosts. Adds risk;

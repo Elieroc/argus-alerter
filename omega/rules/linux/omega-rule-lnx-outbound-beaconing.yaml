@@ -25,6 +25,7 @@ alert_subject: 'Outbound beaconing from {} to {}'
 alert_subject_args: [host.name, destination.ip]
 omega:
   tier: T2
+  playbook: omega-playbook-lnx-outbound-beaconing
   description: 'A host contacts the same public address at near-constant intervals (20 or more connections in 6 hours, jitter
     under 15 %, at least 30 s apart): command-and-control beaconing.'
   source: [network]

@@ -1,0 +1,116 @@
+id: omega-playbook-win-kerberos-roasting
+title: 'Kerberoasting, AS-REP roasting and their preparation'
+summary: Kerberos material is collected to be cracked offline - one account asks for RC4 service tickets (4769, type 0x17) for five or more services in five minutes (Kerberoasting), a TGT is issued with no pre-authentication
+  in RC4 (4768, AS-REP roasting), an SPN is added to a user account or the "do not require preauthentication" flag is turned on (the preparation), or a TGT is requested with RC4 in an AES domain (4768 0x17, a hash-based request).
+  Decide whether the requester is an intruder and which service accounts now have a crackable ticket out of the domain.
+mitre_attack: [T1558.003, T1558.004, T1098, T1550.002, T1558]
+inputs:
+  host.name: {description: 'domain controller that logged the ticket request or the attribute change', required: true}
+  user.name: {description: 'account that requested the tickets or made the change', required: true}
+  event.code: {description: 'Security event ID: 4769 service ticket, 4768 TGT, 5136 attribute change, 4738 account changed', required: true}
+  source.ip: {description: 'address the ticket requests came from (ticket alerts)', required: false}
+  winlog.event_data.TicketEncryptionType: {description: 'encryption type of the ticket (0x17 = RC4, 0x12 = AES256, 0x11 = AES128)', required: false}
+  winlog.event_data.ServiceName: {description: 'account that owns the requested service (4769)', required: false}
+  winlog.event_data.PreAuthType: {description: 'pre-authentication type of the TGT request (0 = none), event 4768', required: false}
+  winlog.event_data.ObjectDN: {description: 'object that received the SPN (event 5136)', required: false}
+  winlog.event_data.TargetUserName: {description: 'account whose flags changed (event 4738)', required: false}
+steps:
+- id: read-event
+  phase: qualify
+  title: 'Read the ticket requests or the attribute change'
+  manual: |
+    On the domain controller {{host.name}}, Security log, read the events of the alert. 4769: ServiceName (the account that owns the service), TicketEncryptionType (0x17 = RC4, 0x12 = AES256, 0x11 = AES128), Status 0x0 (success), the client address. 4768: PreAuthType
+    0 is a request with no pre-authentication (AS-REP roasting), 0x17 with a normal pre-authentication in an AES domain points to a request built from an NTLM hash. 5136: ObjectDN and AttributeLDAPDisplayName servicePrincipalName (an SPN added to a user). 4738: UserAccountControl
+    shows %%2096 when "Don't Require Preauth" is enabled; the account in TargetUserName now serves a crackable reply to anyone.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.code:(4768 OR 4769 OR 5136 OR 4738)', from: alert-15m, to: alert+15m, size: 50, fields: ['@timestamp', 'event.code', 'source.ip', 'winlog.event_data.ServiceName', 'winlog.event_data.TicketEncryptionType', 'winlog.event_data.PreAuthType', 'winlog.event_data.ObjectDN', 'winlog.event_data.TargetUserName']}
+- id: services-requested
+  phase: qualify
+  title: 'Count and name the services requested'
+  manual: |
+    List the distinct service accounts that {{user.name}} got RC4 tickets for in the last hour, leaving out computer accounts (names ending in $) and krbtgt. Real applications ask for the few services they use; a request for five or more services in five minutes, or for
+    every account with an SPN, is a Kerberoasting tool (Rubeus, GetUserSPNs.py). Services that are privileged (SQL, backup, admin tools) are the targets that matter.
+  tool: aggregate_logs
+  args: {query: 'event.code:4769 AND user.name:"{{user.name}}" AND winlog.event_data.TicketEncryptionType:0x17 AND NOT winlog.event_data.ServiceName:(krbtgt OR *$)', from: alert-1h, to: alert+30m, group_by: winlog.event_data.ServiceName, group_size: 30}
+- id: requester-source
+  phase: qualify
+  title: 'Check who and what is behind the requests'
+  manual: |
+    Find the requesting host ({{source.ip}}, or the 4624 logon of {{user.name}}; if the alert has no address, look for the logon on the domain controller) and compare with the account's usual host. A workstation of a normal user asking for many service tickets,
+    a server that has no reason to, or an address in a user VLAN is the attacker's host. Authenticated vulnerability scanners and a few legacy applications also request many RC4 tickets: check the scanner list and the application owner, and compare with the alert history of the account.
+  tool: search_logs
+  args: {query: 'user.name:"{{user.name}}" AND event.code:(4624 OR 4768) AND NOT winlog.event_data.TicketEncryptionType:(0x12 OR 0x11)', from: alert-24h, to: alert+10m, size: 20, fields: ['@timestamp', 'event.code', 'host.name', 'source.ip', 'winlog.logon.type', 'winlog.event_data.TicketEncryptionType']}
+  decide: |
+    A known scanner or a documented legacy application on its normal host closes a burst. A new host, an ordinary user account or no explanation continues.
+- id: crackability
+  phase: scope
+  title: 'Judge how crackable the roasted accounts are'
+  manual: |
+    For each account the tickets were issued for: `Get-ADUser -Filter 'ServicePrincipalName -like "*"' -Properties ServicePrincipalName,PasswordLastSet,AdminCount,MemberOf,msDS-SupportedEncryptionTypes` (or Get-ADUser <name> for AS-REP: `-Filter 'DoesNotRequirePreAuth -eq $true'`). A
+    password not changed for years, a weak or human-chosen password, a member of a privileged group (AdminCount 1) and RC4 allowed (msDS-SupportedEncryptionTypes empty or including 4) make a ticket quickly crackable. A gMSA or a 25-character random password is not realistically cracked.
+    Rank the accounts and reset the worst first.
+- id: preparation-check
+  phase: scope
+  title: 'Check the SPN or flag change and what followed it'
+  manual: |
+    SPN added to a user (5136): read the value (`setspn -L <account>`), who added it, and whether the owner of that account knows of a service. An attacker with write access to a user adds an SPN, requests the ticket (4769 within minutes), and removes the SPN. Flag change (4738):
+    who turned off pre-authentication on {{winlog.event_data.TargetUserName}}, whether a ticket request (4768 with PreAuthType 0) followed from another host, and whether a ticket was served. Search for the ticket requests after the change.
+  tool: search_logs
+  args: {query: 'event.code:(4768 OR 4769) AND (winlog.event_data.PreAuthType:0 OR winlog.event_data.TicketEncryptionType:0x17) AND NOT winlog.event_data.ServiceName:(krbtgt OR *$)', from: alert-30m, to: alert+2h, size: 40, fields: ['@timestamp', 'event.code', 'user.name', 'source.ip', 'winlog.event_data.ServiceName', 'winlog.event_data.PreAuthType', 'winlog.event_data.TicketEncryptionType']}
+- id: rc4-baseline
+  phase: scope
+  title: 'For an RC4 TGT, tell a normal client from a hash-based request'
+  manual: |
+    In a domain that uses AES, RC4 TGT requests come from old systems that never got AES keys (Windows before Vista and 2008, some Linux and Java clients, appliances and printers, accounts whose password was not changed since the domain was upgraded). Compare the source with the
+    account's usual sources over 30 days: the same host and same account that always used RC4 is a legacy client; a new source for an account that usually gets AES, from a workstation of another user, is overpass-the-hash, a stolen hash used to ask for a ticket. Count how many RC4 requests the domain normally has
+    before judging one.
+  tool: aggregate_logs
+  args: {query: 'event.code:4768 AND user.name:"{{user.name}}" AND winlog.event_data.TicketEncryptionType:0x17', from: now-30d, to: now, group_by: source.ip, group_size: 15}
+- id: prior-alerts
+  phase: scope
+  title: 'Look at earlier alerts on the account and the source'
+  manual: |
+    Check the Argus alert history of {{user.name}} over 30 days, all rules. A spray, a new logon source or a credential-dumping alert before the ticket requests shows the account was already taken.
+  tool: alert_history
+  args: {entity: '{{user.name}}', all_rules: true, days: 30}
+- id: disable-requester
+  phase: contain
+  title: 'Disable the requesting account and block its host'
+  manual: |
+    If the requests are hostile, disable {{user.name}} after the owner and the on-call analyst are told, and isolate the source host from the EDR console. For the flag change or the SPN, put the account back to normal at once (see the next step): the exposure grows
+    with every minute the setting is on.
+  action: disable_account
+  args: {user: '{{user.name}}'}
+- id: harden-accounts
+  phase: contain
+  title: 'Undo the preparation and harden the roasted accounts'
+  manual: |
+    Manual only. SPN: `setspn -D <spn> <account>` on a user that should have none. Pre-authentication: `Set-ADAccountControl <account> -DoesNotRequirePreAuth $false`. For each roasted account set AES only so new tickets are AES (`Set-ADUser <account> -KerberosEncryptionType AES256,AES128`, after
+    confirming the service supports it, because an old client that needs RC4 will fail), move services to gMSA where possible, and reset passwords to long random values with the service owner (the service must be updated with the new password at the same time).
+- id: reset-roasted
+  phase: eradicate
+  title: 'Reset the requester and the passwords exposed in the tickets'
+  manual: |
+    Reset the password of {{user.name}} and revoke its sessions. Reset the password of every service account whose ticket was issued to the attacker, in the order of the crackability ranking (privileged accounts first), because a cracked service ticket gives the password offline and
+    leaves no trace. If a roasted account is a domain administrator, treat the domain as exposed and continue with the credential-extraction playbook.
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: open-case
+  phase: close
+  title: 'Record the case'
+  manual: |
+    Write down the requester, the source host, the accounts the tickets were issued for with their privilege and password age, the preparation found, and the resets.
+  action: create_ticket
+  args: {title: 'Kerberos roasting activity by {{user.name}} from {{host.name}}', severity: high, body: 'Requester, source, roasted accounts, preparation, resets and hardening.'}
+escalate_if:
+- 'Tickets were issued for a privileged service account (AdminCount 1, member of a privileged group) or one with an old or weak password.'
+- 'The requester is an ordinary user account or a host that is not a scanner, or the requests came after a spray, a new logon source or a credential-access alert.'
+- 'An SPN was added to a user, or pre-authentication turned off, by an account with no role for it, followed by a ticket request.'
+- 'An RC4 TGT from a new source for an account that normally gets AES tickets.'
+close_if:
+- when: An authenticated vulnerability scanner on the scan list, or a documented legacy application on its usual host, requested the tickets, and no privileged service was targeted outside its usual list.
+  verdict: benign_true_positive
+- when: The preauth flag or SPN change was made by the account owner or AD team for a documented old integration (ticket reference), and no ticket request from another host followed.
+  verdict: benign_true_positive
+- when: The RC4 TGT is a legacy client (old OS, appliance) from the same host and account as for the previous 30 days in the baseline.
+  verdict: false_positive

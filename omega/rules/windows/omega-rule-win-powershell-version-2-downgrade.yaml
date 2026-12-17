@@ -35,6 +35,7 @@ alert_subject: 'PowerShell v2 downgrade by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-powershell-suspicious-launch
   description: 'PowerShell is started with -Version 2: the old engine has no script block logging, no AMSI and no constrained
     language mode, so attackers downgrade to it to run code unseen.'
   source: [process]

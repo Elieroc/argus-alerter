@@ -1,0 +1,76 @@
+id: omega-playbook-win-host-content-tampering
+title: 'Hosts file redirects and desktop defacement'
+summary: >-
+  The hosts file written by a program other than an installer, or the wallpaper or logon banner changed from a command line. Both are silent signals. A hosts file edit blocks security updates or redirects a site;
+  a wallpaper or banner change is what ransomware and intruders do to show a message. Decide whether it is administration or the visible part of something else on the host.
+mitre_attack: [T1565.001, T1565, T1491.001, T1491, T1562.001]
+inputs:
+  host.name: {description: 'host whose hosts file, wallpaper or banner changed', required: true}
+  user.name: {description: 'account that ran the command (command-line rule)', required: false}
+  process.name: {description: 'process that wrote the hosts file or changed the wallpaper or banner', required: true}
+  process.pid: {description: 'pid of the writer if the sensor fills it, otherwise read it in the EDR', required: false}
+  process.command_line: {description: 'command line that changed the wallpaper or banner (command-line rule)', required: false}
+  file.path: {description: 'path of the hosts file (file rule)', required: false}
+steps:
+- id: read-change
+  phase: qualify
+  title: 'Read what changed and who changed it'
+  manual: |
+    Hosts file: open `C:\Windows\System32\drivers\etc\hosts` on the host (`type` it) and read every line that is not a comment. Lines that map names of security vendors, Windows Update, Microsoft Defender, backup or EDR update servers to 127.0.0.1 or 0.0.0.0 block protection;
+    lines that map a bank, a webmail or an internal portal to an address that is not yours redirect users. Compare with a clean peer.
+    Wallpaper and banner: `reg query "HKCU\Control Panel\Desktop" /v Wallpaper`, `reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v legalnoticetext` (and `legalnoticecaption`, `NoLockScreen`). A text about encryption, a payment or a contact address is a ransom or extortion message.
+    Note {{process.name}} and its parent and command line.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:(process OR file OR registry)', from: alert-15m, to: alert+30m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'file.path', 'registry.path', 'user.name']}
+  decide: 'A message about encryption or payment, a hosts file blocking security vendors, or a change by a shell started from a document, a download or a remote service goes on at once. A text editor or an administration script for a company banner goes to the closing conditions.'
+- id: ransomware-check
+  phase: qualify
+  title: 'Look for ransomware or destruction on the same host'
+  manual: |
+    A defaced desktop with files that have a new extension, ransom notes or deleted shadow copies means encryption is running or done: stop here and follow the ransomware playbook, isolate first. Quick checks on the host: `vssadmin list shadows` (empty after being full is deletion),
+    a file explorer window over the Documents folder (new extension on every file), notes named like readme, restore or decrypt files in several folders.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:file AND (file.extension:(lockbit OR akira OR basta OR royal OR hive OR ryk OR encrypted OR locked) OR file.name:(*readme* OR *restore* OR *decrypt* OR *recover*))', from: alert-6h, to: now, size: 20, fields: ['@timestamp', 'file.path', 'process.name', 'user.name']}
+- id: prior-alerts
+  phase: scope
+  title: 'Look at the other signals of the host'
+  manual: 'These two signals only matter next to others. Open the alerts of {{host.name}} for 7 days (all rules): service stops, shadow copy deletion, credential theft, a remote access tool, security tool tampering. A hosts file that blocks a vendor next to a Defender exclusion is defence evasion in preparation.'
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: other-hosts
+  phase: scope
+  title: 'See whether other hosts show the same change'
+  manual: 'A group policy or a deployment script changes the hosts file or the banner on many machines at the same time with the same parent. A single host with a shell parent is a manual change.'
+  tool: aggregate_logs
+  args: {query: 'event.category:file AND file.name:hosts AND file.path:*etc*', from: now-7d, to: now, group_by: host.name, group_size: 20}
+- id: collect-evidence
+  phase: contain
+  title: 'Collect a triage package'
+  manual: 'Ask the EDR for a triage package. By hand, copy the hosts file and the registry values before restoring them (`copy C:\Windows\System32\drivers\etc\hosts C:\IR\hosts.bad`, `reg export "HKCU\Control Panel\Desktop" C:\IR\desktop.reg`), and take a screenshot of the message.'
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: kill-writer
+  phase: contain
+  title: 'Kill the process that changed it when it is still running'
+  manual: 'Terminate the writer when it is a script, a hands-on shell or an unknown program still running; leave installers and management agents alone. If a message says files are encrypted, isolate the host before anything else.'
+  action: kill_process
+  args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.name}}'}
+- id: restore-content
+  phase: recover
+  title: 'Restore the file and the values (manual)'
+  manual: |
+    No catalogue action edits files or registry. Hosts file: keep the default content (comments only, plus `127.0.0.1 localhost` on older builds), restore from a clean peer or `C:\Windows\System32\drivers\etc\hosts` of the installation image, check its attributes and ACL (`icacls`) and look for a second copy under `drivers\etc` with a different name; then `ipconfig /flushdns`.
+    Wallpaper and banner: `reg delete "HKCU\Control Panel\Desktop" /v Wallpaper /f` or set the company image, `reg delete "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v legalnoticetext /f` (and `legalnoticecaption`, `NoLockScreen`), then reboot or sign out for the change to show.
+- id: open-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write the change, the process, what the message says, and what was restored.'
+  action: create_ticket
+  args: {title: 'Hosts file or desktop change on {{host.name}}', severity: medium, body: 'Change, process, message, other signals, actions taken.'}
+escalate_if:
+- 'The hosts file blocks security, update or backup domains, or redirects a site users log on to, and the writer is a shell or an unknown program.'
+- 'A wallpaper or banner carries a message about encryption, payment or a contact address, or files with a new extension, ransom notes or deleted shadow copies exist on the host.'
+- 'Other intrusion signals exist on the host in 7 days, or the same change appears on several hosts with no group policy behind it.'
+close_if:
+- {when: 'An administrator or a script applied the company wallpaper, the legal notice or a hosts entry for a named internal service or test, the owner confirms, and nothing else was seen on the host', verdict: benign_true_positive}
+- {when: 'A VPN client, a container or development tool wrote its own hosts entries (for example a local development name), the entries are the ones that tool writes', verdict: false_positive}

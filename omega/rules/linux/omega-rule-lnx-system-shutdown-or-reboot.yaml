@@ -40,6 +40,7 @@ alert_subject: 'System shutdown or reboot with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-ransomware-and-destruction
   description: Shutdown, reboot, poweroff or halt command (shutdown, reboot, init 0/6, systemctl reboot/poweroff).
   source: [process]
   false_positives: Maintenance and patching. Tiny risk, kept for the sabotage case where it follows other signals.

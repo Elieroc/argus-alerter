@@ -63,6 +63,7 @@ alert_subject: 'PowerShell logging disabled on {}: {}'
 alert_subject_args: [host.name, registry.path]
 omega:
   tier: T0
+  playbook: omega-playbook-win-security-control-tampering
   description: 'PowerShell script block logging, module logging or transcription turned off in the registry: the evidence
     source of every PowerShell rule removed.'
   source: [registry]

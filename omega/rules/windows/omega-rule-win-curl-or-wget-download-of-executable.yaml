@@ -65,6 +65,7 @@ alert_subject: 'Executable download via {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-lolbin-file-download
   description: curl.exe or wget downloading an executable, DLL, script or archive to disk (-o/-O/--output), outside a developer
     toolchain.
   source: [process]

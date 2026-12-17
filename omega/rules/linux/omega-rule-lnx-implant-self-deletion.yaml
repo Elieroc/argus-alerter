@@ -48,6 +48,7 @@ alert_subject: 'Implant self-deletion: {} on {}'
 alert_subject_args: [process.executable, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-fileless-and-temp-execution
   description: 'A program started from a temporary or web directory deletes its own file within 30 seconds: a dropper or
     implant covering its tracks. Needs process and file events in the same data stream.'
   source: [process, file]

@@ -38,6 +38,7 @@ alert_subject: 'Certutil download or decode on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-lolbin-file-download
   description: certutil used to download a file (-urlcache, -verifyctl with a URL) or to decode a payload (-decode, -decodehex).
   source: [process]
   false_positives: Administrators decoding a certificate file with -decode (exclude by file extension .cer/.crt/.pem if

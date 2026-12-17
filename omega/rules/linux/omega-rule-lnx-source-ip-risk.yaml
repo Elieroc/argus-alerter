@@ -12,6 +12,7 @@ alert_subject: 'Source IP risk threshold reached: {} ({} points)'
 alert_subject_args: [risk_object.value, risk_score_total]
 omega:
   tier: T2
+  playbook: omega-playbook-lnx-source-ip-risk-rollup
   description: 'A source address whose alerts add up to 100 risk points within 6 hours, from at least two different rules
     (password spray, brute force, successful login, impossible travel...): an attacker working through the SSH surface.'
   source: [risk]

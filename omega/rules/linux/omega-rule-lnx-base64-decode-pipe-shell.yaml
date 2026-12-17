@@ -18,6 +18,7 @@ alert_subject: 'Base64 payload piped to shell by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-payload-delivery
   description: Base64-decoded payload piped into a shell or interpreter (echo ... | base64 -d | bash).
   source: [process]
   false_positives: Installers that ship a self-extracting payload. A decode piped to sha256sum or a file is not matched.

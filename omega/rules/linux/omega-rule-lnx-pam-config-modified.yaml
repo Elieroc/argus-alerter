@@ -27,6 +27,7 @@ alert_subject: 'PAM configuration modified: {} on {}'
 alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-rootkit-and-code-injection
   description: 'PAM configuration changed (/etc/pam.d, pam.conf): authentication behaviour altered.'
   source: [file]
   false_positives: Security hardening and authentication tooling (sssd, mfa agents); adds risk only.

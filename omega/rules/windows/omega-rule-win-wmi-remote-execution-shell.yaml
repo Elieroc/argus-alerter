@@ -41,6 +41,7 @@ alert_subject: 'WMI remote execution {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-remote-execution-lateral
   description: 'wmiprvse.exe or wsmprovhost.exe (remote WMI / WinRM) starting cmd or PowerShell with output redirected to
     an ADMIN$ file or a hidden window: the shape of wmiexec and WinRM tooling.'
   source: [process]

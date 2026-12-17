@@ -32,6 +32,7 @@ alert_subject: 'Kerberoasting by {} from {}'
 alert_subject_args: [user.name, source.ip]
 omega:
   tier: T0
+  playbook: omega-playbook-win-kerberos-roasting
   description: 'One account requests RC4-encrypted service tickets (event 4769, encryption type 0x17) for 5 or more different
     services within 5 minutes: Kerberoasting.'
   source: [auth]

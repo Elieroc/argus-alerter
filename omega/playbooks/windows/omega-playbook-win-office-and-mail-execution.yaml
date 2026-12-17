@@ -1,0 +1,107 @@
+id: omega-playbook-win-office-and-mail-execution
+title: 'Phishing document or attachment that executes code'
+summary: >-
+  An Office application starts a command interpreter, script host or download binary (macro, DDE or exploit), an Office app, PDF reader or mail client writes an executable, script, HTA or shortcut to disk, a script or program runs straight from the Outlook attachment cache (Content.Outlook), or an executable with a double extension such as invoice.pdf.exe starts. Decide whether a user opened a malicious attachment, what it launched, and who else received it.
+mitre_attack: [T1566.001, T1204.002, T1059, T1036.007]
+inputs:
+  host.name: {description: 'host where the user opened the file', required: true}
+  user.name: {description: 'user whose session ran the chain', required: true}
+  process.name: {description: 'process that was spawned or that wrote the file (cmd.exe, powershell.exe, WINWORD.EXE...)', required: true}
+  process.command_line: {description: 'command line of the spawned process (process rules)', required: false}
+  process.executable: {description: 'path of the spawned process or program', required: false}
+  process.parent.name: {description: 'Office app, PDF reader or mail client that was the parent', required: false}
+  file.path: {description: 'path of the executable, script or shortcut that the Office app wrote (file rule)', required: false}
+  file.name: {description: 'name of the written file', required: false}
+  process.hash.sha256: {description: 'SHA-256 of the spawned program if reported', required: false}
+steps:
+- id: read-chain
+  phase: qualify
+  title: 'Read the parent, the child and the file it came from'
+  manual: |
+    Read the parent ({{process.parent.name}}: WINWORD, EXCEL, POWERPNT, OUTLOOK, AcroRd32, Acrobat, an archive tool) and the child ({{process.name}}) with its command line. Typical macro or exploit chains: WINWORD > cmd > powershell -enc ..., EXCEL > mshta/wscript/regsvr32/certutil,
+    OUTLOOK > a script from `\AppData\Local\Microsoft\Windows\INetCache\Content.Outlook\<random>\`. For a dropped file read {{file.path}}: an .exe, .dll, .js, .vbs, .hta, .lnk written by a document is a dropped payload. For a double extension (`Invoice.pdf.exe`, `photo.jpg.scr`) the real extension is the last.
+    Find the document that was opened: a path in the Office command line (`WINWORD.EXE "C:\Users\...\Downloads\invoice.docm"`) or the attachment cache.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.command_line', 'process.pid', 'process.parent.pid']}
+  decide: 'A script, shell or LOLBin under an Office process, or a script or EXE from the attachment cache, is a phishing chain; a document-automation add-in and a known user goes to the benign check.'
+- id: decode-command
+  phase: qualify
+  title: 'Decode the command the document ran'
+  manual: |
+    If the child is `powershell.exe -EncodedCommand`/`-enc`/`-e`, take the base64 and decode as UTF-16LE: `[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('<blob>'))` (on Linux `echo <blob> | base64 -d | iconv -f UTF-16LE`). Read the URL, the destination path and what it does (download, run, bypass AMSI).
+    Read the script block that ran (Event 4104 around the alert time) for the decoded content as PowerShell saw it. `mshta http://...` and `certutil -urlcache` give the second stage URL.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.code:4104', from: alert-5m, to: alert+15m, size: 20, fields: ['@timestamp', 'user.name', 'powershell.file.script_block_text', 'powershell.file.script_block_id']}
+- id: find-delivery
+  phase: scope
+  title: 'Find how the document or file arrived'
+  manual: |
+    Check the file's Zone.Identifier (`Get-Content <doc> -Stream Zone.Identifier`: ZoneId=3, HostUrl/ReferrerUrl) and its location: Content.Outlook is a mail attachment opened in place; Downloads comes from a browser or chat. In the mail gateway or Microsoft 365, find the message by recipient, time and attachment
+    name or hash, then read sender, sender domain (lookalike, new domain, a compromised known sender), subject, other recipients, and the message trace. Ask the user whether they expected the document. Do not open or forward the attachment to other machines.
+  tool: virustotal
+  args: {type: hash, value: '{{process.hash.sha256}}'}
+  decide: 'A mail from an unexpected sender with other recipients is a campaign; a known sender and a user who expected it goes to the benign check, but the child process still needs an explanation.'
+- id: stage-and-network
+  phase: scope
+  title: 'See what the chain fetched and dropped'
+  manual: |
+    Find the network connections and file writes of the chain in the hour after: the second stage URL and address (certutil, PowerShell, mshta, bitsadmin), files written under ProgramData, Temp, AppData, Public, and what started from them. A connection by Office or by a script to a public address that is not Microsoft
+    is the download of the stage. Check the destination on AbuseIPDB / RDAP and the domain age.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND (event.category:network OR event.category:file OR event.category:registry)', from: alert-5m, to: alert+1h, size: 100, fields: ['@timestamp', 'event.category', 'process.name', 'destination.ip', 'destination.port', 'dns.question.name', 'file.path', 'registry.path']}
+- id: other-recipients
+  phase: scope
+  title: 'Find the other hosts that ran the same chain'
+  manual: |
+    A phishing campaign hits several users. Search the whole fleet for the same child process under the same Office parents, the same dropped file name or hash, and the same download domain over the last 3 days. Add each host and user to the case; the first one is not necessarily the first infected.
+  tool: aggregate_logs
+  args: {query: 'event.category:process AND event.type:start AND process.parent.name:(WINWORD.EXE OR EXCEL.EXE OR POWERPNT.EXE OR OUTLOOK.EXE OR AcroRd32.exe) AND process.name:("{{process.name}}")', from: alert-3d, to: alert+1h, group_by: host.name, group_size: 20}
+  decide: 'More than one host is a campaign: pull the mail from all mailboxes and block the sender.'
+- id: other-signals
+  phase: scope
+  title: 'Look at the other signals of the same host'
+  manual: 'Read the other alerts on this host and user in the last day: persistence, credential access, a C2 beacon or discovery following the dropper show the chain went past the first stage.'
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 1}
+- id: isolate-host
+  phase: contain
+  title: 'Isolate the host and kill the chain'
+  manual: 'Isolate the host from the EDR console, then kill the child tree from the process list (the Office process, the interpreter and anything it started). Collect a triage package first. Ask the user to stop using the machine, by phone.'
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: kill-chain
+  phase: contain
+  title: 'Kill the spawned process'
+  manual: 'Terminate {{process.name}} and its children (pid in the process tree) so the stage stops running; keep a memory dump for the case if the EDR can take one.'
+  action: kill_process
+  args: {host: '{{host.name}}', executable: '{{process.executable}}'}
+- id: remove-payload
+  phase: eradicate
+  title: 'Remove the payload and the persistence'
+  manual: 'Quarantine the dropped file and the attachment (copy to the evidence share first), then remove what the chain installed (Run keys, scheduled tasks, services, startup folder, Office add-ins `Get-ChildItem "$env:APPDATA\Microsoft\Word\STARTUP"`, `Normal.dotm` modified).'
+  action: quarantine_file
+  args: {host: '{{host.name}}', path: '{{file.path}}'}
+- id: reset-credentials
+  phase: recover
+  title: 'Reset the credentials of the user'
+  manual: 'When the stage ran (connections out or a second payload), reset the password of {{user.name}}, revoke its sessions and refresh tokens, and check the mailbox for forwarding rules and sent mail. Pull the phishing message from all mailboxes and block the sender and the domain at the mail gateway.'
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: record-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write the document, the sender, the chain, the second stage, the hosts and users affected and the actions taken. Report the phishing mail to the mail security team with the message id.'
+  action: create_ticket
+  args: {title: 'Phishing document execution on {{host.name}} ({{user.name}})', severity: high, body: 'Document and sender, process chain, decoded command, stage URL, hosts affected, actions taken.'}
+escalate_if:
+- 'An Office process, PDF reader or mail client started a shell, script host or LOLBin that ran an encoded or download command, or dropped an executable.'
+- 'The chain connected to a public address, wrote a payload or created persistence.'
+- 'Other users received the same mail or the same chain ran on other hosts.'
+- 'The user is an administrator, an executive or a finance user, or the host is a server.'
+close_if:
+- when: 'An Office add-in or document-automation process of a known service account called cmd or PowerShell for a documented business process, the command line matches that process and no download or encoded command is involved'
+  verdict: benign_true_positive
+- when: 'A developer saved a .vbs, .lnk or .hta from Office on purpose (the user confirms), the file contains nothing hostile and was not run'
+  verdict: benign_true_positive
+- when: 'The double-extension file is a legitimate document in a custom naming scheme that the user created and is not executed from a mail or a download, shown by hash and by the owner'
+  verdict: false_positive

@@ -31,6 +31,7 @@ alert_subject: 'Internal blocked probe then admin connection allowed from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T0
+  playbook: omega-playbook-fw-internal-lateral-movement
   description: 'One internal host collects 10 denied connections to internal admin ports (segmentation blocks it), and within
     30 minutes the firewall lets it open an admin connection to an internal host: the host finds the path that the policy forgot.'
   source: [firewall]

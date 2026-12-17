@@ -33,6 +33,7 @@ alert_subject: 'Download to temp directory with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-payload-delivery
   description: 'curl, wget or tftp saving a file into /tmp, /var/tmp, /dev/shm or /run: staging of a tool before running
     it.'
   source: [process]

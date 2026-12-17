@@ -36,6 +36,7 @@ alert_subject: 'CMSTP INF execution on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-lolbin-proxy-execution
   description: cmstp installing an INF with /s /ns (silent), the UAC bypass and proxy-execution trick.
   source: [process]
   false_positives: Almost none; cmstp is used by VPN profile installers with /s (exclude their INF path).

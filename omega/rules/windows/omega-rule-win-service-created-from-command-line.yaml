@@ -82,6 +82,7 @@ alert_subject: 'Service created from command line by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-service-persistence
   description: sc create/config or New-Service pointing at cmd, PowerShell, a script host or a user-writable path.
   source: [process]
   false_positives: Installers and RMM tools. Adds risk only; the service-installed event rule covers the actual install.

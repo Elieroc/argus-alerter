@@ -21,6 +21,7 @@ alert_subject: 'Session country change for {} to {}'
 alert_subject_args: [user.name, source.geo.country_iso_code]
 omega:
   tier: T1
+  playbook: omega-playbook-web-account-takeover
   description: 'The same authenticated account makes requests from two different countries within 30 minutes: a stolen session
     cookie or token replayed from another network.'
   source: [web]

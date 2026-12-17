@@ -1,0 +1,105 @@
+id: omega-playbook-web-scanner-fingerprinting
+title: Scanner and fingerprinting signal
+summary: A single reconnaissance signal on a web server (a scanner or fuzzer user agent, an unusual HTTP method, a POST without a user agent,
+  a virtual host sweep, IIS short name probing, an API description or introspection request, WordPress user enumeration). These
+  are silent signals that add risk. Decide whether the source is an authorised scanner, Internet noise, or the first step of a
+  targeted attack, and whether the probe revealed something that needs fixing.
+mitre_attack: [T1595, T1595.001, T1595.002, T1595.003, T1590, T1592, T1087.001, T1083, T1190]
+inputs:
+  source.ip: {description: "address the probe came from (the client address, not the load balancer)", required: true}
+  host.name: {description: "web server that logged the request", required: true}
+  url.original: {description: "URL of the probe", required: true}
+  http.request.method: {description: "HTTP method of the request", required: true}
+  http.response.status_code: {description: "answer of the server to the probe", required: true}
+  user_agent.original: {description: "user agent string (untrusted text; absent on an empty-user-agent request)", required: false}
+steps:
+- id: read-requests
+  phase: qualify
+  title: Read the requests of this source
+  manual: |
+    In the access log of {{host.name}}, list what {{source.ip}} requested in the last two hours. Read the probe in {{url.original}}
+    with its method and status. A scanner user agent (sqlmap, nikto, nmap scripting engine, nuclei, wfuzz, ffuf, gobuster,
+    zgrab, masscan, wpscan, hydra) is a fact; a browser string on the same traffic proves nothing, because scanners can send any
+    string. What matters is what the requests show: a wordlist of paths, one request per server, or a precise
+    probe of a product you run.
+  tool: search_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-2h, to: alert+30m, size: 50, fields: ['@timestamp', 'host.name', 'url.domain', 'http.request.method', 'url.original', 'http.response.status_code', 'http.response.body.bytes', 'user_agent.original']}
+- id: what-it-found
+  phase: qualify
+  title: See what the probe got
+  manual: |
+    Count the status codes {{source.ip}} got. By signal: a TRACE or TRACK answered 200 means the method is enabled, and a CONNECT
+    answered 200 would mean an open proxy, which is serious (a healthy server answers 405, 403, 400 or 501). A virtual host sweep
+    that got 200 for a host name that is not in your list exposes a hidden site. An IIS short name probe that got 200 for
+    a tilde-one name and 404 for another proves the server leaks 8.3 names. An API description (swagger, openapi.json, a GraphQL
+    introspection that returned a schema) answered 200 shows every endpoint to the attacker: check whether the API should be public and whether its
+    endpoints require authentication. A WordPress ?author=1 that redirects (301) to /author/name/, or the /wp-json/wp/v2/users list answered 200,
+    discloses the login names: expect a password attack on them next. A POST with no user agent that got 200 is a hand-made client, so see what path it posted to.
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-2h, to: alert+1h, group_by: http.response.status_code, group_size: 10}
+- id: scanner-owner
+  phase: qualify
+  title: Check whether the source is a known scanner or a monitoring tool
+  manual: |
+    Compare {{source.ip}} with the inventory of the vulnerability scanners, the penetration test calendar, the uptime and API
+    monitoring services, and the partners that call webhooks (some payment and notification services send POSTs with no user agent).
+    A match on the address and on the time window makes it a benign finding; a name in the user agent alone does not. If
+    a scanner is legitimate and noisy, add an exception to the rule for its address with an expiry date.
+- id: source-spread
+  phase: scope
+  title: See which servers the source touched
+  manual: One address that probes every server the same way is an Internet scanner, harmless if nothing answered. An address that probes only {{host.name}} with checks for the product you run is targeting you; that is worth the watchlist.
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-24h, to: alert+1h, group_by: host.name, group_size: 20}
+- id: source-reputation
+  phase: scope
+  title: Check the reputation of the address
+  manual: Look the address up on AbuseIPDB. Reports of scanning on a hosting or cloud address confirm background noise. No reports on a fresh address that probes you precisely is weaker noise than it looks.
+  tool: abuseipdb
+  args: {ip: '{{source.ip}}'}
+- id: follow-up-requests
+  phase: scope
+  title: See whether anything followed the probe
+  manual: |
+    Look for what the same address did after the probe in the next six hours: POST or PUT that answered 2xx, requests to login
+    paths, payloads in URLs. A scan that is followed by a payload or a login attempt is the start of an attack: the other
+    playbooks (injection, login attack, webshell) take over, and the roll-up of the address will show it.
+  tool: search_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND (http.request.method:(POST OR PUT) OR http.response.status_code:[200 TO 399])', from: alert, to: alert+6h, size: 30, fields: ['@timestamp', 'host.name', 'http.request.method', 'url.original', 'http.response.status_code']}
+- id: watch-source
+  phase: contain
+  title: Put the address on the watchlist
+  manual: Add the address to the watchlist for 7 days so that later alerts from it are raised higher. Blocking one Internet scanner on its own protects little, so block only when the probe got an answer that matters (an open CONNECT, a hidden site) or when the source is persistent.
+  action: add_to_watchlist
+  args: {type: ip, value: '{{source.ip}}', days: 7}
+- id: block-source
+  phase: contain
+  title: Block the address if the probe revealed something
+  manual: Block {{source.ip}} for 24 hours on the WAF when the probe got a revealing answer and the address is not a known scanner, or when it keeps coming back. In a WAF or load balancer, a rate limit on the path is the better tool for a persistent noisy source.
+  action: block_ip_waf
+  args: {ip: '{{source.ip}}', duration: 24h}
+- id: harden
+  phase: eradicate
+  title: Close what the probe showed
+  manual: |
+    Fix what the answer exposed. Disable TRACE, TRACK and unused methods (and CONNECT unless the server is a proxy). Remove or
+    protect API descriptions and GraphQL introspection on production. On IIS, turn off 8.3 short name creation
+    (fsutil behavior set disable8dot3 1) and strip existing short names. Block the WordPress user list and author enumeration
+    (restrict /wp-json/wp/v2/users, redirect ?author=). Refuse unknown Host names with a default virtual host that answers 444 or 421. Then send the change to the site owner.
+  action: notify_oncall
+  args: {who: 'site owner of {{host.name}}', message: 'Probe from {{source.ip}} on {{host.name}} got an answer that exposes information; hardening change requested, see the ticket.'}
+- id: record
+  phase: close
+  title: Record the finding
+  manual: Write down the probe type, the answer, whether the address is a known scanner, and the hardening done. For noise with no answer a short note is enough.
+  action: create_ticket
+  args: {title: 'Reconnaissance from {{source.ip}} on {{host.name}}', severity: low, body: 'Probe type, answer received, scanner or noise, hardening requested.'}
+escalate_if:
+- "A CONNECT or another proxying method was answered 200, or a hidden virtual host or an API schema that should be private was served."
+- "The same address went on to send payloads, to log in, or to request a script, after the probe (see the roll-up of the address)."
+- "The probe is aimed precisely at a product you run, from an address with no scanning history, and several of those arrive in a day."
+- "The source is an internal address (see the playbook of the internal attacker)."
+close_if:
+- {when: "The address and the window match an authorised vulnerability scanner or a monitoring tool and the owner confirms", verdict: benign_true_positive}
+- {when: "The probe got 4xx or the generic 404 only, the address is an Internet scanner with no follow-up, and the address is on the watchlist", verdict: benign_true_positive}
+- {when: "The request is a legitimate client (a webhook, a developer of the API, an app that uses the REST users list) identified by its owner", verdict: false_positive}

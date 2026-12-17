@@ -90,6 +90,7 @@ alert_subject: 'Defender disabled or excluded on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-security-control-tampering
   description: 'Defender switched off or blinded from the command line: Set-MpPreference -Disable*, Add-MpPreference -Exclusion*,
     sc stop/config WinDefend or Sense, netsh advfirewall off.'
   source: [process]

@@ -30,6 +30,7 @@ alert_subject: 'Unusual HTTP method {} from {} on {}'
 alert_subject_args: [http.request.method, source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-scanner-fingerprinting
   description: An HTTP method other than GET, POST, HEAD, OPTIONS, PUT, DELETE or PATCH (TRACE, TRACK, CONNECT, PROPFIND, DEBUG,
     random strings) from outside the private ranges.
   source: [web]

@@ -26,6 +26,7 @@ alert_subject: 'Package script runs {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-payload-delivery
   description: 'A download or encoding tool started from inside an installed package directory (node_modules, site-packages,
     pip build, gems, cargo registry): the install script of a trojaned npm, PyPI, RubyGems or crates package.'
   source: [process]

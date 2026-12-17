@@ -56,6 +56,7 @@ alert_subject: 'Upload then script execution from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T0
+  playbook: omega-playbook-web-webshell
   description: 'A source address uploads a file (POST or PUT to an upload endpoint, 2xx) and within 10 minutes requests a server-side
     script from a static or upload directory that answers 2xx: the upload was a web shell.'
   source: [web]

@@ -32,6 +32,7 @@ alert_subject: 'Cron job modified: {} on {}'
 alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-persistence-on-host
   description: Cron job file created or changed (/etc/cron.*, /etc/crontab, /var/spool/cron).
   source: [file]
   false_positives: Configuration management and admins; adds risk only.

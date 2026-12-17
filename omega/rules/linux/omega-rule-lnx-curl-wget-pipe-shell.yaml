@@ -17,6 +17,7 @@ alert_subject: 'Download piped to shell by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-payload-delivery
   description: 'A downloader piped straight into a shell (curl ... | bash): remote code run with no trace on disk.'
   source: [process]
   false_positives: Common installers (brew, rustup, docker convenience script, nvm). Only adds risk; a base64 or reverse-shell

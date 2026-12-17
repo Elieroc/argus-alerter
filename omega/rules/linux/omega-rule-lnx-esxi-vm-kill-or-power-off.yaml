@@ -22,6 +22,7 @@ alert_subject: 'ESXi VMs killed or powered off by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-ransomware-and-destruction
   description: 'Virtual machines killed or powered off from the ESXi shell (esxcli vm process kill, vim-cmd vmsvc/power.off,
     power.shutdown, destroy): the first step of ransomware on a hypervisor.'
   source: [process]

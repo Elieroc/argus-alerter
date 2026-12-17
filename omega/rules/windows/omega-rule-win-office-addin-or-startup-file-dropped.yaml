@@ -67,6 +67,7 @@ alert_subject: 'Office add-in/startup file dropped on {}: {}'
 alert_subject_args: [host.name, file.path]
 omega:
   tier: T0
+  playbook: omega-playbook-win-office-browser-persistence
   description: 'A Word or Excel add-in (wll, xll, xla, xlam) or a template is written into an Office startup folder (STARTUP,
     XLSTART, AddIns, Templates) by a program other than Office or an installer: Office loads it every time it starts.'
   source: [file]

@@ -37,6 +37,7 @@ alert_subject: 'AMSI or ETW tampering on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-security-control-tampering
   description: 'Command line that blinds AMSI or ETW: amsiInitFailed, AmsiScanBuffer patching, COMPlus_ETWEnabled=0, Set-EtwTraceProvider,
     setx of the AMSI/ETW variables.'
   source: [process]

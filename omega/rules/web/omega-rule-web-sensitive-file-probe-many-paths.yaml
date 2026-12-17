@@ -72,6 +72,7 @@ alert_subject: 'Sensitive file probe on many paths from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-sensitive-file-exposure
   description: 'One source address requests 5 or more different secret or internal files (.env, .git, backups, keys, actuator,
     phpinfo) within 10 minutes, whatever the answer: a scanner walking the list of well-known leaks.'
   source: [web]

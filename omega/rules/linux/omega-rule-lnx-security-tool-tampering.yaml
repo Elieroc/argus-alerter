@@ -207,6 +207,7 @@ alert_subject: 'Security tool tampering with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-security-tool-tampering
   description: A security agent, audit or log service stopped, disabled or killed (auditd, rsyslog, EDR agents, firewall,
     fail2ban), auditd rules deleted or SELinux set permissive.
   source: [process]

@@ -26,6 +26,7 @@ alert_subject: 'LD_PRELOAD from writable directory with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-rootkit-and-code-injection
   description: 'A command run with LD_PRELOAD or LD_LIBRARY_PATH pointing into /tmp, /dev/shm, /var/tmp or a home directory:
     code injection into a legitimate process.'
   source: [process]

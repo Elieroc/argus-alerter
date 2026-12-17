@@ -41,6 +41,7 @@ alert_subject: 'Internal bulk transfer then large upload by {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T0
+  playbook: omega-playbook-fw-data-exfiltration
   description: 'One internal host moves 500 MB or more over a file-sharing or transfer protocol inside the network (SMB, NFS,
     rsync, SSH, FTP), and within 2 hours sends 100 MB or more to a public address: data staged, then taken out.'
   source: [firewall]

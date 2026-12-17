@@ -123,6 +123,7 @@ alert_subject: 'Known ransom note {} created on {}'
 alert_subject_args: [file.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ransomware-impact
   description: 'A file with the name of a known ransom note is created: LockBit, Ryuk, WannaCry, Conti, Medusa, Akira, Clop,
     Hive, Babuk, REvil, BlackByte, Rhysida, Cuba and other Windows ransomware families. Generic names (readme.txt, README.md)
     are left out on purpose.'

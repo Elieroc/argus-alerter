@@ -90,6 +90,7 @@ alert_subject: 'BitLocker protection weakened on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-bitlocker-winre-tampering
   description: 'BitLocker protection suspended, disabled or its key protectors deleted from the command line (manage-bde
     -protectors -disable/-delete, -off, Suspend-BitLocker without a reboot count, Disable-BitLocker, Remove-BitLockerKeyProtector):
     the step that comes before taking the disk or reading it from a recovery environment, such as the WinRE BitLocker bypasses

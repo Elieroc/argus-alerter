@@ -28,6 +28,7 @@ alert_subject: 'GPO modified: {} by {}'
 alert_subject_args: [winlog.event_data.ObjectDN, winlog.event_data.SubjectUserName]
 omega:
   tier: T1
+  playbook: omega-playbook-win-gpo-abuse
   description: 'A Group Policy Object is changed in Active Directory (directory service change 5136 on a groupPolicyContainer:
     version number, file system path or extension list).'
   source: [domain controller]

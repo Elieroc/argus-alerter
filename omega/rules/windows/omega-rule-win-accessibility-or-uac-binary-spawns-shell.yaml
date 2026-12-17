@@ -71,6 +71,7 @@ alert_subject: 'Accessibility binary spawned {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-dll-hook-persistence
   description: sethc, utilman, osk, narrator, magnify, displayswitch or atbroker, eudcedit, odbcad32 or iscsicpl starting a shell (accessibility backdoor),
     or fodhelper, eventvwr, sdclt, computerdefaults, wsreset or slui starting a shell or script (UAC bypass).
   source: [process]

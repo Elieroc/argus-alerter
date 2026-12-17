@@ -83,6 +83,7 @@ alert_subject: 'Out-of-band callback domain in request from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-rce-ssrf-callback
   description: 'A callback domain of an out-of-band testing service (interact.sh, oast.*, burpcollaborator, dnslog, ceye, webhook.site,
     pipedream) in the URL, user agent or referrer: blind injection or SSRF being tested.'
   source: [web]

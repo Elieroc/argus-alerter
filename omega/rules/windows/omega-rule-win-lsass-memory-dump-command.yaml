@@ -77,6 +77,7 @@ alert_subject: 'LSASS memory dump via {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-credential-dumping-lsass
   description: 'LSASS memory dumped by command line: procdump/ProcDump64 -ma lsass, rundll32 comsvcs.dll MiniDump, sqldumper,
     Out-Minidump, createdump, or a tool argument naming lsass with -accepteula/-dump.'
   source: [process]

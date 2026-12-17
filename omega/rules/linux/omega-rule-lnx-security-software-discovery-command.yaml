@@ -44,6 +44,7 @@ alert_subject: 'Security software discovery by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-security-tool-tampering
   description: 'A command that looks for security tools on the host by name: grep of falcon, crowdstrike, sentinel, osquery, ossec,
     wazuh, clamav, auditd, rkhunter or chkrootkit in process, service or package lists.'
   source: [process]

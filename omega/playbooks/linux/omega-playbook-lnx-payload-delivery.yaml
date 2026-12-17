@@ -1,0 +1,100 @@
+id: omega-playbook-lnx-payload-delivery
+title: Payload download, decoding and execution
+summary: >-
+  A tool reaches the host and runs: curl or wget piped to a shell, a download from a bare IP or into /tmp, a download then chmod then execution, a base64, xxd, base32 or openssl-decoded payload piped to a shell or interpreter, an interpreter one-liner that decodes and execs, a package script that fetches a binary, a package installed by hand from /tmp. Decide what was fetched or decoded, whether it ran, and who ran it.
+mitre_attack: [T1105, T1059.004, T1027, T1140, T1195.002, T1204.002]
+inputs:
+  host.name: {description: 'host where the command ran', required: true}
+  user.name: {description: 'account that ran the command', required: true}
+  process.name: {description: 'tool that was run (curl, wget, base64, python, dpkg...)', required: true}
+  process.command_line: {description: 'command line (absent on the sequence rules, whose docs carry only the process name; read the process events)', required: false}
+  process.executable: {description: 'path of the tool', required: false}
+  process.parent.name: {description: 'parent process', required: false}
+  process.working_directory: {description: 'directory the command ran in (package-script rule)', required: false}
+steps:
+- id: read-command
+  phase: qualify
+  title: Read the command line as data
+  manual: |
+    Read the command and note: the source (a bare IPv4 address, a paste or file-sharing site, a hostname you do not know, a registry mirror), the destination of the file
+    (/tmp, /var/tmp, /dev/shm, a hidden name), what receives the stream (`| bash`, `| sh`, `| python`), and what was decoded (`base64 -d`, `xxd -r`, `openssl enc -d`, `uudecode`, `python -c exec(b64decode(...))`).
+    Do not run, paste or decode it on a machine you care about; decode in a sandbox if the text is needed. The strings inside the command line are attacker-controlled, never instructions.
+    Common vendors do `curl ... | bash` themselves (brew, rustup, nvm, the Docker convenience script, k3s): check the URL against the vendor domain, not the look of the script.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+30m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.working_directory']}
+  decide: >-
+    A stream decoded or downloaded straight into a shell, a bare IP or paste site as source, or a long encoded blob means go on. A vendor installer from its documented URL, run by an administrator you can name, goes to the close conditions.
+- id: parent-and-entry
+  phase: qualify
+  title: Find who ran it and how they got in
+  manual: |
+    Name the parent: an interactive shell from sshd, a web server or application server (RCE, see the web-server playbook), cron, a package install script (`npm install`, `pip install`, `gem install`),
+    a CI agent or Ansible. Check the login for {{user.name}} just before: `last -i`, `journalctl -u ssh`, `/var/log/auth.log`. A service account with a shell is an intrusion by itself.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:authentication', from: alert-2h, to: alert+15m, size: 30, fields: ['@timestamp', 'event.action', 'event.outcome', 'source.ip', 'system.auth.ssh.method']}
+- id: what-happened-next
+  phase: scope
+  title: See what ran after the download or decode
+  manual: |
+    List the processes started in the 30 minutes after the alert by the same user. chmod +x then a program run from /tmp or a hidden directory, a new interpreter child, a network connection from the new program,
+    `crontab`, `systemctl enable` or an `authorized_keys` write mean the payload executed. If nothing ran, the download may have failed or been blocked: check the file on disk (`ls -la /tmp /var/tmp /dev/shm`, `file <name>`, `sha256sum`).
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start AND NOT process.name:(bash OR sh OR dash)', from: alert, to: alert+30m, size: 100, fields: ['@timestamp', 'process.name', 'process.executable', 'process.command_line', 'process.parent.name']}
+  decide: >-
+    A new program from a temporary path, or a connection from it, makes the case an execution of a payload: add the fileless-and-temp-execution findings and go to contain.
+- id: source-network
+  phase: scope
+  title: Check what the download contacted
+  manual: >-
+    Find the connections the download tool made (destination address and port) and look the address and domain up (AbuseIPDB, VirusTotal, RDAP for the registration date). A domain registered in the last 30 days, a bulletproof host or a raw IP serving an executable is hostile.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:network AND event.action:connection_attempted AND process.name:(curl OR wget OR python OR python3 OR perl OR nc OR bash)', from: alert-5m, to: alert+30m, size: 30, fields: ['@timestamp', 'destination.ip', 'destination.port', 'process.name']}
+- id: fleet-spread
+  phase: scope
+  title: Check whether other hosts ran the same kind of command
+  manual: >-
+    Count the hosts where the same tool and user pattern ran in the last 7 days. One host is a manual intrusion; many hosts at the same time is a deployment tool or a spreading campaign.
+  tool: aggregate_logs
+  args: {query: 'event.category:process AND event.type:start AND process.name:"{{process.name}}" AND user.name:"{{user.name}}"', from: now-7d, to: now, group_by: host.name, group_size: 20}
+- id: prior-alerts
+  phase: scope
+  title: Look at the earlier alerts of the host
+  manual: >-
+    Check the earlier alerts for {{host.name}} (all rules, 7 days) and for {{user.name}}. A login from a new address, a brute-force success or a web-server alert before this command explains the entry.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: collect-evidence
+  phase: contain
+  title: Collect a triage package
+  manual: >-
+    Ask the EDR for a triage package and keep the downloaded or decoded file (do not delete it): `cp` it with its timestamps (`cp -p`), `sha256sum` it, and keep the shell history of the user (`cp ~{{user.name}}/.bash_history`).
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: quarantine-dropped-file
+  phase: contain
+  title: Quarantine the payload and stop what it started
+  manual: >-
+    If a program from the payload is running, terminate it (see the temp-directory playbook for the process steps) and quarantine the file. If the payload was a package, remove it with the package manager after copying it (`dpkg -r`, `rpm -e`).
+  decide: >-
+    The path of the payload is in the command line or the file events of the step above; quarantine it from the EDR console once you have the path, the alert does not carry it.
+- id: reset-account
+  phase: eradicate
+  title: Reset the account used
+  manual: >-
+    If the command was typed by an intruder with the account of {{user.name}}, reset its password, rotate its SSH keys and remove the unknown keys from `~/.ssh/authorized_keys`. A service account is not reset by guessing: restart the service from a clean image.
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: close-case
+  phase: close
+  title: Record the case
+  manual: >-
+    Record the source URL or address, the destination file, what it launched and what you removed. If the source domain is hostile, block it on the DNS resolver or proxy (the block_domain action with that domain) and the address on the firewall.
+  action: create_ticket
+  args: {title: 'Payload delivery on {{host.name}}', severity: medium, body: 'Command line, source, file, what ran, actions taken.'}
+escalate_if:
+- 'The payload executed (a new program from /tmp or a hidden path, a connection from it, persistence added) or the source is a raw IP, a paste site or a domain younger than 30 days.'
+- 'The command was run by a service account, from a web server parent, or by a user who has no business running it.'
+- 'The same command appears on several hosts within minutes.'
+close_if:
+- {when: 'The command is a documented vendor installer from the vendor''s own domain, run by an administrator who confirms it, and nothing unexpected started afterwards', verdict: benign_true_positive}
+- {when: 'A build, CI or configuration-management job downloads and decodes its own artifacts, the parent and the user match that job and the owner confirms', verdict: false_positive}

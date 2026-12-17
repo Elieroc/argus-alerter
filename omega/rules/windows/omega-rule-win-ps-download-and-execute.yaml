@@ -34,6 +34,7 @@ alert_subject: 'PowerShell download and execute by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-powershell-suspicious-launch
   description: 'PowerShell script block that downloads text and executes it in memory: IEX / Invoke-Expression around DownloadString,
     Net.WebClient, Invoke-WebRequest, Invoke-RestMethod or an XMLHTTP object.'
   source: [powershell]

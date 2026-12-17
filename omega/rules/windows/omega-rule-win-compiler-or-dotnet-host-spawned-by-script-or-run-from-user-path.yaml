@@ -83,6 +83,7 @@ alert_subject: 'Suspicious {} spawned by {} on {}'
 alert_subject_args: [process.name, process.parent.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-developer-tool-proxy-execution
   description: 'csc, vbc, jsc or ilasm started by a script host or an Office process (code compiled on the fly), or dotnet.exe running a library or project from a user-writable path.'
   source: [process]
   false_positives: 'Developers; PowerShell Add-Type also starts csc but from powershell.exe, which this rule does not match. Exclude build users.'

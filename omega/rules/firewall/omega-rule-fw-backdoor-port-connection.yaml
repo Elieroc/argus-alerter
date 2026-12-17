@@ -26,6 +26,7 @@ alert_subject: 'Backdoor port connection from {} to {}:{}'
 alert_subject_args: [source.ip, destination.ip, destination.port]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-outbound-unwanted-service
   description: An internal host connects to a public address on a port that is the default of a remote access tool or backdoor
     (Metasploit 4444, 4445, Back Orifice 31337, NetBus 12345, 54321, 1337).
   source: [firewall]

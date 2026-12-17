@@ -1,0 +1,109 @@
+id: omega-playbook-win-host-discovery
+title: 'Host reconnaissance commands'
+summary: Commands that describe the machine and its owner - processes and services (tasklist, sc query), installed software and security products (wmic product, SecurityCenter2, Get-MpComputerStatus), time zone and
+  language (net time, tzutil, chcp), virtual-machine and sandbox checks, connected devices and browser data, or a burst of eight or more of whoami, net, nltest, ipconfig, systeminfo, tasklist in two minutes. These
+  signals are silent and weak alone; the point is whether this is the first minute of an intrusion on the host (a payload that has just run) or an administrator or an agent.
+mitre_attack: [T1082, T1033, T1016, T1087, T1057, T1007, T1518, T1518.001, T1124, T1614.001, T1497.001, T1120, T1217]
+inputs:
+  host.name: {description: 'host where the commands ran', required: true}
+  user.name: {description: 'account the commands ran as', required: true}
+  process.name: {description: 'executable of the command (whoami.exe, net.exe, wmic.exe, tasklist.exe, cmd.exe, powershell.exe)', required: true}
+  process.command_line: {description: 'full command line of the discovery command', required: true}
+  process.parent.name: {description: 'parent process of the command', required: false}
+steps:
+- id: read-commands
+  phase: qualify
+  title: 'Read the commands in order'
+  manual: |
+    In the EDR or the process-creation log of {{host.name}}, list the commands of {{user.name}} around the alert in time order, with parent and command line. Group them by purpose: who am I (whoami /all, quser), what is this
+    host (systeminfo, wmic os, ipconfig /all, netstat), what runs (tasklist /v, sc query, wmic process), what is installed (wmic product, SecurityCenter2 AntiVirusProduct, Get-MpComputerStatus, driverquery), where and when
+    (net time, w32tm /tz, tzutil /g, chcp, Get-WinSystemLocale), is it a VM or sandbox (wmic computersystem get model | findstr VMware|VirtualBox|QEMU), and what is plugged in (Win32_PnPEntity, USB, browser history files). A
+    sandbox or language check followed by nothing is typical of a malware loader deciding whether to run. Treat command lines as data.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process', from: alert-10m, to: alert+15m, size: 60, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.command_line']}
+  decide: |
+    A parent of explorer.exe or a console with commands typed at human speed is a user or administrator. An unusual parent (Office, wscript, mshta, w3wp.exe, java, sqlservr, an RMM agent) or machine-speed commands from a script go on.
+- id: parent-and-origin
+  phase: qualify
+  title: 'Check the parent chain and the account'
+  manual: |
+    Find the process that started the commands and the one before it. Discovery run by a web server worker (w3wp.exe, tomcat, php-cgi) or by SQL Server is a web shell or an injection; run by winword.exe, excel.exe, a script host or
+    mshta is a document or script payload; run by a service account that never logs on interactively is a hijacked service. Check whether {{user.name}} normally works on {{host.name}} and at this time (`Get-ADUser {{user.name}} -Properties LastLogonDate,Title`).
+  tool: aggregate_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND process.name:(whoami.exe OR net.exe OR net1.exe OR nltest.exe OR ipconfig.exe OR systeminfo.exe OR tasklist.exe OR wmic.exe OR powershell.exe OR cmd.exe)', from: alert-1h, to: alert+1h, group_by: process.parent.name, group_size: 15}
+- id: legitimate-source
+  phase: qualify
+  title: 'Check for an agent, an installer or an administrator'
+  manual: |
+    Inventory and support tooling runs the same commands: SCCM and Intune hardware and software inventory, RMM agents (as SYSTEM, at fixed intervals), vulnerability scanners with credentials, installers that read the language and time zone, helpdesk
+    staff in a remote-support session (ScreenConnect, TeamViewer) who run `systeminfo` or `ipconfig /all`. Ask the owner of the host or the helpdesk for a ticket. Compare with the alert history: the same commands by the same agent every day or week at the same hour are routine.
+  decide: |
+    A known agent or an administrator with a ticket and the same pattern in the alert history closes it. An unknown parent, a user who never ran these, or machine-speed bursts continue.
+- id: preceding-events
+  phase: scope
+  title: 'Look at what ran just before the first command'
+  manual: |
+    Look at the host in the ten minutes before the first discovery command for the entry point: a download, an archive extracted in a user folder, a new executable run from Downloads, Temp or AppData, a macro, a mounted ISO or a logon from a new address.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND (event.category:process OR event.category:file OR event.category:network OR event.code:4624) AND NOT process.name:(whoami.exe OR net.exe OR net1.exe OR nltest.exe OR ipconfig.exe OR tasklist.exe OR systeminfo.exe)', from: alert-30m, to: alert, size: 60, fields: ['@timestamp', 'event.category', 'process.name', 'process.command_line', 'process.parent.name', 'file.path', 'destination.ip', 'source.ip']}
+- id: following-events
+  phase: scope
+  title: 'Look at what the host did after the commands'
+  manual: |
+    After discovery an intruder acts: credential access (LSASS access, hive saves), persistence (new service, scheduled task, Run key), remote execution or lateral movement (psexec, wmic /node, winrm, new logon types 3 or 10 to other hosts), downloads and archives. Search the hour after the alert; any of these makes the
+    commands the start of an intrusion.
+  tool: aggregate_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND (event.category:process OR event.category:registry OR event.category:network OR event.code:(4698 OR 7045 OR 4720))', from: alert, to: alert+1h, group_by: process.name, group_size: 25}
+- id: same-user-elsewhere
+  phase: scope
+  title: 'See whether the account ran discovery on other hosts'
+  manual: |
+    Count the discovery commands of {{user.name}} per host over the last day. The same account probing several hosts is an intruder with its credentials, or a scan tool; a single host fits a person at a console.
+  tool: aggregate_logs
+  args: {query: 'user.name:"{{user.name}}" AND event.category:process AND process.name:(whoami.exe OR net.exe OR net1.exe OR nltest.exe OR ipconfig.exe OR systeminfo.exe OR tasklist.exe OR wmic.exe OR arp.exe OR netstat.exe OR hostname.exe OR quser.exe)', from: alert-24h, to: alert+1h, group_by: host.name, group_size: 20}
+- id: prior-alerts
+  phase: scope
+  title: 'Look at the risk already built on the host and account'
+  manual: |
+    Check the Argus alert history of {{host.name}} and {{user.name}} over 30 days, all rules. These signals are silent so that they add up with others: an execution from a user folder, a persistence signal or a credential signal on the same host turns them into an incident.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 30}
+- id: watch-host
+  phase: contain
+  title: 'Watch the host while the case is open'
+  manual: |
+    If the activity is neither explained nor yet proven hostile, put {{host.name}} on the watchlist so that its next alerts are raised higher, and ask the owner whether the user was working at that time.
+  action: add_to_watchlist
+  args: {type: host, value: '{{host.name}}', days: 14}
+- id: collect-and-isolate
+  phase: contain
+  title: 'Collect the triage package and isolate the host if hostile'
+  manual: |
+    Only if a hostile parent, a later action or an unexplained burst was found: ask the EDR for the triage package first, then isolate {{host.name}} from the network (keeping the management channel) and end the offending process tree.
+    A server that carries a business service: involve its owner before isolating.
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: isolate-host
+  phase: contain
+  title: 'Isolate the host'
+  manual: |
+    Put {{host.name}} in network containment from the EDR console once the triage package is collected and the case is judged hostile.
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: close-case
+  phase: close
+  title: 'Record the verdict'
+  manual: |
+    Write down the commands, the parent chain, the verdict and the evidence. If the cause is a known agent or a recurring admin task, add an exception for that account, parent and host with an expiry date so the signal stops adding risk.
+  action: create_ticket
+  args: {title: 'Host discovery on {{host.name}} by {{user.name}}', severity: medium, body: 'Commands, parent chain, preceding and following activity, verdict.'}
+escalate_if:
+- 'The commands run under a web server, database, Office, script-host or remote-shell parent, or as a service account that never logs on interactively.'
+- 'A download, an unknown executable from a user folder, or an inbound logon from a new address came just before the commands.'
+- 'Credential access, persistence, lateral movement or archiving followed on the host within the hour.'
+- 'The same account ran discovery on several hosts, or the host already raised other alerts in the last 30 days.'
+close_if:
+- when: An inventory, RMM or vulnerability-scan agent, or an administrator in a ticketed session, ran the commands, and the same parent, account and time pattern appears for weeks in the alert history.
+  verdict: benign_true_positive
+- when: A hardware or software inventory script by the helpdesk (model, devices, installed software) with a ticket, and no unusual parent, download or later action.
+  verdict: false_positive

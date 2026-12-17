@@ -24,6 +24,7 @@ alert_subject: 'Cron job added via crontab command by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-persistence-on-host
   description: 'Cron job added through the command line: crontab fed from a pipe, `(crontab -l; echo ...) | crontab -`,
     or crontab -r wiping the jobs.'
   source: [process]

@@ -93,6 +93,7 @@ alert_subject: 'Process/service discovery by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-host-discovery
   description: 'A command that lists running processes or services: tasklist, sc query, net start, wmic process or service, Get-Process,
     Get-Service, qprocess.'
   source: [process]

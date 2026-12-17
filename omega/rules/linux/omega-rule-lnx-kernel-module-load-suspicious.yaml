@@ -40,6 +40,7 @@ alert_subject: 'Suspicious kernel module load by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-rootkit-and-code-injection
   description: Kernel module inserted from outside /lib/modules (insmod /tmp/x.ko) or named after a public rootkit (diamorphine,
     reptile, azazel, beurk).
   source: [process]

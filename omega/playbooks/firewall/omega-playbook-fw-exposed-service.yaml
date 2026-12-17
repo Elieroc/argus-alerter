@@ -1,0 +1,94 @@
+id: omega-playbook-fw-exposed-service
+title: Internal service reachable from the Internet
+summary: "The firewall lets a public address connect to an SSH, RDP, SMB, database or other management port of an internal host, a service is reached from the Internet for the first time, a scan was followed by an allowed connection, or one address hammers one such port. Decide whether the exposure is intended, whether anyone got in, and close the door if it is not."
+mitre_attack: [T1190, T1133, T1021, T1110.001, T1110.003, T1595.001]
+inputs:
+  source.ip: {description: "public address that connects", required: true}
+  destination.ip: {description: "internal host that receives the connections", required: true}
+  destination.port: {description: "port that is reached", required: true}
+  observer.name: {description: "the firewall that allowed the connections", required: true}
+  rule.name: {description: "firewall rule that allowed the traffic, when the log carries it", required: false}
+steps:
+- id: read-connections
+  phase: qualify
+  title: Read the connections to this service
+  manual: |
+    In the firewall log (pfSense: Status > System Logs > Firewall, filter on the destination address and port, and read the rule label that passed it), list the connections of
+    {{source.ip}} to {{destination.ip}} port {{destination.port}} in the last two hours: time, size and direction. A few hundred bytes is a probe that got a banner; a session of several kilobytes
+    in both directions or lasting minutes means the service answered, a login was tried or a session was established. Forty connections or more in five minutes is guessing.
+  tool: search_logs
+  args: {query: 'source.ip:"{{source.ip}}" AND destination.ip:"{{destination.ip}}" AND destination.port:{{destination.port}}', from: alert-2h, to: alert+30m, size: 50, fields: ['@timestamp', 'event.type', 'network.bytes', 'source.bytes', 'destination.bytes', 'rule.name']}
+  decide: Long or large allowed sessions mean you must look at the server's logs for a successful login; a few short ones are probes of an open door that is to be closed anyway.
+- id: who-else-reaches-it
+  phase: qualify
+  title: See who else reaches the service
+  manual: |
+    List all the public addresses that reached {{destination.ip}} on port {{destination.port}} over the last week. One or two known addresses (a partner, a supplier, an administrator's office) is
+    a restricted publication. Many unknown addresses means the service is open to the whole Internet and was probably found already.
+  tool: aggregate_logs
+  args: {query: 'destination.ip:"{{destination.ip}}" AND destination.port:{{destination.port}} AND event.type:allowed AND NOT source.ip:"10.0.0.0/8" AND NOT source.ip:"172.16.0.0/12" AND NOT source.ip:"192.168.0.0/16"', from: alert-7d, to: alert+30m, group_by: source.ip, group_size: 20, distinct: source.ip}
+- id: is-it-intended
+  phase: qualify
+  title: Check that the publication is intended
+  manual: |
+    Find the rule that allowed it (the rule label in the log; pfSense: Firewall > Rules > WAN, and Firewall > NAT > Port Forward for the translation to {{destination.ip}}) and the owner of the
+    host (CMDB, DHCP leases, the host's team). Ask: is this service published on purpose, for whom, with which source restriction, since when, under which change ticket? A published
+    bastion or an RDP gateway with a source allow list is normal. A database, SMB, Docker or Redis port open to the Internet is not, whoever asked for it.
+- id: reputation
+  phase: qualify
+  title: Check the reputation of the address
+  manual: Look the address up on AbuseIPDB or your threat-intelligence platform. Reported brute-force addresses and scanners explain a flood; a clean address that makes a long session on an administration port is more worrying than a noisy one.
+  tool: abuseipdb
+  args: {ip: '{{source.ip}}'}
+- id: server-side
+  phase: scope
+  title: Look at what the server saw
+  manual: |
+    On {{destination.ip}} read the service's own log for {{source.ip}} in the same period: sshd "Accepted" or "Failed" lines, Windows logon events 4624 and 4625 (type 3 or 10) and RDP
+    connection events, database login errors, Docker API calls. A success from that address is the case to escalate. If the host is covered by another Argus pack, check its alerts too.
+  tool: alert_history
+  args: {entity: '{{destination.ip}}', all_rules: true, days: 7}
+- id: callback-after
+  phase: scope
+  title: See whether the host calls out afterwards
+  manual: |
+    Look at the outbound connections of {{destination.ip}} to public addresses in the four hours after the first connection from {{source.ip}}. A new outbound connection to a rare address,
+    or one back to {{source.ip}}, after an inbound session on an administration port suggests a reverse shell or a download.
+  tool: search_logs
+  args: {query: 'source.ip:"{{destination.ip}}" AND event.category:network AND event.type:allowed AND NOT destination.ip:"10.0.0.0/8" AND NOT destination.ip:"172.16.0.0/12" AND NOT destination.ip:"192.168.0.0/16"', from: alert, to: alert+4h, size: 30, fields: ['@timestamp', 'destination.ip', 'destination.port', 'network.bytes']}
+- id: block-source
+  phase: contain
+  title: Block the address
+  manual: "Block {{source.ip}} for 24 hours on the WAN (pfSense: Firewall > Aliases, add it to the block alias used by a floating rule; Diagnostics > States > Reset states for the address to cut live sessions)."
+  action: block_ip
+  args: {ip: '{{source.ip}}', duration: 24h, direction: in}
+- id: close-door
+  phase: contain
+  title: Close the exposure
+  manual: |
+    If the publication is not intended, or has no source restriction, disable the rule or port forward that opens it (pfSense: Firewall > Rules > WAN, click the enable icon; Firewall > NAT > Port Forward;
+    other vendors: set the policy to disabled, not deleted). Where access is needed, publish it only through the VPN or restrict the source to the addresses that need it. The firewall rule is protected: two people confirm.
+  action: disable_firewall_rule
+  args: {rule: '{{rule.name}}', observer: '{{observer.name}}'}
+- id: isolate-target
+  phase: eradicate
+  title: Isolate the host if a login succeeded or it calls out
+  manual: |
+    Only when the server log shows a successful login from {{source.ip}}, or the host started suspicious outbound traffic: isolate the host (EDR containment; or a block rule for its address on its VLAN
+    interface), keep it powered on for the triage package, and treat its secrets as exposed. Resolve the host name from the DHCP leases or the CMDB.
+  action: isolate_host
+  args: {host: '{{destination.ip}}'}
+- id: open-case
+  phase: close
+  title: Record the case
+  manual: Write down the service, who owns it, whether the exposure was intended, whether a login succeeded, what was closed, and the fix (patching, restriction, VPN).
+  action: create_ticket
+  args: {title: 'Service {{destination.ip}}:{{destination.port}} reachable from the Internet', severity: high, body: 'Exposure, owner, logins, closure, follow-up.'}
+escalate_if:
+- "A login or a session succeeded from the public address on the server (sshd Accepted, RDP logon, database login), or the host called out afterwards."
+- "The service is a database, SMB, Docker API, Redis, Elasticsearch or another port that is never to be reached from the Internet, and traffic was longer than a probe."
+- "The address scanned the range first (denied connections) and then found the open port: it was looking for this door."
+- "The host is a server of sensitive data, a domain controller or a jump host."
+close_if:
+- {when: "The service is a published bastion, RDP gateway or partner service with a documented owner and ticket, the source is on its allow list or its sessions match the partner, and the server log shows only expected logins", verdict: benign_true_positive}
+- {when: "One-off probe or flood of failed attempts against a published and hardened service, the server log shows no success, the address is blocked and the exposure is justified", verdict: false_positive}

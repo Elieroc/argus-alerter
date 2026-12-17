@@ -17,6 +17,7 @@ alert_subject: 'Packer or obfuscator {} run by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-defense-evasion
   description: 'Execution of a packer or script obfuscator: upx, shc, bashfuscator, pyarmor, gzexe.'
   source: [process]
   false_positives: Developers shipping compressed binaries. Adds risk; malware often arrives packed.

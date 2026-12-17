@@ -1,0 +1,95 @@
+id: omega-playbook-win-dll-hook-persistence
+title: 'DLL, debugger and COM hook persistence'
+summary: >-
+  A system component made to load or start something else: an Image File Execution Options Debugger (sethc.exe, utilman.exe, osk.exe backdoors), AppInit_DLLs or AppCertDlls, an application shim installed with sdbinst,
+  a per-user COM class pointing at a user-writable path, a netsh helper, a Windows Time provider or a print monitor DLL, or an accessibility or auto-elevating binary that starts a shell. These have almost no legitimate use,
+  except the shim and the COM hijack that are silent signals. Decide whether it is a real hook, remove it, and find how the writer got the rights to set it.
+mitre_attack: [T1546.012, T1546.010, T1546.009, T1546.011, T1546.015, T1546.008, T1548.002, T1546.007, T1547.003, T1547.010]
+inputs:
+  host.name: {description: 'host where the hook was set or the shell was started', required: true}
+  user.name: {description: 'account that wrote the key or ran the binary', required: true}
+  process.name: {description: 'process that wrote the registry value, ran sdbinst, or the shell started by the accessibility binary', required: true}
+  process.pid: {description: 'pid of the shell, if the sensor fills it, otherwise read it in the EDR or with tasklist', required: false}
+  process.command_line: {description: 'command line (sdbinst and accessibility-binary rules)', required: false}
+  process.parent.name: {description: 'parent of the shell (sethc.exe, utilman.exe, fodhelper.exe...)', required: false}
+  registry.path: {description: 'key and value written (registry rules)', required: false}
+  registry.data.strings: {description: 'DLL or command stored in the value (registry rules)', required: false}
+steps:
+- id: read-hook
+  phase: qualify
+  title: 'Read the hook and what it points to'
+  manual: |
+    Read the key and the data as data. The places: `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\<exe>\Debugger` (also GlobalFlag and `SilentProcessExit\MonitorProcess`),
+    `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows\AppInit_DLLs` and `LoadAppInit_DLLs` (and the Wow6432Node copy), `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\AppCertDlls`,
+    `HKCU\Software\Classes\CLSID\{...}\InprocServer32`, `HKLM\SOFTWARE\Microsoft\NetSh`, `HKLM\SYSTEM\CurrentControlSet\Services\W32Time\TimeProviders\<name>` (DllName), `HKLM\SYSTEM\CurrentControlSet\Control\Print\Monitors\<name>` (Driver).
+    A Debugger value on sethc.exe, utilman.exe, osk.exe, narrator.exe or magnify.exe, or a DLL in a user-writable path, is the backdoor; Visual Studio and vsjitdebugger setting a Debugger are normal.
+    List the registry writes and process starts on {{host.name}} around the alert.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND (event.category:registry OR event.category:process) AND user.name:"{{user.name}}"', from: alert-30m, to: alert+30m, size: 100, fields: ['@timestamp', 'registry.path', 'registry.data.strings', 'process.name', 'process.command_line', 'process.parent.name', 'event.category']}
+  decide: 'A hook that points to a DLL or program in Users, ProgramData, Temp or a share, or a shell started by sethc, utilman, osk or a UAC auto-elevating binary, goes on. A debugger set by devenv.exe or a print monitor installed by a printer vendor''s installer goes to the closing conditions.'
+- id: writer-and-rights
+  phase: qualify
+  title: 'See which process wrote the hook and how it had the rights'
+  manual: |
+    Writing under HKLM needs administrator rights: find the writer ({{process.name}}), its parent and how its account became administrator (UAC bypass, a service, a stolen admin logon). A hook set by reg.exe or powershell.exe from a document, a browser or a remote service
+    is an intrusion at administrator level. For an accessibility binary that starts a shell, the shell is usually SYSTEM at the logon screen: check `winlogon.exe` or `RuntimeBroker` parentage and whether someone logged on by RDP just before.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.code:4624 AND user.name:"{{user.name}}"', from: alert-2h, to: alert+15m, size: 30, fields: ['@timestamp', 'winlog.logon.type', 'source.ip', 'user.name']}
+- id: verify-binaries
+  phase: scope
+  title: 'Check the system binaries and the DLL on the host'
+  manual: |
+    For an accessibility backdoor via file replacement: `Get-FileHash C:\Windows\System32\sethc.exe, utilman.exe, osk.exe, narrator.exe, magnify.exe, cmd.exe` (a hash equal to cmd.exe's means sethc was replaced) and `sfc /verifyfile=C:\Windows\System32\sethc.exe`.
+    For a DLL: `Get-AuthenticodeSignature <dll path>`, `Get-FileHash <dll path>`, `dir /a /r <folder>`. For a shim: `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\InstalledSDB` and `C:\Windows\AppPatch\Custom`, then `sdbinst -u <file.sdb>` removes it.
+    For a COM hijack: compare the user-path DLL to the original in `HKLM\SOFTWARE\Classes\CLSID\{same id}\InprocServer32` (the machine entry is the legitimate one).
+- id: fleet-prevalence
+  phase: scope
+  title: 'Count the hosts with the same hook'
+  manual: 'A shim or COM class from a deployment (an administrator''s compatibility fix, an add-in) exists on a group of machines. The same key written on one host from a shell is a hook set by hand.'
+  tool: aggregate_logs
+  args: {query: 'event.category:registry AND registry.path:"{{registry.path}}"', from: now-30d, to: now, group_by: host.name, group_size: 20}
+- id: prior-alerts
+  phase: scope
+  title: 'Look at the other signals of the host'
+  manual: 'Open the alerts of {{host.name}} for 7 days (all rules). A hook is persistence or privilege escalation: look for the download, the UAC bypass, the credential access, the scheduled task or the service created by the same actor.'
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: collect-evidence
+  phase: contain
+  title: 'Collect a triage package'
+  manual: 'Ask the EDR for a triage package (autoruns, loaded modules of the hooked process, recent files). Copy the DLL and the registry value before removal. By hand `autorunsc64 -accepteula -a * -c -h -s` and `reg export <key> C:\IR\hook.reg`.'
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: kill-shell
+  phase: contain
+  title: 'Kill the shell started by the binary'
+  manual: 'For an accessibility or UAC binary that started a shell, kill the shell and its tree now (a SYSTEM shell at the logon screen is full control of the host). Isolate the host first when the shell is still interactive.'
+  action: kill_process
+  args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.name}}'}
+- id: remove-hook
+  phase: eradicate
+  title: 'Remove the hook and the DLL (manual)'
+  manual: |
+    No catalogue action edits the registry or deletes a DLL. IFEO: `reg delete "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\sethc.exe" /v Debugger /f`. AppInit: `reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Windows" /v AppInit_DLLs /t REG_SZ /d "" /f` and `/v LoadAppInit_DLLs /t REG_DWORD /d 0 /f`.
+    AppCertDlls: delete the value. Shim: `sdbinst -u <file.sdb>`. COM: `reg delete "HKCU\Software\Classes\CLSID\{id}" /f`. netsh helper: `reg delete "HKLM\SOFTWARE\Microsoft\NetSh" /v <name> /f`. Time provider: `reg delete` its key under `W32Time\TimeProviders` then `net stop w32time && net start w32time`.
+    Print monitor: `reg delete` the key under `Control\Print\Monitors\<name>`, restart the spooler (`net stop spooler && net start spooler`). Accessibility binary replaced: restore with `sfc /scannow` or `copy` from a clean peer.
+    Delete the DLL after the copy. A reboot is needed for AppInit and AppCertDlls to stop loading in the running processes.
+- id: reset-credentials
+  phase: eradicate
+  title: 'Reset the administrator account that wrote the hook'
+  manual: 'A hook under HKLM means an administrator token was used. If it was not a person at work, reset the password of {{user.name}}, revoke its sessions, and treat the credentials of anybody logged on to the host as exposed.'
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: open-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write the hook, its target, the writer and how it got administrator rights, what was removed and whether credentials were reset.'
+  action: create_ticket
+  args: {title: 'DLL or debugger hook persistence on {{host.name}}', severity: high, body: 'Hook, target, writer process, rights obtained, other signals, actions taken.'}
+escalate_if:
+- 'A Debugger on an accessibility binary, an AppInit or AppCertDlls DLL, a netsh helper, a time provider or a print monitor points to a file in a user-writable path, or an accessibility binary started a shell.'
+- 'The writer process came from a document, a browser, a remote service or a SYSTEM shell, or other intrusion signals exist on the host in 7 days.'
+- 'The same hook exists on several hosts, or the hooked system binary was replaced on disk.'
+close_if:
+- {when: 'A developer attached a debugger with Visual Studio or vsjitdebugger on a development host and the value points to it', verdict: benign_true_positive}
+- {when: 'The shim, COM class or print monitor was installed by a vendor installer or an administrator for named software, signed, present on the deployment group, and the owner confirms', verdict: benign_true_positive}

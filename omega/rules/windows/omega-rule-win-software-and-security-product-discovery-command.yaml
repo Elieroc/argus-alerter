@@ -99,6 +99,7 @@ alert_subject: 'Software/security product discovery by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-host-discovery
   description: 'A command that lists installed software or security products: wmic product, Win32_Product, SecurityCenter2 AntiVirusProduct,
     Get-MpComputerStatus, reg query of Uninstall, driverquery, sc query of Defender.'
   source: [process]

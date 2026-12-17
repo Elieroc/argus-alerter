@@ -46,6 +46,7 @@ alert_subject: 'Download, chmod and execute chain on {}'
 alert_subject_args: [host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-payload-delivery
   description: 'On one host within ten minutes: a download tool runs, then chmod makes a file executable, then a program
     starts from a temporary directory: the drop-and-run sequence.'
   source: [process]

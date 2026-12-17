@@ -33,6 +33,7 @@ alert_subject: 'IPC pipe enumeration of many hosts from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-win-directory-and-share-recon
   description: 'One source address opens the srvsvc, samr or wkssvc pipe of 15 or more different hosts within 10 minutes (event
     5145 on IPC$): the way BloodHound collectors and net tools list sessions and local admins across the network.'
   source: [auth]

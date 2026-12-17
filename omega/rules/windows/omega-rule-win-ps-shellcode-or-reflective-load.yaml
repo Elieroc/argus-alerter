@@ -66,6 +66,7 @@ alert_subject: 'PowerShell shellcode/reflective load by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-memory-injection-reflective-load
   description: 'PowerShell script block that allocates executable memory and runs it: VirtualAlloc with CreateThread or
     Marshal.Copy, Assembly.Load of a byte array from base64, DllImport of kernel32 injection functions.'
   source: [powershell]

@@ -33,6 +33,7 @@ alert_subject: 'VPN account {} used from many addresses'
 alert_subject_args: [user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-vpn-authentication
   description: 'One VPN account logs in successfully from 4 or more different public addresses within an hour: a shared or stolen
     account.'
   source: [vpn]

@@ -33,6 +33,7 @@ alert_subject: 'DPAPI domain backup key read by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-domain-credential-extraction
   description: 'The DPAPI domain backup key (the BCKUPKEY secret object of the directory) is read by an account that is not a
     computer (event 4662): with this key an attacker decrypts the saved secrets of every user in the domain, for ever.'
   source: [auth]

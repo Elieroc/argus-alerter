@@ -36,6 +36,7 @@ alert_subject: 'Replication rights granted on domain root by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ad-object-tampering
   description: 'The security descriptor of the domain root object gets a directory replication right (DS-Replication-Get-Changes,
     -All or -In-Filtered-Set): the account that holds them can run DCSync later, without any group membership to alert on.'
   source: [auth]

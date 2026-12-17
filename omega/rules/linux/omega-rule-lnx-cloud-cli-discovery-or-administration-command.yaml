@@ -73,6 +73,7 @@ alert_subject: 'Cloud CLI discovery or admin command by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-cloud-credential-and-api-abuse
   description: 'A cloud command line used to list resources, accounts and roles, or to run commands on machines through the cloud
     control plane: aws ec2 describe, aws iam list, aws sts get-caller-identity, aws ssm send-command, az vm run-command, gcloud
     projects list.'

@@ -75,6 +75,7 @@ alert_subject: 'Portproxy/RDP tunnel setup by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-c2-tunnelling-beaconing
   description: 'A port forward or tunnel set up for remote access: netsh portproxy v4tov4, plink/ssh with -R/-L, firewall
     rule opening 3389 or 445 from anywhere.'
   source: [process]

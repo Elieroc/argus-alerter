@@ -30,6 +30,7 @@ alert_subject: 'Camera or screen video capture on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-input-and-screen-capture
   description: 'A command that records video from a camera or the screen: ffmpeg with dshow, gdigrab or video= devices, or a PowerShell
     camera capture.'
   source: [process]

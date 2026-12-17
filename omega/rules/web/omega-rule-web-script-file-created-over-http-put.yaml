@@ -22,6 +22,7 @@ alert_subject: 'Script file created over HTTP PUT from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-web-webshell
   description: 'A PUT (or MOVE/COPY) request created a server-side script file (php, jsp, aspx...) and the server answered 201
     or 204: WebDAV or Tomcat PUT abuse that plants a web shell.'
   source: [web]

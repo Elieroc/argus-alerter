@@ -24,6 +24,7 @@ alert_subject: 'Windows host stopped reporting: {}'
 alert_subject_args: [host.name]
 omega:
   tier: T2
+  playbook: omega-playbook-win-log-clearing-anti-forensics
   description: 'A Windows host that normally reports process events every hour has been silent for longer than it ever is
     at that hour: the agent or Sysmon was stopped, the EDR removed, or the host is down.'
   source: [process]

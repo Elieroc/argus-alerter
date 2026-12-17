@@ -66,6 +66,7 @@ alert_subject: 'Permissions to Everyone/file takeover by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-privilege-escalation
   description: 'A command that gives Everyone, Users or Authenticated Users full control (icacls /grant Everyone:F, cacls /g),
     or takes ownership of system files (takeown /f on System32, then icacls): a step before replacing a binary or a ransomware
     preparation.'

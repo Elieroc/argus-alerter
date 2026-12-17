@@ -17,6 +17,7 @@ alert_subject: 'Packet capture tool {} run by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-offensive-tool-execution
   description: 'Packet capture tool started: tcpdump, tshark, dumpcap, ngrep, tcpflow, tcpick.'
   source: [process]
   false_positives: Network troubleshooting by administrators. Adds a small risk; credentials sent in clear text are the

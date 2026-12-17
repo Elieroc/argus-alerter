@@ -316,6 +316,7 @@ alert_subject: 'Attack or scanner request from internal {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-web-internal-attacker
   description: 'A host inside the private ranges sends injection payloads (SQL, traversal, command, JNDI, template) or uses a
     vulnerability scanner or exploitation tool user agent against a web server: a compromised machine looking for the next target.'
   source: [web]

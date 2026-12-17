@@ -1,0 +1,84 @@
+id: omega-playbook-fw-log-silence
+title: Firewall stopped logging
+summary: "A firewall that logged regularly has gone silent, for longer than it ever is at that hour. Decide whether it is an outage (device, link, collector), a log forwarding problem, or an attacker who turned logging off or wiped the device, and find out what the blind period hides."
+mitre_attack: [T1685, T1070, T1499]
+inputs:
+  observer.name: {description: "the firewall that stopped logging", required: true}
+steps:
+- id: when-it-stopped
+  phase: qualify
+  title: Find when the logs stopped
+  manual: |
+    Count the events of {{observer.name}} per ten minutes over the last six hours and read the last one that arrived (a Kibana, Graylog or OpenSearch histogram on the firewall index).
+    Note the exact minute of the last event and whether the drop is abrupt (a switch-off, a link or a config change) or gradual (a failing disk, a flooded link).
+    The "@timestamp" of the event and the time of reception can differ: check both.
+  tool: aggregate_logs
+  args: {query: 'observer.name:"{{observer.name}}"', from: alert-6h, to: alert+1h, interval: 10m}
+  decide: An abrupt stop at a round minute often means a change or a restart; a stop with a few events after it means a partial failure (one interface or one log type).
+- id: other-devices
+  phase: qualify
+  title: Check whether the other firewalls still log
+  manual: |
+    List the other firewalls and their volume in the same hour. If every device stopped at the same minute, the fault is on the collection side (syslog collector, forwarder, certificate,
+    disk full, index closed), not on the firewalls. If only {{observer.name}} stopped, go on to the device.
+  tool: aggregate_logs
+  args: {query: 'event.category:network', from: alert-1h, to: alert+30m, group_by: observer.name, group_size: 20}
+- id: normal-for-this-hour
+  phase: qualify
+  title: Check that the silence is not normal
+  manual: |
+    Look at the volume of {{observer.name}} per hour over the last week. A small branch firewall may be quiet at night, on Sundays or during a closure; the rule learns this, but a
+    new pattern (a holiday, a closed site) can still trigger it. Ask the site contact if the site was closed.
+  tool: aggregate_logs
+  args: {query: 'observer.name:"{{observer.name}}"', from: alert-7d, to: alert+1h, interval: 1h}
+- id: device-alive
+  phase: scope
+  title: Check that the device is alive
+  manual: |
+    Ping the management address and the WAN address of {{observer.name}} from two places, check the VPN tunnel to the site if it is a branch, and open the device (pfSense: Status > Dashboard for
+    uptime and interface state; Status > System Logs > System > General for the last reboot, a crash, or syslogd errors). A recent reboot or a power loss explains a silence.
+    For remote forwarding, check Status > System Logs > Settings > Remote Logging Options (is it still enabled and pointing at the right collector, with the right port and protocol).
+- id: change-around-stop
+  phase: scope
+  title: Look for a change or a login at the moment it stopped
+  manual: |
+    Read the configuration and authentication events of {{observer.name}} in the hours before the last event, and the ones that arrived after the logs came back. A login
+    and a change of the logging settings (remote syslog removed, logging disabled on the policies, logs cleared) just before the silence is tampering, not an outage.
+  tool: search_logs
+  args: {query: 'observer.name:"{{observer.name}}" AND (event.category:configuration OR event.category:authentication)', from: alert-6h, to: alert+30m, size: 50, fields: ['@timestamp', 'event.category', 'user.name', 'event.outcome', 'source.ip', 'message']}
+  decide: "A change of the logging settings, a login from an unusual address, or a configuration erase ends the outage reading: go to the playbook of configuration tampering."
+- id: collector-health
+  phase: scope
+  title: Check the collection chain
+  manual: |
+    If the device is alive and others log, check the path of this device: is the syslog port reachable from the device (a firewall rule that blocks the log flow after a change),
+    did the collector reject the messages (certificate expired, TLS error, parsing error, an index mapping conflict), is a disk or a quota full, did the device's address change
+    (a new address no longer matches the collector's allow list). Fix it, and note when the first new event arrives.
+- id: warn-owner
+  phase: contain
+  title: Warn the device owner
+  manual: |
+    Tell the network owner and the site contact. While logging is off, the device is blind: if tampering is possible, treat everything that crossed the device in the gap as
+    unobserved, and compensate with another source (the upstream router or switch, NetFlow, the hosts' own logs and EDR).
+  action: notify_oncall
+  args: {who: network owner, message: 'No logs from firewall {{observer.name}} for longer than usual. Cause under investigation.'}
+- id: restore-logging
+  phase: recover
+  title: Restore logging and check that it stays
+  manual: |
+    Once the cause is fixed (device restarted, link restored, remote syslog set again, collector repaired, logging re-enabled on the policies), check that events of {{observer.name}}
+    arrive again at the normal rate for an hour. If tampering is confirmed, restore the last good configuration with the playbook of configuration tampering.
+- id: open-case
+  phase: close
+  title: Record the blind period
+  manual: Write down the first and last silent minute, the cause, who fixed it, and, if the cause was not an obvious fault, the sources checked for activity in the gap.
+  action: create_ticket
+  args: {title: 'No logs from firewall {{observer.name}}', severity: medium, body: 'Gap start and end, cause, fix, compensating sources checked.'}
+escalate_if:
+- "A change of the logging settings, a configuration erase or an unusual login precedes the silence."
+- "The device is alive and reachable, others still log, and nobody can explain why this one stopped."
+- "The silence covers a period in which another alert, an incident or a known intrusion was under way."
+- "The device is an Internet-facing perimeter firewall and the silence lasts more than an hour."
+close_if:
+- {when: "The device was restarted, offline or its link was down for a documented reason (power loss, maintenance ticket, closed site) and logging came back at the normal rate", verdict: benign_true_positive}
+- {when: "The collector or the forwarder was the cause (the other devices stopped at the same time or the collector was full), it is fixed and no event of the device is missing after the repair", verdict: benign_true_positive}

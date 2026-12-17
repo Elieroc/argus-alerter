@@ -39,6 +39,7 @@ alert_subject: 'memfd_create from suspicious path {} on {}'
 alert_subject_args: [process.executable, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-fileless-and-temp-execution
   description: 'A program running from a temporary, hidden or deleted path calls memfd_create for the first time (per host
     and parent): an anonymous in-memory file used to run code without writing it to disk.'
   source: [process]

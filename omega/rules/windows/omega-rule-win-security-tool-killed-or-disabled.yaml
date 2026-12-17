@@ -114,6 +114,7 @@ alert_subject: 'Security tool killed/disabled by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-security-control-tampering
   description: taskkill or sc/net stop/config disable against antivirus and EDR processes and services (Defender, CrowdStrike,
     SentinelOne, Sophos, Carbon Black, Cylance, ESET, Symantec, McAfee, Trend, Kaspersky).
   source: [process]

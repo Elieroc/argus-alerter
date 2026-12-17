@@ -24,6 +24,7 @@ alert_subject: 'Obfuscated PowerShell script by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-powershell-suspicious-launch
   description: 'PowerShell script block that looks obfuscated: many backticks inside words, [char] arithmetic, -join/-replace
     chains on strings, format-string rebuilding.'
   source: [powershell]

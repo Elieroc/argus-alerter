@@ -47,6 +47,7 @@ alert_subject: 'VM/sandbox check by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-host-discovery
   description: 'A command that checks whether the host is a virtual machine or a sandbox: wmic or Get-CimInstance on Win32_ComputerSystem
     model and manufacturer, BIOS or baseboard queries for VMware, VirtualBox, QEMU or Hyper-V strings, or systeminfo piped to
     a findstr on them.'

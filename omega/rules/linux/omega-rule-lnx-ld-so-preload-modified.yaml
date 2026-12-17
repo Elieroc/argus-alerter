@@ -22,6 +22,7 @@ alert_subject: 'ld.so.preload modified by {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-rootkit-and-code-injection
   description: '/etc/ld.so.preload created or changed: every process then loads the listed library, the classic userland
     rootkit hook.'
   source: [file]

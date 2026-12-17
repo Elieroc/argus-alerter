@@ -28,6 +28,7 @@ alert_subject: 'Immutable attribute changed by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-defense-evasion
   description: 'chattr changing the immutable (+i/-i) or append-only attribute: protecting an implant or freeing a protected
     file.'
   source: [process]

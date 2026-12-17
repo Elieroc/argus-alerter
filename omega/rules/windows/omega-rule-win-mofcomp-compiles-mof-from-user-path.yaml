@@ -44,6 +44,7 @@ alert_subject: 'MOF compiled from user path on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-wmi-persistence
   description: 'mofcomp compiling a MOF file from a user-writable or remote path: registers WMI classes and event subscriptions (persistence).'
   source: [process]
   false_positives: 'Software installers compiling their own MOF from Temp; exclude by parent.'

@@ -33,6 +33,7 @@ alert_subject: 'RC4 Kerberos TGT request for {} from {}'
 alert_subject_args: [user.name, source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-win-kerberos-roasting
   description: 'A Kerberos ticket-granting ticket is requested with RC4 encryption (event 4768, type 0x17): in a domain that uses
     AES it points to overpass-the-hash or to a tool that builds the request from an NTLM hash.'
   source: [auth]

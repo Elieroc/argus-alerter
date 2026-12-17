@@ -60,6 +60,7 @@ alert_subject: 'MSDT/Follina execution by {} on {}'
 alert_subject_args: [process.parent.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-lolbin-proxy-execution
   description: 'msdt.exe started with IT_BrowseForFile, an ms-msdt: URL or -af to a diagnostic XML, or started by an Office process: the Follina (CVE-2022-30190) family and other MSDT diagnostic script execution.'
   source: [process]
   false_positives: 'Windows troubleshooters launched from Settings use msdt.exe with /id and no IT_ parameters; none of those match.'

@@ -31,6 +31,7 @@ alert_subject: 'Hidden executable in temp directory: {} on {}'
 alert_subject_args: [process.executable, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-fileless-and-temp-execution
   description: 'A program started from a hidden file or a hidden directory inside /tmp, /var/tmp, /dev/shm or /run: a dropper
     hiding from ls.'
   source: [process]

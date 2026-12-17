@@ -39,6 +39,7 @@ alert_subject: 'Package installed from temp directory by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-payload-delivery
   description: 'dpkg or rpm installing a package file kept in /tmp, /var/tmp, /dev/shm, a home directory or the current
     directory, started by something other than a package manager: a hand-delivered backdoored package.'
   source: [process]

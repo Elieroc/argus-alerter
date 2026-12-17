@@ -37,6 +37,7 @@ alert_subject: 'Pass-the-hash logon as {} from {} on {}'
 alert_subject_args: [user.name, source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-ntlm-logon-anomaly
   description: 'A network or new-credentials logon that looks like pass-the-hash: NTLM logon type 3 with an empty session
     key length of 0 for a non-anonymous account, or logon type 9 (NewCredentials) through seclogo.'
   source: [auth]

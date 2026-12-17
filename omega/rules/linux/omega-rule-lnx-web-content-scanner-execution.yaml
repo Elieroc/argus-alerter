@@ -17,6 +17,7 @@ alert_subject: 'Web content scanner {} run by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-offensive-tool-execution
   description: 'Web content and subdomain discovery tool started: gobuster, ffuf, dirb, dirsearch, wfuzz, feroxbuster, whatweb,
     wpscan, wafw00f, amass, subfinder.'
   source: [process]

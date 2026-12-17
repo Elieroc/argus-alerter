@@ -27,6 +27,7 @@ alert_subject: 'New service exposed to internet on {}:{} from {}'
 alert_subject_args: [destination.ip, destination.port, source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-exposed-service
   description: 'An internal address and port receives a connection from the Internet for the first time in 30 days: a service
     that was just published, by design or by mistake.'
   source: [firewall]

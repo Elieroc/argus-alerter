@@ -23,6 +23,7 @@ alert_subject: 'Offensive tool {} run by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-offensive-tool-execution
   description: 'Execution of a known offensive security binary (C2 implant, tunnelling, privilege-escalation or credential
     attack tool). '
   source: [process]

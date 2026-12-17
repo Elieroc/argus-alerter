@@ -51,6 +51,7 @@ alert_subject: 'Kerberos attack tool command on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-kerberos-delegation-abuse
   description: 'Kerberos abuse in a command line: Rubeus verbs (kerberoast, asktgt, asktgs, s4u, golden, silver, ptt, asreproast,
     tgtdeleg), mimikatz kerberos:: and ticket export, ticket injection.'
   source: [process]

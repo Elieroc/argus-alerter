@@ -27,6 +27,7 @@ alert_subject: 'Allow any-any firewall policy created on {} by {}'
 alert_subject_args: [observer.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-fw-config-tampering
   description: 'A firewall policy that allows any source to any destination was added or changed (set srcaddr all, dstaddr all,
     action accept; permit ip any any): the perimeter is opened, a step that ransomware operators take before spreading.'
   source: [firewall]

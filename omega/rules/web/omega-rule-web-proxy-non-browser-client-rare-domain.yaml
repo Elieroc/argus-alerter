@@ -30,6 +30,7 @@ alert_subject: 'Non-browser client to rare domain {} from {}'
 alert_subject_args: [url.domain, source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-proxy-c2-malware-client
   description: 'A program that is not a browser contacts a domain that was seen at most once in 30 days across the whole company:
     implants talk to infrastructure nobody else uses.'
   source: [proxy]

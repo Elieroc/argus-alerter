@@ -27,6 +27,7 @@ alert_subject: 'Mavinject DLL injection on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-memory-injection-reflective-load
   description: 'mavinject /INJECTRUNNING: injects a DLL into a running process with a Microsoft-signed binary (App-V), the standard LOLBin injector.'
   source: [process]
   false_positives: 'App-V only; exclude if you run App-V agents.'

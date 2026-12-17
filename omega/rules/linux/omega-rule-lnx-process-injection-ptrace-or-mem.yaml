@@ -39,6 +39,7 @@ alert_subject: 'Process injection with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-rootkit-and-code-injection
   description: 'Code injected into another process: gdb calling dlopen/system in an attached process, dd writing /proc/<pid>/mem,
     or a known ptrace injector.'
   source: [process]

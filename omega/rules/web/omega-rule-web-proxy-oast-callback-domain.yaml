@@ -38,6 +38,7 @@ alert_subject: 'OAST callback domain {} from {}'
 alert_subject_args: [url.domain, source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-proxy-c2-malware-client
   description: 'A proxied request goes to the callback domain of an out-of-band testing service (interact.sh, oast.*, burpcollaborator,
     dnslog, ceye, webhook.site, pipedream): a blind injection or a data exfiltration test calling back.'
   source: [proxy]

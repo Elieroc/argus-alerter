@@ -1,0 +1,85 @@
+id: omega-playbook-lnx-host-risk-rollup
+title: Host risk roll-up
+summary: >-
+  A host whose alerts add up to 100 risk points within 24 hours from at least two different rules (alerts outside usual hours weigh 20 more). The roll-up is not an event: it is a reading of other alerts. Open the underlying alerts first, put them in order, and decide whether they tell one story of an intrusion or unrelated routine activity that happened on a busy host.
+mitre_attack: [T1059, T1078, T1053, T1070, T1105]
+inputs:
+  host.name: {description: 'host the roll-up is about (the risk object of the alert)', required: true}
+steps:
+- id: list-contributing-alerts
+  phase: qualify
+  title: Open the alerts that make the score
+  manual: |
+    Open the roll-up and list the alerts that contributed: rule name, time, risk points, user, process, file or address. Argus keeps them in the writeback index (the web interface shows them under the roll-up).
+    Do not triage the sum: triage the parts. Note the distinct rules, the order, and which one has the most points; the T0 alerts first, silent T1 signals after.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 2}
+  decide: >-
+    Two or more T0 alerts, or signals that follow the stages of an attack (login, download, execution, persistence, credential access) in time order, go to the intrusion path. Signals that are all the same kind of routine (discovery, a package install, cron changes) go to the routine path.
+- id: order-timeline
+  phase: qualify
+  title: Put the events in time order
+  manual: |
+    Build a timeline from the first alert to the last, with the user of each. Ask whether it reads as a sequence: SSH login from a new address, then a download, then a binary in /tmp, then a cron entry, then a credential read is one story; a package update, a cron edit by Ansible and a discovery by monitoring are three unrelated things.
+    Look at the hours: the roll-up weighs 20 more outside working hours, so a quiet night with a few signals can reach the threshold by itself.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND ((event.category:process AND event.type:start) OR event.category:file OR event.category:authentication OR (event.category:network AND event.action:connection_attempted))', from: now-24h, to: now, size: 100, fields: ['@timestamp', 'event.category', 'user.name', 'process.name', 'process.command_line', 'file.path', 'source.ip', 'destination.ip']}
+- id: users-involved
+  phase: scope
+  title: See which accounts were active
+  manual: >-
+    Count the accounts behind the alerts. One account throughout is one actor (an administrator, an intruder with one stolen account, or a job); several accounts with a service account among them points to a compromise or escalation.
+  tool: aggregate_logs
+  args: {query: 'host.name:"{{host.name}}" AND ((event.category:process AND event.type:start) OR event.category:authentication)', from: now-24h, to: now, group_by: user.name, group_size: 20, distinct: process.name}
+- id: logins
+  phase: scope
+  title: See how people reached the host
+  manual: >-
+    Read the logins of the last day (`last -i`, `/var/log/auth.log`): sources, methods, failures before success, and root or service accounts. An unusual login near the first alert is the likely entry.
+  tool: aggregate_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:authentication AND event.action:ssh_login AND event.outcome:success', from: now-24h, to: now, group_by: source.ip, group_size: 20, distinct: user.name}
+- id: host-role
+  phase: scope
+  title: Check the role and the owner of the host
+  manual: >-
+    Check the inventory for the role of {{host.name}} (build server, jump host, database, web, workstation, lab), its owner, its criticality and any planned change or test that day. A red-team exercise, a deployment, an image build and a penetration test explain many signals; confirm with the owner and the change calendar, not with a line in a log.
+- id: spot-check
+  phase: scope
+  title: Open each T0 alert with its own playbook
+  manual: >-
+    For each T0 alert in the roll-up open the playbook of its rule (reverse shell, privilege escalation, persistence, webserver compromise...) and run its qualify steps. A single confirmed T0 alert turns the roll-up into an incident, whatever the other signals are.
+- id: collect-evidence
+  phase: contain
+  title: Collect a triage package
+  manual: >-
+    If the story reads as an intrusion, take the EDR triage package now, before more evidence is lost, and preserve the logs of the day.
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: isolate-host
+  phase: contain
+  title: Isolate the host if the sequence is an intrusion
+  manual: >-
+    When the alerts form a chain with a login or a shell, a payload and persistence or credential access, isolate the host through the EDR and call the owner. For a critical server, agree the isolation with the owner, but do not wait for the end of the investigation.
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: watch-host
+  phase: contain
+  title: Keep an eye on a host that stays in service
+  manual: >-
+    If the signals are routine but unexplained, keep the host on the watchlist for 7 days so that the next alert is raised higher, and tell the owner.
+  action: add_to_watchlist
+  args: {type: host, value: '{{host.name}}', days: 7}
+- id: close-case
+  phase: close
+  title: Record the verdict and tune the parts
+  manual: >-
+    Record which alerts were real, which were routine and why. For the routine ones, add exceptions on the specific rule (not on the roll-up), with the exact process or path and an expiry, so the host no longer reaches the threshold from noise.
+  action: create_ticket
+  args: {title: 'Host risk roll-up on {{host.name}}', severity: high, body: 'Alerts in order, story or routine, owner answer, actions, exceptions proposed.'}
+escalate_if:
+- 'Any contributing T0 alert is confirmed, or the signals form a sequence (login, download, execution, persistence, credential access) in time order.'
+- 'The signals come from several accounts including a service account, or after a login from a new address or outside working hours.'
+- 'The host is a server holding secrets, a jump host or a domain-joined machine, or other hosts show related alerts.'
+close_if:
+- {when: 'Each contributing alert is explained by a documented change, a deployment, an image build, an authorised test or a named administrator, confirmed by the owner, and the sequence has no link between the parts', verdict: benign_true_positive}
+- {when: 'The alerts are a handful of silent signals from one noisy tool on a build or lab host, all explained by the same job, and exceptions have been proposed', verdict: false_positive}

@@ -65,6 +65,7 @@ alert_subject: 'Web brute force then successful login from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T0
+  playbook: omega-playbook-web-account-takeover
   description: 'One source address fails to log in 15 times (401, 403, or a WordPress 200) and then logs in successfully (302
     or 303) within 15 minutes: the guessed password worked.'
   source: [web]

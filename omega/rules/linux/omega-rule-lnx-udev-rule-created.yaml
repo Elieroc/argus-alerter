@@ -33,6 +33,7 @@ alert_subject: 'Udev rule created: {} on {}'
 alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-persistence-on-host
   description: 'A udev rule written outside a package: it can run a program each time a device appears (T1546.017).'
   source: [file]
   false_positives: Hardware vendor tools, Docker/Kubernetes node setup and configuration management (excluded by process

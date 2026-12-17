@@ -43,6 +43,7 @@ alert_subject: 'Kerberos ticket or keytab access with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-credential-and-input-capture
   description: 'Kerberos material handled by hand: KRB5CCNAME pointed at a ticket in /tmp or /dev/shm, ktutil/klist on a
     keytab, or a keytab / ticket cache copied by a reading tool.'
   source: [process]

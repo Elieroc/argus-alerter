@@ -82,6 +82,7 @@ alert_subject: 'Certificate theft or ADCS abuse on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-adcs-certificate-abuse
   description: 'A tool or command that abuses Active Directory Certificate Services or steals certificates: Certify, Certipy,
     ForgeCert, certutil -exportPFX, Export-PfxCertificate of a private key, mimikatz crypto::certificates, Rubeus asktgt with
     /certificate.'

@@ -83,6 +83,7 @@ alert_subject: 'Office app {} dropped {} on {}'
 alert_subject_args: [process.name, file.path, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-office-and-mail-execution
   description: 'An Office application, PDF reader or mail client writes an executable, DLL, script, HTA or shortcut to disk:
     a macro or exploit dropping its payload.'
   source: [file]

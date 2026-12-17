@@ -50,6 +50,7 @@ alert_subject: 'Run dialog command pasted from web by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-user-lure-execution
   description: 'The Run dialog history (RunMRU) records a command that starts PowerShell, mshta, curl, certutil, msiexec with
     a URL or a one-liner: the user pasted into Win+R a command copied from a fake captcha or fix page (ClickFix).'
   source: [registry]

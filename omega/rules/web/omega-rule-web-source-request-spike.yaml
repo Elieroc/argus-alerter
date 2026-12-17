@@ -23,6 +23,7 @@ alert_subject: 'Request spike from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-traffic-flood-anomaly
   description: 'The requests of one source address in a minute are at least 20 times those of the minute before, and above 300:
     a scan or flood that starts abruptly.'
   source: [web]

@@ -51,6 +51,7 @@ alert_subject: 'OpenSSL mass encryption on {} (parent {})'
 alert_subject_args: [host.name, process.parent.entity_id]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-ransomware-and-destruction
   description: 'openssl enc run ten times in ten seconds by one parent, with an input, an output and a key or password:
     files being encrypted in a loop, ransomware style.'
   source: [process]

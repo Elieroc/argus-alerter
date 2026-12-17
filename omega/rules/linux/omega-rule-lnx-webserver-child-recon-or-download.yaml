@@ -32,6 +32,7 @@ alert_subject: 'Web server spawned {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-webserver-compromise
   description: 'A web server or application server process starts a reconnaissance, download or networking tool (whoami,
     id, uname, curl, wget, nc, socat, base64): the signature of a webshell or an RCE.'
   source: [process]

@@ -28,6 +28,7 @@ alert_subject: 'Root shell from unprivileged parent {} on {}'
 alert_subject_args: [process.parent.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-privilege-escalation
   description: 'A shell running as root (uid 0) whose parent process runs as an ordinary user and is not a privilege tool
     (sudo, su, pkexec, doas, a container or user-namespace helper): a local privilege escalation that ends directly in a
     root shell, as kernel exploits and setuid abuses do.'

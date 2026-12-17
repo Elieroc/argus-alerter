@@ -28,6 +28,7 @@ alert_subject: 'PowerShell keylogger/screen capture by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-input-and-screen-capture
   description: 'PowerShell script block that logs keys or captures the screen or microphone: GetAsyncKeyState, SetWindowsHookEx,
     CopyFromScreen, mciSendString record.'
   source: [powershell]

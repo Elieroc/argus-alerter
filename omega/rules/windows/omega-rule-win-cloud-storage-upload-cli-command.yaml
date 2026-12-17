@@ -35,6 +35,7 @@ alert_subject: 'Cloud storage upload CLI on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-data-staging-exfiltration
   description: 'A command that copies data to a cloud storage account with a command line client: azcopy, aws s3 cp or sync to
     an s3 bucket, gsutil cp, az storage blob upload, rclone copy to a remote.'
   source: [process]

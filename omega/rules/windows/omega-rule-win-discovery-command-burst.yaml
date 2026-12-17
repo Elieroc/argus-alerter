@@ -58,6 +58,7 @@ alert_subject: 'Discovery command burst on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-host-discovery
   description: Eight or more reconnaissance commands (whoami, net, nltest, ipconfig, systeminfo, tasklist, quser, arp, netstat,
     nslookup, hostname, cmdkey) by one user on one host within two minutes.
   source: [process]

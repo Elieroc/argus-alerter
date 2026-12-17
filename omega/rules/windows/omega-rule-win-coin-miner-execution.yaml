@@ -88,6 +88,7 @@ alert_subject: 'Coin miner {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-coin-miner
   description: 'A cryptocurrency miner: known miner binaries (xmrig, nbminer, t-rex, lolMiner, PhoenixMiner, nanominer,
     cpuminer, ethminer) or a command line with a stratum URL, --donate-level or a mining algorithm flag.'
   source: [process]

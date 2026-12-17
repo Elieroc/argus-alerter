@@ -88,6 +88,7 @@ alert_subject: 'Remote access tool {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-remote-access-tools
   description: 'A remote administration or remote desktop tool started: AnyDesk, TeamViewer, RustDesk, ScreenConnect, MeshAgent,
     Atera, Splashtop, NetSupport, NoMachine, VNC, Kaseya and similar.'
   source: [process]

@@ -35,6 +35,7 @@ alert_subject: 'Native API/DLL load in PowerShell by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-memory-injection-reflective-load
   description: 'A PowerShell script block declares a native library import (DllImport) and calls LoadLibrary, GetProcAddress,
     OpenProcess, WriteProcessMemory or NtCreateThreadEx: the script calls the Windows API directly, as injectors and loaders do.'
   source: [powershell]

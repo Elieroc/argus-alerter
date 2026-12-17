@@ -34,6 +34,7 @@ alert_subject: 'Rare user agent on login from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-login-attack
   description: 'A user agent that was seen at most twice in 30 days across the whole site appears on a login request: a custom
     client or a credential-stuffing tool with its own identity.'
   source: [web]

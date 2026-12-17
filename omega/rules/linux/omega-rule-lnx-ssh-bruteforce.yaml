@@ -19,6 +19,7 @@ alert_subject: 'SSH brute force from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-ssh-bruteforce-and-spray
   description: Ten or more failed SSH logins from one source address within five minutes. Internet-facing hosts see this
     all day, so it only adds risk; the success-after-failures rule is the alert.
   source: [auth]

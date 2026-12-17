@@ -104,6 +104,7 @@ alert_subject: 'Rundll32 LOLBin export execution by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-lolbin-proxy-execution
   description: 'rundll32 calling an export built to run files: advpack/ieadvpack/setupapi/syssetup INF installers on a file in a user-writable or remote path, or pcwutl LaunchApplication, zipfldr RouteTheCall, shell32 ShellExec_RunDLL, mshtml PrintHTML, url.dll / shdocvw / ieframe OpenURL and FileProtocolHandler, photoviewer / shimgvw ImageView_Fullscreen on an executable or script.'
   source: [process]
   false_positives: 'Installers calling InstallHinfSection on their own INF in Temp; exclude by parent. shell32 ShellExec_RunDLL is used by a few installers.'

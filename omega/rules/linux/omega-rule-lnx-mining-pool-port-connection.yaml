@@ -25,6 +25,7 @@ alert_subject: 'Mining pool port connection to {} from {}'
 alert_subject_args: [destination.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-cryptomining
   description: 'Outbound connection to a public IP on a port typical of mining pools (stratum): 3333, 5555, 7777, 14433,
     14444, 45560, 45700.'
   source: [network]

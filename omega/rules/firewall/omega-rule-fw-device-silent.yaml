@@ -16,6 +16,7 @@ alert_subject: 'Firewall device silent: {}'
 alert_subject_args: [observer.name]
 omega:
   tier: T2
+  playbook: omega-playbook-fw-log-silence
   description: 'A firewall that was logging connections logged fewer than 1 in 10 minutes: an outage, a stopped log forwarder
     or a device that dropped off the network.'
   source: [firewall]

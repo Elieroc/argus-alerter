@@ -1,0 +1,100 @@
+id: omega-playbook-win-user-lure-execution
+title: 'User tricked into running a payload (shortcut, ClickFix, WebDAV)'
+summary: >-
+  The user was lured into starting the attack. explorer.exe starts a shell whose command line fetches from a URL or share, runs hidden or encoded code (a malicious .lnk or Shell file, Mark-of-the-Web bypass flaws), an archiver or browser drops a .lnk, .url, .library-ms, .searchConnector-ms or .hta file, the Run dialog history (RunMRU) holds a pasted PowerShell, mshta, curl or certutil one-liner copied from a fake captcha page (ClickFix), or a program runs from a WebDAV (DavWWWRoot) or public-IP UNC path. Decide what the user opened, what it started, and where the lure came from.
+mitre_attack: [T1204.001, T1204.002, T1204.004, T1553.005, T1566.001, T1059, T1059.001, T1105]
+inputs:
+  host.name: {description: 'host of the user who was lured', required: true}
+  user.name: {description: 'user whose session ran the payload', required: true}
+  process.name: {description: 'process that ran or wrote the file (cmd.exe, powershell.exe, explorer.exe, a browser, 7zFM.exe...)', required: true}
+  process.command_line: {description: 'command line the payload ran (explorer child, WebDAV or UNC execution)', required: false}
+  process.parent.name: {description: 'parent of the shell (explorer.exe)', required: false}
+  file.path: {description: 'path of the shortcut or library file that was written (file rule)', required: false}
+  dns.question.name: {description: 'domain that served the lure or the stage, taken from the DNS and network events of the host (not always in the alert)', required: false}
+  registry.path: {description: 'RunMRU value that recorded the pasted command (ClickFix rule)', required: false}
+  registry.data.strings: {description: 'the command typed or pasted in the Run dialog', required: false}
+steps:
+- id: read-lure
+  phase: qualify
+  title: 'Read the command and recognise the lure'
+  manual: |
+    Read the command line, the RunMRU data or the file name. ClickFix: a command in `RunMRU` (`HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\RunMRU`) that starts `powershell -w hidden`, `mshta http`, `curl ... | cmd`, `certutil -urlcache`, `msiexec /i http...`, often ending with a fake captcha text such as `# I am not a robot - reCAPTCHA Verification ID: 1234`: a person does not type a download one-liner into Win+R.
+    Shortcut: explorer.exe starting `cmd /c`/`powershell` with a URL, `\\host\share`, `-enc`, `-w hidden`, or a `.lnk` with long padded arguments. WebDAV: `\\host@SSL\DavWWWRoot\...` or `\\<public IP>\share\x.exe`: payload pulled over SMB/WebDAV (search-ms, library-ms, shortcut attacks that bypass Mark-of-the-Web).
+    File drop: a `.lnk`, `.url`, `.library-ms`, `.searchConnector-ms` or `.hta` inside an archive or downloaded by a browser, harmless until opened.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.command_line', 'process.pid', 'process.parent.pid']}
+  decide: 'A pasted one-liner, a shortcut with a fetch, or a WebDAV or public UNC execution is a lure; an intranet shortcut to a script on a file share goes to the benign check.'
+- id: decode-and-follow
+  phase: qualify
+  title: 'Decode the command and follow it to the second stage'
+  manual: |
+    Decode `-EncodedCommand` as UTF-16LE base64 (`[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('<blob>'))`) and note each URL, IP or share. Read script blocks (4104) of the same minutes for what PowerShell actually ran. The second stage is usually an MSI, an EXE, a DLL for rundll32, a ZIP with a Python or AutoIt loader, or an infostealer (Lumma, StealC, Vidar and similar).
+    Do not browse to the URL from the analyst machine; check the domain and IP on VirusTotal, AbuseIPDB and RDAP (age of the domain).
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.code:4104', from: alert-5m, to: alert+15m, size: 20, fields: ['@timestamp', 'user.name', 'powershell.file.script_block_text', 'powershell.file.script_block_id']}
+- id: find-lure-source
+  phase: scope
+  title: 'Find where the lure came from'
+  manual: |
+    Ask the user what they were doing: a "fix" for a captcha or browser error page, an invoice or shared document in an email or chat, a ZIP from a download, a search result, a USB drive. Read the browser history for the 10 minutes before (the page URL), the downloads and the mail or chat message. In the proxy and DNS logs of the host find the page
+    and the domain that served the command. A fake captcha page is on a compromised or lookalike site; block it so the next users do not paste it. Ask the user not to touch anything else.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND (event.category:network OR event.category:file) AND user.name:"{{user.name}}"', from: alert-15m, to: alert+30m, size: 100, fields: ['@timestamp', 'event.category', 'process.name', 'destination.ip', 'destination.port', 'dns.question.name', 'file.path']}
+- id: check-payload
+  phase: scope
+  title: 'Check what the stage dropped'
+  manual: |
+    From the file events list the files written by PowerShell, mshta, msiexec or curl in the next 30 minutes and what started from them. On the host take `Get-FileHash`, `Get-AuthenticodeSignature` and `Get-Content <path> -Stream Zone.Identifier` of each, and look the hash up on VirusTotal. Check for persistence: Run keys, scheduled tasks,
+    startup folder, new services. Infostealers read browser profiles and wallets: look for access to `Login Data`, `Cookies`, `Local State`, a ZIP created in Temp, and an upload to a public address right after.
+  tool: virustotal
+  args: {type: domain, value: '{{dns.question.name}}'}
+- id: user-scope
+  phase: scope
+  title: 'Scope what the user session could have lost'
+  manual: |
+    If an infostealer or loader ran, the user's saved passwords, session cookies, VPN and SSO tokens, SSH keys and wallets are exposed. List what the account can reach (mail, VPN, cloud console, admin tools) and check its other logons since the alert for impossible places or new devices. A lured administrator session is more serious than a standard user.
+  tool: aggregate_logs
+  args: {query: 'user.name:"{{user.name}}" AND event.category:authentication', from: alert-1h, to: now, group_by: host.name, group_size: 20}
+- id: other-signals
+  phase: scope
+  title: 'Look at the other signals of this host and user'
+  manual: 'The shortcut and archive drop rule is silent (T1): the lure file alone is harmless. Read the other signals of the host and user in the last day. A lure file followed by an execution alert is the same incident; a lure file with nothing after it was not opened.'
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 1}
+- id: isolate-host
+  phase: contain
+  title: 'Isolate the host'
+  manual: 'Isolate the host from the EDR console once the payload is shown to have run (a process from the stage, connections out), after requesting a triage package. Tell the user by phone to leave the machine as it is and not to log in elsewhere.'
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: block-domain
+  phase: contain
+  title: 'Block the lure and stage domains'
+  manual: 'Block the domain that served the lure page and the stage on the DNS resolver and the proxy, and search the fleet for other hosts that resolved it in the last 7 days (each one is a possible victim). Block the address at the perimeter if the stage used a raw IP.'
+  action: block_domain
+  args: {domain: '{{dns.question.name}}'}
+- id: reset-credentials
+  phase: eradicate
+  title: 'Reset the credentials and remove the payload'
+  manual: |
+    Reset the password of {{user.name}}, revoke its sessions and tokens (including browser SSO and VPN), and ask for new MFA registration if a stealer ran. Quarantine the payload, remove its persistence, and rebuild the host if an infostealer or loader executed with admin rights. Clear the RunMRU value and warn the user about the lure so they do not repeat it.
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: record-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write the lure type and its origin, the command, the stage and its domain, whether it ran, which credentials were exposed and the actions taken. Report the lure page and the sender to the mail or web security team.'
+  action: create_ticket
+  args: {title: 'User lure execution on {{host.name}} ({{user.name}})', severity: high, body: 'Lure type and source, command, stage domain, execution evidence, credentials exposed, actions taken.'}
+escalate_if:
+- 'A pasted one-liner or a shortcut payload downloaded or ran a stage (a process from Temp or AppData, a connection to an unknown address, a new Run key or scheduled task).'
+- 'A program ran from a WebDAV or public-IP UNC path.'
+- 'Several hosts resolved the lure or stage domain, or several users pasted the same command.'
+- 'The user is an administrator, or browser credentials, cookies or tokens may have been read by a stealer.'
+close_if:
+- when: 'The shortcut or Run dialog command points at your own intranet share, a known script or a documented admin tool on a private address, the user is the admin who owns it, and no download or hidden-window execution is involved'
+  verdict: benign_true_positive
+- when: 'The WebDAV path is the company intranet or SharePoint host (the destination is known and approved) and the file is the application the user normally opens'
+  verdict: benign_true_positive
+- when: 'The .lnk, .url or .library-ms was created by an archiver or a browser from a trusted software package or a saved favourite and was never executed, no process started from it and no other signal is on the host'
+  verdict: false_positive

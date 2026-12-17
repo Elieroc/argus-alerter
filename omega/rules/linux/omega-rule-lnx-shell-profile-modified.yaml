@@ -34,6 +34,7 @@ alert_subject: 'Shell profile modified: {} on {}'
 alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-persistence-on-host
   description: Shell startup file modified (.bashrc, .profile, .zshrc, /etc/profile, /etc/profile.d).
   source: [file]
   false_positives: Users editing their own dotfiles, administrators; adds a small risk only.

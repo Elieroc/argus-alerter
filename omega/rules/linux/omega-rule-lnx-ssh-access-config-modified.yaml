@@ -32,6 +32,7 @@ alert_subject: 'SSH access config modified: {} on {}'
 alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-account-and-access-changes
   description: SSH authorized_keys or sshd configuration changed by something other than sshd or ssh-copy-id.
   source: [file]
   false_positives: Key rotation and provisioning tools; adds risk only.

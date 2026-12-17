@@ -35,6 +35,7 @@ alert_subject: 'Execution from shared memory: {} on {}'
 alert_subject_args: [process.executable, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-fileless-and-temp-execution
   description: 'A program or script executed out of /dev/shm, /run/shm or an anonymous memfd: in-memory staging that survives
     no reboot and is almost never legitimate.'
   source: [process]

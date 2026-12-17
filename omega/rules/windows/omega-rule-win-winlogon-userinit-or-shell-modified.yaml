@@ -41,6 +41,7 @@ alert_subject: 'Winlogon Userinit/Shell modified on {}: {}'
 alert_subject_args: [host.name, registry.path]
 omega:
   tier: T0
+  playbook: omega-playbook-win-autostart-persistence
   description: 'Winlogon Userinit, Shell, AppSetup or Notify value changed to something other than the defaults: a program
     launched at every logon by the system itself.'
   source: [registry]

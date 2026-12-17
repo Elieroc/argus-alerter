@@ -1,0 +1,97 @@
+id: omega-playbook-win-remote-access-tools
+title: 'Remote administration tool started on a host'
+summary: >-
+  AnyDesk, TeamViewer, RustDesk, ScreenConnect, MeshAgent, Atera, Splashtop, NetSupport, NoMachine, VNC, Kaseya, UltraViewer and similar tools. Silent signal: your own support team may run one of them; attackers install the same
+  tools for access that survives malware removal and looks legitimate. Decide whether this is a tool the company runs, started by a person with a right to, or an actor's.
+mitre_attack: [T1219, T1219.002, T1133, T1078]
+inputs:
+  host.name: {description: 'host where the remote access tool started', required: true}
+  user.name: {description: 'account that started it', required: true}
+  process.name: {description: 'tool that started (AnyDesk.exe, TeamViewer.exe, ScreenConnect.ClientService.exe...)', required: true}
+  process.executable: {description: 'path of the tool', required: true}
+  process.command_line: {description: 'its command line (ScreenConnect carries the relay host and session key; do not copy the key into a ticket)', required: true}
+  process.pid: {description: 'pid of the tool if the sensor fills it, otherwise read it in the EDR', required: false}
+  destination.ip: {description: 'relay or peer address the tool connected to, from the network events', required: false}
+  dns.question.name: {description: 'relay domain of the tool, from the DNS events', required: false}
+steps:
+- id: identify-tool
+  phase: qualify
+  title: 'Identify the tool, the version and where it runs from'
+  manual: |
+    Read the path and command line as data. The company's own tool runs from Program Files (or its known folder), signed by its vendor, and is on the list of tools the support team uses; ask the helpdesk which one you run (ScreenConnect, Atera, TeamViewer...). A copy in Downloads, Temp, ProgramData or the user's profile, a portable AnyDesk or TeamViewer with no install,
+    a ScreenConnect client whose command line names a relay host (`h=<host>`) that is not yours, or a MeshAgent with an unknown server, is not.
+    Check the signature (`Get-AuthenticodeSignature <path>`) and the product name (`(Get-Item <path>).VersionInfo`). List what started it and what it started.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND event.category:process AND event.type:start', from: alert-1h, to: alert+30m, size: 50, fields: ['@timestamp', 'user.name', 'process.executable', 'process.command_line', 'process.parent.name']}
+  decide: 'Not your tool, run from a user-writable path or started by a script, browser download or document, goes on. Your tool from its install path under your own account and relay goes to the fleet check.'
+- id: fleet-prevalence
+  phase: qualify
+  title: 'Count the hosts that run the same tool (anomaly check)'
+  manual: 'A deployed support tool is on a large part of the fleet with the same path and parent. One host with a tool you do not run is the anomaly. A new tool the first time on a host that had none for 30 days is worth a call to the owner.'
+  tool: aggregate_logs
+  args: {query: 'event.category:process AND event.type:start AND process.name:"{{process.name}}"', from: now-30d, to: now, group_by: host.name, group_size: 30}
+- id: connections
+  phase: scope
+  title: 'Read what the tool connected to'
+  manual: |
+    List the network events of the tool: the relay or the peer address and how long the connection lasted. Remote access tools connect out to a vendor relay (anydesk.com, teamviewer.com, a ScreenConnect instance host, a MeshCentral server). A relay that is your own cloud instance is your tool; a relay on a VPS or an unknown domain is not.
+    On the host, the tool's own logs name the remote party: AnyDesk `%ProgramData%\AnyDesk\ad_svc.trace` and `%APPDATA%\AnyDesk\ad.trace` (incoming sessions with the peer id and time), TeamViewer `C:\Program Files\TeamViewer\Connections_incoming.txt` and its log.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND event.category:network', from: alert-30m, to: alert+2h, size: 50, fields: ['@timestamp', 'destination.ip', 'destination.port', 'dns.question.name', 'event.action']}
+- id: installed-how
+  phase: scope
+  title: 'See how it was installed and how it stays'
+  manual: |
+    Look for a service created for the tool (`sc query type= service state= all | findstr /i "anydesk teamviewer screenconnect mesh atera splashtop"`, event 7045 in the System log), a scheduled task, a Run key, or an unattended-access password set silently (`AnyDesk.exe --install ... --start-with-win --silent`, `--set-password`).
+    An install by msiexec from a script, or with a silent flag from powershell, by an account that is not the helpdesk, is how actors do it. Read the logons of the account before it.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.code:(7045 OR 4624) AND user.name:"{{user.name}}"', from: alert-3h, to: alert+30m, size: 30, fields: ['@timestamp', 'event.code', 'winlog.event_data.ServiceName', 'winlog.event_data.ServiceFileName', 'winlog.logon.type', 'source.ip']}
+- id: prior-alerts
+  phase: scope
+  title: 'Look at the other signals of the host'
+  manual: 'Open the alerts of {{host.name}} and {{user.name}} for 7 days (all rules). A remote access tool next to credential theft, an RDP from a public address, an Office child process or file exfiltration is the pre-ransomware pattern: the tool is the persistent access.'
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: collect-evidence
+  phase: contain
+  title: 'Collect a triage package'
+  manual: 'Ask the EDR for a triage package. Copy the tool''s config and logs (AnyDesk `system.conf` and the traces, TeamViewer logs, ScreenConnect''s service folder under `C:\Program Files (x86)\ScreenConnect Client (<id>)`) before removal: they tell who connected and when.'
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: kill-tool
+  phase: contain
+  title: 'Kill the tool and its service'
+  manual: 'Terminate the process and its service (EDR, or `sc stop <service>` after a copy of the logs). Do it as soon as you know the tool is not yours; an active session can be moving files.'
+  action: kill_process
+  args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.executable}}'}
+- id: block-relay
+  phase: contain
+  title: 'Block the relay'
+  manual: 'Block the relay domain at the resolver or proxy so the tool cannot call home. Do not block the relay of a tool the company uses. A ScreenConnect instance host or a MeshCentral server that is not yours is blocked for good.'
+  action: block_domain
+  args: {domain: '{{dns.question.name}}'}
+- id: isolate-if-session
+  phase: contain
+  title: 'Isolate the host when a remote session was active'
+  manual: 'If the traces or connections show a session from a party that is not yours, or other intrusion signals exist, isolate the host through the EDR. A server needs the owner; the delay is minutes.'
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: uninstall
+  phase: eradicate
+  title: 'Remove the tool and its persistence (manual)'
+  manual: |
+    No catalogue action uninstalls software. Stop and delete the service (`sc stop <name>`, `sc delete <name>`), the scheduled tasks (`schtasks /delete /tn <name> /f`), the Run keys, then uninstall (`wmic product` is deprecated, use the uninstaller or `msiexec /x <product code> /qn`) and delete the folders under Program Files, ProgramData and the user profile.
+    Search the whole fleet for the same tool, relay and unattended password: an actor installs it on several hosts. Reset the account that installed it.
+- id: open-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write the tool, its relay, who connected (from the tool logs), how it was installed and the hosts that have it.'
+  action: create_ticket
+  args: {title: 'Remote access tool {{process.name}} on {{host.name}}', severity: high, body: 'Tool, relay, remote party, install method, hosts, actions taken.'}
+escalate_if:
+- 'The tool is not on the list of your support tools, or runs from a user-writable path, with a relay that is not yours.'
+- 'The tool was installed silently by a script or a remote execution service, or with an unattended-access password set.'
+- 'A remote session from an unknown party is in the traces, or other intrusion signals (credential theft, RDP from public address, file exfiltration) exist on the host or fleet.'
+close_if:
+- {when: 'The tool is the one the support team deploys, installed in its standard folder, signed by its vendor, connecting to the company''s relay, started by the helpdesk account, and the helpdesk confirms the ticket', verdict: benign_true_positive}
+- {when: 'A user ran a portable or personal remote tool to help a family member or for a documented remote-work arrangement that policy allows, the owner and the user confirm, and no other signal exists', verdict: benign_true_positive}

@@ -1,0 +1,104 @@
+id: omega-playbook-web-risk-rollup
+title: Web risk roll-up of an address, a server or an account
+summary: The risk rules add up the silent web signals per source address, per web server or per user account and fire when the total passes
+  a threshold from several different rules. The roll-up is not an attack by itself, it says that several weak signals fell on the same
+  entity. Open the underlying alerts first, decide how far the chain went (reconnaissance, exploit, foothold, account use), and act on that.
+mitre_attack: [T1595, T1190, T1505.003, T1078, T1110]
+inputs:
+  risk_object.value: {description: "the entity whose risk passed the threshold (an address, a server name or an account name)", required: true}
+  risk_object.type: {description: "ip, host or user, the kind of entity", required: true}
+  risk_score_total: {description: "sum of the risk points inside the window", required: false}
+  risk_rules: {description: "the contributing rules with their score and number of alerts, highest first", required: false}
+steps:
+- id: read-contributors
+  phase: qualify
+  title: Open the underlying alerts, rule by rule
+  manual: |
+    From the roll-up alert, read risk_rules: the contributing rules, their score and the number of alerts, highest first. Open the alerts of each
+    rule for {{risk_object.value}} and read the matching requests, starting with the highest score. Read each one with the playbook of its own
+    rule (the rule file names it in its omega block). Do not decide from the score: a total of 100 made of ten scanner hits is
+    not the same as 100 made of a payload, a web shell request and a login. Write down the order in time of the signals.
+  tool: alert_history
+  args: {entity: '{{risk_object.value}}', all_rules: true, days: 2}
+  decide: Signals only from the first stage (scan, probe, scanner user agent, 404 or 403 bursts) with no answer of interest means Internet noise on a busy entity. A signal from a later stage (a payload that got a non-4xx answer, a script request, a login, an admin access) means the chain progressed, go on and treat it as an incident.
+- id: read-events
+  phase: qualify
+  title: Read the raw events of the entity
+  manual: |
+    Read the access log lines of the entity in the six hours of the window, whatever its type: for an address, everything it requested; for a server, the
+    top sources and the paths; for an account, its sessions. Look at the answers: share of 2xx and 3xx among the requests of an address, the 5xx, the sizes. An address
+    with 5 % of 2xx, all on public pages, is a scanner that found nothing; a 2xx on admin, upload, a script, a backup or a login is the thing to read first.
+  tool: search_logs
+  args: {query: 'event.category:web AND (source.ip:"{{risk_object.value}}" OR host.name:"{{risk_object.value}}" OR user.name:"{{risk_object.value}}")', from: alert-6h, to: alert+1h, size: 60, fields: ['@timestamp', 'source.ip', 'host.name', 'user.name', 'http.request.method', 'url.original', 'http.response.status_code', 'http.response.body.bytes', 'user_agent.original']}
+- id: answers-profile
+  phase: qualify
+  title: Count the answers the entity got
+  manual: |
+    Count the status codes. For an address, mostly 4xx is a scan that failed, and a high share of 2xx and 3xx on paths that are not public pages
+    is progress. For a server, compare with its usual error and traffic profile (the host rule already compares with the last 14 days). For an account, look at the
+    paths and methods it used.
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND (source.ip:"{{risk_object.value}}" OR host.name:"{{risk_object.value}}" OR user.name:"{{risk_object.value}}")', from: alert-6h, to: alert+1h, group_by: http.response.status_code, group_size: 10}
+- id: entity-by-type
+  phase: scope
+  title: Read the entity by its kind
+  manual: |
+    Address (risk_object.type = ip): the question is how far the attacker went and whether to block. Server (host): the question is whether anything got
+    in. Read the alerts of the host from the Linux and Windows packs, which also feed the host roll-up (process, file, persistence), and the process tree under the web server. A new child
+    process of the web server or a new script file after the web signals means the server is compromised. Account (user): the question is whether the account is the user. The off-hours bonus
+    of 15 points follows the time windows of the rule: a user who works at night or travels triggers it, so ask the user. Impossible travel, a new device
+    and an admin access from a new network on the same account in the same window fit a takeover (see the account takeover playbook).
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND (source.ip:"{{risk_object.value}}" OR host.name:"{{risk_object.value}}" OR user.name:"{{risk_object.value}}")', from: alert-6h, to: alert+1h, group_by: host.name, group_size: 10, distinct: source.ip}
+- id: reputation
+  phase: scope
+  title: Check the reputation of the address
+  manual: When the entity is an address, look it up on AbuseIPDB. When it is a server or an account, skip this step and use the sources named in the underlying alerts instead (the top addresses of the server, the new addresses of the account).
+  tool: abuseipdb
+  args: {ip: '{{risk_object.value}}'}
+- id: decide-stage
+  phase: scope
+  title: Decide how far the chain went
+  manual: |
+    Put the signals on the ladder. Reconnaissance only (probes, scanners, 4xx bursts, enumeration) is noise: watch and close. Exploit attempts with a
+    4xx or a blocked answer are attempts: block and watch. An exploit or a payload with an answer other than 4xx, an upload followed by a script, a web shell
+    parameter, a login after a brute force, or an admin access from a new network is a foothold or an account takeover: it is an incident, and the
+    playbook of that rule takes the lead (webshell, account takeover, admin access). Write the verdict with the highest stage reached and the
+    evidence for it.
+- id: block-address
+  phase: contain
+  title: Block the address (entity is an address)
+  manual: |
+    When the entity is an address that reached the exploit stage or kept going after the first refusals, block {{risk_object.value}}
+    for 24 hours on the WAF or the reverse proxy. Skip this step for a server or an account. A shared address (a corporate NAT, a CDN)
+    is not blocked: its signals come from many users or from a bad X-Forwarded-For.
+  action: block_ip_waf
+  args: {ip: '{{risk_object.value}}', duration: 24h}
+- id: protect-account
+  phase: contain
+  title: Revoke the sessions of the account (entity is an account)
+  manual: When the entity is an account whose signals fit a takeover and the user does not confirm them, revoke its sessions and tokens now ({{risk_object.value}}). Skip this step for an address or a server.
+  action: revoke_sessions
+  args: {user: '{{risk_object.value}}'}
+- id: notify-server-owner
+  phase: contain
+  title: Call the server owner (entity is a server)
+  manual: When the entity is a server where the chain reached a foothold, warn the application owner and the on-call, ask for a check of the web root and of the server processes, and move to the web shell or incident playbook (collect the triage package, then isolate with their agreement). Skip this step for an address or an account.
+  action: notify_oncall
+  args: {who: 'application owner of {{risk_object.value}}', message: 'Web risk roll-up on {{risk_object.value}}; the underlying alerts show a progress beyond reconnaissance, see the ticket.'}
+- id: record
+  phase: close
+  title: Record the verdict
+  manual: Write the entity, the highest stage reached, the contributing rules and their playbooks followed, and the actions. A roll-up closed as noise is a note, not a case.
+  action: create_ticket
+  args: {title: 'Web risk roll-up on {{risk_object.value}}', severity: medium, body: 'Entity, contributing rules, highest stage reached, evidence, actions taken.'}
+escalate_if:
+- "Any contributing alert is a T0 chain (upload then script, exploit then web shell, brute force then login, leaked secret then login) or a web shell request."
+- "A payload, exploit or admin request got a 2xx, 3xx or 5xx that shows an effect, or an upload was followed by a script request."
+- "The entity is an account with signals of impossible travel, a new device or a new network in the same window, or an administrator."
+- "The entity is a server whose Linux or Windows pack alerts show a process, file or persistence change after the web signals."
+close_if:
+- {when: "Every contributing signal is reconnaissance or an attempt that got 4xx or was blocked, the address is Internet noise, and there is no later activity", verdict: benign_true_positive}
+- {when: "The signals come from an authorised vulnerability scan, a penetration test or a monitoring tool confirmed by its owner (a ticket and a time window)", verdict: benign_true_positive}
+- {when: "The signals come from a shared address (a corporate NAT, a CDN or a proxy with a wrong X-Forwarded-For) of many real users, and the rules are tuned for it", verdict: false_positive}
+- {when: "A user's night work, travel or new device explains the account signals and the user confirms", verdict: benign_true_positive}

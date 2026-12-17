@@ -30,6 +30,7 @@ alert_subject: 'Periodic large upload (automated exfiltration) from {} to {}'
 alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T2
+  playbook: omega-playbook-fw-data-exfiltration
   description: 'An internal host sends 1 MB or more to the same public address at near-constant intervals (8 or more uploads in
     12 hours, jitter under 20 %, at least 5 minutes apart): data taken out by a scheduled or automated channel.'
   source: [firewall]

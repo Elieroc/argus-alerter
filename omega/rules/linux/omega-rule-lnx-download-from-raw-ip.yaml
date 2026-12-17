@@ -25,6 +25,7 @@ alert_subject: 'Download from raw IP with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-payload-delivery
   description: curl or wget fetching from a bare IPv4 address in the URL, instead of a hostname (private ranges excluded).
   source: [process]
   false_positives: Internal tools, health checks to public IPs, vendor appliances. Only adds risk.

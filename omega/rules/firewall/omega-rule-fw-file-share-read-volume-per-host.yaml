@@ -26,6 +26,7 @@ alert_subject: 'High file share read volume by {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-data-exfiltration
   description: One internal host reads more than 2 GB from internal file shares (SMB, NFS) within an hour.
   source: [firewall]
   false_positives: 'Backups, antivirus and indexing servers, software distribution, users who copy large folders (exclude the

@@ -29,6 +29,7 @@ alert_subject: 'Kernel thread masquerade: {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-defense-evasion
   description: 'A real program started under the name of a kernel thread (kworker, kthreadd, ksoftirqd, migration...): kernel
     threads are never exec-ed, so a start event is a disguise.'
   source: [process]

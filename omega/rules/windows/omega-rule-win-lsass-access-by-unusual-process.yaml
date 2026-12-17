@@ -40,6 +40,7 @@ alert_subject: 'LSASS access by {} on {}'
 alert_subject_args: [winlog.event_data.SourceImage, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-credential-dumping-lsass
   description: A process opens LSASS with the access rights credential dumpers need (0x1010, 0x1410, 0x1438, 0x143a, 0x1fffff,
     0x1f3fff, PROCESS_VM_READ) and is not a Windows or security-product binary (Sysmon event 10).
   source: [process]

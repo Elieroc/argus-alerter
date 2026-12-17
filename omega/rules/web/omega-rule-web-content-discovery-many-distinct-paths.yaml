@@ -43,6 +43,7 @@ alert_subject: 'Content discovery scan from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-content-discovery-error-burst
   description: 'One source address collects 404 or 403 answers for 100 or more different URLs within 5 minutes: directory and
     file brute forcing with a wordlist (gobuster, ffuf, dirsearch).'
   source: [web]

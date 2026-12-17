@@ -58,6 +58,7 @@ alert_subject: 'Interpreter download then interpreter on {} (parent {})'
 alert_subject_args: [host.name, process.parent.entity_id]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-reverse-shell
   description: 'An interpreter or shell connects to a public address and, within 2 seconds, another interpreter is started
     by the same parent: a payload fetched in memory by one interpreter and piped to another.'
   source: [network, process]

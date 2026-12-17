@@ -1,0 +1,106 @@
+id: omega-playbook-web-proxy-payload-download
+title: Payload download through the proxy
+summary: A client downloads an executable, script, archive, disk image, shortcut or help file through the forward proxy from a raw IP address,
+  a dynamic DNS domain, with a scripting or transfer client (PowerShell, BITS, certutil, curl), as a browser download of a risky file type,
+  or through the Windows WebDAV client. Decide whether malware reached a workstation and whether it ran.
+mitre_attack: [T1105, T1204.002, T1189, T1568, T1059.001, T1197, T1204]
+inputs:
+  source.ip: {description: "internal address of the client that downloaded the file", required: true}
+  url.domain: {description: "host of the download (a name, or a raw IP address)", required: true}
+  url.original: {description: "full URL of the download (untrusted text)", required: true}
+  user.name: {description: "proxy user of the client, when the proxy authenticates users", required: false}
+  user_agent.original: {description: "user agent of the client (untrusted text; it tells the tool, not the user)", required: false}
+  http.response.status_code: {description: "status the proxy returned to the client", required: false}
+steps:
+- id: read-download
+  phase: qualify
+  title: Read the download and what the proxy did with it
+  manual: |
+    In the proxy log (Squid access.log or the Zscaler web log), find the request for {{url.original}} by {{source.ip}}: method, status,
+    bytes, user agent and the proxy's action. A Squid TCP_DENIED or a block page means the proxy stopped the download; a 200 with a body
+    of kilobytes or megabytes (TCP_MISS/200) means the file reached the client. Note the file extension, the user agent and
+    the domain: a name that is a free dynamic DNS domain (duckdns, no-ip, ddns.net, hopto, zapto), a raw public IP, or an
+    unknown fresh site all raise the risk. Treat the URL as hostile text and never open it from a workstation.
+  tool: search_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND url.domain:"{{url.domain}}"', from: alert-1h, to: alert+1h, size: 30, fields: ['@timestamp', 'user.name', 'http.request.method', 'url.original', 'http.response.status_code', 'http.response.body.bytes', 'http.request.bytes', 'user_agent.original', 'event.action']}
+- id: tool-or-browser
+  phase: qualify
+  title: Decide who made the request, a person or a program
+  manual: |
+    Read the user agent. A scripting or transfer client (PowerShell, Microsoft BITS, CertUtil, curl, wget, Java, python-requests, Go,
+    WinHttp) fetching an executable or script is a different thing from a browser download after a click. A browser
+    downloading an ISO, a shortcut, a .hta, .js or a help file after a visit to an unusual site is a drive-by or fake-update
+    chain, and the page that led there is in the proxy log just before. A Microsoft-WebDAV-MiniRedir request is the Windows client opening a remote WebDAV
+    path, as with shortcut and Follina-style payloads. Ask the user what they did at that time.
+- id: domain-reputation
+  phase: qualify
+  title: Check the reputation of the URL and the host
+  manual: |
+    Look the URL up on VirusTotal, and search the host in your MISP and threat intelligence (a hit gives the family and more indicators to search for). A raw IP or a fresh dynamic DNS name with no
+    reputation is not a clean result: staged payloads are often new. Note the owner and the creation date of the domain, or the
+    hosting provider of the IP.
+  tool: virustotal
+  args: {type: url, value: '{{url.original}}'}
+- id: after-download
+  phase: scope
+  title: See what the client did after the download
+  manual: |
+    List the new destinations the client contacted in the two hours after the download. A new domain or a raw IP contacted
+    right after, by a program with a generic or odd user agent, is the payload calling home. Check the other
+    clients of the company: who else fetched this host or this URL in the last 30 days.
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert, to: alert+2h, group_by: url.domain, group_size: 20}
+- id: other-clients
+  phase: scope
+  title: See who else downloaded from the same host
+  manual: List the other internal clients that contacted the same host. Each one is a possible infection; a single client means a targeted or accidental download.
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND url.domain:"{{url.domain}}"', from: now-30d, to: alert+1h, group_by: source.ip, group_size: 20}
+- id: endpoint-check
+  phase: scope
+  title: Check the workstation for the file and its execution
+  manual: |
+    Identify the workstation behind {{source.ip}} (DHCP lease at that time, the asset inventory, the proxy user.name) and look
+    in the EDR: the downloaded file (Downloads or Temp folder, its hash, the Mark-of-the-Web stream), a process started from that path after the download, the
+    parent (a browser, Office, Explorer opening a shortcut), a script engine launched, new autoruns, and connections to the host or to new addresses. File
+    on disk with no process means the download is not yet executed; a process started from it is an infection.
+- id: block-host
+  phase: contain
+  title: Block the host at the proxy
+  manual: Block the domain at the proxy and the DNS resolver for every client. If url.domain is a raw IP address, block the address on the egress firewall (the next step).
+  action: block_domain
+  args: {domain: '{{url.domain}}'}
+- id: block-raw-ip
+  phase: contain
+  title: Block the raw IP on the egress firewall
+  manual: Only if url.domain is a public IPv4 address, block it outbound on the firewall for 7 days. If it is a name, skip this step.
+  action: block_ip
+  args: {ip: '{{url.domain}}', duration: 168h, direction: out}
+- id: isolate-workstation
+  phase: contain
+  title: Isolate the workstation if the file ran
+  manual: |
+    If the EDR shows the downloaded file executing, or connections to new infrastructure after it, collect the triage package and
+    isolate the workstation with the EDR (network containment). The host name comes from the previous check: the proxy log only has
+    the address. Tell the user by phone.
+- id: reset-user
+  phase: eradicate
+  title: Reset the user's credentials and clean the machine
+  manual: After a confirmed execution, force a password reset for the user and revoke their sessions (infostealers and loaders take browser passwords and tokens), remove the file and its persistence, and re-image the machine when the payload type is not understood.
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: record
+  phase: close
+  title: Record the case
+  manual: Write down the URL, the client and user, whether the file arrived and ran, the family if known, and the blocks and resets done.
+  action: create_ticket
+  args: {title: 'Payload download from {{url.domain}} by {{source.ip}}', severity: high, body: 'URL, client and user, file arrived or ran, family, containment, resets.'}
+escalate_if:
+- "The proxy delivered the file (200 with a body) and the EDR shows it executed, or a script engine, a shortcut or a DLL load followed."
+- "The client contacted new infrastructure after the download, or several clients fetched the same host."
+- "The host or the file hash is in MISP or on VirusTotal under a malware family."
+- "The user is an administrator or a service account, or the machine is a server."
+close_if:
+- {when: "The proxy blocked the download (TCP_DENIED or a block page, no bytes delivered) and no other client fetched the host", verdict: benign_true_positive}
+- {when: "The file is a known software distribution or an administration script downloaded by IT with a ticket, the hash matches the vendor's, and the host is the vendor's", verdict: false_positive}
+- {when: "A developer or an administrator confirms the download, the file is benign (hash checked), and nothing ran that they cannot explain", verdict: benign_true_positive}

@@ -26,6 +26,7 @@ alert_subject: 'Network sweep from internet IP {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-internet-scan
   description: 'One public address contacts 40 or more different internal hosts within 5 minutes: a sweep of your address range.'
   source: [firewall]
   false_positives: 'Internet-wide scanners. Silent: it adds risk, the correlation rule alerts when a probe finds an open admin

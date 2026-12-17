@@ -27,6 +27,7 @@ alert_subject: 'Tscon RDP session hijack by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-rdp-and-privileged-logon
   description: tscon redirecting another user's RDP session to the current one (/dest:), the way a SYSTEM shell takes over
     a session without credentials.
   source: [process]

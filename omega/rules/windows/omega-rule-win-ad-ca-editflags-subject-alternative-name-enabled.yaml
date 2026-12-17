@@ -33,6 +33,7 @@ alert_subject: 'CA EDITF_ATTRIBUTESUBJECTALTNAME2 enabled on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-adcs-certificate-abuse
   description: 'A command turns on the EDITF_ATTRIBUTESUBJECTALTNAME2 flag of a certificate authority (certutil -setreg policy\EditFlags):
     any requester can then put a subject alternative name in a request and get a certificate for another account (ESC6).'
   source: [process]

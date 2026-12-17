@@ -12,6 +12,7 @@ alert_subject: 'Web attacker risk threshold exceeded: {} (score {})'
 alert_subject_args: [risk_object.value, risk_score_total]
 omega:
   tier: T2
+  playbook: omega-playbook-web-risk-rollup
   description: 'A source address whose web alerts add up to 100 risk points within 6 hours, from at least three different rules
     (scan, payloads, brute force, exploit, web shell...): one attacker working through the whole web attack chain.'
   source: [risk]

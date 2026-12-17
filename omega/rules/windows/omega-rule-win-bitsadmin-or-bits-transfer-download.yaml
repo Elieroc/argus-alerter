@@ -50,6 +50,7 @@ alert_subject: 'BITS download via {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-lolbin-file-download
   description: bitsadmin /transfer or /addfile with a URL, or PowerShell Start-BitsTransfer / Import-Module BitsTransfer
     pulling a remote file.
   source: [process]

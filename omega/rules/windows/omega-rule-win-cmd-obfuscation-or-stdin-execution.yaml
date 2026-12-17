@@ -39,6 +39,7 @@ alert_subject: 'Obfuscated cmd command line on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-powershell-suspicious-launch
   description: 'A cmd.exe command line built to hide what it runs: delayed expansion with variables (/v:on), many carets, substring
     expansion of variables (%x:~1,2%), a command echoed into another cmd, or %COMSPEC% used to start cmd.'
   source: [process]

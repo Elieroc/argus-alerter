@@ -30,6 +30,7 @@ alert_subject: 'PowerShell WMI persistence/remote exec by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-wmi-persistence
   description: PowerShell script block that builds a WMI event subscription (__EventFilter, CommandLineEventConsumer, ActiveScriptEventConsumer,
     __FilterToConsumerBinding) or starts a process through Win32_Process Create.
   source: [powershell]

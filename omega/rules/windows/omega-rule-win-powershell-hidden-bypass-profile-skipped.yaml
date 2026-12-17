@@ -57,6 +57,7 @@ alert_subject: 'PowerShell hidden/bypass/noprofile by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-powershell-suspicious-launch
   description: PowerShell launched hidden with the execution policy bypassed and no profile, the usual shape of a dropper
     launching its stage.
   source: [process]

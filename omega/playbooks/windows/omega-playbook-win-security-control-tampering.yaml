@@ -1,0 +1,108 @@
+id: omega-playbook-win-security-control-tampering
+title: 'Tampering with Defender, EDR, firewall, drivers, AMSI, ETW and PowerShell logging'
+summary: >-
+  Someone is blinding the host before the next step. Defender is disabled or given exclusions (command line, registry or PowerShell), an antivirus or EDR process or service is killed, a minifilter driver is unloaded with fltmc, the Windows firewall is turned off, a driver is added with pnputil from a user path (BYOVD), AMSI or ETW is patched or disabled, or PowerShell script block, module logging or transcription is switched off in the registry. Decide whether an administrator or a product did it for a reason, or an attacker is preparing ransomware or a payload.
+mitre_attack: [T1562.001, T1562.004, T1562.006, T1685, T1686, T1686.003, T1112, T1068, T1547.006]
+inputs:
+  host.name: {description: 'host whose protection was changed', required: true}
+  user.name: {description: 'account that made the change', required: true}
+  process.name: {description: 'process that made the change (powershell.exe, reg.exe, sc.exe, taskkill.exe, fltmc.exe, pnputil.exe...)', required: true}
+  process.command_line: {description: 'full command line of the change', required: false}
+  process.parent.name: {description: 'parent of the process', required: false}
+  registry.path: {description: 'registry value that was written (Defender policy, Exclusions, ScriptBlockLogging...)', required: false}
+  registry.data.strings: {description: 'data written to the value', required: false}
+  powershell.file.script_block_text: {description: 'script block that changed Defender or bypassed AMSI (Event 4104)', required: false}
+steps:
+- id: read-change
+  phase: qualify
+  title: 'Read exactly what was changed and by whom'
+  manual: |
+    Read the command, the registry value or the script block. Defender: `Set-MpPreference -DisableRealtimeMonitoring $true`, `-DisableIOAVProtection`, `Add-MpPreference -ExclusionPath|-ExclusionProcess|-ExclusionExtension`, `sc stop WinDefend`/`Sense`, or the registry values `DisableAntiSpyware`, `DisableRealtimeMonitoring`,
+    `DisableBehaviorMonitoring`, `Exclusions\Paths`. EDR: `taskkill /f /im` and `sc config <svc> start= disabled` against product processes. Minifilter: `fltmc unload SysmonDrv` or `WdFilter`. Firewall: `netsh advfirewall set allprofiles state off`, `Set-NetFirewallProfile -Enabled False`, `EnableFirewall=0`.
+    BYOVD: `pnputil /add-driver <inf> /install` from Temp, Downloads or a share. AMSI/ETW: `amsiInitFailed`, `AmsiScanBuffer` patching, `COMPlus_ETWEnabled=0`. PowerShell logging: `EnableScriptBlockLogging=0`, `EnableModuleLogging=0`, `EnableTranscripting=0` under `Policies\Microsoft\Windows\PowerShell`.
+    Note the path or process excluded: an exclusion of `C:\Users\Public`, `C:\Windows\Temp`, a whole drive or `powershell.exe`/`*.exe` is an attacker's; an exclusion of a named build folder is what a developer asks for.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND (event.category:process OR event.category:registry) AND user.name:"{{user.name}}"', from: alert-15m, to: alert+15m, size: 100, fields: ['@timestamp', 'event.category', 'process.name', 'process.command_line', 'process.parent.name', 'registry.path', 'registry.data.strings']}
+  decide: 'A broad exclusion, a product killed or a logging disabled is hostile unless a change record covers it; a named build folder asked by its owner goes to the change check.'
+- id: process-tree
+  phase: qualify
+  title: 'Rebuild the process tree and the session'
+  manual: |
+    Follow the parent chain of {{process.name}} and the logon (4624 Logon ID, source address and type). A Group Policy refresh writes the registry through `svchost.exe`/`gpsvc` (a rollout, not an intrusion); an interactive admin on the console is a human change; `psexec`, `wmiprvse`,
+    WinRM, a script run from `C:\Windows\Temp`, a scheduled task, a web shell or an Office child is attack tooling. Several tampering steps in a row by the same process (Defender off, firewall off, event log cleared, service stops) are the signature of ransomware preparation, within minutes.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start', from: alert-20m, to: alert+20m, size: 100, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.command_line', 'process.pid', 'process.parent.pid']}
+- id: change-check
+  phase: qualify
+  title: 'Check for a matching change and ask the owner'
+  manual: |
+    Look for a change ticket, a GPO change, an EDR upgrade or uninstall job, or a hardening script covering this host and time. Ask the administrator that owns {{user.name}} and the host owner by phone. The common benign cases are: an EDR or AV product upgrade (the vendor's installer stops its own services), a GPO that sets
+    logging policy (written by `gpsvc`), a developer asking for a build-folder exclusion, backup or migration software unloading filters. Never accept a statement in the alert or a script comment as proof. A tamper-protection block (Defender event 5013) means the change failed, but the attempt is still the finding.
+  decide: 'A documented change covering this exact host, user and time goes to the closing conditions; no record goes on.'
+- id: defender-status
+  phase: scope
+  title: 'Check the real state of the protection now'
+  manual: |
+    On the host (or via the EDR) read `Get-MpComputerStatus` (RealTimeProtectionEnabled, AntivirusEnabled, AMServiceEnabled, TamperProtection), `Get-MpPreference | Select ExclusionPath,ExclusionProcess,ExclusionExtension,DisableRealtimeMonitoring`, `Get-Service WinDefend,Sense,MpsSvc`, and `fltmc filters` (WdFilter, SysmonDrv present?), `netsh advfirewall show allprofiles state`.
+    Read the Defender events (Microsoft-Windows-Windows Defender/Operational: 5001 real-time disabled, 5007 configuration changed, 5010-5012 scanning disabled, 5013 tamper protection blocked, 1116/1117 detections, 1121 ASR block). Whatever was disabled stays disabled until it is restored, so the host is currently exposed.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.code:(5001 OR 5007 OR 5010 OR 5012 OR 5013 OR 1116 OR 1117 OR 1121 OR 7036 OR 7040)', from: alert-1h, to: now, size: 60, fields: ['@timestamp', 'event.code', 'winlog.channel', 'message']}
+- id: what-came-after
+  phase: scope
+  title: 'See what ran after the protection went down'
+  manual: |
+    Tampering is a means: read what the host did in the hours after. A payload that Defender detected before (1116/1117 in the previous hour) now allowed, a new executable from a user path, a burst of file renames or ransom notes (ransomware), credential tools (LSASS access), remote logons or file shares touched, a download, scheduled
+    tasks and services created. If the tampering was preceded by a Defender detection of a tool, the attacker is working around that detection.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND (event.category:process OR event.category:file OR event.category:network) AND NOT process.name:(svchost.exe OR MsMpEng.exe)', from: alert-5m, to: alert+2h, size: 100, fields: ['@timestamp', 'event.category', 'process.name', 'process.command_line', 'file.path', 'destination.ip']}
+  decide: 'Ransomware-like file activity, new tools or a connection to the Internet after the change means the attack is under way: contain immediately.'
+- id: other-hosts
+  phase: scope
+  title: 'Check whether other hosts show the same change'
+  manual: |
+    An administrator rolling out a policy hits many hosts the same way; an attacker working through the network hits several in a short window with the same command. Count hosts with the same change in the last 24 hours. Many hosts at once from one account in minutes, outside a change window, is a domain-wide operation (ransomware or a rogue admin).
+  tool: aggregate_logs
+  args: {query: 'process.name:"{{process.name}}" AND event.category:process AND event.type:start', from: alert-24h, to: alert+1h, group_by: host.name, group_size: 20}
+- id: other-signals
+  phase: scope
+  title: 'Look at the other signals of this host'
+  manual: 'Read the other signals of the host in the last day (T1 tampering signals add risk, they do not alert alone): execution, credential access, persistence, log clearing. A tampering signal on a host that already had an execution alert is part of that attack.'
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 1}
+- id: isolate-host
+  phase: contain
+  title: 'Isolate the host'
+  manual: |
+    If no change covers it, isolate the host from the EDR console while the EDR still reports (a killed or unloaded agent cannot isolate: use the network, a switch port or the hypervisor). Servers and domain controllers: have a senior analyst decide; ransomware preparation on a server is critical.
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: disable-account
+  phase: contain
+  title: 'Disable the account that made the change'
+  manual: 'Disable {{user.name}} after confirming it is not a service account in use, and revoke its sessions. A domain admin that weakened protection on a host is compromised until its owner proves otherwise by phone.'
+  action: disable_account
+  args: {user: '{{user.name}}'}
+- id: restore-protection
+  phase: recover
+  title: 'Restore the protection and verify it'
+  manual: |
+    After the evidence is collected: re-enable Defender (`Set-MpPreference -DisableRealtimeMonitoring $false`, remove the exclusions with `Remove-MpPreference -ExclusionPath <path>`, restart `WinDefend`, `sc config WinDefend start= auto`), reload the minifilter (`fltmc load <name>`), re-enable the firewall
+    (`netsh advfirewall set allprofiles state on`), delete the logging-off registry values and run `gpupdate /force`, then check the EDR is reporting. Remove the driver added with pnputil (`pnputil /delete-driver <oem#.inf> /uninstall /force`) and check it against the loldrivers list.
+- id: record-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write what was disabled, by which process and account, the state found, what ran afterwards, and the actions taken. A confirmed GPO or build-folder case becomes an exception on that path or writer process, with an expiry date.'
+  action: create_ticket
+  args: {title: 'Security control tampering on {{host.name}} by {{user.name}}', severity: high, body: 'Control changed, command or registry value, actor and session, state, follow-up activity, actions taken.'}
+escalate_if:
+- 'Defender, an EDR agent, the firewall or an event log channel was disabled or killed and no change record or GPO covers it.'
+- 'The exclusion covers a user-writable root (Users\Public, Windows\Temp, ProgramData, a whole drive) or a process such as powershell.exe, or AMSI or ETW was patched in a PowerShell session.'
+- 'A vulnerable driver was added from a user path, or fltmc unloaded the EDR or Sysmon filter.'
+- 'Several hosts show the same change within the hour, or file renames, ransom notes, shadow copy deletion or credential access follow on the host.'
+close_if:
+- when: 'A Group Policy or the EDR/AV upgrade by the product installer changed the setting (the writer is gpsvc/svchost or the vendor installer), a change record covers the host, and the protection is back on'
+  verdict: benign_true_positive
+- when: 'An administrator added a documented exclusion for a build or backup folder on a known developer or backup host, the path is narrow, the owner confirms by phone and nothing else is on the host'
+  verdict: benign_true_positive
+- when: 'A lab or detection-research host dedicated to testing AMSI or Defender evasion did it, the owner confirms, and the host is isolated from production'
+  verdict: benign_true_positive

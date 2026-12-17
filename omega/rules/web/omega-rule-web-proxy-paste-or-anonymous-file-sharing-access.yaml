@@ -42,6 +42,7 @@ alert_subject: 'Paste or file sharing site {} accessed by {}'
 alert_subject_args: [url.domain, source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-proxy-exfiltration-tunnel
   description: 'A proxied request reaches a paste site or an anonymous file drop (pastebin, paste.ee, transfer.sh, file.io, 0x0.st,
     catbox, gofile...): used to stage payloads and to carry stolen data out.'
   source: [proxy]

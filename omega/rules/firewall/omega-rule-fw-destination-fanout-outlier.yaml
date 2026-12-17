@@ -29,6 +29,7 @@ alert_subject: 'Destination fan-out outlier from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-internal-lateral-movement
   description: 'In the last hour, one internal host contacted at least 30 times more different public addresses than the median
     host (at least 10 hosts compared): a scan, a worm, a crawler or a peer-to-peer client.'
   source: [firewall]

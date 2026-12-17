@@ -24,6 +24,7 @@ alert_subject: 'Internal admin protocol sweep from {} on port {}'
 alert_subject_args: [source.ip, destination.port]
 omega:
   tier: T0
+  playbook: omega-playbook-fw-internal-lateral-movement
   description: 'One internal host opens SSH, SMB, RPC, RDP, WinRM or SQL connections to 20 or more different internal hosts within
     5 minutes: lateral movement tools and worms spread this way.'
   source: [firewall]

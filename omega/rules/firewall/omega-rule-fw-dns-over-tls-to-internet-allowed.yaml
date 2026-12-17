@@ -26,6 +26,7 @@ alert_subject: 'DNS over TLS to internet allowed from {} to {}'
 alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-covert-channel
   description: 'An internal host is allowed to open DNS over TLS (port 853) to a public address: encrypted DNS that bypasses the
     DNS monitoring and filtering of the company.'
   source: [firewall]

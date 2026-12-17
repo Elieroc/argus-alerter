@@ -1,0 +1,116 @@
+id: omega-playbook-win-lolbin-file-download
+title: 'File download or transfer with a built-in Windows binary'
+summary: >-
+  A signed Windows or vendor binary fetches or copies a file from a URL or a share: certutil -urlcache or -decode, bitsadmin or Start-BitsTransfer, curl or wget saving an executable, certreq -Post, certoc, ftp, finger, expand, extrac32, replace, desktopimgdownldr, Squirrel Update.exe, App Installer, winget, msiexec with a URL, or a binary that should never touch the Internet connecting to a public address. Decide what was downloaded, from where, whether it ran, and whether this is software deployment.
+mitre_attack: [T1105, T1140, T1197, T1218, T1218.007]
+inputs:
+  host.name: {description: 'host that downloaded the file', required: true}
+  user.name: {description: 'account that ran the command', required: true}
+  process.name: {description: 'binary used to fetch the file (certutil.exe, bitsadmin.exe, curl.exe, msiexec.exe...)', required: true}
+  process.command_line: {description: 'command line with the URL, the output path and the switches (absent in the network-connection rule)', required: false}
+  process.executable: {description: 'path of the binary', required: false}
+  process.parent.name: {description: 'parent that started the binary', required: false}
+  destination.ip: {description: 'public address the binary connected to (network rule)', required: false}
+  destination.port: {description: 'port of that connection', required: false}
+  file.path: {description: 'path of the file that was written (read it in the command line or in the file event; the alert does not always carry it)', required: false}
+  process.hash.sha256: {description: 'SHA-256 of the running binary if the sensor reports it', required: false}
+steps:
+- id: read-command
+  phase: qualify
+  title: 'Read the URL, the destination file and the switches'
+  manual: |
+    From {{process.command_line}} extract the source (the URL or the UNC / WebDAV path, scheme and host), the output (`-urlcache -split -f <url> <file>`, `bitsadmin /transfer job /download /priority
+    foreground <url> <file>`, `curl -o`, `Start-BitsTransfer -Source -Destination`, `msiexec /i <url> /qn`) and the folder it lands in (Temp, Downloads, ProgramData, Public, AppData, a user folder, `C:\Windows\Tasks`).
+    An executable, DLL, script, archive, `.hta`, `.msi` or an image/`.txt`/`.dat` that is later decoded (`certutil -decode`, `-decodehex`) is a payload; a `.cer`/`.crt`/`.crl` is certificate work.
+    A raw IP in the URL, a paste or file-sharing site, a recently registered domain, a dynamic DNS name, a URL without a normal file name: all raise the suspicion. For the network-connection rule there is no command line: read
+    the destination {{destination.ip}} and the process tree instead.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+30m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.command_line', 'process.pid', 'process.parent.pid']}
+  decide: 'A payload type from an odd source goes to the file check; certificate work or a known vendor URL goes to the benign check.'
+- id: process-tree
+  phase: qualify
+  title: 'Rebuild the process tree and find the real launcher'
+  manual: |
+    Follow `process.parent.pid` from {{process.name}}: parent, grandparent, who launched it. A download by `cmd.exe` from `winword.exe`, `wscript.exe`, `mshta.exe`, a browser, `explorer.exe` after a double-click on a shortcut or archive,
+    a web server or a RMM agent is the delivery chain of an intrusion; software distribution (SCCM `CcmExec`, Intune, a package script run by a known admin, `msiexec` as a service) is not. If the parent is `PowerShell`
+    with an encoded command, decode it as UTF-16LE base64 to see the full chain.
+  decide: 'An Office, script, browser or shortcut parent is a delivery chain; a deployment agent with a known URL goes to the benign check.'
+- id: find-download-source
+  phase: scope
+  title: 'Look for the download source in proxy and DNS logs'
+  manual: |
+    Find the network side: the DNS lookup and the connection made by the process around the alert. Identify the domain and the public address, then the proxy log for the full URL, user agent
+    (`Microsoft-CryptoAPI/10.0` for certutil, `Microsoft BITS/7.8`, `curl/8.x`), the bytes and the content type downloaded. A download of tens or hundreds of kilobytes of `application/octet-stream` from a raw IP is a stage.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND (event.category:network OR event.category:dns)', from: alert-5m, to: alert+15m, size: 50, fields: ['@timestamp', 'destination.ip', 'destination.port', 'dns.question.name', 'process.name', 'event.action']}
+- id: destination-reputation
+  phase: scope
+  title: 'Check the reputation of the destination'
+  manual: 'Look the address up on AbuseIPDB and registration on RDAP (a domain registered in the last days, a bulletproof hosting range, a residential address are suspect); look the domain on VirusTotal. A reputable vendor CDN (microsoft.com, windowsupdate, adobe, a package registry) is expected for deployments.'
+  tool: abuseipdb
+  args: {ip: '{{destination.ip}}'}
+  decide: 'A malicious or never-seen destination goes to the file check; a known vendor goes to the benign check.'
+- id: check-file
+  phase: scope
+  title: 'Check the file that landed'
+  manual: |
+    On the host: `Get-Item <path>`, `Get-FileHash <path> -Algorithm SHA256`, `Get-AuthenticodeSignature <path>` (a payload from an Internet drop is usually unsigned or signed by an odd publisher), `Get-Content <path> -Stream Zone.Identifier`
+    for the ZoneId and HostUrl, the PE header (`(Get-Content <path> -AsByteStream -TotalCount 2)` MZ). If `certutil -decode` made the file, the source (an apparently harmless .txt/.b64) holds the base64.
+    Look the SHA-256 up on VirusTotal; never upload the sample. Then check whether the file ran: a process started from that path, a service or scheduled task pointing to it, a Run key.
+  tool: virustotal
+  args: {type: hash, value: '{{process.hash.sha256}}'}
+  decide: 'Unknown or malicious hash, or a file that has run, goes to containment; a signed installer of a known product goes to the benign check.'
+- id: execution-after
+  phase: scope
+  title: 'See whether the downloaded file ran and what the host did next'
+  manual: |
+    Search the host in the hour after for new process starts from the output path and for persistence. A new process launched from Temp, ProgramData or Public right after the download, a new service (7045), a scheduled task
+    (4698) or a Run key set by it closes the loop between download and execution; beaconing to the same address at fixed intervals afterwards is command and control.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND (process.executable:*\\Temp\\* OR process.executable:*\\ProgramData\\* OR process.executable:*\\Users\\Public\\* OR process.executable:*\\AppData\\*)', from: alert-1m, to: alert+1h, size: 50, fields: ['@timestamp', 'process.name', 'process.executable', 'process.command_line', 'process.parent.name']}
+- id: other-signals
+  phase: scope
+  title: 'Look at the other signals of this host'
+  manual: |
+    Several download rules are silent signals (T1: curl, copy tools, Squirrel, App Installer, msiexec). Read the other alerts and signals for the host in the last day. A download after a phishing chain (Office or lure execution),
+    an encoded PowerShell, or before a tampering signal makes this the delivery step.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 1}
+- id: contain-host
+  phase: contain
+  title: 'Isolate the host and block the source'
+  manual: |
+    When the file is a payload or has run, isolate the host from the EDR console. Servers and domain controllers are not isolated on this signal alone: have a senior analyst decide. Then block the source domain on the proxy/DNS
+    (and the address at the perimeter if it is raw).
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: block-source
+  phase: contain
+  title: 'Block the download source'
+  manual: 'Add the source domain to the DNS sinkhole or proxy block list; block the IP at the perimeter firewall for 24 h when the URL used a raw address. Search the fleet for other hosts that contacted it (the same query on the destination across hosts) before blocking, so you know who else to check.'
+  action: block_ip
+  args: {ip: '{{destination.ip}}', duration: 24h, direction: both}
+- id: quarantine-file
+  phase: eradicate
+  title: 'Quarantine the file and remove what it set up'
+  manual: 'Quarantine the downloaded file in the EDR (copy it to the evidence share first), kill the process it started, and remove its persistence (Run keys, scheduled tasks, services, startup folder). Collect a triage package if it ran.'
+  action: quarantine_file
+  args: {host: '{{host.name}}', path: '{{file.path}}'}
+- id: record-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write the source URL, the destination file and hash, the launcher, whether it ran, and the actions taken. Confirmed deployment URLs become an exception with the parent and the URL host, with an expiry date.'
+  action: create_ticket
+  args: {title: 'LOLBin download by {{process.name}} on {{host.name}}', severity: high, body: 'Command line, source URL and address, file path and hash, parent chain, whether it ran, actions taken.'}
+escalate_if:
+- 'The downloaded file is an executable, DLL, script or a decoded blob that ran, or a process started from the output folder afterwards.'
+- 'The launcher is an Office process, a script host, a browser, a shortcut or a web server, not a deployment tool.'
+- 'The source is a raw IP address, a paste or file-sharing service, a recently registered domain or an address with abuse reports.'
+- 'Several hosts fetched from the same source, or the host beacons to the same address afterwards.'
+close_if:
+- when: 'The URL and the destination host belong to a software vendor or to your own deployment system, the parent is the deployment agent or a known administrator script, the file is a signed installer with a known hash, and no other signal is on the host'
+  verdict: benign_true_positive
+- when: 'certutil -decode or -encode ran on a certificate or key file (.cer, .crt, .pem, .p7b) by an administrator for a certificate task, with no URL and no execution after'
+  verdict: benign_true_positive
+- when: 'A package maintainer or developer on a dev host ran curl, winget or App Installer for a known package source (the user confirms) and the hash matches the vendor release'
+  verdict: benign_true_positive

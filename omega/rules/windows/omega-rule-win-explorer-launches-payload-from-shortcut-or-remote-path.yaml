@@ -80,6 +80,7 @@ alert_subject: 'Explorer launched remote payload {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-user-lure-execution
   description: 'explorer.exe starts a command interpreter or script host whose command line fetches from a URL or a network
     share, runs hidden or encoded code, or opens a WebDAV path: a malicious shortcut (.lnk) or Shell file opened by the
     user, the delivery of the Windows Shell and Mark-of-the-Web bypass flaws (CVE-2026-21510, CVE-2026-21513, CVE-2026-32202).'

@@ -58,6 +58,7 @@ alert_subject: 'Packet/screen capture via {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-input-and-screen-capture
   description: 'pktmon start / filter, nmcap /network, or Steps Recorder psr /start: built-in or bundled capture tools that record the network or the screen.'
   source: [process]
   false_positives: 'Network support and help desk staff. Exclude by user.'

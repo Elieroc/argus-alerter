@@ -37,6 +37,7 @@ alert_subject: 'Machine account {} NTLM logon from new source {}'
 alert_subject_args: [user.name, source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-win-ntlm-logon-anomaly
   description: 'A computer account logs on over the network with NTLM from a source address it has not used in the last 30 days:
     the shape of an NTLM relay that coerced a machine (PetitPotam, PrinterBug) and replays its authentication from another host.'
   source: [auth]

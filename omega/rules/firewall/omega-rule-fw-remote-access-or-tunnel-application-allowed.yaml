@@ -27,6 +27,7 @@ alert_subject: 'Remote access or tunnel app {} allowed from {}'
 alert_subject_args: [network.application, source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-outbound-unwanted-service
   description: The firewall identifies and allows an outbound session of a remote access, tunnelling, anonymising or peer-to-peer
     application (TeamViewer, AnyDesk, Ngrok, Tor, Psiphon, RustDesk, ZeroTier, BitTorrent...).
   source: [firewall]

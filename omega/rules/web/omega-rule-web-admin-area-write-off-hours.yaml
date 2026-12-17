@@ -52,6 +52,7 @@ alert_subject: 'Off-hours admin area write from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-admin-interface-access
   description: A state-changing request (POST, PUT, DELETE, PATCH) in an administration area that succeeded outside working hours
     (nights and weekends, UTC by default).
   source: [web]

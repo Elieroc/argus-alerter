@@ -26,6 +26,7 @@ alert_subject: 'Port scan from internet IP {} to {}'
 alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-internet-scan
   description: 'One public address tries 30 or more different ports on the same internal host within 2 minutes, whatever the firewall
     answered: a port scan.'
   source: [firewall]

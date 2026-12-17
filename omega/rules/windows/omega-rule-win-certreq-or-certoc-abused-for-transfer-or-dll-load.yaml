@@ -72,6 +72,7 @@ alert_subject: '{} abused for transfer or DLL load on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-lolbin-file-download
   description: 'certreq -Post to a URL (upload or download of a file) or certoc -GetCACAPS from a URL or -LoadDLL (proxy execution of a DLL).'
   source: [process]
   false_positives: 'Almost none: certreq talks to a CA name, not an http URL, with -Post; certoc is rarely run by hand.'

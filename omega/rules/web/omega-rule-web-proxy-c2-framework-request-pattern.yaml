@@ -38,6 +38,7 @@ alert_subject: 'C2 framework request pattern from {} to {}'
 alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T0
+  playbook: omega-playbook-web-proxy-c2-malware-client
   description: 'A proxied request with the default pattern of a command-and-control or staging tool: Empire (its user agent with
     /admin/get.php, /news.php, /login/process.php), Baby Shark (momyshark?key=), pwndrop (/pwndrop/), Metasploit RSPEC, DotDotPwn.'
   source: [proxy]

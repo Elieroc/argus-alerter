@@ -22,6 +22,7 @@ alert_subject: 'Backup or DB dump downloaded on {}: {} by {}'
 alert_subject_args: [host.name, url.original, source.ip]
 omega:
   tier: T0
+  playbook: omega-playbook-web-sensitive-file-exposure
   description: 'A backup or database dump (sql, zip, gz, tar, 7z, bak, sqlite...) named like one is downloaded in full (200, 100
     kB or more): the file was left in the web root and someone found it.'
   source: [web]

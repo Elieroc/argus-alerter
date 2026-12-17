@@ -12,6 +12,7 @@ alert_subject: 'High risk source IP {} (score {})'
 alert_subject_args: [risk_object.value, risk_score_total]
 omega:
   tier: T2
+  playbook: omega-playbook-fw-risk-rollup
   description: 'A public address whose firewall, IPS and VPN alerts add up to 100 risk points within 6 hours, from at least three
     different rules (scan, brute force, exploit, allowed admin port...): one attacker working through the perimeter.'
   source: [risk]

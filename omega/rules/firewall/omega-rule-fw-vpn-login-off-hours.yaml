@@ -39,6 +39,7 @@ alert_subject: 'VPN login off hours by {} from {}'
 alert_subject_args: [user.name, source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-vpn-authentication
   description: 'A successful VPN login outside working hours (nights and weekends, UTC by default: set the windows to your site).'
   source: [vpn]
   false_positives: 'On-call staff, people in other time zones. Silent: it adds risk, and the account and address risk rules add

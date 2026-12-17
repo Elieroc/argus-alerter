@@ -28,6 +28,7 @@ alert_subject: 'Dangerous file capability set by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-privilege-escalation
   description: 'setcap giving a dangerous capability (cap_setuid, cap_sys_admin, cap_dac_override, cap_sys_ptrace) to a
     file: a privilege-escalation backdoor that survives without SUID.'
   source: [process]

@@ -55,6 +55,7 @@ alert_subject: 'VM or sandbox check by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-discovery-activity
   description: 'A command that checks whether the host is a virtual machine or a sandbox: dmidecode or lscpu or /sys/class/dmi
     read and compared with VMware, VirtualBox, QEMU, KVM or Hyper-V, or systemd-detect-virt.'
   source: [process]

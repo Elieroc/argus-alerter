@@ -76,6 +76,7 @@ alert_subject: 'Tunnel service command line via {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-tunnel-c2-remote-access
   description: 'Command line that opens a tunnel through a public service or tool: cloudflared quick tunnel (tunnel --url), ssh or autossh to serveo, localhost.run, pinggy, tuns.sh, ssi.sh, pyjam.as, ssh-j, lhr.life, node tunnels (localtunnel, localxpose, loophole), reGeorg / Neo-reGeorg / suo5 clients, and the gsocket one-line installer.'
   source: [process]
   false_positives: 'Developers sharing a local web server through these services (exclude by user); a cloudflared tunnel run from a named, managed tunnel does not match.'

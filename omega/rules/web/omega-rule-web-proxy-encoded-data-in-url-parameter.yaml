@@ -17,6 +17,7 @@ alert_subject: 'Encoded data in URL parameter from {} to {}'
 alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T1
+  playbook: omega-playbook-web-proxy-exfiltration-tunnel
   description: 'A proxied request whose URL carries a base64-like value of 200 characters or more in a parameter: standard encoding
     of stolen data or commands in a plain HTTP channel.'
   source: [proxy]

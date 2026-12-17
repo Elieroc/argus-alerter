@@ -115,6 +115,7 @@ alert_subject: 'Ransomware extension file burst on {}'
 alert_subject_args: [host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ransomware-impact
   description: '30 or more files created or renamed with a known ransomware extension (.lockbit, .akira, .basta, .royal,
     .hive, .ryk, .encrypted, ...) by one host in one minute: encryption in progress.'
   source: [file]

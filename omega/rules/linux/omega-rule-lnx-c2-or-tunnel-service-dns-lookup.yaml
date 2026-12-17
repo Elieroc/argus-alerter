@@ -45,6 +45,7 @@ alert_subject: 'C2 or tunnel service lookup {} by {} on {}'
 alert_subject_args: [dns.question.name, process.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-tunnel-c2-remote-access
   description: A shell, interpreter or download tool resolves a chat, paste, tunnelling or IP-lookup service used for command
     and control or exfiltration (Telegram, Discord, ngrok, Cloudflare quick tunnels, pastebin, transfer.sh, webhook.site...).
   source: [network]

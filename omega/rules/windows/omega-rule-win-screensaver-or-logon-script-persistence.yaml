@@ -75,6 +75,7 @@ alert_subject: 'Screensaver/logon script persistence on {}: {}'
 alert_subject_args: [host.name, registry.path]
 omega:
   tier: T1
+  playbook: omega-playbook-win-autostart-persistence
   description: 'A screensaver set to a user-writable executable, or a per-user logon script (UserInitMprLogonScript) added:
     autostart paths outside the Run keys.'
   source: [registry]

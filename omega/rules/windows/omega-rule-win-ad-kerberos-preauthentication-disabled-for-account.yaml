@@ -21,6 +21,7 @@ alert_subject: 'Kerberos preauth disabled for {} on {}'
 alert_subject_args: [winlog.event_data.TargetUserName, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-kerberos-roasting
   description: 'The "do not require Kerberos preauthentication" flag is turned on for an account (event 4738): its encrypted material
     can then be requested by anyone and cracked offline (AS-REP roasting).'
   source: [auth]

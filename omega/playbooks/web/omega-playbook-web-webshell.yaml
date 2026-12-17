@@ -1,0 +1,122 @@
+id: omega-playbook-web-webshell
+title: Web shell planted or used
+summary: A script uploaded or created on a web server, a script that runs from an upload directory, a new script that suddenly accepts
+  POST requests, a known web shell name or command parameter, a reGeorg-style tunnel, a script polled at regular intervals, or an exploit
+  followed by shell activity. Decide whether a file that the attacker controls is on the server and executing, and contain the server.
+mitre_attack: [T1505.003, T1190, T1059, T1090, T1572, T1071.001]
+inputs:
+  source.ip: {description: "address that uploaded, requested or polled the script", required: true}
+  host.name: {description: "web server that logged the requests", required: true}
+  url.original: {description: "URL of the uploaded or requested script", required: false}
+  url.path: {description: "path of the script without the query string", required: false}
+  http.request.method: {description: "HTTP method of the request", required: false}
+  http.response.status_code: {description: "answer of the server (a 2xx on a script means it ran)", required: false}
+steps:
+- id: read-requests
+  phase: qualify
+  title: Read the requests of this source around the alert
+  manual: |
+    In the access log of {{host.name}}, list everything {{source.ip}} requested from one hour before to one hour after the alert.
+    Find the script ({{url.path}}, or the path inside {{url.original}}), the method, the status and the body sizes. An upload
+    (POST or PUT answered 2xx to an upload endpoint, filename=x.php, a PUT that returned 201 or 204) followed by a GET of a script in
+    an upload or media directory is the classic sequence. A shell used by hand shows GET or POST on one script with a changing
+    cmd, exec or command parameter, and very small responses. A tunnel shows many POSTs with cmd=connect, forward, read,
+    disconnect on one script. Access logs do not record POST bodies: judge from the path, the method, the status, the response size and the timing.
+  tool: search_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-1h, to: alert+1h, size: 60, fields: ['@timestamp', 'host.name', 'http.request.method', 'url.original', 'http.response.status_code', 'http.request.bytes', 'http.response.body.bytes', 'user_agent.original']}
+  decide: No script was ever answered 2xx, and the file was not written (only 404 or 403 on shell names), means a blind probe, so go to the close conditions. A 2xx on a script that is not part of the application means go to the check of the file on the server.
+- id: file-on-server
+  phase: qualify
+  title: Check the file on the server
+  manual: |
+    On {{host.name}}, map the URL path to the file on disk (document root plus the path; for Tomcat the webapp folder; for IIS the
+    site's physical path). Check that the file exists and read its creation and modification times: it should not be newer than the
+    last deployment, and its owner should be the deployment user. Compare it with the release (version control, package checksum,
+    the previous backup). Read it as text, without opening it in a browser or running it: look for eval, assert, base64_decode, gzinflate,
+    system, passthru, shell_exec, exec, proc_open, Runtime.getRuntime().exec, ProcessBuilder, and for ASP.NET Request.Form or Request[...]
+    that goes into Process.Start. Write down its SHA-256 hash and copy it out for analysis. A file with a double extension
+    (a .php hidden in a .jpg name), a one-line script, or a recently created script in an upload directory is a web shell until proven otherwise.
+  decide: The file does not exist (the 2xx came from a catch-all route or an error page of the same size as the home page), or it is part of the release and read by its owner, means a false alarm, go to the close conditions. A file that was not deployed by the team means a confirmed web shell, go on and contain.
+- id: how-it-got-there
+  phase: scope
+  title: Find how the file reached the server
+  manual: |
+    Search, over the last week, for the request that created the file: a POST or PUT with a 2xx that names an upload endpoint, a
+    WebDAV PUT, or an exploit of an application flaw. The uploader and the user of the shell may be different addresses. Check
+    the application's own upload log and the audit of the administrator accounts: a CMS administrator who installed a
+    plugin or theme created PHP files through the interface, which is legitimate, so find who and when.
+  tool: search_logs
+  args: {query: 'event.category:web AND host.name:"{{host.name}}" AND http.request.method:(POST OR PUT OR MOVE OR COPY) AND http.response.status_code:[200 TO 299] AND (url.original:*upload* OR url.original:*.php* OR url.original:*.jsp* OR url.original:*.asp*)', from: alert-7d, to: alert+1h, size: 40, fields: ['@timestamp', 'source.ip', 'http.request.method', 'url.original', 'http.response.status_code', 'user_agent.original']}
+- id: other-requesters
+  phase: scope
+  title: See who else has used the script
+  manual: |
+    List the addresses that got a 2xx from the script over the last week. A legitimate script is used by many different
+    clients over months; a web shell is used by one to three addresses that appear after the file was created. Each address in
+    that list is an attacker address to block and to search for on the other servers.
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND host.name:"{{host.name}}" AND url.path:"{{url.path}}" AND http.response.status_code:[200 TO 299]', from: alert-7d, to: alert+1h, group_by: source.ip, group_size: 20}
+- id: server-execution
+  phase: scope
+  title: Look for execution on the server
+  manual: |
+    Search the process telemetry of {{host.name}} for children of the web server at the time of the requests: w3wp.exe,
+    php-fpm, php-cgi, httpd, apache2, nginx, java or tomcat starting sh, bash, cmd.exe, powershell, whoami, id, wget, curl,
+    certutil, nc. Add new local accounts, new scheduled tasks or cron entries, new files in the web root and outside it, and outbound
+    connections from the web server process (a reverse shell, a tunnel, a download). An empty result means nothing unless the
+    host has process telemetry: check that first.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND process.parent.name:(w3wp.exe OR php-fpm OR php-cgi OR php OR httpd OR apache2 OR nginx OR java OR tomcat9 OR tomcat)', from: alert-1h, to: alert+2h, size: 30, fields: ['@timestamp', 'process.parent.name', 'process.name', 'process.command_line', 'user.name']}
+- id: block-source
+  phase: contain
+  title: Block the attacker address
+  manual: |
+    Block {{source.ip}} and every other address that used the script (step "See who else has used the script") for at least 24 hours
+    on the WAF or reverse proxy in front of {{host.name}}. A block does not remove the shell, and the attacker may return from another
+    address: the next steps matter more.
+  action: block_ip_waf
+  args: {ip: '{{source.ip}}', duration: 24h}
+- id: preserve-evidence
+  phase: contain
+  title: Collect the evidence before cleaning
+  manual: Collect the EDR triage package from {{host.name}} (process list, connections, recent files, memory of the web server process) and copy the web shell, the access and error logs and the application upload log to a read-only evidence location. Do this before any deletion, then decide on isolation with the application owner.
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: isolate-server
+  phase: contain
+  title: Isolate the server if the shell ran commands
+  manual: If the server process telemetry shows commands run by the web shell, or outbound connections from it, isolate {{host.name}} (EDR network containment, or take it out of the load balancer pool) with the application owner's agreement, and treat it as compromised with an unknown dwell time.
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: remove-shell
+  phase: eradicate
+  title: Quarantine the web shell
+  manual: Quarantine the file on {{host.name}} (the disk path is the document root plus the URL path, set it in the action), and search the whole web root and upload directories for other files with the same hash, the same upload date or similar content. Attackers often leave several shells and a backdoor in an existing script.
+  action: quarantine_file
+  args: {host: '{{host.name}}'}
+- id: close-the-hole
+  phase: eradicate
+  title: Close the hole and rotate secrets
+  manual: |
+    Find and fix the upload or code flaw that allowed the file (patch, a block on script execution in upload directories, an allow
+    list of extensions). Rotate every secret the web server user could read: database and API credentials in configuration files
+    and environment, signing keys, private keys. Rebuild the server from a known-good image if commands were executed, because a
+    cleaned server cannot be trusted.
+  action: notify_oncall
+  args: {who: 'application owner of {{host.name}}', message: 'Web shell on {{host.name}} used from {{source.ip}}; patch, secret rotation and rebuild decision needed.'}
+- id: record
+  phase: close
+  title: Record the incident
+  manual: Write down the file path and hash, the creation time, the uploader, the addresses that used it, the commands seen, the secrets rotated, and the time the server was clean again.
+  action: create_ticket
+  args: {title: 'Web shell on {{host.name}} used from {{source.ip}}', severity: critical, body: 'File path and hash, creation time, source addresses, execution evidence, containment, secrets rotated.'}
+escalate_if:
+- "The file exists on the server, is not part of the release, and has been requested with a 2xx."
+- "The web server process started a shell or another unusual process, or made an unusual outbound connection."
+- "A reGeorg-style tunnel (cmd=connect, forward, read) was used: the server is a pivot into the internal network."
+- "Several servers, or several addresses, used the same file name or the same hash."
+- "The server holds sensitive data or credentials (database, mail, domain-joined server)."
+close_if:
+- {when: "The file is part of the release or a plugin installed by a named administrator, its content is benign, and the requests are made by a client that normally uses it", verdict: benign_true_positive}
+- {when: "The script was never created on disk (404 or a catch-all route answered every request with the same body size) and no upload succeeded", verdict: false_positive}
+- {when: "A monitoring or synthetic check calls the script at a fixed interval, owned by the monitoring team and confirmed with it, and the script is a known one", verdict: benign_true_positive}

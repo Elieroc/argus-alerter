@@ -33,6 +33,7 @@ alert_subject: 'Fallback channel after blocked connections from {} to {}'
 alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-outbound-c2
   description: 'One internal host collects 10 denied connections to a public address, then within 15 minutes the firewall lets
     it connect to the same address: malware that falls back to another port or protocol when its first channel is blocked.'
   source: [firewall]

@@ -90,6 +90,7 @@ alert_subject: 'Hacktool user agent from {} to {}'
 alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T0
+  playbook: omega-playbook-web-internal-attacker
   description: 'An internal client goes through the proxy with the user agent of a vulnerability scanner or exploitation tool
     (sqlmap, nikto, nmap scripting engine, hydra, wfuzz, nuclei, metasploit...): someone attacks an external or internal site
     from inside.'

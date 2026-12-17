@@ -52,6 +52,7 @@ alert_subject: 'Pnputil driver added from user path by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-security-control-tampering
   description: 'pnputil adding a driver package from a user-writable or remote path: how vulnerable-driver (BYOVD) attacks load their driver.'
   source: [process]
   false_positives: 'Driver installers unpacked into Temp. Exclude by parent.'

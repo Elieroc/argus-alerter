@@ -25,6 +25,7 @@ alert_subject: '{} egress on nonstandard port to {} from {}'
 alert_subject_args: [process.name, destination.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-reverse-shell
   description: A shell, interpreter or download tool connects to a public address on a port that is not a common service
     port (22, 25, 53, 80, 443, 587, 993, 8080, 8443...).
   source: [network]

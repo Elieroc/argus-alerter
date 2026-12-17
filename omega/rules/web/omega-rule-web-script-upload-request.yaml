@@ -46,6 +46,7 @@ alert_subject: 'Script upload request from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-webshell
   description: A POST or PUT that names a script file as the upload (filename=shell.php, jsp, aspx), or a double extension or
     null byte trick (.php%00.jpg, .php;.jpg), and reached the application.
   source: [web]

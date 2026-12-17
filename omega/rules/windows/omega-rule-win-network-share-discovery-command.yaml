@@ -76,6 +76,7 @@ alert_subject: 'Network share discovery by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-directory-and-share-recon
   description: 'A command that lists network shares: net view, net share, wmic share, Get-SmbShare, Win32_Share, or a share-hunting
     tool function (Invoke-ShareFinder, Find-DomainShare, Invoke-FileFinder).'
   source: [process]

@@ -71,6 +71,7 @@ alert_subject: 'Shortcut/library file by {} on {}: {}'
 alert_subject_args: [process.name, host.name, file.path]
 omega:
   tier: T1
+  playbook: omega-playbook-win-user-lure-execution
   description: 'A shortcut, URL, library, search connector or HTA file created by an archiver, a browser or a mail client:
     the container formats the Windows Shell and Mark-of-the-Web flaws are delivered in. The files themselves are harmless
     until opened; the rule adds risk so that the execution rule has context.'

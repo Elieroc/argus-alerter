@@ -18,6 +18,7 @@ alert_subject: 'Host risk threshold reached: {} ({} points)'
 alert_subject_args: [risk_object.value, risk_score_total]
 omega:
   tier: T2
+  playbook: omega-playbook-lnx-host-risk-rollup
   description: A host whose alerts add up to 100 risk points within 24 hours, from at least two different rules. Alerts
     outside usual hours weigh 20 more. This is the SOC view of one machine going wrong, whatever the individual rules said.
   source: [risk]

@@ -19,6 +19,7 @@ alert_subject: 'Firewall connection volume anomaly on {}'
 alert_subject_args: [observer.name]
 omega:
   tier: T2
+  playbook: omega-playbook-fw-traffic-anomaly
   description: 'The number of connections a firewall logged in the last complete hour is far from what is normal for the same
     hour of the same weekday over the last 4 weeks (robust score above 6), up or down: a scan or flood, or an outage and a policy
     that blocks everything.'

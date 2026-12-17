@@ -30,6 +30,7 @@ alert_subject: 'Web shell callback beaconing from {} to {}'
 alert_subject_args: [source.ip, url.path]
 omega:
   tier: T2
+  playbook: omega-playbook-web-webshell
   description: 'One source address posts to the same script at near-constant intervals (20 or more requests in 3 hours, jitter
     under 15 %, at least 10 s apart): an implant or web shell client polling for commands, not a person.'
   source: [web]

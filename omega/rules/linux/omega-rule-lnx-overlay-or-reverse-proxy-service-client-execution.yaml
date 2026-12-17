@@ -56,6 +56,7 @@ alert_subject: 'Tunnel or overlay client {} run by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-tunnel-c2-remote-access
   description: 'Client of a public tunnelling, overlay-network or instant-share service started: cloudflared, tailscale up/serve/funnel, zerotier-cli join, netbird up, devtunnel, tmate, iroh, expose, dataplicity, shellhub, goshs, pinggy, or the VS Code CLI tunnel.'
   source: [process]
   false_positives: 'Sanctioned use of Cloudflare Tunnel, Tailscale, ZeroTier, NetBird or VS Code tunnels (exclude the approved hosts). Adds risk.'

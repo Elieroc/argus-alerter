@@ -30,6 +30,7 @@ alert_subject: 'File upload with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-data-staging-and-exfiltration
   description: curl or wget used to upload a local file (-T, --upload-file, -F @file, -d @file, --post-file).
   source: [process]
   false_positives: Backup, log shipping and deployment scripts. Adds risk; sensitive-path variants are scored higher by

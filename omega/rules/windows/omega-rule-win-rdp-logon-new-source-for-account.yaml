@@ -21,6 +21,7 @@ alert_subject: 'RDP logon as {} from new source {} on {}'
 alert_subject_args: [user.name, source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-rdp-and-privileged-logon
   description: A successful remote-interactive (RDP) logon for an account from a source address it has not used in the last
     30 days.
   source: [auth]

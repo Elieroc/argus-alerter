@@ -1,0 +1,103 @@
+id: omega-playbook-win-remote-execution-lateral
+title: 'Remote execution and lateral movement (WMI, DCOM, PsExec, deployment tools, admin shares)'
+summary: >-
+  Code run on a host by another one: wmiprvse.exe or wsmprovhost.exe starting cmd or PowerShell with output to an ADMIN$ file (wmiexec and WinRM tooling), wmic process call create or a remote XSL, DCOM objects (MMC20.Application, ShellWindows)
+  or mmc -Embedding starting a shell, PsExec and its clones, a deployment agent starting a shell, or one account reaching the ADMIN$ or C$ share of five or more hosts in ten minutes. This is how an intruder with a credential moves. Find the source,
+  the account and the next hosts, and tell it from a deployment or an administrator.
+mitre_attack: [T1047, T1021.002, T1021.003, T1021.006, T1220, T1559.001, T1569.002, T1072, T1570]
+inputs:
+  host.name: {description: 'host where the code ran (the target), or the file server that served the admin shares', required: true}
+  user.name: {description: 'account used for the remote execution or the share access', required: true}
+  source.ip: {description: 'address of the client that reached the share (admin share rule)', required: false}
+  process.name: {description: 'process that was started remotely (cmd.exe, powershell.exe, psexec.exe...)', required: false}
+  process.pid: {description: 'pid of the remote shell if the sensor fills it, otherwise read it in the EDR', required: false}
+  process.command_line: {description: 'command line that ran remotely', required: false}
+  process.parent.name: {description: 'parent that carried the remote call (wmiprvse.exe, wsmprovhost.exe, mmc.exe, a deployment agent)', required: false}
+  winlog.event_data.ShareName: {description: 'share that was reached (ADMIN$ or C$)', required: false}
+steps:
+- id: read-execution
+  phase: qualify
+  title: 'Read the command and the parent that carried it'
+  manual: |
+    Read the command as data. The parent tells the channel: wmiprvse.exe is remote WMI (command lines like `cmd.exe /Q /c <command> 1> \\127.0.0.1\ADMIN$\__<number> 2>&1` are the Impacket wmiexec shape), wsmprovhost.exe is WinRM or PowerShell remoting, `mmc.exe -Embedding` with a shell child is DCOM MMC20.Application,
+    services.exe with a service named PSEXESVC (or a random name, a PAExec or RemCom clone) is PsExec, and the deployment agents (PDQ Deploy runner, PAExec, Tanium, BigFix, Ansible, Salt) are administration. `wmic process call create "..."` or `/node:<host>`, `wmic ... /format:<url>.xsl` is WMIC.
+    List what ran on {{host.name}} around the alert with the account, parent and command line.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+30m, size: 100, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.command_line']}
+  decide: 'A wmiprvse, wsmprovhost, mmc -Embedding or PSEXESVC parent with hidden-window commands, ADMIN$ redirection, whoami, net or encoded PowerShell is an intruder; go on. A deployment tool running its job from its server goes to the closing conditions after the check on its account.'
+- id: find-source
+  phase: qualify
+  title: 'Find where the remote call came from'
+  manual: |
+    On the target, read the network logons (event 4624, type 3) just before the alert: the source address and the account (and 4648 for explicit credentials, 5140 and 5145 for the admin share access, 7045 for a PsExec service). That is the machine the attacker is working from: a workstation, a server or a jump host.
+    An NTLM logon with a source address that is a workstation is lateral movement; Kerberos from a management server may be administration. For the admin share alert, the source is in the alert (source.ip): find its host name in DHCP or DNS.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.code:(4624 OR 4648 OR 5140 OR 5145 OR 7045) AND user.name:"{{user.name}}"', from: alert-15m, to: alert+15m, size: 50, fields: ['@timestamp', 'event.code', 'winlog.logon.type', 'source.ip', 'winlog.event_data.ShareName', 'winlog.event_data.ServiceName', 'user.name']}
+- id: account-reach
+  phase: qualify
+  title: 'Count the hosts the account touched'
+  manual: |
+    Count the hosts where {{user.name}} had a network logon in the last day. One management account across hundreds of hosts every day is a deployment or inventory tool; the same account hitting five to dozens of hosts within ten minutes, with admin shares, is spreading
+    (the rule threshold is five hosts in ten minutes). An administrator on 3 to 4 servers for their normal task is within habits; ask.
+  tool: aggregate_logs
+  args: {query: 'user.name:"{{user.name}}" AND event.code:(4624 OR 5140) AND (winlog.logon.type:3 OR event.code:5140)', from: alert-24h, to: alert+30m, group_by: host.name, group_size: 50}
+- id: deployment-check
+  phase: scope
+  title: 'Check the deployment and administration baseline (anomaly check)'
+  manual: |
+    Deployment tools are the usual false positive and the usual attacker tool (PDQ, PsExec, BigFix, Tanium, SCCM). Ask the owner of the tool: is there a job at this time, from this server, with this account? Compare with the same job in the previous 7 days: same account, same source address, same hosts.
+    A new account on the tool, a job at an odd hour, or the server used from a workstation that is not its console is the change.
+  tool: aggregate_logs
+  args: {query: 'event.category:process AND event.type:start AND process.parent.name:"{{process.parent.name}}"', from: now-7d, to: now, group_by: user.name, group_size: 20}
+- id: prior-alerts
+  phase: scope
+  title: 'Look at the other signals of the source, the target and the account'
+  manual: 'Open the alerts of {{host.name}} and {{user.name}} for 7 days (all rules). Credential access (LSASS, SAM, DCSync, Kerberoasting) before, and discovery or file collection after, put the call in an intrusion chain. If a risk roll-up fired on the source host, that host is the pivot.'
+  tool: alert_history
+  args: {entity: '{{user.name}}', all_rules: true, days: 7}
+- id: collect-evidence
+  phase: contain
+  title: 'Collect a triage package of the target'
+  manual: 'Ask the EDR for a triage package of the target (process list, connections, services, scheduled tasks, files under ADMIN$ and `C:\Windows\Temp`). By hand, list `\\<host>\ADMIN$` for `__<number>` output files, `PSEXESVC.exe`, `RemCom` and random-named service binaries, and copy them.'
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: isolate-target
+  phase: contain
+  title: 'Isolate the target when the remote shell is hostile'
+  manual: |
+    Isolate the target through the EDR when the commands are an intruder's (discovery, credential access, tool download). The source host is the more important one: identify it (source.ip in DHCP or DNS, or the 4624 event) and isolate it the same way by name, with its owner. Do not isolate the deployment server without the incident lead;
+    a server that deploys to the whole fleet is a high-value target and also the one that spreads the damage.
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: disable-account
+  phase: contain
+  title: 'Disable the account used for the movement'
+  manual: 'Disable the account (and revoke its sessions) when the activity is not its owner''s or the tool''s documented job. For a deployment or administrator account, the incident lead decides; first change the password of the tool''s service account and rotate its secrets.'
+  action: disable_account
+  args: {user: '{{user.name}}'}
+- id: kill-remote-shell
+  phase: contain
+  title: 'Kill the remote shell and its children'
+  manual: 'Terminate the process started remotely and its children; stop and delete any PsExec-like service (`sc stop <name>`, `sc delete <name>`) after the copy. The parent (wmiprvse.exe, wsmprovhost.exe, services.exe, mmc.exe) is a system process: do not kill it, kill what it started.'
+  action: kill_process
+  args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.name}}'}
+- id: reset-and-harden
+  phase: eradicate
+  title: 'Reset the credentials and close the paths (manual)'
+  manual: |
+    Reset the passwords of the account and of every account that logged on to the source and target hosts (credentials in memory). Local administrator accounts shared across hosts are what makes the movement work: deploy LAPS.
+    Close the doors that were used: restrict remote WMI, WinRM and DCOM to the management network (host firewall rules), remove local administrator rights from standard users, block SMB 445 between workstations, set `LocalAccountTokenFilterPolicy` to 0 and restrict who can create services remotely. Search the other hosts the account reached for the same command line, services and output files.
+- id: open-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write the source host, the account, the channel (WMI, DCOM, PsExec, share), the target hosts, what ran and what was stopped.'
+  action: create_ticket
+  args: {title: 'Remote execution or lateral movement to {{host.name}} by {{user.name}}', severity: critical, body: 'Source, account, channel, targets, commands, other signals, actions taken.'}
+escalate_if:
+- 'A remote WMI, WinRM, DCOM or PsExec shell ran discovery, credential access, a tool download or encoded PowerShell, or output went to an ADMIN$ file.'
+- 'One account reached the admin shares of five or more hosts in ten minutes, or the source is a workstation that does not administer servers, or a domain administrator account is used.'
+- 'Credential access or other intrusion signals exist on the source or the target in the last 7 days, or the call happened at an odd hour.'
+close_if:
+- {when: 'A software deployment or inventory job ran from its server with its service account, with a documented change and the same pattern in the last 7 days, and the owner confirms', verdict: benign_true_positive}
+- {when: 'An administrator used PsExec, WMI or an admin share for a documented maintenance task from the admin jump host on the hosts in the change ticket, and confirms the commands', verdict: benign_true_positive}
+- {when: 'A backup, antivirus, inventory or monitoring service account touches the admin shares of the fleet every day at the same volume and from the same source', verdict: false_positive}

@@ -114,6 +114,7 @@ alert_subject: 'Critical service stopped with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-ransomware-and-destruction
   description: 'A database, web, container or file service stopped, disabled or killed: ransomware stops them to unlock
     files; sabotage looks the same.'
   source: [process]

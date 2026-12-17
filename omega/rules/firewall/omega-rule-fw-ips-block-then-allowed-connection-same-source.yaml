@@ -34,6 +34,7 @@ alert_subject: 'IPS block then allowed connection from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-ips-inbound-attack
   description: 'One public address triggers 3 blocked intrusion prevention events and within 15 minutes gets a connection to an
     internal host allowed: an attacker that changes technique after being blocked.'
   source: [ips]

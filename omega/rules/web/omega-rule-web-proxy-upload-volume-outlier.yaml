@@ -22,6 +22,7 @@ alert_subject: 'Upload volume outlier for user {}'
 alert_subject_args: [user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-proxy-exfiltration-tunnel
   description: In 24 hours, one user sent at least 20 times the median volume of all the proxy users to the Internet (at least
     10 users compared).
   source: [proxy]

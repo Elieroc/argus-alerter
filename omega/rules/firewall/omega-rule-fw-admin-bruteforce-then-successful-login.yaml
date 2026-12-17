@@ -26,6 +26,7 @@ alert_subject: 'Firewall admin brute force then successful login from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T0
+  playbook: omega-playbook-fw-admin-access
   description: 'One address fails 5 administrator logins on the firewall and then logs in successfully within 15 minutes: the
     administrator password was guessed.'
   source: [firewall]

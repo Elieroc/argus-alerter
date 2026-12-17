@@ -20,6 +20,7 @@ alert_subject: 'Client getting mostly error responses: {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-content-discovery-error-burst
   description: 'At least 90 % of the requests of one source address, out of at least 100 requests in 15 minutes, got a 4xx answer:
     a scanner or a broken client.'
   source: [web]

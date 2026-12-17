@@ -61,6 +61,7 @@ alert_subject: 'Wallpaper or logon banner changed on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-host-content-tampering
   description: 'A command that changes the desktop wallpaper or the logon banner text (reg add of Wallpaper, LegalNoticeText,
     LegalNoticeCaption, NoLockScreen, or SystemParametersInfo): what ransomware and intruders do to show their message.'
   source: [process]

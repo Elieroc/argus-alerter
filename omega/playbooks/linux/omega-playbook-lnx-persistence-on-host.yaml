@@ -1,0 +1,94 @@
+id: omega-playbook-lnx-persistence-on-host
+title: Persistence added through scheduling, boot or login hooks
+summary: >-
+  A cron job, at job, systemd unit or timer, udev rule, rc.local or init script, GRUB setting, shell profile or Python .pth file created or changed outside a package. These are quiet signals; decide whether the entry runs something an intruder planted and whether it is part of a larger intrusion.
+mitre_attack: [T1053.003, T1053.002, T1543.002, T1546.004, T1546.017, T1037.004, T1542.003, T1546.018]
+inputs:
+  host.name: {description: 'host where the entry was created', required: true}
+  user.name: {description: 'account that wrote it', required: true}
+  process.name: {description: 'process that wrote the file or ran crontab, at, systemctl', required: true}
+  file.path: {description: 'persistence file that was created or changed (file rules)', required: false}
+  process.command_line: {description: 'command line (crontab and at rules)', required: false}
+steps:
+- id: read-entry
+  phase: qualify
+  title: Read what the entry runs
+  manual: |
+    Read the content of the file ({{file.path}}) or of the job: `cat <file>`, `crontab -l -u {{user.name}}`, `at -c <job>`, `systemctl cat <unit>`, `grep -r . /etc/cron.d /etc/cron.hourly`. The part that matters is the command it starts and when: `@reboot`,
+    a `* * * * *` job, an `ExecStart` to /tmp, /dev/shm, a hidden path or a script in a home directory, `curl ... | sh`, `bash -i`, a base64 string, a `.pth` file with an `import` line (python runs it at every interpreter start),
+    a `.bashrc` that starts something or an alias that wraps `sudo` or `ssh`. A line that runs a vendor path (`/usr/sbin/logrotate`, `/opt/<product>/bin/`) from a package or configuration management is normal.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:file AND event.type:(creation OR change OR rename) AND user.name:"{{user.name}}"', from: alert-1h, to: alert+30m, size: 50, fields: ['@timestamp', 'file.path', 'process.name', 'event.type']}
+  decide: >-
+    A command that downloads, decodes, calls a shell to the network or runs from a temporary or hidden path means planted persistence: go on. A job running a known maintenance script goes to the close conditions.
+- id: who-and-how
+  phase: qualify
+  title: Find who wrote it and with what
+  manual: >-
+    The writer is {{process.name}} run by {{user.name}}. A package manager or Ansible, Puppet, Chef, Salt or cloud-init is normal; an interactive shell, `tee`, `cp`, `echo >>`, vim, nano, python or curl is a person or a script. Check whether the change is in the change calendar and ask the owner of {{host.name}}.
+  decide: >-
+    A person or tool the change process explains closes it; an unknown writer on a server goes on.
+- id: login-origin
+  phase: scope
+  title: See who was logged in
+  manual: >-
+    Read the logins of {{user.name}} before the write (`last -i`, `/var/log/auth.log`). A login from a new address, or a service account that has a shell, ties the entry to an intrusion.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:authentication', from: alert-6h, to: alert+15m, size: 30, fields: ['@timestamp', 'event.action', 'event.outcome', 'source.ip', 'system.auth.ssh.method']}
+- id: other-persistence
+  phase: scope
+  title: Look for other persistence on the host
+  manual: >-
+    Intruders install several. Check all of them on the host, not only the alert one — `systemctl list-unit-files --state=enabled`, `ls -la /etc/cron* /var/spool/cron`, `/etc/rc.local`, `/etc/profile.d`, `~/.ssh/authorized_keys`, `/etc/ld.so.preload`, `/etc/udev/rules.d`, `find / -name '*.pth' -newer /etc/hostname 2>/dev/null` — and read the other file changes by the same user.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:file AND event.type:(creation OR change) AND (file.path:/etc/cron* OR file.path:/var/spool/cron* OR file.path:/etc/systemd/* OR file.path:*.service OR file.path:/etc/rc.local OR file.path:/etc/profile* OR file.path:*.bashrc OR file.path:*authorized_keys OR file.path:/etc/udev/*)', from: alert-7d, to: alert+1h, size: 50, fields: ['@timestamp', 'file.path', 'process.name', 'user.name']}
+- id: payload-check
+  phase: scope
+  title: Look at what the entry launches
+  manual: >-
+    Take the program the entry runs and read it: `ls -l`, `stat`, `file`, `sha256sum`, `dpkg -S` or `rpm -qf` for ownership. A script written the same hour as the entry, a binary with no owner, or a hidden file is the payload; add its hash to your notes and use the temporary-directory playbook for the execution.
+  tool: aggregate_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND user.name:"{{user.name}}"', from: alert-1h, to: alert+2h, group_by: process.executable, group_size: 25}
+- id: prior-alerts
+  phase: scope
+  title: Look at the earlier alerts of the host
+  manual: >-
+    Check the earlier alerts for {{host.name}} (all rules, 14 days). Persistence after a download, a reverse shell, an escalation or a login anomaly is an intrusion in progress; a single entry with nothing else is often administration.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 14}
+- id: collect-evidence
+  phase: contain
+  title: Collect a triage package
+  manual: >-
+    Copy the entry and its payload before touching them (`cp -p`), keep `stat` output and hashes, and take the EDR triage package.
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: remove-entry
+  phase: eradicate
+  title: Quarantine the payload and remove the entry
+  manual: >-
+    Quarantine the payload, then remove the entry (`crontab -r -u {{user.name}}` only if it holds nothing else, `atrm <job>`, `systemctl disable --now <unit>` and delete the unit file, empty the rc.local line, delete the udev rule, remove the `.pth` file, restore the profile from `/etc/skel`). Re-check in a minute that nothing recreated it: a watchdog does.
+  action: quarantine_file
+  args: {host: '{{host.name}}', path: '{{file.path}}'}
+- id: reset-account
+  phase: eradicate
+  title: Reset the account that wrote it
+  manual: >-
+    Reset the password and keys of {{user.name}}, remove the keys you did not add from `~/.ssh/authorized_keys`, and check the sudo rights. If it was root, the host must be rebuilt.
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: close-case
+  phase: close
+  title: Record the case
+  manual: >-
+    Record the entry, payload, writer and the other items found. If the change is legitimate, add an exception on the exact file path or the writer, with an expiry, not on the whole rule.
+  action: create_ticket
+  args: {title: 'Persistence entry on {{host.name}}', severity: medium, body: 'Entry, payload, writer, other persistence, actions.'}
+escalate_if:
+- 'The entry runs a downloader, a decoded or hidden payload, a shell to the network, or a binary with no package owner.'
+- 'Several persistence entries appeared in the same period, or the writer logged in from a new address or is a service account.'
+- 'Another alert on the host (download, reverse shell, escalation, credential access) occurred in the last 7 days.'
+close_if:
+- {when: 'The change was made by a package manager or configuration management on its schedule, the content matches the product or the repository', verdict: benign_true_positive}
+- {when: 'An administrator confirms the change by name with a change ticket, the entry runs a vendor or in-house script you verified', verdict: benign_true_positive}
+- {when: 'The entry is the user''s own profile edit (aliases, PATH) with no command that starts a program', verdict: false_positive}

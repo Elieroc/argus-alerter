@@ -30,6 +30,7 @@ alert_subject: 'Outbound volume outlier from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-data-exfiltration
   description: In the last hour, one internal host sent at least 50 times the median volume of all the hosts to public addresses
     (at least 10 hosts compared).
   source: [firewall]

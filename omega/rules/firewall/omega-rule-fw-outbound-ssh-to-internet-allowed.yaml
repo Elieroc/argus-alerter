@@ -26,6 +26,7 @@ alert_subject: 'Outbound SSH to internet allowed from {} to {}'
 alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-outbound-unwanted-service
   description: 'An internal host is allowed to open an SSH connection to a public address: a tunnel out, a reverse shell on port
     22 or an exfiltration channel.'
   source: [firewall]

@@ -18,6 +18,7 @@ alert_subject: 'Remote access tool {} run by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-tunnel-c2-remote-access
   description: 'Remote access or remote desktop software started: AnyDesk, TeamViewer, RustDesk, ScreenConnect, MeshAgent,
     Atera, NoMachine, VNC servers.'
   source: [process]

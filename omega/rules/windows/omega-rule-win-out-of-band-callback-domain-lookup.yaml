@@ -45,6 +45,7 @@ alert_subject: 'OOB callback domain lookup on {}: {}'
 alert_subject_args: [host.name, dns.question.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-exposed-service-exploitation
   description: 'A host resolves an out-of-band interaction domain (interact.sh, oast.*, Burp Collaborator, dnslog.cn, ceye.io,
     canarytokens): the callback of a remote code execution or SSRF being tested against this host.'
   source: [dns]

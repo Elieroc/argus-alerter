@@ -1,0 +1,127 @@
+id: omega-playbook-win-ad-object-tampering
+title: 'Active Directory object tampering and directory persistence'
+summary: A privileged object of the directory is changed in a way that keeps access after the account that did it is cleaned - the AdminSDHolder ACL, a key credential on
+  an account (shadow credentials), a fake domain controller object (DCShadow), a replication right on the domain root, or a new domain trust. Decide whether a
+  directory administrator did it on purpose and, if not, undo it before the access is used.
+mitre_attack: [T1098, T1078.002, T1556, T1207, T1003.006, T1484.002]
+inputs:
+  host.name: {description: 'domain controller that logged the change', required: true}
+  user.name: {description: 'account that made the change (SubjectUserName of the Security event)', required: true}
+  event.code: {description: 'Security event ID: 5136 attribute changed, 5137 object created, 4706 trust created', required: true}
+  winlog.event_data.ObjectDN: {description: 'distinguished name of the object that was changed or created (absent for trust events)', required: false}
+  winlog.event_data.AttributeLDAPDisplayName: {description: 'attribute that was changed (nTSecurityDescriptor, msDS-KeyCredentialLink)', required: false}
+  winlog.event_data.AttributeValue: {description: 'new value of the attribute (an SDDL string for an ACL change)', required: false}
+steps:
+- id: read-change
+  phase: qualify
+  title: 'Read the directory change'
+  manual: |
+    On the domain controller {{host.name}}, open Event Viewer > Security and read the event of the alert: 5136 (a directory object attribute was modified; fields
+    ObjectDN, AttributeLDAPDisplayName, OperationType %%14674 = value added, %%14675 = value deleted, AttributeValue), 5137 (an object was created; ObjectClass,
+    ObjectDN) or 4706/4716/4865/4867 (a trust was created or changed; domain name, trust direction, SID filtering state). Note the SubjectUserName,
+    the SubjectLogonId and the exact time; every later check is built on them.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.code:(5136 OR 5137 OR 5139 OR 5141 OR 4706 OR 4716 OR 4865 OR 4867)', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'event.code', 'winlog.event_data.ObjectDN', 'winlog.event_data.ObjectClass', 'winlog.event_data.AttributeLDAPDisplayName', 'winlog.event_data.OperationType', 'winlog.event_data.AttributeValue']}
+  decide: |
+    One planned-looking change goes to the actor check. A change followed by the deletion of the same object (5141) within seconds is DCShadow (the fake server object is removed after it pushes its data).
+- id: actor-check
+  phase: qualify
+  title: 'Check the actor and the change request'
+  manual: |
+    Look up {{user.name}} (`Get-ADUser {{user.name}} -Properties MemberOf,LastLogonDate,PasswordLastSet`). Directory administrators change these
+    objects rarely and always with a ticket: ask the AD team for the change request (new trust, delegation to a sync account, certificate or Windows Hello
+    for Business rollout). A user, a helpdesk account, a service account, or an administrator who is on leave, is not an acceptable actor. Phone the owner of the account.
+  decide: |
+    A ticket that matches the object and the time, and an actor who confirms by phone, moves to the artefact check. Anything else is treated as an attack on the directory.
+- id: actor-logon
+  phase: qualify
+  title: 'Find how the actor reached the domain controller'
+  manual: |
+    Search the logons (4624) of {{user.name}} on {{host.name}} before the change. A type 3 (network) logon from a workstation, or a type 10 (RDP) logon to a
+    domain controller from an address outside the administration network, means a stolen administrator account. Compare the SubjectLogonId of the change with the TargetLogonId of the logon.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.code:4624', from: alert-3h, to: alert, size: 20, fields: ['@timestamp', 'source.ip', 'winlog.logon.type', 'winlog.event_data.TargetLogonId', 'winlog.event_data.AuthenticationPackageName']}
+- id: check-artefact
+  phase: scope
+  title: 'Check the object as it is now'
+  manual: |
+    AdminSDHolder: `dsacls "CN=AdminSDHolder,CN=System,DC=corp,DC=local"` (use your domain); the expected entries are the built-in administrative groups and SYSTEM, and any
+    user, helpdesk group or service account with write, WriteDacl or full control is a backdoor, and SDProp copies the ACL to every account with adminCount=1 (`Get-ADUser -LDAPFilter "(adminCount=1)"`) every 60 minutes.
+    Shadow credentials: `Get-ADUser <name> -Properties msDS-KeyCredentialLink` (or Get-ADComputer); a key on an account that does not use Windows Hello for Business or a hybrid
+    key-trust sync is an attacker key. Rogue DC: `Get-ADObject -SearchBase (Get-ADRootDSE).configurationNamingContext -Filter 'objectClass -eq "nTDSDSA"'`
+    and compare with `Get-ADDomainController -Filter *`; any extra server is fake. `repadmin /showobjmeta <dc> "<ObjectDN>"` shows which server last wrote each attribute and when.
+    Domain root: `dsacls "DC=corp,DC=local"` and look for DS-Replication-Get-Changes and DS-Replication-Get-Changes-All granted to an account that is not a
+    domain controller, Administrators, or the Entra Connect account (MSOL_*). Trust: `Get-ADTrust -Filter *` (direction, SIDFilteringQuarantined, TrustAttributes) and `nltest /domain_trusts`.
+  decide: |
+    Unknown ACE, key, server or trust is a confirmed backdoor, go to containment. All expected, with a ticket, is benign.
+- id: look-for-use
+  phase: scope
+  title: 'Look for the right being used'
+  manual: |
+    A replication right is used by DCSync (event 4662 with the replication GUIDs 1131f6aa, 1131f6ad or 89e95b76 from an account that is not a domain controller). A shadow
+    credential is used by a certificate logon (4768 with the certificate fields filled for the target account). A rogue trust is used by logons from the new
+    domain. Search for these after the change; a hit means the access is already in use and the domain credentials must be assumed stolen.
+  tool: search_logs
+  args: {query: 'event.code:4662 AND winlog.event_data.Properties:(*1131f6aa* OR *1131f6ad* OR *89e95b76*) AND NOT user.name:*$', from: alert, to: now, size: 30, fields: ['@timestamp', 'host.name', 'user.name', 'source.ip', 'winlog.event_data.Properties']}
+- id: other-directory-changes
+  phase: scope
+  title: 'List the other directory changes of the actor'
+  manual: |
+    List every directory object that {{user.name}} changed or created in the last 24 hours. Several objects in a short window (ACLs, group memberships, SPNs, delegation attributes) is a person preparing persistence.
+  tool: aggregate_logs
+  args: {query: 'user.name:"{{user.name}}" AND event.code:(5136 OR 5137 OR 5141 OR 4728 OR 4732 OR 4756)', from: alert-24h, to: alert+1h, group_by: winlog.event_data.ObjectDN, group_size: 25}
+- id: prior-alerts
+  phase: scope
+  title: 'Look at earlier alerts on the account and the controller'
+  manual: |
+    Check the alert history of {{user.name}} in Argus (all rules, 30 days). Credential dumping, a Kerberoasting burst or a brute-force success before this change explains how the account was taken.
+  tool: alert_history
+  args: {entity: '{{user.name}}', all_rules: true, days: 30}
+- id: disable-actor
+  phase: contain
+  title: 'Disable the actor account'
+  manual: |
+    If the change is not authorised, disable {{user.name}} (`Disable-ADAccount {{user.name}}`) and end its sessions on the domain controllers, after the on-call
+    domain administrator agrees: if it is a Domain Admin, plan a second administrator able to repair the directory first. Do not isolate the domain controller
+    {{host.name}} from the network (it would break authentication for the site); take the memory and logs through the EDR instead.
+  action: disable_account
+  args: {user: '{{user.name}}'}
+- id: revert-change
+  phase: eradicate
+  title: 'Undo the change on the object'
+  manual: |
+    Manual only, with the evidence exported first. AdminSDHolder: remove the unknown ACE (`dsacls "CN=AdminSDHolder,CN=System,DC=corp,DC=local" /R "CORP\<principal>"`), then force SDProp
+    (rootDSE attribute runProtectedAdminGroupsTask = 1) and check that the ACEs left on the protected accounts are also cleaned. Shadow credentials: remove only the attacker
+    value (`Set-ADUser <name> -Remove @{'msDS-KeyCredentialLink'='<value>'}`); clearing the whole attribute deletes the Windows Hello for Business keys of the real user, who must enrol again.
+    Rogue DC: delete the nTDSDSA object and the fake computer object if it still exists, and clean the GC and replication SPNs on the computer account. Domain root: `dsacls "DC=corp,DC=local" /R "<principal>"`
+    for the replication right. Trust: `Remove-ADTrust` only after the business owner agrees, because it cuts authentication for every resource that uses the trust; set SID
+    filtering with `netdom trust <local> /domain:<remote> /quarantine:Yes` meanwhile. Any change that DCShadow pushed has to be reverted object by object using `repadmin /showobjmeta`.
+- id: reset-actor
+  phase: eradicate
+  title: 'Reset the actor and plan the domain credential reset'
+  manual: |
+    Reset the password of {{user.name}} and revoke its sessions. If the change was a replication right, DCSync was seen, the actor is a Domain Admin or a rogue DC existed, treat all
+    domain credentials as stolen: reset the krbtgt password twice (12 to 24 hours apart, never in a single step, and only after the persistence is removed; the first reset invalidates
+    tickets issued in the last period and the second one all of them, and a premature double reset breaks services that hold tickets). There is no action for krbtgt in the catalogue: do it
+    with the AD team and the incident lead.
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: open-case
+  phase: close
+  title: 'Page the incident owner and open the case'
+  manual: |
+    Page the incident lead and write the object, the change, the actor, the logon source and what was reverted in the ticket. A directory persistence finding is an incident by itself.
+  action: notify_oncall
+  args: {who: domain administrator on call, message: 'Directory object changed by {{user.name}} on {{host.name}}: verify and revert'}
+escalate_if:
+- 'The actor is not entitled to change the object, or no change request exists, or the actor denies the change.'
+- 'The change is on AdminSDHolder, on the domain root replication rights, or is a nTDSDSA object created by a non-machine account (DCShadow).'
+- 'A replication-right use (DCSync), a certificate logon or a logon from a new trust was found after the change.'
+- 'The actor logged on to the domain controller from a workstation, or from an address outside the administration network.'
+close_if:
+- when: A change request matches the object, the actor and the time, the actor confirms it by phone, and the object now holds only the expected entries.
+  verdict: benign_true_positive
+- when: The key credential belongs to a Windows Hello for Business or device enrolment of the user, written by the enrolment service or the Entra Connect account, and the user confirms the enrolment.
+  verdict: benign_true_positive
+- when: A planned migration or merger created the trust and the ticket names the remote domain and direction, with SID filtering on.
+  verdict: benign_true_positive

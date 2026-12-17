@@ -22,6 +22,7 @@ alert_subject: 'Impossible travel login by {} from {}'
 alert_subject_args: [user.name, source.ip]
 omega:
   tier: T0
+  playbook: omega-playbook-web-account-takeover
   description: The same authenticated account is seen in two places too far apart for the time between the requests (faster than
     900 km/h, over 300 km).
   source: [web]

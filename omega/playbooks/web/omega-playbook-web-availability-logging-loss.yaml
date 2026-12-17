@@ -1,0 +1,89 @@
+id: omega-playbook-web-availability-logging-loss
+title: Web server stopped serving or stopped logging
+summary: A web server that normally logs requests received almost none for 15 minutes, or has been silent longer than it ever is at that
+  hour. Decide whether the site is down, the logs stopped (shipper, rotation, disk), or somebody stopped the logging or wiped it to hide
+  an intrusion.
+mitre_attack: [T1499, T1685, T1070]
+inputs:
+  host.name: {description: "web server that went quiet", required: true}
+steps:
+- id: is-it-up
+  phase: qualify
+  title: Check that the site answers
+  manual: |
+    From outside the network and from the load balancer, request the site of {{host.name}} (a HEAD request on the home page and on the health check
+    path) and look at the status and the time. Check the service on the server (systemctl status nginx, apache2 or httpd; the IIS site and the
+    application pool; the Tomcat process), the load balancer's view of the node (in or out of the pool), the disk (full disk makes the server stop
+    writing and serving), the certificate date, and the processes (OOM kill in the system log). A site that answers
+    and has no logs means the logging stopped; a site that does not answer is an outage.
+- id: traffic-before
+  phase: qualify
+  title: See where the traffic and the logs stopped
+  manual: |
+    Draw the request count of {{host.name}} in 15-minute steps over the last 12 hours. A cliff to zero at one instant is a stop
+    (a service, a shipper, a reboot, a network cut); a slow fade is the end of the working day, a quiet site, or a client that left. Note the minute of the cliff:
+    it is the time to look at in the system log, the deployment calendar and the administrator log.
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND host.name:"{{host.name}}"', from: alert-12h, to: now, interval: 15m}
+- id: host-other-logs
+  phase: qualify
+  title: Check whether the host still sends other logs
+  manual: |
+    Look for any other log from {{host.name}} (system, auth, process, firewall) over the same period. If those continue while the web logs stopped, the web
+    server or its log shipper has a problem; if everything from the host stopped, the host or its agent is down, or the host is cut from the
+    network. Ask the network team and read the virtualization console for a stopped or moved virtual machine.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}"', from: alert-2h, to: now, size: 10, fields: ['@timestamp', 'event.category', 'event.dataset', 'message']}
+- id: shipper-check
+  phase: qualify
+  title: Check the log shipper and the log files
+  manual: |
+    On the server, check the shipper (filebeat: systemctl status filebeat, its log, and `filebeat test output`; the Elastic Agent
+    status), that the log file exists and grows, its owner and permissions after the last rotation (a logrotate that creates the new file with
+    permissions the shipper cannot read stops the logs without any error on the web side), the file name pattern, and the disk space. A web server
+    log that was rotated at the cliff time with a size of zero fits a rotation problem. Restart or fix the shipper and see the backlog arrive: logs
+    that arrive late with the old timestamps are a delivery issue, not a loss.
+- id: tampering-check
+  phase: scope
+  title: Rule out tampering
+  manual: |
+    If the stop is not explained by a release, a reboot, a rotation or a disk problem, check for tampering. Look in the system and authentication log
+    for logins and sudo commands near the cliff, for the removal or truncation of log files (a size that dropped, a file modified time later than
+    its last line), for a stopped or uninstalled shipper or auditd, and for a changed shipper configuration. Check the other alerts of the host
+    in Argus. Stopped logs just before or after an attack alert on the same server (web shell, exploit, login from an unknown address) is covering of tracks.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: page-owner
+  phase: contain
+  title: Tell the owner of the service
+  manual: |
+    If the site is down or the logs are missing without a known maintenance, page the application owner and the infrastructure on-call
+    now, with the time of the cliff and what you checked. A web server without logs is blind: a time window with no logs must be
+    treated as an unknown, not as quiet.
+  action: notify_oncall
+  args: {who: 'infrastructure on-call and the owner of {{host.name}}', message: 'Web server {{host.name}} stopped serving or logging; no explanation yet, see the ticket.'}
+- id: preserve-and-isolate
+  phase: contain
+  title: Preserve evidence when tampering is suspected
+  manual: If the checks show deleted or truncated logs, a stopped shipper nobody stopped, or an intrusion nearby, collect the EDR triage package from {{host.name}} first, copy what logs remain to a read-only location, and decide with the incident lead on isolation.
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: restore
+  phase: recover
+  title: Restore the service and the logging
+  manual: Restart the service or the shipper, put the node back in the load balancer pool, and see requests and logs return at the usual rate. Re-ship the log files that were not sent if the shipper can read them. Note the window with no logs in the ticket, so detections that depend on those logs are known to have been blind.
+- id: record
+  phase: close
+  title: Record the case
+  manual: Write down the time of the cliff, the cause (service, shipper, rotation, disk, host, tampering), the duration of the blind window and the fix applied.
+  action: create_ticket
+  args: {title: 'Web server {{host.name}} stopped serving or logging', severity: medium, body: 'Time of the stop, cause, blind window, fix, tampering ruled out or not.'}
+escalate_if:
+- "The logs of the host stopped, or log files shrank, with no maintenance, no rotation and no disk problem."
+- "The stop falls close to another alert on the server (a web shell, an exploit, a login from an unknown address, a stopped security agent)."
+- "The site is down for customers and the cause is not found within 15 minutes."
+- "Several servers stopped logging at once (a collection pipeline problem or a coordinated action)."
+close_if:
+- {when: "The stop matches a maintenance window, a reboot or a deployment confirmed by the owner, and the service and logs are back at the usual rate", verdict: benign_true_positive}
+- {when: "The log shipper or a rotation problem was found and fixed, the late logs arrived, and no sign of tampering exists", verdict: benign_true_positive}
+- {when: "A quiet site or a decommissioned server whose pattern is normal, confirmed by the owner (the rule is tuned or the host excluded)", verdict: false_positive}

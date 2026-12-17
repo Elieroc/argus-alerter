@@ -37,6 +37,7 @@ alert_subject: 'DNS tunneling to {} by {} on {}'
 alert_subject_args: [dns.question.registered_domain, process.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-c2-tunnelling-beaconing
   description: 'One process resolving 100 or more different subdomains of the same registered domain within 5 minutes: DNS
     tunnelling or exfiltration.'
   source: [dns]

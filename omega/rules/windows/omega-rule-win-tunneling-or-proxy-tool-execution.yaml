@@ -60,6 +60,7 @@ alert_subject: 'Tunneling/proxy tool {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-c2-tunnelling-beaconing
   description: 'A tunnelling or proxy tool started: ngrok, chisel, frp, ligolo, revsocks, gost, cloudflared, dnscat2, iodine
     and similar.'
   source: [process]

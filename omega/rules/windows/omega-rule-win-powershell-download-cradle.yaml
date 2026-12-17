@@ -64,6 +64,7 @@ alert_subject: 'PowerShell download cradle by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-powershell-suspicious-launch
   description: 'PowerShell command line that downloads and runs code: IEX / Invoke-Expression with DownloadString, Net.WebClient,
     Invoke-WebRequest, iwr, or DownloadFile followed by Start-Process.'
   source: [process]

@@ -1,0 +1,98 @@
+id: omega-playbook-win-bitlocker-winre-tampering
+title: 'BitLocker and Windows Recovery Environment tampering'
+summary: >-
+  BitLocker protection suspended, disabled or stripped of its protectors, recovery keys read from the command line, the Windows Recovery Environment disabled, repointed
+  or its winre.wim rewritten. These are the preparations for taking a disk or booting a recovery environment that skips BitLocker (the WinRE bypasses published in 2026 run before
+  the OS starts and cannot be seen: only the preparation can). Decide whether an administrator did it for a reason, or someone is getting at the disk.
+mitre_attack: [T1562.001, T1553, T1542.003, T1552]
+inputs:
+  host.name: {description: 'host whose BitLocker or WinRE was touched', required: true}
+  user.name: {description: 'account that ran the command or wrote the file', required: true}
+  process.name: {description: 'process that ran (manage-bde.exe, powershell.exe, reagentc.exe, dism.exe) or wrote winre.wim', required: true}
+  process.command_line: {description: 'full command line (process rules; absent on the winre.wim file rule)', required: false}
+  process.parent.name: {description: 'parent of the command (bitlocker-protection-weakened only)', required: false}
+  file.path: {description: 'winre.wim or ReAgent.xml that was written (file rule only)', required: false}
+steps:
+- id: read-command
+  phase: qualify
+  title: 'Read the command or the file write'
+  manual: |
+    Read the command line as data. The worrying forms: `manage-bde -protectors -disable C:` (protection off until re-enabled), `manage-bde -protectors -delete`, `manage-bde -off` (decrypts the volume),
+    `Suspend-BitLocker` without `-RebootCount`, `Disable-BitLocker`, `Remove-BitLockerKeyProtector`; key reads `manage-bde -protectors -get C: -Type RecoveryPassword`, `Get-BitLockerVolume ... .KeyProtector`, `repair-bde` with a recovery password;
+    WinRE `reagentc /disable`, `/setreimage`, `/setosimage`, `dism /mount-image` of winre.wim; or a write of `C:\Recovery\WindowsRE\winre.wim` or `ReAgent.xml` by a process that is not the servicing stack, reagentc or an installer.
+    A one-reboot suspension from a firmware, BIOS or driver update tool, started by a deployment agent, is routine. List what {{user.name}} ran on {{host.name}} around the alert.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:(process OR file)', from: alert-30m, to: alert+30m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'file.path', 'event.category']}
+  decide: 'A key read or protection change from an interactive shell with no change ticket, or a winre.wim write by a shell, goes on. A deployment or update tool with a ticket goes to the closing conditions after the check with its owner.'
+- id: current-state
+  phase: qualify
+  title: 'Check the state of BitLocker and WinRE on the host'
+  manual: |
+    On the host in an elevated prompt (or through the EDR live shell): `manage-bde -status` (Protection Status On or Off, Key Protectors listed, Conversion Status), `manage-bde -protectors -get C:`
+    (a TPM protector alone, with no TPMAndPIN, means no pre-boot PIN), `reagentc /info` (Windows RE status Enabled or Disabled and the Windows RE location, normally a `\\?\GLOBALROOT\device\harddisk0\partition<n>\Recovery\WindowsRE` path),
+    `Confirm-SecureBootUEFI` (True expected). Protection Off or a missing recovery-password protector is the dangerous state; WinRE disabled on a managed laptop is not the default.
+  decide: 'Protection Off, protectors missing or WinRE disabled or repointed means the preparation is real; go on. Protection On with everything as designed and a read-only key query is a lower risk.'
+- id: who-and-where
+  phase: qualify
+  title: 'See how the account got on the host'
+  manual: |
+    Read the logons (4624) of {{user.name}} on {{host.name}} before the command. A console logon (type 2 or 11) of the laptop owner or the helpdesk is a person; a remote logon (type 3 or 10) from an address the account does not use is an intruder.
+    Also ask where the device is: lost, reported stolen, travelling, or left unattended. Keys read from a device that was reported lost are the attack.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.code:4624', from: alert-3h, to: alert+15m, size: 30, fields: ['@timestamp', 'winlog.logon.type', 'source.ip', 'user.name']}
+- id: same-host-signals
+  phase: scope
+  title: 'Look for the other signals of the host'
+  manual: |
+    The key read and the WinRE command are silent signals. Open the alerts of {{host.name}} in the last 7 days (all rules): credential theft, a new local administrator, a remote access tool or a file collection before the BitLocker change means the whole is an intrusion; nothing else and a helpdesk ticket means support work.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: who-else-did-it
+  phase: scope
+  title: 'Check whether other hosts or accounts did the same'
+  manual: 'A helpdesk campaign (key rotation, WinRE resize across the fleet) shows on many hosts with the same parent and account. One host and one account out of pattern does not.'
+  tool: aggregate_logs
+  args: {query: 'event.category:process AND (process.name:manage-bde.exe OR process.name:reagentc.exe OR process.command_line:*BitLocker*)', from: now-7d, to: now, group_by: host.name, group_size: 20}
+- id: collect-evidence
+  phase: contain
+  title: 'Collect a triage package before the state changes'
+  manual: 'Ask the EDR for a triage package (process list, connections, autoruns). By hand, copy `manage-bde -status` and `reagentc /info` output, and the winre.wim hash (`Get-FileHash C:\Recovery\WindowsRE\winre.wim` after `reagentc /info` gives the real path; the file is hidden, use `attrib -s -h` on a copy).'
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: isolate-if-intrusion
+  phase: contain
+  title: 'Isolate the host when somebody other than its owner or support is on it'
+  manual: |
+    Only when a remote logon you cannot explain or other intrusion signals exist: isolate the host through the EDR, the management channel stays up. Do this before re-enabling protection so the intruder cannot turn it off again.
+    Do not isolate a server or a domain controller without its owner. For a device that is physically gone, isolation also blocks the network login of the stolen machine; do it now.
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: reset-credentials
+  phase: eradicate
+  title: 'Reset the account that ran the commands when it was not its owner'
+  manual: 'If the logon check showed the account was used from an address or at a time it never is, force a password reset and revoke its sessions. Also rotate any secret stored on the disk if the key was read from a lost device.'
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: restore-protection
+  phase: recover
+  title: 'Put BitLocker and WinRE back (manual)'
+  manual: |
+    No catalogue action covers this, do it by hand from an elevated prompt. Protection suspended: `manage-bde -protectors -enable C:`. Protectors deleted: add them back (`manage-bde -protectors -add C: -TPMAndPIN` asks for a PIN;
+    use TPM plus a pre-boot PIN, it is the real defence against the WinRE bypasses). Rotate the recovery password if it was read by anybody who should not have it:
+    `manage-bde -protectors -delete C: -Type RecoveryPassword`, `manage-bde -protectors -add C: -RecoveryPassword`, then escrow it (`manage-bde -protectors -adbackup C: -id <protector id>` for Active Directory, or the Entra ID or MDM backup you use),
+    and check that the old key is gone from the escrow. WinRE: `reagentc /enable`, `reagentc /info`; if winre.wim was replaced, `reagentc /disable`, copy a known-good Winre.wim (from the installation media `install.wim`, `\Windows\System32\Recovery\Winre.wim`)
+    to the recovery partition and `reagentc /enable`. Compare the hash with a clean peer machine of the same build. Apply the vendor guidance for the 2026 WinRE BitLocker bypasses.
+- id: open-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write the command, the account, the state of protection before and after, the key rotation, and whether the device left the company''s control.'
+  action: create_ticket
+  args: {title: 'BitLocker or WinRE tampering on {{host.name}}', severity: high, body: 'Command, account, state of BitLocker and WinRE, device location, rotation of keys, actions taken.'}
+escalate_if:
+- 'Protection was turned off, protectors deleted or the volume decrypted, or winre.wim was replaced, with no change ticket and no deployment tool as parent.'
+- 'A recovery password was read on a device reported lost or stolen, or read by an account that is not in the helpdesk or the key-escrow tooling.'
+- 'The command came from a remote logon, an unusual address, or the host has other intrusion signals in the last 7 days.'
+close_if:
+- {when: 'A firmware, BIOS, driver or OS-upgrade tool suspended BitLocker for one reboot (deployment agent as parent), protection is back On, and the owner confirms', verdict: benign_true_positive}
+- {when: 'The helpdesk or an administrator read a recovery password to unlock a user, with a ticket, from their usual host, and the key was rotated or the user confirms the lock-out', verdict: benign_true_positive}
+- {when: 'An imaging or recovery-partition resize on a build or refresh host that the owner confirms, WinRE and BitLocker are in their designed state afterwards', verdict: benign_true_positive}

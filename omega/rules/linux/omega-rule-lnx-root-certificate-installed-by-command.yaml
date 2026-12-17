@@ -38,6 +38,7 @@ alert_subject: 'Root certificate installed by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-defense-evasion
   description: 'A command that installs a certificate authority into the system trust store: update-ca-certificates, update-ca-trust,
     or a copy into /usr/local/share/ca-certificates or /etc/pki/ca-trust/source/anchors.'
   source: [process]

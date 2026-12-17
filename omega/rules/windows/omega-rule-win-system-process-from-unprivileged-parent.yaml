@@ -75,6 +75,7 @@ alert_subject: 'System process {} from unprivileged {} on {}'
 alert_subject_args: [process.name, process.parent.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-privilege-escalation
   description: 'A command interpreter or LOLBin running as SYSTEM whose parent process runs as an ordinary user: a local
     privilege escalation (token theft, ALPC or update-stack exploits such as CVE-2026-85880 and CVE-2026-81963) that ends
     in a SYSTEM shell.'

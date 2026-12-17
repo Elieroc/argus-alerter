@@ -44,6 +44,7 @@ alert_subject: 'Webshell script in upload directory: {} on {}'
 alert_subject_args: [file.path, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-webserver-compromise
   description: 'Server-side script (.php, .jsp, .jspx, .phtml, .asp) created in an upload or media directory: executable
     content where only data should be.'
   source: [file]

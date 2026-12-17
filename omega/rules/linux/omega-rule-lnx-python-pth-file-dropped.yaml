@@ -32,6 +32,7 @@ alert_subject: 'Python .pth file dropped: {} on {}'
 alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-persistence-on-host
   description: 'A .pth file written into site-packages by a shell or a copy tool (not pip): Python runs its `import` lines
     at every interpreter start.'
   source: [file]

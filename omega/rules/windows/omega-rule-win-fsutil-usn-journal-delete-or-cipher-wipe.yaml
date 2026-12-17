@@ -44,6 +44,7 @@ alert_subject: 'USN journal delete or cipher wipe on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-log-clearing-anti-forensics
   description: 'fsutil usn deletejournal, or cipher /w wiping free space: anti-forensics and ransomware clean-up steps.'
   source: [process]
   false_positives: 'cipher /w by IT before returning a disk; fsutil usn deletejournal is rare outside troubleshooting. Exclude by user.'

@@ -39,6 +39,7 @@ alert_subject: 'Firewall logging or protection disabled on {} by {}'
 alert_subject_args: [observer.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-fw-config-tampering
   description: 'A firewall configuration change that turns off traffic logging, clears the logs, or removes an antivirus, IPS
     or web-filter profile from a policy: an attacker blinds the device before moving on.'
   source: [firewall]

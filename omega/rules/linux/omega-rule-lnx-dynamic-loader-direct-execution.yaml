@@ -28,6 +28,7 @@ alert_subject: 'Program run via dynamic loader by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-fileless-and-temp-execution
   description: 'A program run through the dynamic loader (ld.so, ld-linux-*.so) from a temporary or home path: a way to
     execute a binary on a noexec mount or around execution controls.'
   source: [process]

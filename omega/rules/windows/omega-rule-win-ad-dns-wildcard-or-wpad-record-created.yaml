@@ -28,6 +28,7 @@ alert_subject: 'AD DNS wildcard/WPAD record created by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ntlm-coercion-relay
   description: 'A DNS record named * or wpad is created in an Active Directory integrated zone (event 5137, class dnsNode): any
     authenticated user can do it, and the record sends the traffic of the domain to a host that captures credentials (ADIDNS poisoning).'
   source: [auth]

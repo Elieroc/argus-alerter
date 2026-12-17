@@ -42,6 +42,7 @@ alert_subject: 'Hosts file modified on {} by {}'
 alert_subject_args: [host.name, process.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-host-content-tampering
   description: 'The Windows hosts file is written by a program other than the installers and system services: redirecting names
     to block security updates or to send users to a fake site.'
   source: [file]

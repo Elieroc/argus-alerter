@@ -26,6 +26,7 @@ alert_subject: 'Denied connection burst from internet IP {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-internet-scan
   description: One public address collects 200 or more denied connections to internal hosts within 5 minutes.
   source: [firewall]
   false_positives: 'Internet noise and misconfigured clients that retry. Silent: it adds a small risk.'

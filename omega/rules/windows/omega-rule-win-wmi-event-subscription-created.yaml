@@ -25,6 +25,7 @@ alert_subject: 'WMI event subscription by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-wmi-persistence
   description: A WMI event consumer, filter or binding created (Sysmon events 19, 20, 21), the persistence mechanism that
     survives reboots without files or Run keys.
   source: [process]

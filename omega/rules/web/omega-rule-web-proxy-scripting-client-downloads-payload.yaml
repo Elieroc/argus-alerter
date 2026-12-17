@@ -36,6 +36,7 @@ alert_subject: 'Scripting client payload download by {} from {}'
 alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T1
+  playbook: omega-playbook-web-proxy-payload-download
   description: A scripting or transfer client (PowerShell, BITS, certutil, curl, wget, Java, Python, Go, WinHTTP) downloads an
     executable, script or archive through the proxy.
   source: [proxy]

@@ -41,6 +41,7 @@ alert_subject: 'Server error burst from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-content-discovery-error-burst
   description: 'One source address triggers 15 or more server errors (500, 502, 503, 504) within 5 minutes: fuzzing, error-based
     injection or an exploit that crashes the application.'
   source: [web]

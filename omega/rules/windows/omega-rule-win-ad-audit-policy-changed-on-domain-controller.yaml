@@ -16,6 +16,7 @@ alert_subject: 'Audit policy changed on DC {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-log-clearing-anti-forensics
   description: 'The system audit policy is changed (event 4719): turning off the audit of directory access or of account logon
     on a domain controller blinds the other rules of this pack.'
   source: [auth]

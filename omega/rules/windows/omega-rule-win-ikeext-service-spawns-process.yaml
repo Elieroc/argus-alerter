@@ -34,6 +34,7 @@ alert_subject: 'IKEEXT service spawned {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-exposed-service-exploitation
   description: The IKE and AuthIP key-management service (svchost -s IKEEXT) starts a child process. It does not do so normally,
     and a successful exploit of the IKE service double-free (CVE-2026-33824, wormable, exploited since August 2026) would
     run attacker code inside it.

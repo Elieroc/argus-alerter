@@ -30,6 +30,7 @@ alert_subject: 'Hosts file modified by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-defense-evasion
   description: 'A command that appends to or edits /etc/hosts (redirect, tee, sed -i): redirecting names to block security updates
     or to send users to a fake site.'
   source: [process]

@@ -24,6 +24,7 @@ alert_subject: 'Script run from upload directory from {} on {}: {}'
 alert_subject_args: [source.ip, host.name, url.original]
 omega:
   tier: T0
+  playbook: omega-playbook-web-webshell
   description: 'A server-side script (php, jsp, aspx, cgi...) inside a user upload directory answers a request with 2xx: an uploaded
     web shell is being used.'
   source: [web]

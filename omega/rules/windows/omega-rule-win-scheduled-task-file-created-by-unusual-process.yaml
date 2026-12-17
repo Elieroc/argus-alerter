@@ -54,6 +54,7 @@ alert_subject: 'Task file created by {} on {}: {}'
 alert_subject_args: [process.name, host.name, file.path]
 omega:
   tier: T1
+  playbook: omega-playbook-win-scheduled-task-persistence
   description: 'A task definition file written into Windows\System32\Tasks by a process other than the task scheduler, schtasks
     or an installer: a task created by direct file write or WMI to dodge schtasks logging.'
   source: [file]

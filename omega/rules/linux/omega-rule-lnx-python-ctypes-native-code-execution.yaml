@@ -45,6 +45,7 @@ alert_subject: 'Python ctypes native code execution by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-fileless-and-temp-execution
   description: 'A python one-liner that uses ctypes to allocate or change the protection of memory and run it (mmap, mprotect,
     memfd_create, CFUNCTYPE): shellcode loaded from a script, often after a download.'
   source: [process]

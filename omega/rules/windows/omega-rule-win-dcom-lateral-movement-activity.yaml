@@ -81,6 +81,7 @@ alert_subject: 'DCOM lateral movement on {}: {} spawned {}'
 alert_subject_args: [host.name, process.parent.name, process.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-remote-execution-lateral
   description: 'DCOM abuse for lateral movement: a shell or script host started by mmc.exe -Embedding (MMC20.Application on the
     target), or a command line that instantiates MMC20.Application, ShellWindows or ShellBrowserWindow objects (by name or by
     CLSID).'

@@ -36,6 +36,7 @@ alert_subject: 'Encoded data sent over network by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-data-staging-and-exfiltration
   description: 'A command line that base64-encodes data and sends it with curl, wget, netcat or openssl in the same line: standard
     encoding to hide stolen data or commands in a channel.'
   source: [process]

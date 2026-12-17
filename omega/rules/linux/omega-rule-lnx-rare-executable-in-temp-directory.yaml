@@ -26,6 +26,7 @@ alert_subject: 'Rare executable {} run from temp directory on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-fileless-and-temp-execution
   description: A program name executed from /tmp, /var/tmp or /dev/shm that was seen at most once in the last 30 days across
     the fleet.
   source: [process]

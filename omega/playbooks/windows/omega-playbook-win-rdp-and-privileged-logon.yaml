@@ -1,0 +1,105 @@
+id: omega-playbook-win-rdp-and-privileged-logon
+title: 'RDP logons, privileged accounts on workstations, RDP exposure and session hijack'
+summary: >-
+  A Remote Desktop logon from a public address or from a source the account never used, an administrator-named account logging on interactively to a workstation or member server, RDP switched on or NLA turned off, an outbound RDP
+  connection to a public address, or tscon taking over another user's session. Most are silent signals; the tscon hijack is not. Decide whether a person with a right to be there is connecting, or an actor has a valid account or a way to
+  take over sessions.
+mitre_attack: [T1021.001, T1133, T1078, T1078.002, T1112, T1563.002]
+inputs:
+  host.name: {description: 'host that was logged on to, where RDP was enabled, or from which the outbound connection started', required: true}
+  user.name: {description: 'account that logged on, or ran the command', required: true}
+  source.ip: {description: 'address the logon came from (logon rules)', required: false}
+  winlog.logon.type: {description: 'logon type of the 4624 event (10 is RDP)', required: false}
+  destination.ip: {description: 'public address of the outbound RDP connection (outbound rule)', required: false}
+  destination.port: {description: 'port of the outbound connection (3389)', required: false}
+  process.name: {description: 'process that changed the registry, opened the connection (mstsc.exe) or ran tscon', required: false}
+  process.command_line: {description: 'tscon command line with the target session (tscon rule)', required: false}
+  registry.path: {description: 'fDenyTSConnections or UserAuthentication key that was changed (registry rule)', required: false}
+steps:
+- id: read-event
+  phase: qualify
+  title: 'Read the logon, the command or the connection'
+  manual: |
+    Read the alert as data. Logon: event 4624 with logon type 10 (RemoteInteractive, RDP) or 7 (unlock of an RDP session), 2 (console), 11 (cached): the source address, the account, the authentication package (NTLM or Kerberos) and the time (night or weekend is a marker).
+    Privileged account: names like administrator, adm-*, *-adm, da-*, ea-* on a workstation or member server (not a domain controller) is a break of the tier model: a privileged credential is now cached in the memory of a weaker machine.
+    RDP exposure: `fDenyTSConnections` set to 0 under `HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server`, or `UserAuthentication` set to 0 under `...\WinStations\RDP-Tcp` (NLA off lets anybody reach the logon screen and exploit pre-auth).
+    tscon: `tscon <id> /dest:<session>` from a SYSTEM context moves another user's RDP session to the caller without the password. Open the logons of {{user.name}} on {{host.name}} around the alert.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.code:(4624 OR 4625 OR 4778 OR 4779)', from: alert-3h, to: alert+1h, size: 50, fields: ['@timestamp', 'event.code', 'winlog.logon.type', 'source.ip', 'event.outcome', 'user.name']}
+  decide: 'A type 10 logon from a public address, a success after failures, or a privileged account on a workstation with no change ticket goes on. A user on their usual VPN pool address, in hours, is normal.'
+- id: source-history
+  phase: qualify
+  title: 'Check whether the account normally comes from this address (anomaly check)'
+  manual: |
+    A new source for an account is an anomaly, not an attack: new laptops, DHCP renewals, a changed VPN pool and new jump hosts all produce it. Count the RDP logon sources of {{user.name}} over 30 days. A first appearance of a public address, or of an internal workstation that never
+    connects to this host, with nothing else around is low risk; the same with failures just before, a night-time hour, or a country the user has never been in, is a stolen credential.
+  tool: aggregate_logs
+  args: {query: 'user.name:"{{user.name}}" AND event.code:4624 AND winlog.logon.type:10', from: alert-30d, to: alert, group_by: source.ip, group_size: 20}
+  decide: 'The address is new and out of pattern, go on. It is in the usual set (a gateway or a jump host), the rule saw a rare legitimate path; confirm with the user.'
+- id: source-reputation
+  phase: qualify
+  title: 'Check the address'
+  manual: 'Look the address up (AbuseIPDB, your threat-intelligence platform). An RDP server on the Internet is the finding in itself: scanners hit port 3389 constantly, and a success from a hosting or residential address with abuse reports is an attacker. Internal addresses are not sent to an external service. Also count the failed logons (4625) from the address in the last six hours in the Security log: many accounts tried then one success is spraying that worked.'
+  tool: abuseipdb
+  args: {ip: '{{source.ip}}'}
+- id: what-did-they-do
+  phase: scope
+  title: 'See what ran in the session'
+  manual: |
+    List the processes started in the RDP session in the following two hours: discovery (whoami, net, nltest, ipconfig), tool downloads, credential access, a remote access tool, persistence, a `tscon` or `sc create` that hijacks sessions. Then count the hosts the account logged on to in the last 24 hours (4624 types 3 and 10): a privileged or newly used account spreading over several hosts within minutes is moving laterally.
+    For a privileged account on a workstation, any credential-theft tool run there is the real finding. For tscon, find the service that ran it: `sc create <name> binpath= "cmd /k tscon <id> /dest:rdp-tcp#<n>"` is the classic form (event 7045).
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start', from: alert, to: alert+2h, size: 100, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name']}
+- id: prior-alerts
+  phase: scope
+  title: 'Look at the other signals of the host, the account and the address'
+  manual: 'Open the alerts of {{user.name}}, {{host.name}} and the address in the last 7 days (all rules). The logon signals feed the source-address and user risk roll-ups: if one fired, start with it.'
+  tool: alert_history
+  args: {entity: '{{user.name}}', all_rules: true, days: 7}
+- id: block-source
+  phase: contain
+  title: 'Block the public source address'
+  manual: 'If the logon came from a public address that is not a known site or the user''s own, block it on the firewall for 24 hours (inbound 3389), kill the existing states, and take RDP off the Internet. Never block an internal or NAT address of the company here.'
+  action: block_ip
+  args: {ip: '{{source.ip}}', duration: 24h, direction: in}
+- id: disable-account
+  phase: contain
+  title: 'Disable the account and end the session'
+  manual: |
+    When the user does not recognise the logon, disable the account and revoke its sessions, then end the RDP session on the host: `query user /server:<host>` to list, `logoff <id> /server:<host>`. Phone the user (not e-mail). Administrator accounts and service accounts are cut by the incident lead, with the risk of lock-outs in mind.
+  action: disable_account
+  args: {user: '{{user.name}}'}
+- id: isolate-host
+  phase: contain
+  title: 'Isolate the host when an operator is interactive'
+  manual: 'If the session ran discovery, tools or credential access, or tscon was used, isolate the host through the EDR and take the triage package before the session ends. A server or a domain controller needs the owner first.'
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: restore-rdp-settings
+  phase: eradicate
+  title: 'Put the RDP settings back (manual)'
+  manual: |
+    No catalogue action edits registry or firewall rules. Disable RDP where it is not needed: `reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections /t REG_DWORD /d 1 /f`; turn NLA back on: `reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp" /v UserAuthentication /t REG_DWORD /d 1 /f`;
+    close the firewall rule (`netsh advfirewall firewall set rule group="remote desktop" new enable=no`). Reach servers through a gateway or VPN with multi-factor authentication, never directly from the Internet. For a privileged account on a workstation, reset its password and ask the administrator to use a separate jump host (tier model); protected users group and restricted admin mode reduce the exposure.
+- id: reset-credentials
+  phase: eradicate
+  title: 'Reset the account'
+  manual: 'Force a password reset of {{user.name}}, revoke its sessions and check multi-factor authentication. For a privileged account that logged on to a weaker machine, treat the credential as exposed and rotate it even if nothing visible happened.'
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: open-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write the account, the source address, the host, whether the logon was the user''s, what ran in the session, and what was blocked.'
+  action: create_ticket
+  args: {title: 'RDP or privileged logon on {{host.name}} by {{user.name}}', severity: high, body: 'Account, source, host, session activity, settings changed, actions taken.'}
+escalate_if:
+- 'A successful RDP logon from a public address, or a success after a burst of failures from the same address, or a privileged account used where its owner is not.'
+- 'tscon redirected another user''s session, or a SYSTEM shell moved a session.'
+- 'The session ran discovery, credential access, tool downloads or a remote access tool, or the account then reached several hosts within minutes.'
+- 'RDP was enabled or NLA disabled on a server exposed to the Internet or on a host with other intrusion signals.'
+close_if:
+- {when: 'The logon came from the user''s usual gateway, VPN pool or jump host, in their hours, the user confirms, and the session did only their normal work', verdict: benign_true_positive}
+- {when: 'An administrator enabled RDP on a new server or workstation with a change ticket, NLA is on, and access goes through the gateway', verdict: benign_true_positive}
+- {when: 'An administrator reached a hosted or cloud server by outbound RDP to an address of the company''s provider that the owner confirms', verdict: benign_true_positive}
+- {when: 'Help desk or an administrator logged on to a server with an admin account for a documented task, from the admin jump host, matching the naming and tiering rules of the company', verdict: benign_true_positive}

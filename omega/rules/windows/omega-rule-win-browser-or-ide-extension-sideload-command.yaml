@@ -94,6 +94,7 @@ alert_subject: 'Browser/IDE extension sideload on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-office-browser-persistence
   description: A browser started with an unpacked extension (--load-extension, --disable-extensions-except), an extension forced
     by policy (ExtensionInstallForcelist), or a code editor that installs an extension from a local file (code --install-extension
     x.vsix).

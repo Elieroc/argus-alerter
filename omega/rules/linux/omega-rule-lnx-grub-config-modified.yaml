@@ -36,6 +36,7 @@ alert_subject: 'GRUB configuration modified: {} on {}'
 alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-persistence-on-host
   description: 'GRUB configuration written outside the tools that generate it (grub.cfg, /etc/default/grub, /etc/grub.d):
     a boot-time persistence or a kernel parameter change.'
   source: [file]

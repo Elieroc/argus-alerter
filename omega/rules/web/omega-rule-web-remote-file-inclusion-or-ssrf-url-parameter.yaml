@@ -49,6 +49,7 @@ alert_subject: 'RFI or SSRF URL parameter from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-rce-ssrf-callback
   description: 'A parameter value that is itself a URL (http, https, ftp, file, gopher, dict, ldap) in a request that reached
     the application: remote file inclusion or server-side request forgery.'
   source: [web]

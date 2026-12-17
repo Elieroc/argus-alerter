@@ -54,6 +54,7 @@ alert_subject: 'Poisoning or MITM tool {} run by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-offensive-tool-execution
   description: 'A tool that poisons ARP, name resolution or DHCPv6, or that sits between hosts, is run: arpspoof, ettercap, bettercap,
     Responder, mitm6, dsniff, sslstrip.'
   source: [process]

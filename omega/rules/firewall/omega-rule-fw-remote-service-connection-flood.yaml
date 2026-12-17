@@ -27,6 +27,7 @@ alert_subject: 'Remote service connection flood from {} to {}:{}'
 alert_subject_args: [source.ip, destination.ip, destination.port]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-exposed-service
   description: 'One public address opens 40 or more connections within 5 minutes to the same SSH, Telnet, FTP, SMB, RDP, VNC or
     database port of an internal host: password guessing seen from the firewall.'
   source: [firewall]

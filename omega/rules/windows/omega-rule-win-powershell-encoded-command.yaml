@@ -25,6 +25,7 @@ alert_subject: 'PowerShell encoded command by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-powershell-suspicious-launch
   description: PowerShell started with a long base64 -EncodedCommand argument.
   source: [process]
   false_positives: Management tools (SCCM, Intune, RMM agents, Azure) use encoded commands all the time. Adds risk only;

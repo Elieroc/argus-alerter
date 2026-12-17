@@ -17,6 +17,7 @@ alert_subject: 'CA template or config changed by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-adcs-certificate-abuse
   description: 'A certificate template or the configuration of the certificate authority is changed (events 4899, 4900, 4890,
     4891, 4885): the first step of an ESC template abuse or of a rogue authority.'
   source: [auth]

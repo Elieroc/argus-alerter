@@ -18,6 +18,7 @@ alert_subject: 'High risk VPN user {} (score {})'
 alert_subject_args: [risk_object.value, risk_score_total]
 omega:
   tier: T2
+  playbook: omega-playbook-fw-risk-rollup
   description: A VPN account whose alerts add up to 80 risk points within 12 hours, from at least two different rules (impossible
     travel, new country, many addresses, password spray). Alerts outside usual hours weigh 15 more.
   source: [risk]

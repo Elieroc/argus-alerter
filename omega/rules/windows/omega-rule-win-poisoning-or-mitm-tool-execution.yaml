@@ -48,6 +48,7 @@ alert_subject: 'Poisoning/MITM tool by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ntlm-coercion-relay
   description: 'A tool that poisons name resolution or sits between hosts is run: Responder, Inveigh, mitm6, Bettercap, Ettercap,
     Invoke-Inveigh.'
   source: [process]

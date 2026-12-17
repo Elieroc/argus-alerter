@@ -34,6 +34,7 @@ alert_subject: 'PowerShell AD enumeration by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-directory-and-share-recon
   description: 'PowerShell script block that enumerates Active Directory: Get-ADUser/-Computer/-Group -Filter *, DirectorySearcher,
     ADSISearcher with large filters, Get-ADGroupMember on privileged groups, Get-DomainTrust.'
   source: [powershell]

@@ -54,6 +54,7 @@ alert_subject: 'Registry query recon by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-credential-hunting
   description: 'A reg query that searches the registry for passwords, or reads the keys that attackers read to learn about the
     host: Run keys, RDP, PuTTY and WinSCP sessions, SNMP, Winlogon, LSA, Defender settings.'
   source: [process]

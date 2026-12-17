@@ -28,6 +28,7 @@ alert_subject: 'PowerShell AMSI bypass by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-security-control-tampering
   description: 'PowerShell script block that tampers with AMSI: amsiInitFailed, AmsiUtils reflection, AmsiScanBuffer patching,
     amsi.dll memory writes.'
   source: [powershell]

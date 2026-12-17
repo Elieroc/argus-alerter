@@ -45,6 +45,7 @@ alert_subject: 'Admin access from new network {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-admin-interface-access
   description: 'An administration area is reached from an autonomous system never seen on administration paths in 30 days: a new
     provider, or an attacker with stolen credentials.'
   source: [web]

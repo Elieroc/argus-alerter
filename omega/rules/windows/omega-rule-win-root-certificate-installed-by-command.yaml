@@ -85,6 +85,7 @@ alert_subject: 'Root certificate installed by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-adcs-certificate-abuse
   description: 'A command that adds a certificate to the trusted root store: certutil -addstore root, Import-Certificate or Import-PfxCertificate
     into Cert:\LocalMachine\Root, certmgr /add into Root.'
   source: [process]

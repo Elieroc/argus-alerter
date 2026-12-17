@@ -93,6 +93,7 @@ alert_subject: 'Windows firewall disabled by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-security-control-tampering
   description: 'A command that turns the Windows host firewall off: netsh advfirewall set allprofiles state off, netsh firewall
     set opmode disable, Set-NetFirewallProfile -Enabled False, EnableFirewall set to 0, or the firewall service stopped.'
   source: [process]

@@ -1,7 +1,7 @@
 """Conventions of omega/rules and omega/hunting, then `argus validate` on every pack. Usage: python3 lint.py [--strict] [pack ...]
 --strict: a rule without tests/omega/cases/<name>.yaml is an error (default: a warning)."""
 import os, re, subprocess, sys, tempfile
-import lib
+import lib, playbooks
 
 strict = '--strict' in sys.argv
 packs = [a for a in sys.argv[1:] if not a.startswith('--')] or [p for p in lib.PREFIX if os.path.isdir(os.path.join(lib.PACKS, p))]
@@ -100,5 +100,8 @@ for root, pack in [(r, p) for r in (lib.PACKS, lib.HUNTS) for p in packs]:
                 print(out.stdout + out.stderr)
     else:
         pass
+for m in playbooks.check(packs):
+    errors += 1
+    print('ERROR', m)
 print(f'{total} rule(s), {errors} error(s), {warnings} warning(s)')
 sys.exit(1 if errors else 0)

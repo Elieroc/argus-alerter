@@ -21,6 +21,7 @@ alert_subject: 'Netlogon vulnerable secure channel connection on {}'
 alert_subject_args: [host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ad-vulnerability-exploitation
   description: 'The Netlogon secure channel logs a vulnerable connection or a denied one (events 5827, 5828, 5829 in the System
     log): a client that tries Zerologon (CVE-2020-1472) or runs without the secure channel enforcement.'
   source: [auth]

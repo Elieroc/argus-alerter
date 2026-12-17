@@ -17,6 +17,7 @@ alert_subject: 'Domain trust created or modified by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ad-object-tampering
   description: 'A domain trust is created or changed (events 4706, 4716, 4865, 4867): a new trust opens a path from another domain
     or forest into this one.'
   source: [auth]

@@ -63,6 +63,7 @@ alert_subject: 'POST with empty user agent from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-scanner-fingerprinting
   description: 'A POST that reached the application with no user agent at all (or only a dash) from outside the private ranges:
     a hand-made script or a bot.'
   source: [web]

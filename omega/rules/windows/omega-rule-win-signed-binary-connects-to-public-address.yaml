@@ -55,6 +55,7 @@ alert_subject: 'Signed binary {} connects to {} from {}'
 alert_subject_args: [process.name, destination.ip, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-lolbin-file-download
   description: A Windows binary that is not supposed to talk to the Internet (regsvr32, mshta, certutil, msbuild, installutil,
     regasm, cscript, wscript, odbcconf, cmstp, rundll32, wmic, hh, forfiles) opens a connection to a public address.
   source: [network]

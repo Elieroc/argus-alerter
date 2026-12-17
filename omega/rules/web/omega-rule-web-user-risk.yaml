@@ -18,6 +18,7 @@ alert_subject: 'Web user risk threshold exceeded: {} (score {})'
 alert_subject_args: [risk_object.value, risk_score_total]
 omega:
   tier: T2
+  playbook: omega-playbook-web-risk-rollup
   description: An account whose web alerts add up to 80 risk points within 12 hours, from at least two different rules (impossible
     travel, new device, off-hours admin access, new network). Alerts outside usual hours weigh 15 more.
   source: [risk]

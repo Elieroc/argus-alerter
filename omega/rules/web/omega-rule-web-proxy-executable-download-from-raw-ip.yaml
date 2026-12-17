@@ -37,6 +37,7 @@ alert_subject: 'Executable download from raw IP by {} from {}'
 alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T0
+  playbook: omega-playbook-web-proxy-payload-download
   description: 'A proxied client downloads an executable, script or archive from a URL whose host is a public IPv4 address, not
     a name: staging servers are often reached by address.'
   source: [proxy]

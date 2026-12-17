@@ -19,6 +19,7 @@ alert_subject: 'Request volume off baseline on {}'
 alert_subject_args: [host.name]
 omega:
   tier: T2
+  playbook: omega-playbook-web-traffic-flood-anomaly
   description: 'The number of requests a web server received in the last complete hour is far from what is normal for the same
     hour of the same weekday over the last 4 weeks (robust score above 6), up or down: a flood, a scan, a scraping run, or an
     outage and a switched-off front end.'

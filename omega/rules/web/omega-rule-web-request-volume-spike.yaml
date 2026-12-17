@@ -19,6 +19,7 @@ alert_subject: 'Request volume spike on {}'
 alert_subject_args: [host.name]
 omega:
   tier: T2
+  playbook: omega-playbook-web-traffic-flood-anomaly
   description: 'The number of requests a web server receives in 5 minutes is at least 5 times the number in the previous 5 minutes,
     and above 3000: a flood, a viral link or a scraping run.'
   source: [web]

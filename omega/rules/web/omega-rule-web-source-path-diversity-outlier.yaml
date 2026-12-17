@@ -21,6 +21,7 @@ alert_subject: 'Path diversity outlier from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-content-discovery-error-burst
   description: 'In the last hour, one source address requested at least 30 times more distinct URLs than the median client of
     the site (at least 10 clients compared): crawling, scraping or content discovery.'
   source: [web]

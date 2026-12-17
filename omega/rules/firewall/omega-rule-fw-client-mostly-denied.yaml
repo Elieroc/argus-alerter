@@ -22,6 +22,7 @@ alert_subject: 'Client traffic mostly denied from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-outbound-c2
   description: 'More than 90 % of the connections of an internal host are denied by the firewall, over at least 100 connections
     in 15 minutes: the host tries things that are not allowed.'
   source: [firewall]

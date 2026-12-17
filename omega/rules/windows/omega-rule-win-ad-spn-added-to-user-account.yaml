@@ -34,6 +34,7 @@ alert_subject: 'SPN added to user {} by {}'
 alert_subject_args: [winlog.event_data.ObjectDN, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-kerberos-roasting
   description: 'A service principal name is added to a user object (not a computer): setting an SPN on an account is how an attacker
     makes it Kerberoastable on demand, then asks for its ticket and cracks it.'
   source: [auth]

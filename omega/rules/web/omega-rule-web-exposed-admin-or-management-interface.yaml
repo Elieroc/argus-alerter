@@ -64,6 +64,7 @@ alert_subject: 'Exposed admin interface reached from {} on {}: {}'
 alert_subject_args: [source.ip, host.name, url.original]
 omega:
   tier: T1
+  playbook: omega-playbook-web-admin-interface-access
   description: A database, application-server, search, container or installer console (phpMyAdmin, Tomcat manager, JMX, Elasticsearch
     _cat, Docker API, installers...) answers 2xx to an address outside the private ranges.
   source: [web]

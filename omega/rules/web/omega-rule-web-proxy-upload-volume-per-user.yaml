@@ -20,6 +20,7 @@ alert_subject: 'High upload volume by user {}'
 alert_subject_args: [user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-proxy-exfiltration-tunnel
   description: One user sends more than 1 GB to the Internet through the proxy within an hour.
   source: [proxy]
   false_positives: 'Backups, video calls and software publishers (exclude them or raise the limit). Silent: adds risk.'

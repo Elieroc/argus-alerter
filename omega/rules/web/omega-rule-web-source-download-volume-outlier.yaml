@@ -22,6 +22,7 @@ alert_subject: 'Download volume outlier from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-data-transfer-volume
   description: In the last hour, one source address downloaded at least 50 times the median volume of all the clients of the site
     (at least 10 clients compared).
   source: [web]

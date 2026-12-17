@@ -42,6 +42,7 @@ alert_subject: 'Keylogging or input capture with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-credential-and-input-capture
   description: 'Keyboard capture: a keylogger binary, reading /dev/input/event*, xinput test, or PAM TTY audit enabled to
     record typing.'
   source: [process]

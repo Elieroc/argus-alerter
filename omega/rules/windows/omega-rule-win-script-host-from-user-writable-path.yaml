@@ -52,6 +52,7 @@ alert_subject: 'Script host from user-writable path by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-lolbin-proxy-execution
   description: wscript or cscript running a .js, .jse, .vbs, .vbe or .wsf file from a download, temp, public or profile
     folder.
   source: [process]

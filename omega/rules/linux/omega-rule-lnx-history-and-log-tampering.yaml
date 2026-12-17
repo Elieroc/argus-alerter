@@ -54,6 +54,7 @@ alert_subject: 'History or log tampering with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-defense-evasion
   description: Shell history disabled or wiped, or system logs truncated, shredded or deleted (unset HISTFILE, history -c,
     ln -sf /dev/null .bash_history, truncate/shred/rm of /var/log).
   source: [process]

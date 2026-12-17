@@ -37,6 +37,7 @@ alert_subject: 'Sensitive data archived to temp with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-data-staging-and-exfiltration
   description: 'Archive of sensitive directories (/etc, /root, ~/.ssh, /home, /var/www, database files) written into /tmp,
     /var/tmp or /dev/shm: data staged for exfiltration.'
   source: [process]

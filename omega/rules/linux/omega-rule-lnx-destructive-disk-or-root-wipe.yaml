@@ -50,6 +50,7 @@ alert_subject: 'Destructive disk or root wipe with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-ransomware-and-destruction
   description: 'Command that destroys data: rm -rf /, dd or shred writing onto a block device, wipefs on a disk.'
   source: [process]
   false_positives: 'Provisioning and decommissioning of machines (wipefs/dd on a new disk): exclude the provisioning user

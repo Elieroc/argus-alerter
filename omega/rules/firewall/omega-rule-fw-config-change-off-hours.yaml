@@ -25,6 +25,7 @@ alert_subject: 'Firewall config change off hours on {} by {}'
 alert_subject_args: [observer.name, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-config-tampering
   description: 'A firewall configuration change outside working hours (nights and weekends, UTC by default: set the windows to
     your site).'
   source: [firewall]

@@ -25,6 +25,7 @@ alert_subject: 'Risky file type downloaded by {} from {}'
 alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T1
+  playbook: omega-playbook-web-proxy-payload-download
   description: 'A browser downloads a disk image, script, shortcut, help file or app package (iso, img, vhd, js, jse, hta, wsf,
     lnk, scr, chm, msix, appx, appinstaller, one) through the proxy: the file types used by drive-by and fake-update campaigns.'
   source: [proxy]

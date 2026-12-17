@@ -1,0 +1,92 @@
+id: omega-playbook-win-wmi-persistence
+title: 'WMI event subscription persistence'
+summary: >-
+  A WMI event consumer, filter or binding created (Sysmon events 19, 20 and 21), mofcomp compiling a MOF from a user-writable or remote path, or a PowerShell script block that builds a subscription or starts a process through Win32_Process Create.
+  A subscription survives reboots without a file or a Run key and runs as SYSTEM. Very few products use it. Decide whether it is a monitoring agent or an actor's persistence, and remove it completely (filter, consumer and binding).
+mitre_attack: [T1546.003, T1047]
+inputs:
+  host.name: {description: 'host where the subscription or MOF appeared', required: true}
+  user.name: {description: 'account that created it', required: true}
+  process.name: {description: 'process that ran mofcomp or the script block (powershell.exe)', required: false}
+  process.command_line: {description: 'mofcomp command line with the MOF path (mofcomp rule)', required: false}
+  file.path: {description: 'MOF file or script that the subscription uses, taken from the mofcomp command line or the consumer', required: false}
+  winlog.event_data.Name: {description: 'name of the filter, consumer or binding (Sysmon 19, 20, 21)', required: false}
+  winlog.event_data.Type: {description: 'type of the consumer (Command Line, Script...)', required: false}
+  powershell.file.script_block_text: {description: 'script block that built the subscription or called Win32_Process Create (event 4104)', required: false}
+steps:
+- id: read-subscription
+  phase: qualify
+  title: 'Read the filter, the consumer and the binding'
+  manual: |
+    Read the alert as data. A subscription has three parts: an `__EventFilter` (the WQL query that triggers it: at logon, at a time, on process start), an event consumer (`CommandLineEventConsumer` runs a command, `ActiveScriptEventConsumer` runs script text), and a `__FilterToConsumerBinding` that joins them.
+    Sysmon 19 is the filter, 20 the consumer (Name, Type, and the command or script in Destination), 21 the binding. On the host:
+    `Get-WmiObject -Namespace root\subscription -Class __EventFilter`, `Get-WmiObject -Namespace root\subscription -Class __EventConsumer`, `Get-WmiObject -Namespace root\subscription -Class __FilterToConsumerBinding`
+    (or `Get-CimInstance -Namespace root/subscription -ClassName __EventConsumer`). The Windows log `Microsoft-Windows-WMI-Activity/Operational` event 5861 also records a permanent subscription binding. A consumer running powershell, cmd or a script from a user path, with an `-enc` command or a download, is the finding.
+    List the WMI and PowerShell events on {{host.name}} around the alert.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND (event.code:(19 OR 20 OR 21 OR 4104) OR process.name:(mofcomp.exe OR wmic.exe))', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'event.code', 'winlog.event_data.Name', 'winlog.event_data.Type', 'process.command_line', 'user.name']}
+  decide: 'A consumer that runs a shell, encoded PowerShell, a download or a script in a user path goes on. A consumer of a named hardware-management or monitoring agent, present on the fleet, goes to the closing conditions.'
+- id: creator
+  phase: qualify
+  title: 'Find who created it and how'
+  manual: |
+    Creating a permanent subscription needs administrator rights. Find the process: powershell (`Set-WmiInstance`, `Register-WmiEvent`), mofcomp.exe compiling a file, wmic, or an Impacket-style remote WMI call (wmiprvse.exe parent). Read the logons of the account before it, and the parent of the creator (a document, a remote service).
+    For a MOF: the file path matters: a MOF in Temp, Public, a user folder or a UNC path is not a vendor's; Windows also re-registers MOFs listed in `HKLM\SOFTWARE\Microsoft\Wbem\CIMOM` under `Autorecover MOFs`, which gives an actor a second way back.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert+15m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name']}
+- id: fleet-prevalence
+  phase: scope
+  title: 'Count the hosts that have the same subscription (anomaly check)'
+  manual: 'Monitoring and hardware agents (Dell, HP, some backup and inventory agents) register the same subscription on every host; an actor''s subscription is on one host or a few. Count the hosts with the same consumer name over 30 days.'
+  tool: aggregate_logs
+  args: {query: 'event.code:(19 OR 20 OR 21) AND winlog.event_data.Name:"{{winlog.event_data.Name}}"', from: now-30d, to: now, group_by: host.name, group_size: 20}
+- id: prior-alerts
+  phase: scope
+  title: 'Look at the other signals of the host'
+  manual: 'Open the alerts of {{host.name}} and {{user.name}} for 7 days (all rules). WMI persistence is rarely alone: look for a remote execution, a PowerShell download, a credential access, a scheduled task or a service by the same actor.'
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: collect-evidence
+  phase: contain
+  title: 'Collect a triage package before the subscription is removed'
+  manual: 'Ask the EDR for a triage package. By hand, export the three classes (`Get-WmiObject -Namespace root\subscription -Class __EventFilter | Export-Clixml C:\IR\filter.xml`, same for consumers and bindings), copy the MOF, the script block text, and `C:\Windows\System32\wbem\Repository` if the EDR cannot export the subscription.'
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: quarantine-mof
+  phase: contain
+  title: 'Quarantine the MOF or script the subscription uses'
+  manual: 'Quarantine the MOF file or the script the consumer runs through the EDR, after you copied it. If the host is being used interactively by an actor (remote WMI commands, a shell), isolate it first.'
+  action: quarantine_file
+  args: {host: '{{host.name}}', path: '{{file.path}}'}
+- id: isolate-host
+  phase: contain
+  title: 'Isolate the host when an actor is active'
+  manual: 'If remote WMI commands, a shell or credential access are running on the host, isolate it through the EDR. A subscription alone, with nothing running, does not need isolation until the triage is read; a server needs the owner.'
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: remove-subscription
+  phase: eradicate
+  title: 'Remove binding, consumer and filter (manual)'
+  manual: |
+    No catalogue action edits WMI. Remove the binding first, then the consumer and the filter, by name: `Get-WmiObject -Namespace root\subscription -Class __FilterToConsumerBinding | Where-Object { $_.Filter -match "<name>" } | Remove-WmiObject`,
+    `Get-WmiObject -Namespace root\subscription -Class CommandLineEventConsumer -Filter "Name='<name>'" | Remove-WmiObject` (or ActiveScriptEventConsumer), `Get-WmiObject -Namespace root\subscription -Class __EventFilter -Filter "Name='<name>'" | Remove-WmiObject`.
+    Re-list the three classes to check they are gone and that no other subscription was added; remove the MOF from the Autorecover list if it is there, and the MOF file. Delete the payload the consumer ran. Do not delete the WMI repository unless the incident lead decides: it breaks management agents.
+- id: reset-credentials
+  phase: eradicate
+  title: 'Reset the account that created the subscription'
+  manual: 'A permanent subscription needs administrator rights. Reset the password of {{user.name}}, revoke its sessions and treat the credentials of accounts logged on to the host as exposed if the creator was not a person at work.'
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: open-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write the filter, consumer and binding names, what they run, the creator, and what was removed.'
+  action: create_ticket
+  args: {title: 'WMI persistence on {{host.name}}', severity: high, body: 'Filter, consumer, binding, command run, creator, other signals, actions taken.'}
+escalate_if:
+- 'A consumer runs a shell, encoded PowerShell, a download or a script from a user-writable path, or a MOF from Temp, Public, a user folder or a UNC path was compiled.'
+- 'The subscription was created by a remote WMI call, a document child process or a remote service, or other intrusion signals exist on the host.'
+- 'The same subscription exists on several hosts with no agent behind it, or the creator is a privileged account that does not use WMI.'
+close_if:
+- {when: 'A hardware-management, monitoring or backup agent registered its own subscription (named product, present on the fleet, signed binary), and an exception for its consumer name is justified', verdict: false_positive}
+- {when: 'An administrator compiled a MOF or ran a Win32_Process Create script from the company''s script folder for a documented job, from their usual host, and confirms it', verdict: benign_true_positive}

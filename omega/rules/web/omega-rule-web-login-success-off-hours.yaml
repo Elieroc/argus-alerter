@@ -36,6 +36,7 @@ alert_subject: 'Off-hours web login success from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-account-takeover
   description: 'A successful login (POST to a login path answered 302 or 303) outside working hours (nights and weekends, UTC
     by default: edit the time zone and windows to your site).'
   source: [web]

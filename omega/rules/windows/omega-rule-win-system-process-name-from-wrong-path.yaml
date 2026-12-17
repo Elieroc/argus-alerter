@@ -51,6 +51,7 @@ alert_subject: 'System process name from wrong path on {}: {}'
 alert_subject_args: [host.name, process.executable]
 omega:
   tier: T0
+  playbook: omega-playbook-win-masquerading-unusual-path
   description: 'A process named like a core Windows binary (svchost, lsass, csrss, smss, services, winlogon, wininit, spoolsv,
     taskhost) running from outside System32/SysWOW64: masquerading.'
   source: [process]

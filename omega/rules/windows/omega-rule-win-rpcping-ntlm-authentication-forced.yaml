@@ -32,6 +32,7 @@ alert_subject: 'Rpcping forced NTLM auth by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-ntlm-coercion-relay
   description: 'rpcping -s host with NTLM: forces a Windows host to authenticate to a chosen server, the way to coerce and capture an NTLM hash.'
   source: [process]
   false_positives: 'Network troubleshooting of RPC endpoints. Exclude by user.'

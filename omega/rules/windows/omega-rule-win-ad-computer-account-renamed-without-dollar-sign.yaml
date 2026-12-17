@@ -28,6 +28,7 @@ alert_subject: 'Computer account renamed without $ by {}: {}'
 alert_subject_args: [user.name, winlog.event_data.NewTargetUserName]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ad-vulnerability-exploitation
   description: 'A computer account is renamed to a name without the trailing $ (event 4781): the sAMAccountName spoofing step
     of noPac (CVE-2021-42278 / 42287), which gets a ticket as a domain controller.'
   source: [auth]

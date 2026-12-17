@@ -111,6 +111,7 @@ alert_subject: 'Run key with unusual command on {}: {}'
 alert_subject_args: [host.name, registry.path]
 omega:
   tier: T1
+  playbook: omega-playbook-win-autostart-persistence
   description: A Run, RunOnce or Explorer\Run autostart value set to a script host, a download, a user-writable path or
     a command interpreter.
   source: [registry]

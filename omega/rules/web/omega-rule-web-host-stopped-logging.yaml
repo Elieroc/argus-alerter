@@ -22,6 +22,7 @@ alert_subject: 'Web host stopped logging: {}'
 alert_subject_args: [host.name]
 omega:
   tier: T2
+  playbook: omega-playbook-web-availability-logging-loss
   description: 'A web server that normally logs requests every hour has been silent for longer than it ever is at that hour: the
     log shipper or the web server was stopped, the logs were wiped, or the host is down.'
   source: [web]

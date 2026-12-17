@@ -28,6 +28,7 @@ alert_subject: 'New script path receives POST on {}: {} from {}'
 alert_subject_args: [host.name, url.path, source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-webshell
   description: 'A script path (php, asp, aspx, jsp, cgi) answers a successful POST for the first time in 30 days: a new endpoint,
     which after a deployment is normal and after an upload is a web shell.'
   source: [web]

@@ -93,6 +93,7 @@ alert_subject: 'Proxy execution via {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-developer-tool-proxy-execution
   description: MSBuild, InstallUtil, RegAsm, RegSvcs or MSTSC-style trusted binaries running code from a user path or started
     by a script or Office parent.
   source: [process]

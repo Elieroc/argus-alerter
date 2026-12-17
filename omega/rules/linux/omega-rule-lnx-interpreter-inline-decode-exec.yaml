@@ -83,6 +83,7 @@ alert_subject: 'Interpreter inline decode and exec with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-payload-delivery
   description: 'An interpreter one-liner that decodes data and executes it: python exec(b64decode(...)), perl eval(decode_base64),
     php eval(base64_decode), ruby eval(Base64...), marshal/zlib loaders.'
   source: [process]

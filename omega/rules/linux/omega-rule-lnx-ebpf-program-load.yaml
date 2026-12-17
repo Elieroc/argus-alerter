@@ -31,6 +31,7 @@ alert_subject: 'eBPF program loaded with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-rootkit-and-code-injection
   description: 'bpftool loading a program or attaching it to a cgroup, or bpftrace running a script: eBPF tooling is also
     used for rootkits (BPFDoor, Triple Cross).'
   source: [process]

@@ -92,6 +92,7 @@ alert_subject: 'Offensive tool {} executed on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-offensive-framework-and-tool
   description: A well-known offensive tool started by file name (Mimikatz, Rubeus, SharpHound, Seatbelt, LaZagne, CrackMapExec,
     Certify, Inveigh, Responder, Sliver, Havoc, WinPEAS and similar).
   source: [process]

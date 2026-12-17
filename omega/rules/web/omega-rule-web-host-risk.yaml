@@ -14,6 +14,7 @@ alert_subject: 'Web server risk threshold exceeded: {} (score {})'
 alert_subject_args: [risk_object.value, risk_score_total]
 omega:
   tier: T2
+  playbook: omega-playbook-web-risk-rollup
   description: 'A web server whose alerts add up to 150 risk points within 12 hours, from at least two different rules, and at
     least 3 times what is usual for this server over the last 14 days: the server is under a campaign it does not normally see.'
   source: [risk]

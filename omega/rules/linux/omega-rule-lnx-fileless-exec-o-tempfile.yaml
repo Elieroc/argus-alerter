@@ -17,6 +17,7 @@ alert_subject: 'Fileless execution from O_TEMPFILE: {} on {}'
 alert_subject_args: [process.executable, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-fileless-and-temp-execution
   description: 'A binary executed from an O_TEMPFILE-style path (/tmp/#123456): an unnamed temporary file executed without
     ever having a visible name.'
   source: [process]

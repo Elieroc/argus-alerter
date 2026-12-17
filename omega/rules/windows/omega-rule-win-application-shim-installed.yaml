@@ -31,6 +31,7 @@ alert_subject: 'Application shim installed on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-dll-hook-persistence
   description: 'A custom application shim database is installed with sdbinst.exe: a shim can inject a DLL into a program or disable
     its protections, and stays after reboot.'
   source: [process]

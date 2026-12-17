@@ -64,6 +64,7 @@ alert_subject: 'Token impersonation/Potato tool by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-offensive-framework-and-tool
   description: 'A token theft or "potato" privilege escalation tool is run: JuicyPotato, RoguePotato, SweetPotato, GodPotato,
     PrintSpoofer, Incognito, Tokenvator, Invoke-TokenManipulation: they turn a service account into SYSTEM.'
   source: [process]

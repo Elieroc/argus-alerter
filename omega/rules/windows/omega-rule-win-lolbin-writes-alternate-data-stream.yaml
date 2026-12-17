@@ -69,6 +69,7 @@ alert_subject: 'ADS write via {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-masquerading-unusual-path
   description: 'makecab, diantz, extrac32, expand, print, regedit, regini or tar writing to a file name with an alternate data stream (file.txt:payload.exe): a way to hide a payload from directory listings.'
   source: [process]
   false_positives: 'Rare; a few backup scripts name streams explicitly.'

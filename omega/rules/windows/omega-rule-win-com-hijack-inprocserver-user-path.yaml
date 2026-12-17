@@ -77,6 +77,7 @@ alert_subject: 'COM hijack to user path on {}: {}'
 alert_subject_args: [host.name, registry.path]
 omega:
   tier: T1
+  playbook: omega-playbook-win-dll-hook-persistence
   description: 'A per-user COM class (HKCU\Software\Classes\CLSID) whose InprocServer32 or LocalServer32 points at a user-writable
     path or a script: COM hijacking for persistence.'
   source: [registry]

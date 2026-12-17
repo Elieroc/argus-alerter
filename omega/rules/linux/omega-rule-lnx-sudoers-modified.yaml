@@ -30,6 +30,7 @@ alert_subject: 'Sudoers modified: {} on {}'
 alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-account-and-access-changes
   description: /etc/sudoers or a sudoers.d drop-in changed (visudo excluded).
   source: [file]
   false_positives: Configuration management; adds risk only.

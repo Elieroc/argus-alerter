@@ -36,6 +36,7 @@ alert_subject: 'Cloud CLI remote command execution on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-cloud-cli-activity
   description: 'A cloud command line that runs commands on virtual machines or containers through the cloud control plane: aws
     ssm send-command or start-session, az vm run-command invoke, Invoke-AzVMRunCommand, az aks command invoke, aws ecs execute-command.'
   source: [process]

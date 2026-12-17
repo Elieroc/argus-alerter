@@ -21,6 +21,7 @@ alert_subject: 'Firewall admin login by {} from new address {}'
 alert_subject_args: [user.name, source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-admin-access
   description: An administrator logs in to the firewall from an address it did not use in 90 days.
   source: [firewall]
   false_positives: 'Administrators who work from a new place or network. Silent: it adds risk.'

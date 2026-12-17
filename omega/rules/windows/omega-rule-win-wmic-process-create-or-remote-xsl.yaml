@@ -36,6 +36,7 @@ alert_subject: 'WMIC process create/remote XSL by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-remote-execution-lateral
   description: wmic creating a process (process call create), running on another node with a command, or loading a remote
     XSL stylesheet.
   source: [process]

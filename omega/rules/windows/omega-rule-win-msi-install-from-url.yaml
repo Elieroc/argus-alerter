@@ -40,6 +40,7 @@ alert_subject: 'MSI install from URL by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-lolbin-file-download
   description: 'msiexec installing a package from a URL, quietly or with a transform: a remote payload through the installer.'
   source: [process]
   false_positives: Software deployment with direct vendor URLs. Adds risk only.

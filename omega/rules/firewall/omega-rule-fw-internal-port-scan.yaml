@@ -22,6 +22,7 @@ alert_subject: 'Internal port scan from {} to {}'
 alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T0
+  playbook: omega-playbook-fw-internal-lateral-movement
   description: 'One internal host tries 25 or more different ports on the same internal host within a minute: a port scan from
     a machine that should only talk to a few services.'
   source: [firewall]

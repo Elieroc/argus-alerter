@@ -51,6 +51,7 @@ alert_subject: 'Reverse shell command line via {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-reverse-shell
   description: 'Command line that opens an interactive shell over a network socket: bash /dev/tcp, nc -e, mkfifo + nc, socat
     exec, python/perl/ruby/php socket one-liners.'
   source: [process]

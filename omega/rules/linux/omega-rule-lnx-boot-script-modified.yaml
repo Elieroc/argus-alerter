@@ -30,6 +30,7 @@ alert_subject: 'Boot script modified: {} on {}'
 alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-persistence-on-host
   description: 'Boot or login hook created or changed: rc.local, init.d, rc*.d, update-motd.d, XDG autostart.'
   source: [file]
   false_positives: Software installs and admins; adds risk only.

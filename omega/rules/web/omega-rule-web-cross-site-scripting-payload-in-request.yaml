@@ -46,6 +46,7 @@ alert_subject: 'XSS payload from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-injection-payload
   description: Script injection syntax (script, svg, iframe, onerror=, javascript:, document.cookie) in the URL of a request that
     reached the application.
   source: [web]

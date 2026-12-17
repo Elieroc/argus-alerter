@@ -53,6 +53,7 @@ alert_subject: 'ScreenConnect extension/webshell written on {}: {}'
 alert_subject_args: [host.name, file.path]
 omega:
   tier: T0
+  playbook: omega-playbook-win-web-shell-server-spawn
   description: 'An ASPX, ASHX, ASMX, DLL or EXE file written under the ScreenConnect App_Extensions or Bin folders by something
     other than its installer: a webshell or a malicious extension planted through the path-traversal flaw.'
   source: [file]

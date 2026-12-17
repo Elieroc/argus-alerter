@@ -29,6 +29,7 @@ alert_subject: 'DNS to unlisted external resolver from {} to {}'
 alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-covert-channel
   description: 'An internal host sends DNS queries straight to a public address that is not in the list of expected resolvers
     (the public resolvers below, replace them with yours): malware with its own resolver, DNS tunnelling, or a bypass of DNS filtering.'
   source: [firewall]

@@ -57,6 +57,7 @@ alert_subject: 'Setuid bit set on risky file by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-privilege-escalation
   description: chmod giving the setuid/setgid bit to a file in a world-writable directory, or to a shell or interpreter
     (SUID bash backdoor).
   source: [process]

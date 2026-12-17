@@ -23,6 +23,7 @@ alert_subject: 'Discovery command burst by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-discovery-activity
   description: 'Six or more different discovery commands (id, whoami, uname, ifconfig, netstat, last, env...) run by one
     account on one host within ten minutes: hands-on-keyboard reconnaissance after an intrusion.'
   source: [process]

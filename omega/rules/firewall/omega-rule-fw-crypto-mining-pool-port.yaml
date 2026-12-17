@@ -26,6 +26,7 @@ alert_subject: 'Crypto mining pool port connection from {} to {}:{}'
 alert_subject_args: [source.ip, destination.ip, destination.port]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-outbound-unwanted-service
   description: 'An internal host connects to a public address on a mining pool (Stratum) port: 3333, 14433, 14444, 45560, 45700.'
   source: [firewall]
   false_positives: 'Services that use those ports for another purpose. Silent: it adds risk, and host rules for miners alert on

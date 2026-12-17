@@ -1,0 +1,115 @@
+id: omega-playbook-web-account-takeover
+title: Web account takeover
+summary: A web account is guessed (brute force then success), used from two distant places or two countries, from many addresses, from
+  a browser and system it never used, or logs in outside working hours. Decide whether the session or the credentials are in the
+  hands of someone other than the user, and cut them off.
+mitre_attack: [T1078, T1110.001, T1110.004, T1550.004, T1539, T1133]
+inputs:
+  source.ip: {description: "address of the suspicious request or login (the client address, not the load balancer)", required: true}
+  user.name: {description: "account that was used, when the access log carries it", required: false}
+  host.name: {description: "web server or application that logged the session", required: false}
+  source.geo.country_iso_code: {description: "country of the address from GeoIP enrichment", required: false}
+  user_agent.original: {description: "user agent string of the client (untrusted text)", required: false}
+steps:
+- id: read-session
+  phase: qualify
+  title: Read the activity of the account around the alert
+  manual: |
+    In the access log of the application, list the requests of {{user.name}} from two hours before to one hour after the alert:
+    addresses, countries, user agents, paths, methods, statuses. When the log has no user.name, search by {{source.ip}} and read the
+    account in the application authentication log at the time of the login. Mark where one session turns into another: the same
+    account from a second address a few minutes after the first. A session cookie replayed from another network shows as a request
+    with a valid session that never logged in.
+  tool: search_logs
+  args: {query: 'event.category:web AND user.name:"{{user.name}}"', from: alert-2h, to: alert+1h, size: 60, fields: ['@timestamp', 'host.name', 'source.ip', 'source.geo.country_iso_code', 'http.request.method', 'url.original', 'http.response.status_code', 'user_agent.original']}
+  decide: The same account from two addresses in different countries within an hour, with a different browser, is a takeover until the user proves otherwise. A change of address with the same browser and the same country is a roaming user (go to the history).
+- id: address-history
+  phase: qualify
+  title: Compare the addresses and countries with the account's history
+  manual: |
+    List the countries and addresses this account was seen from in the last 30 days, on successful requests. A country or a network never seen before for this account, in the
+    minutes after failures, is a compromise. A mobile user between Wi-Fi and the carrier, or a VPN that exits in another country, is the main false alarm:
+    check whether the second address belongs to a VPN, a proxy or a cloud provider that explains the country (the reputation
+    step), and whether the user is known to travel.
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND user.name:"{{user.name}}" AND http.response.status_code:[200 TO 399]', from: now-30d, to: alert, group_by: source.geo.country_iso_code, group_size: 15, distinct: source.ip}
+- id: device-history
+  phase: qualify
+  title: Compare the browser with the devices of the account
+  manual: |
+    List the user agents this account used in the last 30 days. A new browser and operating system together (for example
+    a Linux Firefox for an account that only used Windows Chrome) fits a replay or a new device; a browser update is the same product with a
+    new version, which is normal. Python-requests, curl or an empty user agent on a human account is a script using stolen credentials or tokens.
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND user.name:"{{user.name}}"', from: now-30d, to: alert+1h, group_by: user_agent.original, group_size: 15}
+- id: contact-user
+  phase: scope
+  title: Ask the user
+  manual: |
+    Phone the user using the number in the directory, not an address or number from the log. Ask: were you on the site at that time, from
+    where, with which device, did you change your password, travel, or use a VPN? Ask whether they clicked a link in a message or entered
+    their password on a page they did not recognise (phishing is the usual source of stolen sessions). Check the multi-factor
+    authentication log of the identity provider for prompts that the user did not trigger (MFA fatigue) and for a new
+    enrolled device or token.
+- id: source-reputation
+  phase: scope
+  title: Check the reputation of the new address
+  manual: Look the suspicious address up on AbuseIPDB. A residential address in the user's usual country is likely the user; a hosting, anonymising or foreign address with reports is not. If the account is a customer's and the address is a known proxy, the customer may use a privacy tool.
+  tool: abuseipdb
+  args: {ip: '{{source.ip}}'}
+- id: what-the-session-did
+  phase: scope
+  title: See what the suspicious session did
+  manual: |
+    List what {{source.ip}} requested after the login. Look for exports, large downloads, changes of the e-mail address, phone or
+    password, new API keys, adding users, uploads, and, for a CMS, plugin installs. These are what an attacker does with a
+    stolen account in the first minutes; each one is an action to undo.
+  tool: search_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND (http.request.method:(POST OR PUT OR PATCH OR DELETE) OR http.response.body.bytes:[1000000 TO *])', from: alert-30m, to: alert+2h, size: 40, fields: ['@timestamp', 'http.request.method', 'url.original', 'http.response.status_code', 'http.response.body.bytes', 'user.name']}
+- id: prior-alerts
+  phase: scope
+  title: Look at the other alerts of the account
+  manual: |
+    Read the earlier alerts of the account in Argus (30 days): a brute force, a spray or a leaked secret that preceded the takeover,
+    and earlier verdicts for the same user and the same travel pattern.
+  tool: alert_history
+  args: {entity: '{{user.name}}', all_rules: true, days: 30}
+- id: revoke-sessions
+  phase: contain
+  title: Revoke the sessions and tokens
+  manual: |
+    If the user does not confirm the activity, or cannot be reached and the signs fit a takeover, revoke every session, refresh token
+    and API key of {{user.name}} now. Do not wait for the password reset: a stolen session cookie survives a password change in many
+    applications.
+  action: revoke_sessions
+  args: {user: '{{user.name}}'}
+- id: block-source
+  phase: contain
+  title: Block the suspicious address
+  manual: Block {{source.ip}} for 24 hours on the WAF or reverse proxy, unless it is shared by real users (a mobile carrier or corporate NAT) or a company VPN exit, which would cut out others.
+  action: block_ip_waf
+  args: {ip: '{{source.ip}}', duration: 24h}
+- id: reset-credentials
+  phase: eradicate
+  title: Reset the credentials and undo what the session changed
+  manual: |
+    Force a password reset for {{user.name}}, re-enroll multi-factor authentication (remove unknown devices and tokens), and undo what
+    the attacker changed: recovery e-mail and phone, forwarding or mail rules, API keys, new users. If the account is an
+    administrator, review the audit trail of everything it did since the first suspicious request.
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: record
+  phase: close
+  title: Record the case
+  manual: Write down the account, the two sessions, how the user answered, what the session did and what was reset.
+  action: create_ticket
+  args: {title: 'Possible account takeover of {{user.name}} from {{source.ip}}', severity: high, body: 'Account, addresses and countries, user answer, actions of the session, containment.'}
+escalate_if:
+- "The user denies the login, or cannot be reached, and the session changed anything (password, e-mail, API key, data export)."
+- "A login succeeded after a brute force or spraying alert from the same address."
+- "The account is an administrator, a service account or an account with access to customer data."
+- "The same address, or the same new browser, was used on several accounts."
+close_if:
+- {when: "The user confirms the travel, the VPN, the new device or the work at night, and the new address is consistent (carrier, home provider, the VPN of the company)", verdict: benign_true_positive}
+- {when: "The country change comes from a mobile carrier or a proxy that exits in another country, the browser and the pattern of the requests are the same, and the user confirms", verdict: false_positive}
+- {when: "A shared account or a service account with a known multi-site integration, confirmed by its owner", verdict: benign_true_positive}

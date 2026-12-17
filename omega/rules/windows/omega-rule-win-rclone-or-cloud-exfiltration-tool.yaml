@@ -61,6 +61,7 @@ alert_subject: 'Cloud exfiltration tool {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-data-staging-exfiltration
   description: 'rclone, MEGAcmd, MEGAsync or a cloud sync tool run with a copy/sync/move command or a remote like mega:
     or s3: : the tool of choice of ransomware crews for data theft.'
   source: [process]

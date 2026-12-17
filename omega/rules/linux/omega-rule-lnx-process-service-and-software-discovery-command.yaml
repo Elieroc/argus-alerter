@@ -129,6 +129,7 @@ alert_subject: 'Process, service or software discovery by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-discovery-activity
   description: 'A command that lists running processes, services or installed software: ps, pgrep, pstree, systemctl list-units,
     service --status-all, dpkg -l, rpm -qa, apt list --installed, pip list, snap list.'
   source: [process]

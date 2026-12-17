@@ -37,6 +37,7 @@ alert_subject: 'Removable media autorun/execution on {}: {}'
 alert_subject_args: [host.name, file.path]
 omega:
   tier: T1
+  playbook: omega-playbook-win-removable-media-and-hid
   description: An autorun.inf is written at the root of a drive other than C, or a program starts from a removable USB drive (Elastic
     Defend device bus type).
   source: [file]

@@ -52,6 +52,7 @@ alert_subject: 'WSL/bash payload by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-developer-tool-proxy-execution
   description: 'wsl.exe or bash.exe with -e, --exec, -c or /c running curl, wget, python, a /dev/tcp reverse shell or a base64 pipe: the Linux subsystem used as a way past Windows process monitoring.'
   source: [process]
   false_positives: 'Developers using WSL; exclude by user or parent (the IDE).'

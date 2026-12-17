@@ -22,6 +22,7 @@ alert_subject: 'Firewall stopped logging: {}'
 alert_subject_args: [observer.name]
 omega:
   tier: T2
+  playbook: omega-playbook-fw-log-silence
   description: 'A firewall that normally logs every few minutes has been silent for longer than it ever is at that hour: the log
     forwarding stopped, the logs were wiped, or the device is down.'
   source: [firewall]

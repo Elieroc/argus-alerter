@@ -1,0 +1,93 @@
+id: omega-playbook-fw-risk-rollup
+title: Risk roll-up of an address or a VPN account
+summary: "A risk rule added the silent signals of one public address, one internal host or one VPN account (scans, brute force, exploit signatures, blocked egress, large uploads, impossible travel...) above its threshold. The roll-up is not a detection by itself: read the alerts underneath, rebuild the sequence, and decide which of the specific playbooks applies."
+mitre_attack: [T1595, T1190, T1110, T1078, T1071, T1048]
+inputs:
+  source.ip: {description: "the address the roll-up is about (public attacker, or internal host), when the risk object is an address", required: false}
+  user.name: {description: "the VPN account the roll-up is about, when the risk object is a user", required: false}
+steps:
+- id: list-alerts-address
+  phase: qualify
+  title: List the alerts that make up the score (address)
+  manual: |
+    Open the roll-up alert in Argus and read which rules contributed, with their time and score (the contributing alert documents are in the writeback index). Then list every alert the daemon raised on the address
+    in the last day, silent ones included. The roll-up is only as good as its parts: read the underlying alerts first and do not judge on the score alone. Skip this step when the risk object is a VPN account.
+  tool: alert_history
+  args: {entity: '{{source.ip}}', all_rules: true, days: 1}
+  decide: Several rules of different kinds in order (scan, then exploit or login, then allowed connection, then outbound) is a campaign. The same rule repeated is one noisy source.
+- id: list-alerts-user
+  phase: qualify
+  title: List the alerts that make up the score (VPN account)
+  manual: |
+    For a VPN account, list every alert on the account in the last day: impossible travel, new country, many addresses, spraying that found it, off-hours logins. An account with two or more of these is likely in someone else's hands;
+    an account with only off-hours logins and a new country during a trip is a traveller. Skip this step when the risk object is an address.
+  tool: alert_history
+  args: {entity: '{{user.name}}', all_rules: true, days: 1}
+- id: build-timeline
+  phase: qualify
+  title: Put the contributing alerts in order
+  manual: |
+    Order the contributing alerts by time and name the stage of each: reconnaissance (scan, sweep, probe), access (brute force, exploit, login), execution and command and control (blocked egress, beaconing, known-bad traffic),
+    movement (internal scan, admin protocols), collection and exfiltration (volume, uploads). A chain that moves forward is an intrusion in progress; the same stage repeated is noise.
+- id: raw-activity-address
+  phase: scope
+  title: Read the raw firewall activity of the address
+  manual: |
+    Read the raw events of the address across all categories in the last twelve hours (the firewall index; pfSense: Status > System Logs > Firewall for its connections): which hosts and ports it touched, what was allowed,
+    and what it did after the first allowed connection. Skip it for a VPN account.
+  tool: search_logs
+  args: {query: 'source.ip:"{{source.ip}}"', from: alert-12h, to: alert+30m, size: 50, fields: ['@timestamp', 'event.category', 'event.type', 'destination.ip', 'destination.port', 'rule.name', 'user.name']}
+- id: raw-activity-user
+  phase: scope
+  title: Read the VPN logins of the account
+  manual: "Read the logins of the account over the last day: addresses, countries, outcome and the hours. Compare them with the addresses the account used in the last month before calling it hijacked."
+  tool: search_logs
+  args: {query: 'user.name:"{{user.name}}" AND event.category:authentication', from: alert-24h, to: alert+30m, size: 50, fields: ['@timestamp', 'event.outcome', 'source.ip', 'source.geo.country_iso_code', 'observer.name']}
+- id: classify-entity
+  phase: scope
+  title: Decide which specific playbook applies
+  manual: |
+    A public address with scans, exploits and an allowed administration connection: the playbooks of Internet scanning, intrusion signatures or exposed service. A public address that tried VPN or firewall logins: the VPN
+    or administrator playbook. An internal host with blocked egress, beaconing or volume: the playbooks of outbound command and control, unwanted services or data exfiltration. An address that is a shared NAT or a partner's proxy
+    that many people use is the usual false positive of this roll-up: check who the address is before acting on it.
+    Also search the alerts of the Linux, Windows and web packs and the EDR for the same address or host: an entity that is also noisy on the endpoint side is much more likely compromised than a firewall signal alone.
+- id: reputation
+  phase: scope
+  title: Check the reputation of the address
+  manual: "Look up a public address on AbuseIPDB or your threat-intelligence platform. A well-reported attacker confirms the campaign; a clean or shared address lowers it. An internal host has no reputation: skip it."
+  tool: abuseipdb
+  args: {ip: '{{source.ip}}'}
+- id: block-public-address
+  phase: contain
+  title: Block a public attacker
+  manual: "Block a public address that shows a campaign (not a shared NAT or a partner) for 24 hours (pfSense: Firewall > Aliases, block alias of a floating rule on the WAN; Diagnostics > States > Reset states)."
+  action: block_ip
+  args: {ip: '{{source.ip}}', duration: 24h, direction: in}
+- id: cut-vpn-session
+  phase: contain
+  title: End the session of a hijacked VPN account
+  manual: |
+    If the account was used from a place or an address it never uses, end its VPN session and tell the user by phone (pfSense: Status > OpenVPN, kill the connection; the equivalent for your VPN package), then reset the account
+    following the VPN playbook.
+  action: kill_vpn_session
+  args: {user: '{{user.name}}', ip: '{{source.ip}}'}
+- id: isolate-internal-host
+  phase: contain
+  title: Isolate a compromised internal host
+  manual: When the roll-up is an internal host whose alerts form a chain (egress, beaconing, large upload, scans), isolate it (EDR containment or a VLAN block rule) after the triage package, and follow the playbooks named above.
+  action: isolate_host
+  args: {host: '{{source.ip}}'}
+- id: open-case
+  phase: close
+  title: Record the roll-up verdict
+  manual: Write down the entity, the contributing alerts, the verdict for each, and which specific playbook was followed. If the score was only noise, say which rule produced it, so that it can be tuned.
+  action: create_ticket
+  args: {title: 'Risk roll-up on {{source.ip}}{{user.name}}', severity: medium, body: 'Entity, contributing alerts and their verdicts, chosen playbook, actions.'}
+escalate_if:
+- "The contributing alerts form a chain that moves forward (reconnaissance, then access, then command and control, movement or exfiltration) on the same entity."
+- "A public address that scanned or attacked also got an allowed administration connection or a successful login."
+- "An internal host's roll-up includes blocked egress or beaconing and a large upload, or the host is a server, a domain controller or a privileged user's workstation."
+- "A VPN account has impossible travel or two addresses in two countries together with a password spray that found it."
+close_if:
+- {when: "Every contributing alert is explained by the same benign cause (a shared NAT, a partner proxy, a vulnerability scanner, a traveller) and confirmed by its owner", verdict: benign_true_positive}
+- {when: "Many low-weight alerts of the same stage from a busy Internet address with no allowed connection to a sensitive port, no login and no outbound traffic", verdict: false_positive}

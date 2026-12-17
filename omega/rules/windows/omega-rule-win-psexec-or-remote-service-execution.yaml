@@ -54,6 +54,7 @@ alert_subject: 'PsExec/remote service execution by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-remote-execution-lateral
   description: 'PsExec, PAExec, RemCom or a service started with a PSEXESVC-style name, or cmd writing output to an ADMIN$
     share: remote execution over SMB.'
   source: [process]

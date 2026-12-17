@@ -20,6 +20,7 @@ alert_subject: 'Bulk download from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-data-transfer-volume
   description: 'One source address downloads more than 500 MB from the site within 15 minutes: scraping, a data dump through the
     application or an exfiltration channel.'
   source: [web]

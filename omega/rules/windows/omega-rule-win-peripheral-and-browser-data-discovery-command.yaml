@@ -102,6 +102,7 @@ alert_subject: 'Peripheral/browser data discovery by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-host-discovery
   description: A command that lists connected devices and disks (wmic PnP, USB hubs, disk drives, fsutil fsinfo drives, Get-PnpDevice),
     or that reads browser history and bookmarks files from the command line.
   source: [process]

@@ -18,6 +18,7 @@ alert_subject: 'Threat intel indicator traffic allowed from {} to {}'
 alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T0
+  playbook: omega-playbook-fw-known-bad-traffic-allowed
   description: 'The firewall lets through traffic that its threat intelligence feed matched with medium or high confidence (a
     malicious address or domain: command and control, malware distribution, phishing).'
   source: [firewall]

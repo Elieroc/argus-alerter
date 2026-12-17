@@ -20,6 +20,7 @@ alert_subject: 'Web account used from many addresses: {}'
 alert_subject_args: [user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-account-takeover
   description: 'One authenticated account is used from 6 or more different source addresses within an hour: a shared or stolen
     account, a stolen session token replayed, or a botnet.'
   source: [web]

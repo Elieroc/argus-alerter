@@ -1,0 +1,103 @@
+id: omega-playbook-web-content-discovery-error-burst
+title: Content discovery and error bursts from one address
+summary: One address collects many 404 or 403 answers for different paths, mostly error responses, bursts of 401 or 403, bursts of 5xx
+  server errors, or requests far more different URLs than the other clients. Decide whether it is a scanner or fuzzer, a broken
+  client, a crawler or scraper, and whether the burst found or broke anything.
+mitre_attack: [T1595.002, T1595.003, T1083, T1190]
+inputs:
+  source.ip: {description: "address that generated the burst (the client address, not the load balancer)", required: true}
+  host.name: {description: "web server that logged the requests", required: true}
+  user_agent.original: {description: "user agent string of the client (untrusted text)", required: false}
+steps:
+- id: read-requests
+  phase: qualify
+  title: Read the burst
+  manual: |
+    In the access log of {{host.name}}, read the requests of {{source.ip}} during the burst and the 10 minutes before. A list
+    of paths that look like a dictionary (admin, backup, old, test, .git, wp-admin, phpmyadmin) with one request each is
+    content discovery (gobuster, ffuf, dirsearch, feroxbuster). The same URL again and again with 401 is an expired token in a
+    loop. The same URL again and again with 500 is a broken page that someone reloads. A steady walk through pages
+    in order (page=1, page=2, ids that count up) is a scraper.
+  tool: search_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-30m, to: alert+30m, size: 60, fields: ['@timestamp', 'http.request.method', 'url.original', 'http.response.status_code', 'http.response.body.bytes', 'user_agent.original']}
+- id: response-mix
+  phase: qualify
+  title: Count the answers
+  manual: |
+    Count the status codes of the address for the last hour. 90 % 4xx over 100 requests is a scanner or a broken client; 5xx in a row is
+    a server error burst; mostly 200 over many different URLs is a crawler. The few answers that are not 404 or 403 are what
+    the scan found: read them one by one in the next step.
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-1h, to: alert+30m, group_by: http.response.status_code, group_size: 10}
+- id: what-it-found
+  phase: qualify
+  title: Read the answers that were not errors
+  manual: |
+    List the requests that got 2xx, 3xx or 5xx. A 200 on an admin, backup, config or version-control path is a leak (check the body
+    size against the home page: a catch-all route returns the same size for any path; open the playbook
+    omega-playbook-web-sensitive-file-exposure for the leak). A 401 on an admin path only shows that it exists. A 500 on a request with a quote or
+    a special character is a hint of injection. A 301 to a directory is a hit of the wordlist. Each of these paths may be what the attacker comes back for.
+  tool: search_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND (http.response.status_code:[200 TO 399] OR http.response.status_code:[500 TO 599])', from: alert-1h, to: alert+30m, size: 40, fields: ['@timestamp', 'http.request.method', 'url.original', 'http.response.status_code', 'http.response.body.bytes']}
+- id: client-identity
+  phase: scope
+  title: Identify the client type
+  manual: |
+    List the user agents of the address. A wordlist tool name, an empty user agent or a library name (python-requests, Go-http-client) fits a scanner. A search
+    engine bot name needs verification: do a reverse DNS lookup of the address, check that the name ends in the crawler's domain
+    (googlebot.com or google.com, search.msn.com for Bing), and resolve that name forward to the same address; a name alone is easily forged. Look the address up
+    in RDAP to see who owns it: a monitoring provider, a link checker, a partner, a cloud hosting range.
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-1h, to: alert+30m, group_by: user_agent.original, group_size: 10}
+- id: network-owner
+  phase: scope
+  title: Look up who owns the address
+  manual: Read the RDAP record of the address (owner, country, range). A cloud or hosting range with no business with your site fits scanning; the range of a customer, a partner or a monitoring provider needs a contact before any block.
+  tool: rdap
+  args: {type: ip, value: '{{source.ip}}'}
+- id: source-spread
+  phase: scope
+  title: See which servers the address touched
+  manual: One address that does the same on many servers is an Internet scanner. One that burst only on {{host.name}}, or that returns every day at the same hour, is a client with a fixed job (monitoring, a broken integration).
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-24h, to: alert+1h, group_by: host.name, group_size: 20}
+- id: source-history
+  phase: scope
+  title: Look at the earlier alerts of the address
+  manual: Read the alerts and verdicts of the address in Argus for 30 days. Content discovery now and a payload or a login alert later is one attacker; a verdict of benign for the same broken client last week saves time (it is context, not proof).
+  tool: alert_history
+  args: {entity: '{{source.ip}}', all_rules: true, days: 30}
+- id: limit-source
+  phase: contain
+  title: Block or rate-limit the address
+  manual: |
+    Block {{source.ip}} for 24 hours on the WAF when it is a scanner or fuzzer and kept going after the first 4xx. For a
+    crawler or scraper you want to keep, rate-limit it instead of blocking. For a broken client of a customer or
+    partner, do not block: tell the owner and ask for the fix (a new token, a repaired link list).
+  action: block_ip_waf
+  args: {ip: '{{source.ip}}', duration: 24h}
+- id: fix-findings
+  phase: eradicate
+  title: Fix what the burst found
+  manual: |
+    Remove or protect each path of step "Read the answers that were not errors" that was served: files in the web root, admin consoles
+    open to the Internet, debug pages. For a 5xx burst, send the application owner the URL and the time: an error from a crafted request
+    is a bug, and an error-based injection is a vulnerability. Tell the owner and keep the ticket open until the page is fixed.
+  action: notify_oncall
+  args: {who: 'application owner of {{host.name}}', message: 'A burst from {{source.ip}} on {{host.name}} found paths that answered or produced server errors; see the ticket.'}
+- id: record
+  phase: close
+  title: Record the case
+  manual: Write down the type of client, the paths that answered, and the block or the fix requested.
+  action: create_ticket
+  args: {title: 'Error or discovery burst from {{source.ip}} on {{host.name}}', severity: low, body: 'Client type, paths that answered, actions taken.'}
+escalate_if:
+- "The burst found a sensitive file or an administration page that answered 2xx (the playbook of the exposed file applies)."
+- "A 5xx burst follows a crafted request (quote, ../, ${ }): the application may be injectable."
+- "The same address went on with payloads, logins or uploads after the burst."
+- "The source is an internal address (see the internal attacker playbook)."
+close_if:
+- {when: "The client is a verified search engine crawler, link checker or monitoring service of a known owner, and the burst was a rate problem or a broken link list", verdict: benign_true_positive}
+- {when: "A broken client of the company or a partner retries with an expired token or a dead link, the owner confirms it, and the fix is planned", verdict: benign_true_positive}
+- {when: "All answers were 404 or 403, the address is an Internet scanner with no follow-up in the logs, and it is blocked or rate-limited", verdict: benign_true_positive}
+- {when: "A deployment removed pages or changed routes and the 404s come from real visitors following old links", verdict: false_positive}

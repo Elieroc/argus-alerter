@@ -45,6 +45,7 @@ alert_subject: 'Attack framework named pipe {} on {}'
 alert_subject_args: [winlog.event_data.PipeName, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-offensive-framework-and-tool
   description: A named pipe with a default name of a known attack framework (Cobalt Strike msagent_*, MSSE-*-server, postex_*,
     status_*, Metasploit, PsExec-like tools) created or connected (Sysmon events 17 and 18).
   source: [process]

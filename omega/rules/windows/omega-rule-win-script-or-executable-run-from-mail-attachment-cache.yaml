@@ -20,6 +20,7 @@ alert_subject: 'Mail attachment executed by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-office-and-mail-execution
   description: 'A script, a program or a shortcut starts from the Outlook attachment cache (Content.Outlook): the user ran an
     attachment straight from the mail client instead of saving it first.'
   source: [process]

@@ -1,0 +1,105 @@
+id: omega-playbook-lnx-webserver-compromise
+title: Web server or application server running attacker commands
+summary: >-
+  A web server or application process starts a recon, download or network tool or a child it never started, writes a server-side script into the web root, or a script (.php, .jsp, .phtml, .asp) appears in an upload or media directory. Decide whether a webshell or an RCE is running and what it has done.
+mitre_attack: [T1505.003, T1190, T1059.004, T1083, T1105]
+inputs:
+  host.name: {description: 'web server host', required: true}
+  user.name: {description: 'account of the web server or application (www-data, nginx, apache, tomcat...)', required: true}
+  process.name: {description: 'child process or process that wrote the file', required: true}
+  process.parent.name: {description: 'web server or application process that is the parent (process rules)', required: false}
+  process.command_line: {description: 'command line of the child (process rules)', required: false}
+  file.path: {description: 'script written in the web root or upload directory (file rules)', required: false}
+  source.ip: {description: 'attacker address; not in the alert, you read it from the web access log in the find-request step', required: false}
+steps:
+- id: read-event
+  phase: qualify
+  title: Read the child process or the written file
+  manual: |
+    Process rules: a web server child that runs `whoami`, `id`, `uname -a`, `curl`, `wget`, `nc`, `socat`, `base64`, `bash -c` or `sh -c` is the typical webshell or RCE output. Applications that call curl or git on purpose
+    (a PHP plugin, a Java job) run the same command every time with a fixed line. File rules: a `.php`, `.jsp`, `.jspx`, `.phtml` or `.asp` in `uploads/`, `wp-content/uploads`, `media/` or `files/` has no reason to exist;
+    a CMS updating its own PHP files from php-fpm during an update is normal and lands in the plugin or core directories, not in uploads. Do not open the script in a browser; read it with `less` or `file` on a copy.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND ((event.category:process AND event.type:start) OR event.category:file)', from: alert-30m, to: alert+1h, size: 100, fields: ['@timestamp', 'event.category', 'process.name', 'process.command_line', 'process.parent.name', 'file.path']}
+  decide: >-
+    Commands that do not match the application, or a script in an uploads folder, go on. The fixed, known command line of an application plugin goes to the close conditions.
+- id: read-file
+  phase: qualify
+  title: Read the dropped script
+  manual: |
+    On the host: `stat <path>`, `file <path>`, `head -c 2000 <path>`, `grep -E 'eval|base64_decode|system|exec|passthru|shell_exec|assert|Runtime.getRuntime|ProcessBuilder' <path>`. A tiny file with `eval($_POST[...])`, a password-protected form,
+    a long base64 string, or a file named like an image (`image.php.jpg`, `.htaccess` that maps another extension to PHP) is a webshell. Compare the file with the application's clean release (`debsums`, `rpm -V`, a git diff of the web root).
+  decide: >-
+    Dangerous functions fed by request parameters are a webshell; a legitimate plugin file arrives with the plugin's other files at the same time and is in the clean release.
+- id: find-request
+  phase: scope
+  title: Find the request that created or called it
+  manual: >-
+    Read the web access log of the same host (`/var/log/nginx/access.log`, `/var/log/apache2/access.log`, Tomcat `localhost_access_log`) at the minute of the alert. A POST to an upload endpoint, a request to an unusual path with a `cmd=` or `c=` parameter, a request to the dropped file itself, or a known-exploit URL pattern identifies the source address.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:web AND (http.request.method:POST OR url.path:*.php OR url.path:*.jsp)', from: alert-15m, to: alert+15m, size: 50, fields: ['@timestamp', 'source.ip', 'http.request.method', 'url.original', 'http.response.status_code', 'user_agent.original']}
+  decide: >-
+    A source address with a POST then a 200 on a new script, or many requests to the script, is the attacker; take its address to the block step and to the reputation lookup.
+- id: web-source
+  phase: scope
+  title: Check the attacker address
+  manual: >-
+    Look up the address that created or called the script (abuse reports, hosting provider, scans). Many web exploit attempts come from scanners and prove nothing by themselves; a request that succeeded on a new script is not a scan.
+  tool: abuseipdb
+  args: {ip: '{{source.ip}}'}
+- id: what-did-it-run
+  phase: scope
+  title: List everything the web user ran
+  manual: >-
+    Read all the processes started by {{user.name}} on {{host.name}} since the first sign. Discovery, downloads, reverse shells, database dumps (`mysqldump`), reads of configuration files with database passwords (`wp-config.php`, `.env`) and `chmod` show the depth.
+  tool: aggregate_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-1d, to: alert+2h, group_by: process.name, group_size: 30}
+- id: other-scripts
+  phase: scope
+  title: Look for other scripts in the web root
+  manual: >-
+    On the host, `find <webroot> -type f \( -name '*.php' -o -name '*.jsp*' -o -name '*.phtml' -o -name '*.asp*' \) -mtime -7 -ls` and, for uploads, any script at all. Webshells come in groups; look also at `.htaccess` changes and files owned by the web user outside cache directories.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:file AND event.type:(creation OR change) AND (file.path:*.php OR file.path:*.jsp OR file.path:*.jspx OR file.path:*.phtml OR file.path:*.asp OR file.path:*.aspx)', from: alert-7d, to: alert+1h, size: 50, fields: ['@timestamp', 'file.path', 'process.name', 'user.name']}
+- id: collect-and-quarantine
+  phase: contain
+  title: Collect evidence and quarantine the script
+  manual: >-
+    Copy the script and the web access log with timestamps, then move the script out of the web root through the EDR quarantine (the web user must not be able to restore it). Do not delete before the hash and a copy are taken.
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: quarantine-script
+  phase: contain
+  title: Quarantine the webshell
+  manual: >-
+    Quarantine the dropped script. If the alert was a process rule and the path is unknown, find it with the previous steps first.
+  action: quarantine_file
+  args: {host: '{{host.name}}', path: '{{file.path}}'}
+- id: block-attacker
+  phase: contain
+  title: Block the attacker at the WAF or reverse proxy
+  manual: >-
+    Block the source address on the WAF or reverse proxy in front of the site for 24 hours, and the vulnerable path if you can (a deny rule on `/uploads/*.php`). Blocking does not remove the shell; it only slows the operator.
+  action: block_ip_waf
+  args: {ip: '{{source.ip}}', duration: 24h}
+- id: eradicate-and-patch
+  phase: eradicate
+  title: Patch the entry point and rotate the secrets
+  manual: >-
+    Patch the application, plugin or framework that was exploited, and disable script execution in upload directories (`php_admin_flag engine off`, a `location ~* ^/uploads/.*\.php$ { deny all; }` in nginx). Rotate the database passwords, API keys and session secrets that the web user could read.
+  decide: >-
+    If the web user reached a shell with root or a reverse shell, rebuild the server and use the reverse-shell and privilege-escalation playbooks as well.
+- id: close-case
+  phase: close
+  title: Record the case
+  manual: >-
+    Record the file, the request, the exploited component, the secrets rotated and the hosts of the same application.
+  action: create_ticket
+  args: {title: 'Webshell or RCE on {{host.name}}', severity: high, body: 'File or command, request, component, secrets rotated, actions.'}
+escalate_if:
+- 'A webshell is confirmed, or the web user ran discovery, downloads, a shell or database dumps.'
+- 'The server holds customer data or database credentials in readable configuration, or reaches internal networks.'
+- 'The same script, request pattern or source address appears on another host.'
+close_if:
+- {when: 'The command line is a fixed, documented call by the application (a plugin shelling out to curl or git) and the application owner confirms', verdict: false_positive}
+- {when: 'The script is part of an update of the CMS or a plugin, present in the vendor release, written during an update the owner started', verdict: benign_true_positive}

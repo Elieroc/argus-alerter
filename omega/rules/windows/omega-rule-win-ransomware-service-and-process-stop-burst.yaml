@@ -78,6 +78,7 @@ alert_subject: 'Ransomware service/process stop burst on {}'
 alert_subject_args: [host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ransomware-impact
   description: 'Six or more service-stop or process-kill commands (net stop, sc stop, taskkill, Stop-Service) on one host
     within one minute: ransomware freeing locked files and backup agents.'
   source: [process]

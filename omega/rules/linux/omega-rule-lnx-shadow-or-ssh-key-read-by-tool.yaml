@@ -33,6 +33,7 @@ alert_subject: 'Shadow or SSH key read with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-credential-and-input-capture
   description: A file-reading or copying tool opens /etc/shadow, an SSH private key or a host key.
   source: [process]
   false_positives: Backup jobs and administrators reading their own keys. Only adds risk.

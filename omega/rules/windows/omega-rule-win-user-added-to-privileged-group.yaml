@@ -30,6 +30,7 @@ alert_subject: 'Member added to privileged group {} on {}'
 alert_subject_args: [winlog.event_data.TargetUserName, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-account-and-group-changes
   description: 'A member added to a privileged group: local Administrators (S-1-5-32-544), Domain Admins (-512), Schema
     Admins (-518), Enterprise Admins (-519), Backup Operators or Account Operators (events 4728, 4732, 4756).'
   source: [auth]

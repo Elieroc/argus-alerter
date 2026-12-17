@@ -27,6 +27,7 @@ alert_subject: 'Certificate issued with SAN attribute to {} on {}'
 alert_subject_args: [winlog.event_data.Requester, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-adcs-certificate-abuse
   description: 'A certificate is issued (event 4887) for a request that carries a subject alternative name in its attributes:
     if the authority allows it (flag EDITF_ATTRIBUTESUBJECTALTNAME2, ESC6) anyone can ask for a certificate as a domain administrator.'
   source: [auth]

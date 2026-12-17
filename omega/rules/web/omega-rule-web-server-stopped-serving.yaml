@@ -16,6 +16,7 @@ alert_subject: 'Web server stopped serving: {}'
 alert_subject_args: [host.name]
 omega:
   tier: T2
+  playbook: omega-playbook-web-availability-logging-loss
   description: 'A web server that was logging requests received fewer than 1 request in 15 minutes: an outage, a defacement or
     a stopped log shipper on a busy front end.'
   source: [web]

@@ -19,6 +19,7 @@ alert_subject: 'Proxy beaconing from {} to {}'
 alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T2
+  playbook: omega-playbook-web-proxy-c2-malware-client
   description: 'An internal client calls the same site at near-constant intervals (20 or more requests in 6 hours, jitter under
     15 %, at least 30 s apart): command-and-control beaconing through the proxy.'
   source: [proxy]

@@ -26,6 +26,7 @@ alert_subject: 'Outbound IRC or Tor port allowed from {} to {}:{}'
 alert_subject_args: [source.ip, destination.ip, destination.port]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-outbound-unwanted-service
   description: An internal host connects to a public address on an IRC port (6660-6669, 6697, 7000) or on a Tor relay or control
     port (9001, 9030, 9050, 9051, 9150).
   source: [firewall]

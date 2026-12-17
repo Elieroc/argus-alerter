@@ -106,6 +106,7 @@ alert_subject: 'LOLBin download via {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-lolbin-file-download
   description: 'A signed Windows or Office binary handed an http(s) URL to fetch (presentationhost, msoxmled, ConfigSecurityPolicy, IMEWDBLD, WinProj, MsoHtmEd, ECMangen, VSLaunchBrowser), desktopimgdownldr /lockscreenurl, cmdl32 /vpn /lan, ftp -s script or finger piped to a shell.'
   source: [process]
   false_positives: 'Almost none for these binaries; WinProj opens URLs when users click Office links (exclude by parent if needed).'

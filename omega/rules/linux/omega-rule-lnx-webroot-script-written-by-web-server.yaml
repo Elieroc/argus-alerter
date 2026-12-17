@@ -42,6 +42,7 @@ alert_subject: 'Webroot script written by web server: {} on {}'
 alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-webserver-compromise
   description: 'A web server or application process writes a server-side script into the web root: a webshell drop, or a
     CMS updating itself.'
   source: [file]

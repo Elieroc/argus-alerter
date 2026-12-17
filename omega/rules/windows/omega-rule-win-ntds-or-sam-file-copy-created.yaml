@@ -61,6 +61,7 @@ alert_subject: 'NTDS/SAM file copy created on {}: {}'
 alert_subject_args: [host.name, file.path]
 omega:
   tier: T0
+  playbook: omega-playbook-win-domain-credential-extraction
   description: 'ntds.dit or a SAM/SYSTEM/SECURITY hive copy written outside its system folder: the output of an Active Directory
     or local credential dump.'
   source: [file]

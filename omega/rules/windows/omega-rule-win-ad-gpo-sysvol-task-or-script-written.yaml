@@ -46,6 +46,7 @@ alert_subject: 'GPO task/script written in SYSVOL by {}: {}'
 alert_subject_args: [user.name, winlog.event_data.RelativeTargetName]
 omega:
   tier: T1
+  playbook: omega-playbook-win-gpo-abuse
   description: 'A write to a Group Policy file that starts code on every machine it applies to: ScheduledTasks.xml, scripts.ini
     or psscripts.ini in SYSVOL (share access event 5145).'
   source: [auth]

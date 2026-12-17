@@ -92,6 +92,7 @@ alert_subject: 'UAC/remote token restrictions disabled on {}: {}'
 alert_subject_args: [host.name, registry.path]
 omega:
   tier: T0
+  playbook: omega-playbook-win-privilege-escalation
   description: 'UAC turned off (EnableLUA = 0) or the remote admin token restriction removed (LocalAccountTokenFilterPolicy
     = 1, FilterAdministratorToken = 0): local accounts become usable for remote administration and pass-the-hash.'
   source: [registry]

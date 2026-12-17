@@ -21,6 +21,7 @@ alert_subject: 'SeEnableDelegationPrivilege assigned by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-kerberos-delegation-abuse
   description: 'The SeEnableDelegationPrivilege right is assigned to an account (event 4704): it lets the account set delegation
     on any object, a persistent way to take over the domain.'
   source: [auth]

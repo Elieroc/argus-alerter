@@ -43,6 +43,7 @@ alert_subject: 'Web login brute force from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-login-attack
   description: 'One source address posts 20 or more failed logins (401 or 403, or a WordPress login that answered 200) to login
     paths within 5 minutes: password guessing or credential stuffing against a web login.'
   source: [web]

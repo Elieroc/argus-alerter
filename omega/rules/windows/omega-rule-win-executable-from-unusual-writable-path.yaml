@@ -39,6 +39,7 @@ alert_subject: 'Executable run from writable path on {}: {}'
 alert_subject_args: [host.name, process.executable]
 omega:
   tier: T1
+  playbook: omega-playbook-win-masquerading-unusual-path
   description: A program started from Users\Public, PerfLogs, the Recycle Bin, Windows\Temp, Windows\Tasks, a user Temp
     or Downloads folder, or the ProgramData root.
   source: [process]

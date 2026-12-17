@@ -1,0 +1,95 @@
+id: omega-playbook-fw-internal-lateral-movement
+title: Internal host scanning or sweeping the network
+summary: "An internal host tries 25 or more ports on one host, opens administration connections (SSH, SMB, RPC, RDP, WinRM, SQL) to 20 or more hosts, is blocked by the segmentation and then finds an allowed admin path, or contacts far more public addresses than its peers. Decide whether it is an authorised scanner or administrator, or an intruder or worm mapping the network."
+mitre_attack: [T1046, T1018, T1021, T1570]
+inputs:
+  source.ip: {description: "internal host that scans, sweeps or fans out", required: true}
+  destination.ip: {description: "internal host that was probed (port scan), when the alert has one", required: false}
+  destination.port: {description: "administration port of the sweep, when the alert has one", required: false}
+  observer.name: {description: "the firewall that logged the connections", required: true}
+steps:
+- id: read-targets
+  phase: qualify
+  title: Count what the host touched
+  manual: |
+    In the firewall log (pfSense: Status > System Logs > Firewall, filter on the source; Diagnostics > States for live sessions) count the ports and the hosts {{source.ip}} contacted in the last hour. The rules fire at
+    25 ports on one host in a minute, 20 hosts on administration ports in 5 minutes, or 30 times more public destinations than the median host. List the ports: 22, 135, 139, 445, 1433, 3389, 5985, 5986 are the
+    lateral-movement ports.
+  tool: aggregate_logs
+  args: {query: 'source.ip:"{{source.ip}}" AND event.category:network', from: alert-1h, to: alert+30m, group_by: destination.port, group_size: 20, distinct: destination.ip}
+- id: outcome
+  phase: qualify
+  title: Split the allowed and denied connections
+  manual: |
+    Count what the firewall allowed and denied. A host that is denied on internal administration ports (segmentation works) and then gets an allowed one has found the path that the policy forgot. A host that
+    was allowed everywhere is on a flat network: the damage is not limited by the firewall.
+  tool: aggregate_logs
+  args: {query: 'source.ip:"{{source.ip}}" AND event.category:network', from: alert-1h, to: alert+30m, group_by: event.type, group_size: 5, distinct: destination.ip}
+- id: allowed-admin
+  phase: qualify
+  title: List the administration connections that were allowed
+  manual: |
+    List the allowed connections to administration ports: they are the machines that were really reached. Check these hosts first on their own logs: SSH "Accepted", Windows logon events 4624 (type 3 or 10)
+    and 4648, remote service creation (7045), WinRM sessions, SQL logins coming from {{source.ip}}.
+  tool: search_logs
+  args: {query: 'source.ip:"{{source.ip}}" AND event.type:allowed AND destination.port:(22 OR 135 OR 139 OR 445 OR 1433 OR 3389 OR 5985 OR 5986)', from: alert-2h, to: alert+1h, size: 50, fields: ['@timestamp', 'destination.ip', 'destination.port', 'network.bytes']}
+- id: identify-host
+  phase: qualify
+  title: Identify the host and its role
+  manual: |
+    Map {{source.ip}} to a machine (pfSense: Status > DHCP Leases, Diagnostics > ARP Table; the CMDB; the EDR) and its role: vulnerability scanner, inventory or patch tool, backup server, monitoring, jump host or
+    the workstation of a user. Check the list of authorised scanners and their schedules. A proxy, a mail gateway or a resolver explains a wide fan-out to public addresses; a workstation does not.
+- id: history
+  phase: scope
+  title: See whether the host did the same before
+  manual: |
+    Count the administration connections of the host per day over two weeks. A scanner or a patch tool shows up every week at the same hour; a host that never did it and starts today is new behaviour
+    that needs an explanation, whatever its role.
+  tool: aggregate_logs
+  args: {query: 'source.ip:"{{source.ip}}" AND event.category:network AND destination.port:(22 OR 135 OR 139 OR 445 OR 1433 OR 3389 OR 5985 OR 5986)', from: alert-14d, to: alert+30m, interval: 1d}
+- id: prior-alerts
+  phase: scope
+  title: Look at the other alerts of the host
+  manual: "Check the earlier alerts on the host in the last two weeks: C2 suspicion, outbound volume, login anomalies, endpoint alerts from the other packs. A host that scans after it beaconed or after an exploit is a compromised pivot."
+  tool: alert_history
+  args: {entity: '{{source.ip}}', all_rules: true, days: 14}
+- id: warn-owner
+  phase: contain
+  title: Ask the owner before cutting if it may be an administrator
+  manual: Phone the host's owner or the team that runs the tool. If it is a person, ask what they are doing and from which tool. If nobody claims it in a few minutes, treat it as hostile.
+  action: notify_oncall
+  args: {who: owner of the host or the security on-call, message: 'Internal host {{source.ip}} is scanning or sweeping administration ports. Is this an authorised task?'}
+- id: isolate-host
+  phase: contain
+  title: Isolate the host
+  manual: |
+    If the host is not an authorised scanner, cut it off the network except the management channel (EDR containment; or a block rule on its VLAN interface in the firewall: pfSense Firewall > Rules,
+    interface of the VLAN, block from {{source.ip}}; Diagnostics > States > Reset states for it). Keep the segmentation rule that denied it.
+  action: isolate_host
+  args: {host: '{{source.ip}}'}
+- id: scope-targets
+  phase: eradicate
+  title: Check the hosts that were reached
+  manual: |
+    For every host that accepted an administration connection from {{source.ip}}, check the logons and process creation of the same hour, new accounts, services, scheduled tasks and tools. Treat as compromised
+    any that shows an unexpected logon. Reset the credentials of the accounts that were used, with priority on privileged ones.
+- id: release-host
+  phase: recover
+  title: Release the host once clean
+  manual: Release the host from isolation only after the EDR scan is clean, the cause is removed (or the tool is registered with the exception and a schedule), and the targets were checked.
+  action: release_host
+  args: {host: '{{source.ip}}'}
+- id: open-case
+  phase: close
+  title: Record the case
+  manual: Write down the host, its role, the ports and the hosts touched, which connections were allowed, the owner's answer, and the containment and the hosts that were checked.
+  action: create_ticket
+  args: {title: 'Internal scanning or sweep from {{source.ip}}', severity: high, body: 'Host, role, ports, targets reached, owner answer, containment, targets checked.'}
+escalate_if:
+- "The host is not a registered scanner or an administrator workstation, or nobody claims the activity."
+- "Denied administration connections were followed by an allowed one (the segmentation hole was found), or the sweep reached a domain controller, a backup server or a jump host."
+- "A target shows an unexpected logon from the host (SSH Accepted, Windows 4624 type 3 or 10), a new service or a remote tool."
+- "The host also beaconed, sent a large upload or was exploited in the last days."
+close_if:
+- {when: "The host is a registered vulnerability scanner, inventory or patch tool, or an administrator's jump host, the schedule and the targets match its approved task, and the owner confirms", verdict: benign_true_positive}
+- {when: "A proxy, mail gateway, resolver, update or crawler server with a documented wide fan-out to public addresses, running its normal job", verdict: false_positive}

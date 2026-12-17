@@ -31,6 +31,7 @@ alert_subject: 'Systemd unit created: {} on {}'
 alert_subject_args: [file.path, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-persistence-on-host
   description: systemd service or timer unit created or changed outside a package (system or per-user).
   source: [file]
   false_positives: Software installed by hand and configuration management; adds risk only.

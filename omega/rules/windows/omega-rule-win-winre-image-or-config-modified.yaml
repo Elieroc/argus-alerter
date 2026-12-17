@@ -62,6 +62,7 @@ alert_subject: 'WinRE image/config modified on {}: {}'
 alert_subject_args: [host.name, file.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-bitlocker-winre-tampering
   description: 'winre.wim or ReAgent.xml written by a process other than the servicing stack, reagentc or an OS installer:
     the recovery image replaced or its configuration edited (outside a Windows update).'
   source: [file]

@@ -32,6 +32,7 @@ alert_subject: 'Raw disk or volume access on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-domain-credential-extraction
   description: 'A command line that reads a disk or a volume directly (\\.\PhysicalDrive, \\.\C:, \\?\GLOBALROOT\Device\HarddiskVolumeShadowCopy,
     rawcopy, ntfscopy): a way to copy locked files (NTDS, SAM, hives) and to bypass file access controls.'
   source: [process]

@@ -39,6 +39,7 @@ alert_subject: 'Remote file copy via {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-lolbin-file-download
   description: 'expand, extrac32, replace, makecab, diantz or print reading from a UNC (WebDAV) path or an http URL: the copy-and-download trick that fetches a payload without PowerShell or curl.'
   source: [process]
   false_positives: 'Admins copying from a file share with expand or replace; exclude by source share.'

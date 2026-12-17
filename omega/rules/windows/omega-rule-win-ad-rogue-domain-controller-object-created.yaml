@@ -28,6 +28,7 @@ alert_subject: 'Rogue DC object created by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ad-object-tampering
   description: 'A directory object of class nTDSDSA (a domain controller settings object) is created by an account that is not
     a machine account: DCShadow, a fake domain controller that pushes changes into the directory without normal logging.'
   source: [auth]

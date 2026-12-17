@@ -36,6 +36,7 @@ alert_subject: 'VPN impossible travel login by {}'
 alert_subject_args: [user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-fw-vpn-authentication
   description: The same VPN account is seen in two places too far apart for the time between the logins (faster than 900 km/h,
     over 300 km).
   source: [vpn]

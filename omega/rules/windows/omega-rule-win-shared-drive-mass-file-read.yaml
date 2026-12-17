@@ -35,6 +35,7 @@ alert_subject: 'Mass shared drive file read by {} from {}'
 alert_subject_args: [user.name, source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-win-data-staging-exfiltration
   description: 'One account reads 300 or more files on network shares within 5 minutes (share access audit 5145 on shares other
     than IPC$, SYSVOL and NETLOGON): data collection from file servers.'
   source: [domain controller]

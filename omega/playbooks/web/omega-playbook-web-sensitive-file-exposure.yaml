@@ -1,0 +1,109 @@
+id: omega-playbook-web-sensitive-file-exposure
+title: Secret, backup or configuration file exposed
+summary: A secret or internal file answers 2xx (.env, .git, wp-config backup, SSH keys, .htpasswd, phpinfo, Spring actuator, server-status),
+  a backup or database dump is downloaded in full, one address probes many well-known leak paths, or a leaked secret file is followed
+  by a successful login. Decide whether real content left the server, what secrets it held, and whether they were already used.
+mitre_attack: [T1552.001, T1083, T1592, T1530, T1005, T1213, T1595.003, T1078]
+inputs:
+  source.ip: {description: "address that requested the file (the client address, not the load balancer)", required: true}
+  host.name: {description: "web server that served or was asked for the file", required: true}
+  url.original: {description: "URL of the file or paths probed", required: false}
+  http.response.status_code: {description: "answer of the server (2xx means content was returned)", required: false}
+  http.response.body.bytes: {description: "size of the answer in bytes", required: false}
+  user.name: {description: "account that logged in after the leak, when the log carries it", required: false}
+steps:
+- id: read-requests
+  phase: qualify
+  title: Read the requests of this address
+  manual: |
+    In the access log of {{host.name}}, list what {{source.ip}} requested in the last two hours, with the status and the size.
+    Mark each request for a secret or internal file and what it got. 200 means content was returned; 206 means a partial
+    download (range request); 304 means nothing was sent; 301, 403 and 404 mean no content. Look at the whole file list: a scanner that
+    asks for 20 names usually finds one.
+  tool: search_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-2h, to: alert+2h, size: 60, fields: ['@timestamp', 'http.request.method', 'url.original', 'http.response.status_code', 'http.response.body.bytes', 'user_agent.original']}
+- id: real-content
+  phase: qualify
+  title: Check that the answer was the real file
+  manual: |
+    Single-page applications and catch-all routes answer 200 to any path with the page of the application. Compare the body size
+    of the 200 with the size of the home page: the same size is that page, not a leak. Then, on the server, check that the file exists at that path
+    in the web root (ls -l, with its size and times) and that its size matches the answered bytes. A backup of 100 kB or more
+    that returned 200 with a matching size was downloaded in full. A .git folder is a leak when /.git/HEAD or /.git/config
+    answers with their content: the attacker can rebuild the whole source and its history, so count the object requests too.
+  tool: search_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND http.response.status_code:(200 OR 206) AND http.response.body.bytes:[1 TO *]', from: alert-2h, to: alert+2h, size: 30, fields: ['@timestamp', 'url.original', 'http.response.status_code', 'http.response.body.bytes']}
+  decide: A catch-all 200 or an empty file means nothing leaked, go to the close conditions. Real content means find out what is in it.
+- id: file-content
+  phase: scope
+  title: Read what the file contains
+  manual: |
+    Open the file on the server (not through the Internet) and list its secrets and data: database and API passwords, application keys
+    (APP_KEY, SECRET_KEY, JWT secrets), cloud keys, SSH private keys, hashes in .htpasswd, SMTP credentials, or personal data in a dump
+    (customers, staff). Write down for each secret where it is used. For a phpinfo page or an actuator /env or /heapdump, note that
+    environment variables and memory may hold the same secrets. A dump with personal data is a possible personal data breach: tell the
+    data protection officer the same day, because the 72-hour notification period of the GDPR starts when the company is aware.
+- id: other-downloads
+  phase: scope
+  title: Check who else downloaded the file
+  manual: |
+    List the addresses that got a 200 or 206 on the file path in the last 30 days, since the file was placed in the web root (check its
+    creation time). Scanners find such files quickly, so assume it was fetched by more than one address, and block them all.
+  tool: aggregate_logs
+  args: {query: 'event.category:web AND host.name:"{{host.name}}" AND url.original:"{{url.original}}" AND http.response.status_code:(200 OR 206)', from: now-30d, to: alert+1h, group_by: source.ip, group_size: 20}
+- id: login-after-leak
+  phase: scope
+  title: Check for a login after the leak
+  manual: |
+    Search for a successful login (a POST to a login path answered 302 or 303, or the status your application gives to a success)
+    from the same address, or another address that fetched the file, after the leak. Compare with the accounts named in the file: a
+    login with a leaked admin account is an account takeover. Read the user in the application's authentication log, since the
+    access log may not carry it.
+  tool: search_logs
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND http.request.method:POST AND http.response.status_code:(302 OR 303) AND (url.original:*login* OR url.original:*signin* OR url.original:*admin* OR url.original:*session* OR url.original:*auth*)', from: alert-2h, to: alert+6h, size: 20, fields: ['@timestamp', 'url.original', 'http.response.status_code', 'user.name']}
+- id: source-reputation
+  phase: scope
+  title: Check the reputation of the address
+  manual: |
+    Look the address up on AbuseIPDB. Scanners walk the list of well-known leaks and this is background noise, but it changes nothing
+    about the secrets: once the content was served, treat the secrets as exposed whoever fetched them.
+  tool: abuseipdb
+  args: {ip: '{{source.ip}}'}
+- id: block-source
+  phase: contain
+  title: Block the address and remove the file
+  manual: Block {{source.ip}} (and the other downloaders of the file) for 24 hours on the WAF, and remove the file from the web root or add a deny rule for the path in the server configuration right now (a deny rule for ^/\.git, ^/\.env and the backup patterns). The block does not undo the exposure.
+  action: block_ip_waf
+  args: {ip: '{{source.ip}}', duration: 24h}
+- id: cut-account
+  phase: contain
+  title: Revoke sessions of an account used after the leak
+  manual: If an account logged in after the leak and it is not the user's own login, revoke its sessions now. Take the account name from the alert (user.name), or from the application authentication log when the access log does not carry it.
+  action: revoke_sessions
+  args: {user: '{{user.name}}'}
+- id: rotate-secrets
+  phase: eradicate
+  title: Rotate every secret of the file
+  manual: |
+    Rotate every secret that was in the file or in the memory dump, not only the one that was used: database passwords, application
+    keys (and invalidate sessions signed by them), API and cloud keys, SSH keys, SMTP credentials. For a leaked .git, look in the history for
+    older secrets too. Reset the password of the accounts named in the file. Check the database and the cloud audit log for
+    use of the credentials from addresses that are not yours since the file appeared.
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: record
+  phase: close
+  title: Record the case
+  manual: Write down the file, how long it was exposed, the addresses that fetched it, the secrets and data it held, what was rotated, and who was told (data protection officer if personal data).
+  action: create_ticket
+  args: {title: 'Sensitive file exposed on {{host.name}}, fetched by {{source.ip}}', severity: high, body: 'File and exposure duration, downloaders, secrets and data, rotations, notifications.'}
+escalate_if:
+- "The file existed and was served with its real content (a size that matches the file on disk)."
+- "The file held production secrets, or personal or customer data (a possible personal data breach)."
+- "A login succeeded with an account of the file, or after the leak, from the address that fetched it."
+- "The leaked .git folder or backup holds the source code and its history."
+- "Several addresses fetched the file over days before the alert."
+close_if:
+- {when: "The 200 was the catch-all page of a single-page application (same body size as the home page) and no file exists at that path on the server", verdict: false_positive}
+- {when: "The file is a public file by design (a published release archive or a documented download page) and holds no secret", verdict: benign_true_positive}
+- {when: "Every probe got 403, 404 or a redirect, and no later 2xx exists for the same paths", verdict: benign_true_positive}

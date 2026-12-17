@@ -40,6 +40,7 @@ alert_subject: 'IFEO debugger set on {}: {}'
 alert_subject_args: [host.name, registry.path]
 omega:
   tier: T0
+  playbook: omega-playbook-win-dll-hook-persistence
   description: 'A Debugger, GlobalFlag or SilentProcessExit MonitorProcess value created under Image File Execution Options:
     a program that is started instead of (or after) another one, used for persistence and accessibility-binary backdoors.'
   source: [registry]

@@ -33,6 +33,7 @@ alert_subject: 'PowerShell log/shadow copy tampering by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-log-clearing-anti-forensics
   description: 'PowerShell script block that clears event logs or deletes volume shadow copies: Clear-EventLog, wevtutil
     cl, Remove-EventLog, Win32_ShadowCopy Delete, vssadmin delete.'
   source: [powershell]

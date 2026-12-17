@@ -29,6 +29,7 @@ alert_subject: 'SID history added by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-account-and-group-changes
   description: 'A SID is added to the SID history of an account (events 4765, 4766 or a directory change of sIDHistory): the account
     then carries the rights of a privileged group, a persistence and escalation trick.'
   source: [auth]

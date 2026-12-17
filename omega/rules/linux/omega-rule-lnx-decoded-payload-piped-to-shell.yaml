@@ -17,6 +17,7 @@ alert_subject: 'Decoded payload piped to shell by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-payload-delivery
   description: A payload decoded with xxd -r, base32 -d, openssl enc -d or uudecode and piped straight into a shell or interpreter
     (the base64 variant has its own rule).
   source: [process]

@@ -1,0 +1,91 @@
+id: omega-playbook-win-office-browser-persistence
+title: 'Office add-in, browser and IDE extension persistence'
+summary: >-
+  Something that loads each time an application starts: a Word or Excel add-in (wll, xll, xla, xlam) or template dropped in an Office startup folder, an Office registry key that loads a DLL or a page (Office test\Special\Perf, GlobalDotName, the Outlook Today home page),
+  a browser started with an unpacked extension or an extension forced by policy, or a code editor installing an extension from a local file. The Office signals are strong; the extension signal is silent. Decide whether it is a deployment or a foothold in the user's session.
+mitre_attack: [T1137, T1137.001, T1137.002, T1137.004, T1137.006, T1176, T1176.001, T1176.002]
+inputs:
+  host.name: {description: 'host where the add-in, key or extension appeared', required: true}
+  user.name: {description: 'account whose profile or session was changed', required: false}
+  process.name: {description: 'process that wrote the file or key, or the browser or editor that was started', required: true}
+  process.command_line: {description: 'command line (extension rule)', required: false}
+  file.path: {description: 'add-in or template written in an Office startup folder (file rule)', required: false}
+  registry.path: {description: 'Office key that was written (registry rule)', required: false}
+  registry.data.strings: {description: 'DLL, template or URL set by the key (registry rule)', required: false}
+steps:
+- id: read-change
+  phase: qualify
+  title: 'Read the file, the key or the command'
+  manual: |
+    Read the alert as data. Office folders: `%APPDATA%\Microsoft\Word\STARTUP`, `%APPDATA%\Microsoft\Excel\XLSTART`, `%APPDATA%\Microsoft\AddIns`, `%APPDATA%\Microsoft\Templates` (`Normal.dotm`), and the Office startup folders under Program Files.
+    Keys: `HKCU\Software\Microsoft\Office test\Special\Perf` (the DLL it names is loaded by every Office application, this key is not set by installers), `...\Office\<version>\Word\Options\GlobalDotName`, `...\Office\<version>\Outlook\Today` (a home page URL for Outlook).
+    Browser: `chrome.exe --load-extension=<folder>` or `--disable-extensions-except=`, the policy key `HKLM\SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist` (and the Edge equivalent under `Microsoft\Edge`), `code --install-extension <file>.vsix`.
+    Note the writer {{process.name}}, its parent, and the target. An add-in written by powershell, cmd, wscript or an unknown program is the finding; written by a deployment tool or an Office update it is not.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:(file OR registry OR process)', from: alert-30m, to: alert+30m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'file.path', 'registry.path', 'registry.data.strings', 'user.name']}
+  decide: 'A DLL or add-in in a user-writable path, a writer started by a document, a download or a remote service, or an extension from a local folder on a non-developer host goes on. A deployment tool pushing a known add-in goes to the closing conditions.'
+- id: inspect-target
+  phase: qualify
+  title: 'Inspect the add-in, DLL or extension'
+  manual: |
+    Add-in or DLL: `Get-AuthenticodeSignature <path>`, `Get-FileHash <path>`, the creation time and the origin (browser download, e-mail attachment, SMB copy). An .xll or .wll is native code run inside Excel or Word; an .xlam or .dotm carries macros.
+    Browser extension: open `chrome://extensions` or `edge://extensions` with developer mode and read the id, permissions (`<all_urls>`, `webRequest`, `cookies`, `nativeMessaging`) and source; the files are under `%LOCALAPPDATA%\Google\Chrome\User Data\<profile>\Extensions\<id>`.
+    Code editor: `code --list-extensions --show-versions` and `%USERPROFILE%\.vscode\extensions`. An extension with broad permissions that was never in the store, or a `.vsix` from an unknown source, can read every page or the whole workspace.
+- id: fleet-prevalence
+  phase: scope
+  title: 'Count the hosts with the same add-in, key or extension'
+  manual: 'An add-in or extension deployed by IT is on a group of hosts with the same parent. One host with a shell as writer is a foothold. Search for the same file name or key over 30 days.'
+  tool: aggregate_logs
+  args: {query: 'event.category:(file OR registry) AND (file.path:"{{file.path}}" OR registry.path:"{{registry.path}}")', from: now-30d, to: now, group_by: host.name, group_size: 20}
+- id: how-it-got-there
+  phase: scope
+  title: 'Find how the writer got started'
+  manual: |
+    Read the logons (4624) of the account and the process tree up to the writer: a macro in a document opened from e-mail (winword.exe or excel.exe as ancestor of powershell), an RDP session, a remote service. For a browser started with an unpacked extension, the parent is usually
+    explorer.exe (a person) or a script that automates the profile (an intruder planting a credential or cookie stealer).
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.code:4624 AND user.name:"{{user.name}}"', from: alert-2h, to: alert+15m, size: 30, fields: ['@timestamp', 'winlog.logon.type', 'source.ip', 'user.name']}
+- id: prior-alerts
+  phase: scope
+  title: 'Look at the other signals of the host and the account'
+  manual: 'Open the alerts of {{host.name}} for 7 days (all rules): an Office child-process alert, a download, credential access in the browser profile, or a mail rule creation before the add-in means the user''s session is in the attacker''s hands.'
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: collect-evidence
+  phase: contain
+  title: 'Collect a triage package'
+  manual: 'Ask the EDR for a triage package. By hand, copy the add-in or template, export the Office keys (`reg export "HKCU\Software\Microsoft\Office" C:\IR\office.reg`), and zip the extension folder before removal. Do not open the document or the extension in a normal session.'
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: quarantine-payload
+  phase: contain
+  title: 'Quarantine the add-in or the DLL'
+  manual: 'Quarantine the add-in, template or DLL so Office and the browser cannot load it. Do not quarantine Normal.dotm without a copy, the user loses their own macros and styles; replace it with a fresh one instead.'
+  action: quarantine_file
+  args: {host: '{{host.name}}', path: '{{file.path}}'}
+- id: remove-hook
+  phase: eradicate
+  title: 'Remove the key, the policy, the extension (manual)'
+  manual: |
+    No catalogue action edits registry or uninstalls extensions. `reg delete "HKCU\Software\Microsoft\Office test" /f`, `reg delete "HKCU\Software\Microsoft\Office\<version>\Word\Options" /v GlobalDotName /f`, and for Outlook set the home page value back to empty.
+    Browser policy: `reg delete "HKLM\SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist" /f` (and Edge), then remove the extension from the profile and check the user's saved sessions: assume cookies and tokens it could read are stolen, sign the user out everywhere (revoke sessions) and reset the password.
+    Editor: `code --uninstall-extension <publisher.name>`. Check Office Trust Center (File > Options > Trust Center) for a new trusted location that the intruder added.
+- id: reset-credentials
+  phase: eradicate
+  title: 'Reset the account whose session was hooked'
+  manual: 'A browser extension with cookie or web-request rights, or an Outlook home page, reads everything the user does. If the writer was not the user or an IT tool, force a password reset and revoke the sessions of {{user.name}}, and review the mail rules and OAuth grants of the account.'
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: open-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write the add-in or extension, its writer, its permissions, the origin, and the actions on the account.'
+  action: create_ticket
+  args: {title: 'Office or browser persistence on {{host.name}}', severity: medium, body: 'Add-in or extension, writer, permissions, origin, hosts, actions taken.'}
+escalate_if:
+- 'Office loads a DLL or add-in from a user-writable path through Office test\Special\Perf, GlobalDotName, an XLSTART or STARTUP file, or an Outlook home page, written by a shell or a document child process.'
+- 'A browser extension or forced policy reads all sites (cookies, webRequest, nativeMessaging) and did not come from the store or from IT.'
+- 'Other intrusion signals exist on the host or the account in 7 days (macro execution, credential access, mail-rule creation).'
+close_if:
+- {when: 'IT deployed the add-in or extension (deployment tool as parent, named product, signed, present on the deployment group), the owner confirms', verdict: benign_true_positive}
+- {when: 'A developer loads an unpacked extension or a .vsix on a development host for their own project, the owner confirms and the extension is theirs', verdict: benign_true_positive}

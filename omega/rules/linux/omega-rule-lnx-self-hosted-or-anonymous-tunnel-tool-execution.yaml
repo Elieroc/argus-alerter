@@ -17,6 +17,7 @@ alert_subject: 'Tunnel tool {} run by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-tunnel-c2-remote-access
   description: 'Execution of a dedicated tunnelling or reverse-access tool listed by LOTTunnels and not covered by the offensive-tool rule: bore, burrow, dnscat2, gsocket (gs-netcat, gs-sftp...), interactsh-client, jprq, localtonet, loclx, loophole, openport, pagekite, pktriot, qsocket, shootback, suo5, tailcat, telebit, tunnelto, wstunnel.'
   source: [process]
   false_positives: 'Developers who expose a local service with one of these tools. Exclude the host or user for a known use, with an expiry.'

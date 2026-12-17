@@ -35,6 +35,7 @@ alert_subject: 'Internet scan then admin port allowed from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T0
+  playbook: omega-playbook-fw-exposed-service
   description: 'One public address collects 30 denied connections (a scan), and within 30 minutes the firewall lets it open a
     connection to an SSH, Telnet, SMB, RDP, VNC or database port of an internal host: the scan found an open door.'
   source: [firewall]

@@ -43,6 +43,7 @@ alert_subject: 'Scheduled task with unusual action on {}: {}'
 alert_subject_args: [host.name, winlog.event_data.TaskName]
 omega:
   tier: T1
+  playbook: omega-playbook-win-scheduled-task-persistence
   description: A scheduled task created (event 4698) whose definition runs a command interpreter, script host, encoded PowerShell
     or a user-writable path.
   source: [auth]

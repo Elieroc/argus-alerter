@@ -37,6 +37,7 @@ alert_subject: 'Interpreter PTY shell spawn with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-reverse-shell
   description: 'Interpreter spawning a pseudo-terminal shell (python pty.spawn, script -qc /bin/bash): the usual step after
     a reverse shell to get a usable TTY.'
   source: [process]

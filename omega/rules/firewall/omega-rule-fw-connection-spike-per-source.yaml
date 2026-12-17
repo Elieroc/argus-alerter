@@ -29,6 +29,7 @@ alert_subject: 'Connection spike from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-internet-scan
   description: The connections of one public address are 10 times what they were in the previous 5 minutes, with at least 300
     connections now.
   source: [firewall]

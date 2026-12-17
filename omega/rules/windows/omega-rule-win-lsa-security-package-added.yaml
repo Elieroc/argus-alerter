@@ -61,6 +61,7 @@ alert_subject: 'LSA security package added on {}: {}'
 alert_subject_args: [host.name, registry.path]
 omega:
   tier: T0
+  playbook: omega-playbook-win-credential-provider-weakening
   description: 'A DLL added to the LSA Security Packages, Authentication Packages or Notification Packages lists (or LSA
     protection turned off): code loaded into lsass at boot, the way password-capturing SSPs persist.'
   source: [registry]

@@ -37,6 +37,7 @@ alert_subject: 'Firewall config erased or factory reset on {}'
 alert_subject_args: [observer.name]
 omega:
   tier: T0
+  playbook: omega-playbook-fw-config-tampering
   description: 'A firewall command that erases the configuration or resets the device to factory defaults (factoryreset, write
     erase, erase startup-config, clear configure all): sabotage, or a destructive attack on the perimeter.'
   source: [firewall]

@@ -41,6 +41,7 @@ alert_subject: 'Virtual host scan from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-scanner-fingerprinting
   description: 'One source address sends requests for 15 or more different Host names (url.domain) within 10 minutes: virtual
     host brute forcing or a scan of the address space that stumbles on the server.'
   source: [web]

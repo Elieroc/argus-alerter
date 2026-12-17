@@ -315,6 +315,7 @@ alert_subject: 'Multi-class injection campaign from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-injection-payload
   description: 'One source address sends payloads of at least three different classes (SQL or template injection, file inclusion
     or SSRF, command or Java execution, script injection) that reach the application within 15 minutes: an automated attack tool,
     not a curious user.'

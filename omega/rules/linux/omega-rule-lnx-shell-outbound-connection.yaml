@@ -21,6 +21,7 @@ alert_subject: 'Shell {} outbound connection to {} from {}'
 alert_subject_args: [process.name, destination.ip, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-reverse-shell
   description: 'A shell (bash, sh, zsh, dash...) opens a connection to a public IP address: a reverse shell, since shells
     do not talk to the Internet on their own.'
   source: [network]

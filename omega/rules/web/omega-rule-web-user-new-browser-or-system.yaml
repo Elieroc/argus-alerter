@@ -22,6 +22,7 @@ alert_subject: 'New browser or system for user {} from {}'
 alert_subject_args: [user.name, source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-account-takeover
   description: 'An account is seen with a browser and operating system pair it has not used in 30 days: a new device, or a session
     replayed from another machine.'
   source: [web]

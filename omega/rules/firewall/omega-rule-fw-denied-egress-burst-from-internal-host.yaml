@@ -26,6 +26,7 @@ alert_subject: 'Denied egress burst from internal host {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-outbound-c2
   description: 'One internal host collects 100 or more denied connections to public addresses within 5 minutes: malware that tries
     to reach blocked command servers, or a host that scans the Internet.'
   source: [firewall]

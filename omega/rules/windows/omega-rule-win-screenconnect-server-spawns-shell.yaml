@@ -65,6 +65,7 @@ alert_subject: 'ScreenConnect server spawned {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-web-shell-server-spawn
   description: 'The ScreenConnect (ConnectWise) server process starts a command interpreter or LOLBin: remote code execution
     on the server, the way the path-traversal flaw CVE-2024-1708 and its successors were used (Kimsuky, ransomware crews).'
   source: [process]

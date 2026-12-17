@@ -27,6 +27,7 @@ alert_subject: 'File timestamp tampering by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-defense-evasion
   description: 'touch copying or setting a file timestamp (-r, -t, -d, --date, --reference): timestomping to blend in.'
   source: [process]
   false_positives: Build systems and package scripts using touch -d. Only a tiny risk.

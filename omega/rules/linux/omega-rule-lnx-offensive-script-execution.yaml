@@ -61,6 +61,7 @@ alert_subject: 'Offensive script executed by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-offensive-tool-execution
   description: Interpreter running a well-known enumeration, privilege-escalation or credential-theft script (linPEAS, LinEnum,
     linux-exploit-suggester, LaZagne, mimipenguin...).
   source: [process]

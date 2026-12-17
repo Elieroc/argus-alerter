@@ -24,6 +24,7 @@ alert_subject: 'Download volume spike from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-data-transfer-volume
   description: The volume one source address downloads in 30 minutes is at least 10 times what it was in the previous 30 minutes,
     and above 100 MB.
   source: [web]

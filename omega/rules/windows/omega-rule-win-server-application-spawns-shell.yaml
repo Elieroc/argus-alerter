@@ -90,6 +90,7 @@ alert_subject: 'Server app {} spawned {} on {}'
 alert_subject_args: [process.parent.name, process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-web-shell-server-spawn
   description: 'A database, web, mail or application-server process starts a shell or LOLBin: SQL xp_cmdshell, a webshell
     behind IIS, an Exchange or SharePoint exploit.'
   source: [process]

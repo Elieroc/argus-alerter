@@ -29,6 +29,7 @@ alert_subject: 'Coin miner executed: {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-cryptomining
   description: Execution of a known crypto miner binary, or of any program given a mining pool (stratum) URL or miner-only
     options.
   source: [process]

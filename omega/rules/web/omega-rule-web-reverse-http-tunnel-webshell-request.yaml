@@ -27,6 +27,7 @@ alert_subject: 'Reverse HTTP tunnel web shell request from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-web-webshell
   description: 'A POST with the reGeorg/Neo-reGeorg tunnel parameters (cmd=connect, cmd=forward, cmd=read, cmd=disconnect, target
     and port) and no referrer: a web shell used as a SOCKS tunnel into the network.'
   source: [web]

@@ -27,6 +27,7 @@ alert_subject: 'Database or admin port exposed to internet from {} to {}:{}'
 alert_subject_args: [source.ip, destination.ip, destination.port]
 omega:
   tier: T0
+  playbook: omega-playbook-fw-exposed-service
   description: The firewall lets a public address open a connection to a database, file-sharing, remote-desktop, Docker API or
     other management port of an internal host (SMB, RDP, MSSQL, MySQL, PostgreSQL, Redis, Elasticsearch, MongoDB, VNC, Telnet,
     NFS, Docker...).

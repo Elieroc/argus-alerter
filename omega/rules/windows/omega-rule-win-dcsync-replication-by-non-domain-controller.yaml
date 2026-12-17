@@ -41,6 +41,7 @@ alert_subject: 'DCSync replication by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-domain-credential-extraction
   description: 'Directory replication rights (DS-Replication-Get-Changes / -All, event 4662) used by an account that is
     not a domain controller machine account: DCSync, a way to read every password hash.'
   source: [auth]

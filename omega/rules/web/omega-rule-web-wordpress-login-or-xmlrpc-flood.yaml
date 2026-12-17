@@ -23,6 +23,7 @@ alert_subject: 'WordPress login or XML-RPC flood from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-login-attack
   description: 'One source address posts 30 or more requests to wp-login.php or xmlrpc.php within 5 minutes, whatever the answer:
     WordPress password guessing, including the system.multicall amplification.'
   source: [web]

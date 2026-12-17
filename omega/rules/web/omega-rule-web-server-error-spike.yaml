@@ -19,6 +19,7 @@ alert_subject: 'Server error spike on {}'
 alert_subject_args: [host.name]
 omega:
   tier: T2
+  playbook: omega-playbook-web-traffic-flood-anomaly
   description: 'The number of 5xx answers of a web server in 10 minutes is at least 5 times the previous 10 minutes, and above
     100: something started to break the application (an exploit, a deployment, a dependency).'
   source: [web]

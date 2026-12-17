@@ -28,6 +28,7 @@ alert_subject: 'Default domain policy modified by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-gpo-abuse
   description: 'The Default Domain Policy or the Default Domain Controllers Policy is changed in the directory (event 5136 on
     its GPO GUID): these two policies apply to everyone, so an edit reaches every machine and every domain controller.'
   source: [auth]

@@ -28,6 +28,7 @@ alert_subject: 'High outbound volume from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-data-exfiltration
   description: One internal host sends more than 1 GB to public addresses within an hour.
   source: [firewall]
   false_positives: 'Backups, software publishing, video calls and cloud synchronisation (exclude the host or raise the limit).

@@ -1,0 +1,104 @@
+id: omega-playbook-lnx-ransomware-and-destruction
+title: Ransomware, wipe and sabotage on a Linux or ESXi host
+summary: >-
+  A known ransom note file created, a dropped program renaming 25 or more files then writing a note, openssl encrypting files in a loop, virtual machines killed from the ESXi shell, a database or web service stopped or killed, rm -rf / or dd, shred and wipefs on a disk, recursive chmod or chown on system paths, a fork bomb (command line or 500 processes in 5 seconds), or a shutdown or reboot. Decide whether destruction is under way and stop it in minutes: this family is time-critical.
+mitre_attack: [T1486, T1485, T1490, T1489, T1529, T1499, T1222.002, T1561]
+inputs:
+  host.name: {description: 'host where it is happening', required: true}
+  user.name: {description: 'account running the process', required: true}
+  process.name: {description: 'process that encrypted, wiped, stopped or spawned (openssl, rm, dd, systemctl, esxcli, bash...)', required: true}
+  process.command_line: {description: 'command line (absent on the ransom-note and fork-bomb burst rules)', required: false}
+  process.executable: {description: 'path of the binary (ransomware-rename rule)', required: false}
+  process.parent.name: {description: 'parent that spawned the burst (fork-bomb burst rule)', required: false}
+  file.path: {description: 'ransom note or renamed file (file rules)', required: false}
+  process.pid: {description: 'pid, if the sensor fills it; otherwise ps or the EDR console', required: false}
+steps:
+- id: read-event
+  phase: qualify
+  title: Decide in two minutes whether destruction is happening
+  manual: |
+    Look at the host now (console or EDR live response, not the SSH session of the suspect account). Ransomware: files with a new extension or random names, a note (`HOW_TO_DECRYPT.txt`, `README.txt` with a contact, `restore-my-files.txt`) in many directories, high disk I/O (`iotop -o`), `openssl enc` or an unknown binary in /tmp running.
+    ESXi: `esxcli vm process list`, `vim-cmd vmsvc/getallvms`, `ls /vmfs/volumes/*/*/*.vmdk` files renamed. Wipe: `rm -rf /`, `dd if=/dev/zero of=/dev/sda`, `shred`, `wipefs`. Fork bomb: `ps -e | wc -l` rising, load average climbing, `:(){ :|:& };:` or a loop. Shutdown: `last -x | head`, `who -b`.
+    Match the command with a maintenance plan: a provisioning script wiping a new disk, a patch window reboot, a build farm spawning processes, a service restart are normal.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND ((event.category:process AND event.type:start) OR event.category:file)', from: alert-15m, to: alert+15m, size: 100, fields: ['@timestamp', 'event.category', 'user.name', 'process.name', 'process.command_line', 'file.path', 'process.parent.name']}
+  decide: >-
+    Files being renamed, ransom notes, a disk or root-path wipe or VMs killed by an account outside a plan means start containment now and investigate in parallel. If files are being encrypted or wiped right now, do not read further: go to the isolate-host step at once, then come back to the scope steps. A planned maintenance, a provisioning or a build job goes to the close conditions after the owner confirms.
+- id: find-spread
+  phase: scope
+  title: Count affected hosts and the account in use
+  manual: >-
+    Check whether the same note, binary, account or command appears elsewhere: a ransomware group encrypts several hosts at once, often by a compromised administrative account or an ESXi root password. Check the shares and mounts this host writes to (`mount | grep -E 'nfs|cifs'`) since encrypted files appear on them too.
+  tool: aggregate_logs
+  args: {query: '(event.category:file AND file.name:(*README* OR *DECRYPT* OR *RESTORE* OR *RECOVER* OR *HOW_TO*)) OR (event.category:process AND process.name:(esxcli OR vim-cmd OR openssl))', from: alert-6h, to: now, group_by: host.name, group_size: 30}
+- id: entry-point
+  phase: scope
+  title: Find the way in
+  manual: >-
+    Read the logins of {{user.name}} on {{host.name}} (`last -i`, `/var/log/auth.log`, the ESXi `shell.log` and `hostd.log`) and the earlier alerts. Brute-force success, a new address, a web-server shell, SSH enabled on ESXi from a new source, or an admin account used from another host is the entry.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:authentication', from: alert-3d, to: alert+30m, size: 50, fields: ['@timestamp', 'user.name', 'event.action', 'event.outcome', 'source.ip', 'system.auth.ssh.method']}
+- id: prior-alerts
+  phase: scope
+  title: Look at everything raised on the host in the last days
+  manual: >-
+    Check the earlier alerts for {{host.name}} (all rules, 14 days). Ransomware is the last step: download, discovery, credential reads, security-tool tampering, log clearing and backup deletion come before it, sometimes days earlier.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 14}
+- id: contain-now
+  phase: contain
+  title: Isolate the host first
+  manual: >-
+    Isolate the host through the EDR immediately (the management channel stays). On an ESXi host disconnect it from the network and the datastore network at the switch if the EDR is not there; do not shut down (memory holds the key and the process), do not power off VMs. Tell the on-call and the owner by phone. Containment does not wait for the investigation.
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: stop-process
+  phase: contain
+  title: Kill the encrypting or wiping process
+  manual: >-
+    Kill the process and its parent (`kill -9 <pid>`, `pkill -KILL -f <binary>`), preserving its binary first if it still exists (`cp /proc/<pid>/exe /root/sample.bin`). On a fork bomb, `pkill -STOP` the parent tree before killing, or the bomb forks faster than you kill; limit with `ulimit -u` of the account.
+  action: kill_process
+  args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.executable}}'}
+- id: collect-evidence
+  phase: contain
+  title: Collect a triage package and the first files
+  manual: >-
+    Take the EDR triage package (memory of the process holds the key). Copy the note, a sample of the encrypted files and the binary to another host. Record the first encrypted file by timestamp (`find / -newer <note> -type f | head`).
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: lock-account
+  phase: contain
+  title: Lock the account that ran it and rotate administrative secrets
+  manual: >-
+    Lock the account that ran the process (`usermod -L`, kill its sessions) and reset the passwords and keys of the administrators who logged in on the host since the first sign, plus the ESXi root and vCenter credentials if ESXi is involved.
+  action: disable_account
+  args: {user: '{{user.name}}'}
+- id: protect-backups
+  phase: contain
+  title: Protect the backups and the neighbours
+  manual: >-
+    Check that the backup system is not reachable from the host (disconnect backup repositories and offline copies), and that backups are intact (`restic check`, the backup console). Ransomware deletes backups first when it can. Warn the owners of the shares and hosts that the host could reach.
+  action: notify_oncall
+  args: {who: incident lead and backup owner, message: 'Possible ransomware or destruction on {{host.name}}: host isolated, verify the backups and the neighbours.'}
+- id: recover
+  phase: recover
+  title: Rebuild and restore from known-good backups
+  manual: >-
+    Rebuild the host from a clean image and restore data from a backup older than the first sign of compromise (the entry may precede the encryption by days). Check the restored files and the application before returning it to service. Keep the isolated host or its disk for forensics until the incident lead releases it.
+  action: release_host
+  args: {host: '{{host.name}}'}
+- id: close-case
+  phase: close
+  title: Record the incident
+  manual: >-
+    Record the timeline, the account, the entry, the affected hosts and data, the ransom note text (do not contact the actor), and the restore. Notify legal and the data-protection officer if data may have been encrypted or stolen first (double extortion).
+  action: create_ticket
+  args: {title: 'Ransomware or destruction on {{host.name}}', severity: critical, body: 'Timeline, account, entry, affected hosts, notes, restore, notifications.'}
+escalate_if:
+- 'Any ransom note, encrypted files, a wipe of a disk or root path, or VMs killed outside a maintenance plan: this is an incident, declare it now.'
+- 'A database, web, container or file service was stopped together with other signals, or a fork bomb is running on a production host.'
+- 'The same note, binary, account or command appears on another host, or backups were touched.'
+close_if:
+- {when: 'A planned maintenance, a provisioning or decommissioning job (wipefs or dd on a new or retired disk), a patch reboot or a build job explains the activity, the owner confirms with a ticket', verdict: benign_true_positive}
+- {when: 'The ransom-note name appears in a security-training share or malware sandbox host, with no encryption or rename activity', verdict: false_positive}
+- {when: 'A backup script encrypts files with openssl in a loop on its schedule under its own parent', verdict: false_positive}

@@ -83,6 +83,7 @@ alert_subject: 'Policy/group discovery by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-directory-and-share-recon
   description: 'A command that reads the password policy, the group policy result, or the local and domain groups: net accounts,
     net localgroup, whoami /groups, gpresult, Get-GPO, Get-LocalGroupMember, Get-ADDefaultDomainPasswordPolicy.'
   source: [process]

@@ -26,6 +26,7 @@ alert_subject: 'Blocked connection retried from {} to {}:{}'
 alert_subject_args: [source.ip, destination.ip, destination.port]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-outbound-c2
   description: 'One internal host retries a denied connection to the same public address and port 30 or more times within 10 minutes:
     an implant that keeps calling a command server that is blocked.'
   source: [firewall]

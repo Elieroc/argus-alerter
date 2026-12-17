@@ -70,6 +70,7 @@ alert_subject: 'Sensitive file served to {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-sensitive-file-exposure
   description: A request for a secret or internal file (.env, .git, .svn, wp-config backups, SSH keys, .htpasswd, phpinfo, Spring
     actuator env or heapdump, server-status) answered 2xx.
   source: [web]

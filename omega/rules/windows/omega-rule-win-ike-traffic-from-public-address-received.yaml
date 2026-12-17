@@ -22,6 +22,7 @@ alert_subject: 'IKE traffic from public address {} to {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-exposed-service-exploitation
   description: 'IKE traffic (UDP 500 or 4500) received from a public address on a Windows host: the exposure that the IKE
     service flaw (CVE-2026-33824) needs. Worth a look on any host that is not a VPN gateway.'
   source: [network]

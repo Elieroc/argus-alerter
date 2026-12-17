@@ -1,0 +1,98 @@
+id: omega-playbook-lnx-cryptomining
+title: Crypto miner running or reaching a mining pool
+summary: >-
+  A known miner binary (xmrig and relatives), a program given a stratum URL or miner options, or an outbound connection to a public address on a mining-pool port (3333, 5555, 7777, 14433, 14444, 45560, 45700). A miner is a sign the host was compromised or its credentials were abused: find the entry point as well as the process.
+mitre_attack: [T1496, T1059, T1105, T1053.003]
+inputs:
+  host.name: {description: 'host that runs the miner', required: true}
+  user.name: {description: 'account the miner runs as', required: true}
+  process.name: {description: 'miner or process that opened the connection', required: true}
+  process.command_line: {description: 'command line with the pool URL and wallet (coinminer rule)', required: false}
+  process.executable: {description: 'path of the binary (network rule)', required: false}
+  process.pid: {description: 'pid, if the sensor fills it; otherwise ps or the EDR console', required: false}
+  destination.ip: {description: 'pool address (network rule)', required: false}
+  destination.port: {description: 'pool port (network rule)', required: false}
+steps:
+- id: read-miner
+  phase: qualify
+  title: Confirm it is a miner
+  manual: |
+    Read the command line as data: `stratum+tcp://`, `-o pool:3333`, `--donate-level`, `-u <wallet>`, `--cpu-priority`, `--coin`, a `config.json` with a "pools" array, or a binary named xmrig, minerd, cpuminer,
+    kdevtmpfsi, kinsing, a random name copied from a system process. On the host: `top -c` (one process at 90 to 100 % CPU per core for a long time), `ls -l /proc/<pid>/exe`, `ss -tnp | grep <pid>`.
+    A port such as 3333 or 5555 alone is not enough: a legitimate service can use it; the process name and the destination must be a pool.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND (event.category:process OR event.category:network)', from: alert-30m, to: alert+1h, size: 50, fields: ['@timestamp', 'event.category', 'process.executable', 'process.command_line', 'destination.ip', 'destination.port', 'process.parent.name']}
+  decide: >-
+    A miner name, stratum option or pool address confirms it. A port match with an ordinary application (a database, a proxy) is a false positive: close with the owner.
+- id: pool-reputation
+  phase: qualify
+  title: Check the pool address
+  manual: >-
+    Look the address up. Public mining pools and their proxies are listed in threat-intelligence feeds; a private proxy on a fresh VPS in front of a wallet is common. If the alert has no address, take it from the connection events or the command line.
+  tool: abuseipdb
+  args: {ip: '{{destination.ip}}'}
+- id: entry-point
+  phase: scope
+  title: Find how the miner got there
+  manual: |
+    Look at the parent of the miner and at the first appearance of the binary: a download (curl, wget), an SSH login, a web server child (an exploited Jenkins, Redis, Docker API, Log4j, WordPress), a container started with a mining image
+    (`docker ps -a`, `docker images`). `stat` the binary for the creation time, then read the auth and process events around that time. Miners are installed by the same few actors with cron, `ld.so.preload` and `authorized_keys` persistence.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND process.name:(curl OR wget OR bash OR sh OR python OR python3 OR crontab OR chmod OR docker)', from: alert-6h, to: alert, size: 50, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name']}
+- id: ssh-entry
+  phase: scope
+  title: Read the logins on the host
+  manual: >-
+    A miner started by an interactive account means a stolen password or key; read the logins of the day (`last -i`, `lastb | head`, `/var/log/auth.log`). Brute-force successes or logins from a new address just before the install are the entry.
+  tool: aggregate_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:authentication AND event.outcome:success', from: alert-3d, to: alert, group_by: source.ip, group_size: 20, distinct: user.name}
+- id: fleet-spread
+  phase: scope
+  title: Check the other hosts
+  manual: >-
+    Count the hosts that contacted the same address (take the pool address from the command line when the alert has none) or ran the same binary. Miners spread over SSH keys and shared credentials; one infected host usually means more.
+  tool: aggregate_logs
+  args: {query: 'event.category:network AND destination.ip:"{{destination.ip}}"', from: now-7d, to: now, group_by: host.name, group_size: 30}
+- id: collect-evidence
+  phase: contain
+  title: Collect a triage package
+  manual: >-
+    Before the kill, get the EDR triage package or copy `/proc/<pid>/exe`, the config file of the miner and `crontab -l -u {{user.name}}`.
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: kill-miner
+  phase: contain
+  title: Kill the miner and its watchdog
+  manual: >-
+    Kill the miner and its parent and children (`pkill -9 -f <name>`, then check again in a minute: miners ship a watchdog cron job or systemd unit that restarts them).
+  action: kill_process
+  args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.executable}}'}
+- id: block-pool
+  phase: contain
+  title: Block the pool address
+  manual: >-
+    Block the pool address and port on the perimeter firewall, direction out, for 30 days, so that a restart cannot reach it.
+  action: block_ip
+  args: {ip: '{{destination.ip}}', duration: 30d, direction: out}
+- id: remove-persistence
+  phase: eradicate
+  title: Remove the persistence and the entry point
+  manual: |
+    Clean what restarts the miner: `crontab -l` for each user, `/etc/cron.*`, `systemctl list-unit-files --state=enabled`, `~/.ssh/authorized_keys`, `/etc/ld.so.preload`, `/tmp` and `/var/tmp`.
+    Patch or close the entry point (the exposed service, the weak password) and reset the account; a host with a root-level miner is rebuilt from a known-good image.
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: close-case
+  phase: close
+  title: Record the case
+  manual: >-
+    Record the binary, pool, wallet, entry point and the other hosts found. Cloud bills and CPU graphs prove the duration.
+  action: create_ticket
+  args: {title: 'Crypto miner on {{host.name}}', severity: high, body: 'Miner, pool, entry point, hosts affected, actions taken.'}
+escalate_if:
+- 'A miner is confirmed: it is an intrusion, whatever the account, because someone had to install it.'
+- 'Persistence (cron, systemd, ld.so.preload, SSH keys) or other hosts with the same pool address exist, or the miner ran as root.'
+- 'The host is a cloud instance with an attached role or a container host.'
+close_if:
+- {when: 'The connection is to a service of the application owner on a port that matches a pool port by chance, the process is that application and the owner confirms', verdict: false_positive}
+- {when: 'A mining test or research is documented for this host (a lab), confirmed by its owner', verdict: benign_true_positive}

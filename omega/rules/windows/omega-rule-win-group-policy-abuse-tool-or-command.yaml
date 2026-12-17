@@ -46,6 +46,7 @@ alert_subject: 'Group Policy abuse tool on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-gpo-abuse
   description: 'A tool made to abuse Group Policy Objects: SharpGPOAbuse, pyGPOAbuse, GroupPolicyBackdoor, or New-GPOImmediateTask:
     it pushes a scheduled task, an administrator or a startup script to every machine that applies the GPO.'
   source: [process]

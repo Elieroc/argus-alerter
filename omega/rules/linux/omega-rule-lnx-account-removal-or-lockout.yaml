@@ -57,6 +57,7 @@ alert_subject: 'Account removed or locked with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-account-and-access-changes
   description: 'Accounts deleted or locked: userdel, passwd -l/-d, usermod -L or nologin shell, chage expiring an account.'
   source: [process]
   false_positives: Offboarding and account clean-up. Adds risk; on its own a normal admin action.

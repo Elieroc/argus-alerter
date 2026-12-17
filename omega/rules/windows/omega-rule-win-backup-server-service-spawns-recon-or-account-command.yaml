@@ -86,6 +86,7 @@ alert_subject: 'Backup service {} spawned {} on {}'
 alert_subject_args: [process.parent.name, process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-exposed-service-exploitation
   description: 'A backup server service (Veeam.Backup.Service, MountService, CatalogDataService, Backup Exec, Commvault)
     starts an account, recon or download command: exploitation of the backup server (the favourite ransomware target) to
     create an administrator or fetch a tool.'

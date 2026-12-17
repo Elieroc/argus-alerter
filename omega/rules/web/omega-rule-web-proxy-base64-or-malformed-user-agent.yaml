@@ -40,6 +40,7 @@ alert_subject: 'Base64 or malformed user agent from {} to {}'
 alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T1
+  playbook: omega-playbook-web-proxy-c2-malware-client
   description: 'A proxied request whose user agent is base64 text (Chrome, AppleWebKit, Dalvik, Mozilla encoded), ends with an
     equal sign, or is a mistyped browser string (Mozilla with a space, Mozila, a leading space): hand-written malware.'
   source: [proxy]

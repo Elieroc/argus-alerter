@@ -74,6 +74,7 @@ alert_subject: 'Decoded payload then interpreter on {} (parent {})'
 alert_subject_args: [host.name, process.parent.entity_id]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-payload-delivery
   description: 'A decoder (base64, base32, openssl enc -d, python b64decode) and then a shell or interpreter started by
     the same parent within 3 seconds: decode-and-run, seen from the process tree rather than the command line.'
   source: [process]

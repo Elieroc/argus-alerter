@@ -23,6 +23,7 @@ alert_subject: 'ASLR disabled by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-privilege-escalation
   description: Address space layout randomisation switched off (sysctl kernel.randomize_va_space=0 or a write to /proc/sys/kernel/randomize_va_space),
     a step before exploiting a memory bug.
   source: [process]

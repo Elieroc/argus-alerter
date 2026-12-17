@@ -24,6 +24,7 @@ alert_subject: 'Kerberos user enumeration from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T0
+  playbook: omega-playbook-win-logon-bruteforce-spray
   description: 'One source address asks for a ticket for 20 or more different accounts that do not exist (event 4768, status 0x6,
     client not found) within 10 minutes: user enumeration with a Kerberos tool such as kerbrute.'
   source: [auth]

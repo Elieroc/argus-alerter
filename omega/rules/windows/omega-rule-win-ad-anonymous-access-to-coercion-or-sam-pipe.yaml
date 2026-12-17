@@ -39,6 +39,7 @@ alert_subject: 'Anonymous access to coercion/SAM pipe from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ntlm-coercion-relay
   description: 'The ANONYMOUS LOGON account opens a named pipe that coercion and directory enumeration tools use (efsrpc, lsarpc,
     samr, netlogon, lsass) on IPC$ (event 5145): PetitPotam or an unauthenticated enumeration of accounts.'
   source: [auth]

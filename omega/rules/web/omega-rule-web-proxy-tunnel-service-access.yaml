@@ -40,6 +40,7 @@ alert_subject: 'Tunnel service {} accessed by {}'
 alert_subject_args: [url.domain, source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-proxy-exfiltration-tunnel
   description: 'A proxied request reaches a public tunnelling or reverse proxy service (ngrok, trycloudflare, localtunnel, serveo,
     pagekite, pinggy, zrok...): a way to expose an internal service or to hide a command channel.'
   source: [proxy]

@@ -30,6 +30,7 @@ alert_subject: 'New external HID device on {}: {}'
 alert_subject_args: [host.name, winlog.event_data.DeviceDescription]
 omega:
   tier: T1
+  playbook: omega-playbook-win-removable-media-and-hid
   description: 'A new USB keyboard or other human interface device is plugged in (plug and play audit 6416, class HIDClass or
     Keyboard): a programmable USB stick that types commands by itself shows up this way.'
   source: [domain controller]

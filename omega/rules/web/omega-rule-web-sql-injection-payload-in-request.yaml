@@ -76,6 +76,7 @@ alert_subject: 'SQL injection payload from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-injection-payload
   description: SQL injection syntax (union select, sleep, information_schema, concat(0x, boolean tautologies...) in the URL of
     a request that reached the application (not 4xx).
   source: [web]

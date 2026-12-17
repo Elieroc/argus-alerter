@@ -26,6 +26,7 @@ alert_subject: 'Outbound beaconing from {} to {}'
 alert_subject_args: [host.name, destination.ip]
 omega:
   tier: T2
+  playbook: omega-playbook-win-c2-tunnelling-beaconing
   description: 'A host contacts the same public address at near-constant intervals (at least 20 connections in 6 hours with
     under 15 % jitter): a command-and-control beacon.'
   source: [network]

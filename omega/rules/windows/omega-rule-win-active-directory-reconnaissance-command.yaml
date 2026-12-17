@@ -118,6 +118,7 @@ alert_subject: 'AD reconnaissance command on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-directory-and-share-recon
   description: 'Active Directory and network reconnaissance by command: nltest /domain_trusts or /dclist, net group "domain
     admins" /domain, dsquery, AdFind, setspn -Q/-T, net view /domain, Get-ADComputer/-ADUser enumeration.'
   source: [process]

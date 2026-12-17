@@ -39,6 +39,7 @@ alert_subject: 'NTDS.dit extraction via {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-domain-credential-extraction
   description: 'Active Directory database copied: ntdsutil ifm / "ac i ntds", vssadmin or diskshadow plus ntds.dit, esentutl
     on ntds.dit, or a copy of ntds.dit.'
   source: [process]

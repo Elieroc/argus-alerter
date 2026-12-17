@@ -56,6 +56,7 @@ alert_subject: 'SAM/SECURITY hive saved by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-domain-credential-extraction
   description: reg save/export of the SAM, SYSTEM or SECURITY hives, or copying them from a shadow copy or the repair folder.
   source: [process]
   false_positives: Backup tools and forensic collection. Rare in daily use.

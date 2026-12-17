@@ -23,6 +23,7 @@ alert_subject: 'SSH outbound fan-out by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-ssh-lateral-movement
   description: 'One account on one host opens SSH connections to 10 or more different addresses in 10 minutes: an SSH worm
     or an attacker moving through the network.'
   source: [network]

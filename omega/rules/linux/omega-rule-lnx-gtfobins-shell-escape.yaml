@@ -38,6 +38,7 @@ alert_subject: 'GTFOBins shell escape via {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-privilege-escalation
   description: 'A common binary used to break out into a shell (find -exec sh -p, awk system(), vim -c !sh, nice/rsync/ssh
     ProxyCommand/tar checkpoint, python os.system("/bin/sh")): GTFOBins privilege-escalation or restricted-shell escape.'
   source: [process]

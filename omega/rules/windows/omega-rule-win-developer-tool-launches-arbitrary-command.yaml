@@ -171,6 +171,7 @@ alert_subject: 'Developer tool {} launched command on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-developer-tool-proxy-execution
   description: 'Developer and SDK tools that run any program they are given: msdeploy RunCommand, vshadow -exec, VSDiagnostics /launch, vsjitdebugger or mpiexec on an exe, appvlp, Dxcap -c, devinit run, pixtool launch, bginfo with a .bgi script, Sqlps / SQLToolsPS -command, dotnet-trace and dotnet-counters -- command.'
   source: [process]
   false_positives: 'Build and test hosts. Exclude them by host or parent; these tools are rare on ordinary workstations.'

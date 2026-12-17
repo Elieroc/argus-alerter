@@ -78,6 +78,7 @@ alert_subject: 'RDP enabled/NLA disabled on {}: {}'
 alert_subject_args: [host.name, registry.path]
 omega:
   tier: T1
+  playbook: omega-playbook-win-rdp-and-privileged-logon
   description: Remote Desktop switched on (fDenyTSConnections = 0) or network-level authentication turned off (UserAuthentication
     = 0).
   source: [registry]

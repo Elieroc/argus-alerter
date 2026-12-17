@@ -41,6 +41,7 @@ alert_subject: 'Screen, audio or clipboard capture with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-credential-and-input-capture
   description: 'Screen, microphone or clipboard capture: scrot, xwd, grim, maim, gnome-screenshot, arecord/parecord, xclip/xsel/wl-paste,
     ffmpeg x11grab/alsa/pulse/v4l2.'
   source: [process]

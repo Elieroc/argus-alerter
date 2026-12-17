@@ -26,6 +26,7 @@ alert_subject: 'AdminSDHolder ACL modified by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ad-object-tampering
   description: 'The security descriptor of the AdminSDHolder object is changed: the permissions set there are copied to every
     privileged account every hour, so a hidden ACE on it is a persistent backdoor.'
   source: [auth]

@@ -30,6 +30,7 @@ alert_subject: 'CMS user enumeration from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-web-scanner-fingerprinting
   description: 'WordPress user enumeration: ?author=<number> or the REST users endpoint answered 2xx or 3xx.'
   source: [web]
   false_positives: Blog themes with numeric author links; REST clients of the site.

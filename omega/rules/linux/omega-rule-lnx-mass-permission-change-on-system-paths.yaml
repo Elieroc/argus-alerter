@@ -39,6 +39,7 @@ alert_subject: 'Mass permission change on system paths by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-ransomware-and-destruction
   description: 'A recursive chmod or chown on a system path (chmod -R 777 /, /etc, /var, /usr, /home; chown -R on /): a ransomware
     preparation, a sabotage step, or a quick fix that opens the whole system.'
   source: [process]

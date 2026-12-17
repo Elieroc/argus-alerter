@@ -33,6 +33,7 @@ alert_subject: 'User agent rotation on login from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-web-login-attack
   description: 'One source address posts to login paths with 10 or more different user agents within 10 minutes: a credential-stuffing
     tool that rotates its browser identity.'
   source: [web]

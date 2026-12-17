@@ -28,6 +28,7 @@ alert_subject: 'Logon brute force then success from {} to {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-logon-bruteforce-spray
   description: 'A source address fails ten Windows logons and then logs on successfully within 15 minutes: the guessed password
     worked.'
   source: [auth]

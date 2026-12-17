@@ -19,6 +19,7 @@ alert_subject: 'Firewall admin login brute force from {}'
 alert_subject_args: [source.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-admin-access
   description: One address fails 5 or more administrator logins on the firewall within 10 minutes.
   source: [firewall]
   false_positives: 'An administrator who forgets the password (exclude the address). Silent: it adds risk, the correlation rule

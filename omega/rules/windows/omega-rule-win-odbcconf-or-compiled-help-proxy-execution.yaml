@@ -72,6 +72,7 @@ alert_subject: 'Odbcconf/CHM proxy execution by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-lolbin-proxy-execution
   description: 'odbcconf.exe is used to register a DLL ({REGSVR}, /a with a library path, or a response file), or hh.exe opens
     a help file from a URL, a share or a user-writable path, or is started with the decompile switch: two signed binaries that
     run attacker code.'

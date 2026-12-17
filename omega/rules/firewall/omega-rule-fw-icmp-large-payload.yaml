@@ -41,6 +41,7 @@ alert_subject: 'Large ICMP payload from {} to {}'
 alert_subject_args: [source.ip, destination.ip]
 omega:
   tier: T1
+  playbook: omega-playbook-fw-covert-channel
   description: 'An ICMP packet of 1000 bytes or more between an internal host and a public address: ICMP tunnelling (ptunnel,
     icmpsh) carries data in echo requests that normally hold 84 bytes.'
   source: [firewall]

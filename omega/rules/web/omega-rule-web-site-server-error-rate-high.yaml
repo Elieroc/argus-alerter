@@ -18,6 +18,7 @@ alert_subject: 'High server error rate on {}'
 alert_subject_args: [host.name]
 omega:
   tier: T2
+  playbook: omega-playbook-web-traffic-flood-anomaly
   description: 'More than 20 % of the answers of a web server, out of at least 200 requests in 10 minutes, are 5xx: the application
     is failing, under attack, or being crashed by an exploit.'
   source: [web]

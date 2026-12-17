@@ -30,6 +30,7 @@ alert_subject: 'Container discovery with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-container-escape-and-abuse
   description: 'Container and cluster inventory commands: docker ps/inspect/images, crictl ps, kubectl get pods/secrets/nodes,
     config view.'
   source: [process]

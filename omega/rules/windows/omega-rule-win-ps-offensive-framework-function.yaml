@@ -54,6 +54,7 @@ alert_subject: 'PowerShell offensive framework by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-offensive-framework-and-tool
   description: 'PowerShell script block with functions of public attack frameworks (PowerSploit, Empire, Nishang, PowerView,
     PowerUpSQL, Inveigh): Invoke-ReflectivePEInjection, Invoke-Shellcode, Invoke-TokenManipulation, Get-DomainUser, Find-LocalAdminAccess,
     Invoke-Portscan, Invoke-SMBExec.'

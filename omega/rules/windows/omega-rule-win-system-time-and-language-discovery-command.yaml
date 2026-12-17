@@ -94,6 +94,7 @@ alert_subject: 'System time/language discovery by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-host-discovery
   description: 'A command that reads the system time zone, the time of a remote host or the system language: net time, w32tm /tz,
     tzutil /g, Get-TimeZone, Get-WinSystemLocale, wmic os get localdatetime, chcp. Malware uses them to decide whether to run
     (language checks, sandbox timing).'

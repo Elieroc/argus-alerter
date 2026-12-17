@@ -91,6 +91,7 @@ alert_subject: 'Account created or elevated on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-account-and-group-changes
   description: net user /add, net localgroup administrators /add, net group "domain admins" /add, or the PowerShell equivalents
     (New-LocalUser, Add-LocalGroupMember, New-ADUser, Add-ADGroupMember).
   source: [process]

@@ -1,0 +1,102 @@
+id: omega-playbook-lnx-container-escape-and-abuse
+title: Container escape, shell in a container and risky workload
+summary: >-
+  Host takeover from a container or privileged context (nsenter into PID 1, docker run --privileged with the host root mounted, release_agent or core_pattern abuse, chroot /host), a shell opened in a container or pod (docker/kubectl/crictl exec), a workload started in a risky way (Docker socket mount, SYS_ADMIN, unconfined seccomp or AppArmor, kubectl apply from a URL), and container or cluster discovery. Decide whether the container boundary is being crossed by someone who should not.
+mitre_attack: [T1611, T1610, T1609, T1613, T1059.004, T1078.004]
+inputs:
+  host.name: {description: 'node or host where the command ran', required: true}
+  user.name: {description: 'account that ran it', required: true}
+  process.name: {description: 'docker, podman, kubectl, crictl, nsenter, chroot...', required: true}
+  process.command_line: {description: 'command line with the image, mounts and options', required: true}
+  process.pid: {description: 'pid of the container or escape process, if the sensor fills it; otherwise docker ps or the EDR console', required: false}
+  process.executable: {description: 'path of the binary', required: false}
+steps:
+- id: read-command
+  phase: qualify
+  title: Read the command and the options
+  manual: |
+    Read the command line as data. Escape: `nsenter -t 1 -m -u -i -n -p -- sh`, `docker run --privileged -v /:/host ... chroot /host`, `-v /var/run/docker.sock:/var/run/docker.sock`, `--pid=host`, `--cap-add SYS_ADMIN`, `--security-opt apparmor=unconfined`,
+    `echo ... > /sys/fs/cgroup/.../release_agent`, `/proc/sys/kernel/core_pattern`. Abuse: `kubectl apply -f https://...`, `kubectl exec -it <pod> -- sh`, `docker exec -it <ctr> bash`, `kubectl get secrets -A`. Node debugging by the platform team (`nsenter -t 1`
+    from a documented procedure, `kubectl debug node/...`) looks the same: the account and the ticket tell the difference. The image name and the mounted host paths matter more than the shell.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert+1h, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name']}
+  decide: >-
+    A privileged container with the host mounted, nsenter to PID 1, or a pod from an unknown URL or image goes on. A command by a platform team member on a documented node or a developer exec into a dev pod goes to the close conditions.
+- id: who-is-allowed
+  phase: qualify
+  title: Check whether the account may do this
+  manual: >-
+    Check whether {{user.name}} is on the platform, DevOps or container-admin roster (group `docker`, a kubeconfig, RBAC: `kubectl auth can-i --list --as <user>`), and whether a change ticket or incident exists for {{host.name}}. Membership of the `docker` group is root on the host; a developer with it is still a root-equivalent.
+  decide: >-
+    A person on the roster with a ticket closes the case. Any other account, or a service account, goes on.
+- id: container-state
+  phase: scope
+  title: Inspect the container or pod that was started
+  manual: >-
+    On the node, `docker ps -a --no-trunc`, `docker inspect <id>` (Image, Privileged, Mounts, PidMode, CapAdd, SecurityOpt, User, Cmd), `docker diff <id>`, `crictl ps -a`, `kubectl get pod <pod> -o yaml`, `kubectl describe pod`. Note the image registry and tag (a public image from an unknown namespace, a `latest` tag, a miner image), the mounted host paths and the command it runs.
+  decide: >-
+    A privileged or host-mounted container run from an unreviewed image is a way to root on the node; treat the node as exposed.
+- id: host-effects
+  phase: scope
+  title: See what ran on the host after the escape
+  manual: >-
+    Read the host's processes started by root outside the container runtime after the alert: new users, keys in `/root/.ssh`, changes to `/etc`, `/var/lib/docker` or `/var/lib/kubelet`, reads of kubelet credentials (`/var/lib/kubelet/pki`, `/etc/kubernetes/admin.conf`), new containers started from the Docker socket.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND user.name:root AND NOT process.parent.name:(containerd OR containerd-shim OR dockerd OR kubelet OR runc OR systemd)', from: alert, to: alert+2h, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name']}
+- id: cluster-spread
+  phase: scope
+  title: Check the cluster for the same image or account
+  manual: >-
+    List where the same image or the same account ran: `kubectl get pods -A -o wide | grep <image>`, `kubectl get events -A`, the audit log of the API server for `create pods`, `exec`, `get secrets` by this identity. Count nodes in the logs.
+  tool: aggregate_logs
+  args: {query: 'event.category:process AND event.type:start AND process.name:(docker OR podman OR kubectl OR crictl OR nsenter) AND user.name:"{{user.name}}"', from: now-7d, to: now, group_by: host.name, group_size: 20}
+- id: login-origin
+  phase: scope
+  title: See how the account reached the node
+  manual: >-
+    Read the logins of {{user.name}} on {{host.name}} (`last -i`, `/var/log/auth.log`) and, for kubectl, the API server audit log with the client address. A new address or a service account with a shell is a stolen identity.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:authentication', from: alert-1d, to: alert+30m, size: 30, fields: ['@timestamp', 'event.action', 'event.outcome', 'source.ip', 'system.auth.ssh.method']}
+- id: prior-alerts
+  phase: scope
+  title: Look at the other alerts of the host
+  manual: >-
+    Check the earlier alerts for {{host.name}} (all rules, 7 days). A container action after a web-server alert, a shell, or a login anomaly means a workload was exploited and is trying to leave; a container shell alone is usually debugging.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: collect-evidence
+  phase: contain
+  title: Collect a triage package and the container
+  manual: >-
+    Take the EDR triage package and preserve the container (`docker commit <id> evidence:<date>`, `docker export`, `docker logs`, `kubectl logs`) before stopping it, as the filesystem disappears with `--rm`.
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: stop-workload
+  phase: contain
+  title: Stop the risky workload
+  manual: >-
+    Stop and remove the privileged container or pod (`docker stop <id>`, `kubectl delete pod <pod>`) after the copy, and cordon the node (`kubectl cordon <node>`) so nothing new lands on it. Remove the `docker` group membership that allowed it.
+  action: kill_process
+  args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.executable}}'}
+- id: isolate-node
+  phase: contain
+  title: Isolate the node when the escape reached the host
+  manual: >-
+    If the host effects show root activity from the container, isolate the node through the EDR, drain it, and treat the kubelet credentials and every secret mounted on it as exposed.
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: close-case
+  phase: close
+  title: Record the case
+  manual: >-
+    Record the image, the options, the mounts, the account, the node effects and the cluster scope. Fix the admission policy that allowed it (Pod Security `restricted`, deny privileged, deny hostPath and the Docker socket).
+  action: create_ticket
+  args: {title: 'Container escape or risky workload on {{host.name}}', severity: high, body: 'Image, options, account, node effects, cluster scope, actions.'}
+escalate_if:
+- 'A privileged container with the host root mounted, nsenter into PID 1, or a release_agent or core_pattern write ran from an account not on the platform roster.'
+- 'The container ran an unreviewed public image, or the host shows root activity, new keys or kubelet credential reads after it.'
+- 'The same image or identity appears on several nodes, or the account is a service account or has a login from a new address.'
+close_if:
+- {when: 'A platform engineer ran nsenter or a debug container on a documented node under a change or incident ticket, the image is the platform''s own, and the container is gone', verdict: benign_true_positive}
+- {when: 'A developer opened a shell in a dev or test container they own, with no privileged option and no host mount', verdict: false_positive}
+- {when: 'A CI runner mounts the Docker socket by design, the runner account and image match the pipeline definition', verdict: benign_true_positive}

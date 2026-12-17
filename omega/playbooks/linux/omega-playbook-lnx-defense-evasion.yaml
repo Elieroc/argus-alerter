@@ -1,0 +1,89 @@
+id: omega-playbook-lnx-defense-evasion
+title: History, log and timestamp tampering, masquerading and trust manipulation
+summary: >-
+  Shell history disabled or wiped, logs truncated or deleted, file timestamps copied, immutable attributes changed, a program running under a kernel thread name, a packed or obfuscated program, /etc/hosts edited by a command, or a certificate authority installed in the system store. These hide an intrusion or redirect traffic; decide whether they are routine administration or cover for something else.
+mitre_attack: [T1070.003, T1070.002, T1070.006, T1222.002, T1036.004, T1027, T1565.001, T1553.004]
+inputs:
+  host.name: {description: 'host where the command ran', required: true}
+  user.name: {description: 'account that ran it', required: true}
+  process.name: {description: 'tool that was run (history, truncate, shred, touch, chattr, upx, tee, update-ca-certificates...)', required: true}
+  process.command_line: {description: 'command line with the target file', required: true}
+  process.executable: {description: 'path of the program (masquerade rule)', required: false}
+  process.parent.name: {description: 'parent (cron, logrotate, shell...)', required: false}
+steps:
+- id: read-command
+  phase: qualify
+  title: Read what was altered, and with what parent
+  manual: |
+    Read the command line as data: which file or log (`/var/log/auth.log`, `/var/log/wtmp`, `.bash_history`, `/etc/hosts`, a certificate in `/usr/local/share/ca-certificates`), which action (truncate, shred, `ln -sf /dev/null`, `unset HISTFILE`, `history -c`, `touch -r`/`-d`, `chattr +i/-i`), and the parent.
+    A parent of cron, logrotate, systemd or a package script is housekeeping; an interactive shell from ssh, a web server, a shell started by another tool is not. A program named `[kworker/0:1]`, `kthreadd` or `ksoftirqd` with an executable on disk is a masquerade: kernel threads are never exec-ed.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert+1h, size: 100, fields: ['@timestamp', 'process.name', 'process.executable', 'process.command_line', 'process.parent.name']}
+  decide: >-
+    Housekeeping with a cron or logrotate parent and a matching file goes to the close conditions. History cleared on a server by an interactive account, a deleted auth log, or a masquerade means something is being hidden: go on.
+- id: what-is-lost
+  phase: qualify
+  title: Check what evidence was lost and what survives
+  manual: >-
+    Check which logs remain: the central log platform keeps what the host deleted. Compare the local log with the copy in the log platform to see the gap (`wc -l`, `ls -l /var/log`, `journalctl --verify`). Look for other copies: `/var/log/audit`, EDR events, the shell history of the user in `~/.bash_history`, `/root/.bash_history`, `last` output.
+  tool: aggregate_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start', from: alert-6h, to: alert+1h, group_by: user.name, group_size: 20, interval: 30m}
+  decide: >-
+    A hole in the local logs while the central copy has events is exactly the window the actor wanted to hide; the central copy is now the evidence.
+- id: actor-login
+  phase: scope
+  title: Identify the actor
+  manual: >-
+    Find who was logged in as {{user.name}} (`last -i`, `who -a`, `/var/log/auth.log`), the source address and the method. A root session from a new address, or a service account with a shell, is not the account owner.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:authentication', from: alert-1d, to: alert+30m, size: 50, fields: ['@timestamp', 'user.name', 'event.action', 'event.outcome', 'source.ip', 'system.auth.ssh.method']}
+- id: what-was-hidden
+  phase: scope
+  title: See what ran just before the cleanup
+  manual: >-
+    Cleanup comes after the work. Read the 2 hours before the alert for the actor's commands (downloads, credential reads, scans, new accounts); the central process log shows commands the shell history no longer holds. Trust manipulation: an installed CA or hosts entry must be matched with the sites it intercepts (`grep -v '^#' /etc/hosts`, `openssl x509 -in <ca> -noout -subject -issuer -dates`).
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-2h, to: alert, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name']}
+- id: prior-alerts
+  phase: scope
+  title: Look at the other alerts of the host
+  manual: >-
+    Check the earlier alerts for {{host.name}} (all rules, 7 days). Tampering after a reverse shell, download, escalation or credential alert is the cover-up stage; alone and on a shared host it can be a user clearing history by habit.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: collect-evidence
+  phase: contain
+  title: Collect a triage package now
+  manual: >-
+    Take the EDR triage package and the local logs that remain before more is deleted, and copy `/var/log`, `/root/.bash_history`, `~{{user.name}}/.bash_history` with `cp -p` to another host. Do not run `history` or other commands that overwrite what is left.
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: disable-account
+  phase: contain
+  title: Lock the account that did it
+  manual: >-
+    If the actor is not the owner, lock the account (`usermod -L {{user.name}}`, `pkill -KILL -u {{user.name}}`) and tell its owner by phone. For a trust change, remove the CA from the store (`update-ca-certificates --fresh`) and the hosts entry after copying them.
+  action: disable_account
+  args: {user: '{{user.name}}'}
+- id: isolate-host
+  phase: contain
+  title: Isolate the host if an intruder is covering tracks
+  manual: >-
+    When the steps show a login that is not the owner's, or work that was then hidden, isolate the host through the EDR: an actor who cleans logs is about to leave or wipe.
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: close-case
+  phase: close
+  title: Record the case
+  manual: >-
+    Record what was changed, which logs are lost, which copies you have and the actor. If it is routine, add an exception on the exact parent and command for the job, not on the rule.
+  action: create_ticket
+  args: {title: 'Log, history or trust tampering on {{host.name}}', severity: high, body: 'Change, evidence lost and kept, actor, actions.'}
+escalate_if:
+- 'Logs or history were erased on a server by an interactive account that is not the usual administrator, or the central log copy shows a gap.'
+- 'The actor logged in from a new address, or the cleanup follows download, shell, credential or escalation alerts.'
+- 'A CA was installed or /etc/hosts redirected a security-update, repository or identity-provider name, or a program masquerades as a kernel thread.'
+close_if:
+- {when: 'A cron, logrotate or maintenance script with a known parent ran the command on a schedule and the file and result match the job', verdict: false_positive}
+- {when: 'A user cleared their own history or timestamps on a shared development host with no other signal, and the account owner confirms', verdict: benign_true_positive}
+- {when: 'The corporate CA or hosts entry was deployed by the configuration-management tool or the proxy agent and matches the published CA', verdict: benign_true_positive}

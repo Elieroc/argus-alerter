@@ -1,0 +1,100 @@
+id: omega-playbook-win-entity-risk-rollup
+title: 'Risk roll-up of a host, an account or a source address'
+summary: >-
+  The alerts of the Windows rules, many of them silent, added up on one entity until it reaches 100 risk points from at least two different rules: a host within 24 hours, an account within 24 hours, or a source address
+  within 6 hours (alerts outside usual hours weigh 20 more). The roll-up does not say what happened, it says that several weak signals landed on the same thing. Open the underlying alerts, rank them, rebuild the story in time order,
+  and decide whether it is one intrusion or the noise of an installation, a test or a shared address.
+mitre_attack: [T1078, T1059, T1547, T1021]
+inputs:
+  risk_object.value: {description: 'the host name, account or source address whose risk crossed the threshold', required: true}
+  risk_object.type: {description: 'type of the entity (host, user or ip)', required: true}
+  risk_score_total: {description: 'total risk points of the entity in the window', required: false}
+  risk_alerts: {description: 'number of alerts that make up the score', required: false}
+steps:
+- id: list-alerts
+  phase: qualify
+  title: 'Open the alerts that make up the score'
+  manual: |
+    The roll-up carries `risk_rules` (each contributing rule with its points and number of alerts, highest first). Read it first; then open the alert documents themselves in the writeback index (the `elastalert_status` index, or the name of your `writeback_index`;
+    each alert doc carries `rule_name`, `@timestamp` and `risk_objects: [{type, value, score}]`, and silent signals are in it too, with `alert_sent` false). Sort by time. {{risk_alerts}} alerts for {{risk_score_total}} points on {{risk_object.value}} (type {{risk_object.type}}).
+  tool: search_logs
+  args: {query: 'risk_objects.value:"{{risk_object.value}}" AND risk_objects.type:"{{risk_object.type}}"', from: alert-24h, to: alert+10m, size: 100, fields: ['@timestamp', 'rule_name', 'risk_objects', 'alert_sent']}
+  decide: 'One rule firing many times is a noisy rule or a script, go to the ranking. Several different rules over minutes in kill-chain order is an intrusion; go on at once.'
+- id: rank-rules
+  phase: qualify
+  title: 'Rank the rules by points and by count'
+  manual: |
+    Group the same alerts by rule. Weigh them: a T0 rule with a high score (ransomware, credential theft, a Winlogon change, a service installed with a PowerShell command) outweighs ten T1 signals of 5 to 30 points. One rule giving most of the score
+    over a long period is a candidate for tuning (an exception) after you have checked it. Two or three different families (execution, persistence, credential access, lateral movement, exfiltration) is the pattern of an attacker.
+  tool: aggregate_logs
+  args: {query: 'risk_objects.value:"{{risk_object.value}}" AND risk_objects.type:"{{risk_object.type}}"', from: alert-24h, to: alert+10m, group_by: rule_name, group_size: 30}
+- id: history
+  phase: qualify
+  title: 'Check the past alerts and verdicts for this entity'
+  manual: 'See whether Argus has judged this entity before. A host with a verdict of benign after a deployment last week is context, not proof; a new verdict of an earlier attack on it makes this one a continuation.'
+  tool: alert_history
+  args: {entity: '{{risk_object.value}}', all_rules: true, days: 30}
+- id: host-timeline
+  phase: scope
+  title: 'Rebuild the process timeline (when the entity is a host)'
+  manual: |
+    Only when `risk_object.type` is host. List the processes started on {{risk_object.value}} during the window with their parent and command line, in time order, and read them as a story: where did it start (a document, a download, a remote logon),
+    what ran as which account, what persistence was set, what was reached over the network. Gaps and the first alert are as telling as the last.
+  tool: search_logs
+  args: {query: 'host.name:"{{risk_object.value}}" AND event.category:process AND event.type:start', from: alert-6h, to: alert+10m, size: 100, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name']}
+- id: account-footprint
+  phase: scope
+  title: 'Count where the account was used (when the entity is a user)'
+  manual: |
+    Only when `risk_object.type` is user. List the hosts where {{risk_object.value}} started processes or logged on in the last day, with the logon types (2, 3, 10, 11), and compare with the 30-day normal: new hosts, remote logons at night,
+    an administrator account on workstations, or the same account on many hosts within minutes is a stolen credential moving.
+  tool: aggregate_logs
+  args: {query: 'user.name:"{{risk_object.value}}" AND event.code:4624', from: alert-24h, to: alert+10m, group_by: host.name, group_size: 30}
+- id: address-footprint
+  phase: scope
+  title: 'Count what the address did (when the entity is a source address)'
+  manual: |
+    Only when `risk_object.type` is ip. List the accounts and the hosts that address logged on to or failed against in the last 6 hours (events 4624 and 4625). Many accounts with failures then a success is spraying that worked;
+    a success from a public address on RDP is the foothold. A shared NAT, proxy or VPN pool address that many users go through is the false positive; check who owns it.
+  tool: aggregate_logs
+  args: {query: 'source.ip:"{{risk_object.value}}" AND (event.code:4624 OR event.code:4625)', from: alert-6h, to: alert+10m, group_by: user.name, group_size: 30}
+- id: reputation-of-address
+  phase: scope
+  title: 'Check the reputation of the address (when the entity is a source address)'
+  manual: 'Only when risk_object.type is ip and the address is public. Look it up on AbuseIPDB or your threat-intelligence platform; internal addresses are never sent to an external service, find the host in DHCP or DNS instead.'
+  tool: abuseipdb
+  args: {ip: '{{risk_object.value}}'}
+- id: contain-entity
+  phase: contain
+  title: 'Isolate the host (when the entity is a host)'
+  manual: |
+    When the story is an intrusion and the entity is a host: isolate it through the EDR, after a triage package if the host is still running the attacker's tool. Servers and domain controllers: call the owner first, a domain controller is not isolated without the incident lead.
+    For a ransomware or exfiltration signal in the list, use the ransomware playbook: containment is the first action there.
+  action: isolate_host
+  args: {host: '{{risk_object.value}}'}
+- id: cut-account
+  phase: contain
+  title: 'Disable the account (when the entity is a user)'
+  manual: 'When the entity is an account and the footprint shows it used where its owner is not, disable it and revoke its sessions (VPN, Entra ID, Kerberos tickets expire on their own, so also reset the password). Phone the owner, not e-mail. Service accounts and administrators are cut by the incident lead.'
+  action: disable_account
+  args: {user: '{{risk_object.value}}'}
+- id: block-address
+  phase: contain
+  title: 'Block the address (when the entity is a source address)'
+  manual: 'Block a public attacking address for 24 hours on the firewall (inbound). Do not block a shared NAT, proxy or VPN pool address or an internal one: identify the host behind it first.'
+  action: block_ip
+  args: {ip: '{{risk_object.value}}', duration: 24h, direction: in}
+- id: open-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write the entity, the alerts in time order, the rules that gave most points, the verdict and what was done. When the cause is a noisy rule or a known installation, name the rule and the exception to add so the next roll-up is not repeated.'
+  action: create_ticket
+  args: {title: 'Risk threshold reached on {{risk_object.type}} {{risk_object.value}}', severity: high, body: 'Entity, alerts in time order, rules by points, verdict, actions taken, tuning.'}
+escalate_if:
+- 'Three or more different rules in kill-chain order (execution, persistence, credential access, lateral movement, exfiltration or impact) fired on the entity in the window.'
+- 'A T0 rule for credential theft, ransomware, a persistence change under HKLM or an administrator logon from a public address is among the alerts.'
+- 'The roll-up crosses several entities (the same account on many hosts, or one source address against many accounts) or the host is a server, a domain controller or an administrator''s workstation.'
+close_if:
+- {when: 'The score comes from one rule firing repeatedly because of an installation, a deployment or an imaging campaign that the owner confirms, and the individual alerts were already checked', verdict: benign_true_positive}
+- {when: 'A red-team or penetration-test exercise covers this entity in this window, confirmed by the engagement owner in writing', verdict: benign_true_positive}
+- {when: 'A shared NAT, proxy, VPN pool or jump-host address accumulated the points from many different users with no success on a sensitive account', verdict: false_positive}

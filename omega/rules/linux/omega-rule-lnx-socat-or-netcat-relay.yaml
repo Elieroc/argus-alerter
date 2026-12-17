@@ -45,6 +45,7 @@ alert_subject: 'Socat or netcat relay with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-tunnel-c2-remote-access
   description: socat or netcat used as a listening relay or port redirector (TCP-LISTEN ... TCP:, nc -l ... | nc).
   source: [process]
   false_positives: Network troubleshooting, test environments. Adds risk.

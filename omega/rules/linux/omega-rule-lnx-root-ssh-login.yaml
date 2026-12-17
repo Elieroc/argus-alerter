@@ -16,6 +16,7 @@ alert_subject: 'Root SSH login from {} on {}'
 alert_subject_args: [source.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-ssh-suspicious-login
   description: Direct SSH login as root (PermitRootLogin in use).
   source: [auth]
   false_positives: Hosts where root login is a deliberate practice (appliances, lab). Adds risk.

@@ -28,6 +28,7 @@ alert_subject: 'At job scheduled by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-persistence-on-host
   description: 'A job scheduled with at or batch: a one-shot persistence or delayed execution that cron monitoring does
     not see.'
   source: [process]

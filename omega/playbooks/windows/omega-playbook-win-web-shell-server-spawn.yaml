@@ -1,0 +1,107 @@
+id: omega-playbook-win-web-shell-server-spawn
+title: 'Web shell or server process spawning a shell'
+summary: >-
+  A server application starts a command interpreter or LOLBin (SQL Server xp_cmdshell, IIS w3wp, Exchange, SharePoint, a ScreenConnect server), a web server worker writes an ASPX, ASHX, ASMX, ASP, PHP, JSP or CFM file, or a file appears under the ScreenConnect App_Extensions or Bin folders. This is the signature of a web shell or of a server exploit (ScreenConnect CVE-2024-1708, Exchange and SharePoint flaws). Decide whether the server is compromised, what the shell ran, and how it got in.
+mitre_attack: [T1505.003, T1190, T1059, T1219]
+inputs:
+  host.name: {description: 'server that spawned the shell or wrote the file', required: true}
+  user.name: {description: 'account the server process runs as (IIS APPPOOL, NETWORK SERVICE, SYSTEM, a service account)', required: true}
+  process.name: {description: 'process that spawned the shell or wrote the file (w3wp.exe, sqlservr.exe, ScreenConnect.Service.exe, java.exe...)', required: true}
+  process.command_line: {description: 'command line of the shell or LOLBin that was started (process rules)', required: false}
+  process.parent.name: {description: 'server process that is the parent of the shell', required: false}
+  file.path: {description: 'path of the script or extension file that was written (file rules)', required: false}
+  file.name: {description: 'name of that file', required: false}
+  file.hash.sha256: {description: 'SHA-256 of the written file if the sensor reports it, otherwise take it on the server', required: false}
+  source.ip: {description: 'address that sent the request that triggered it, taken from the web server logs in the second step (not in the alert)', required: false}
+steps:
+- id: read-event
+  phase: qualify
+  title: 'Read what the server did'
+  manual: |
+    For a spawn read the parent ({{process.parent.name}}: w3wp.exe, sqlservr.exe, java.exe/tomcat, the ScreenConnect web service, httpd, php-cgi, an Exchange or SharePoint worker) and the child command: `whoami`, `ipconfig /all`, `net user`, `systeminfo`, `tasklist`, `certutil -urlcache`, `powershell -enc`, `cmd /c ...`. Web shell recon starts with `whoami` and
+    `hostname`, and the app pool identity (`iis apppool\<site>`, `nt authority\network service`) is the account. SQL xp_cmdshell appears as `cmd.exe` under `sqlservr.exe`; SQL Agent CmdExec jobs run under SQLAGENT, not sqlservr. For a file write read {{file.path}}: an `.aspx` created by the worker outside a deployment, a name like `error.aspx`, `shell.aspx`, `1.aspx` or a random name,
+    in a folder served by IIS (`inetpub\wwwroot`, `\aspnet_client\`, Exchange `\FrontEnd\HttpProxy\owa\auth\`, SharePoint `\LAYOUTS\`), or in ScreenConnect `App_Extensions`/`bin`.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND (event.category:process OR event.category:file) AND (process.parent.name:"{{process.parent.name}}" OR process.name:"{{process.name}}")', from: alert-30m, to: alert+1h, size: 100, fields: ['@timestamp', 'event.category', 'user.name', 'process.name', 'process.command_line', 'process.parent.name', 'file.path']}
+  decide: 'Recon, download or account commands from a server process, or a new script in a web folder, is a web shell; an application with a documented child command goes to the benign check.'
+- id: find-request
+  phase: qualify
+  title: 'Find the web request that triggered it'
+  manual: |
+    In the web server logs (IIS `W3SVC*` logs, `u_ex*.log`: date, time, `cs-method`, `cs-uri-stem`, `cs-uri-query`, `c-ip`, `sc-status`, `cs(User-Agent)`) look at the requests within one minute before the spawn or the file write. The trigger is usually a POST to a page that did not exist before, an upload endpoint, or a request with a long URL or an odd parameter. The web shell file gets requests
+    from one or two addresses, with few visits and the same user agent, often with status 200 on a file that appeared minutes ago. A file also served after its creation by a different address confirms the shell is in use.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:web AND http.request.method:(POST OR PUT) AND http.response.status_code:(200 OR 500)', from: alert-10m, to: alert+30m, size: 50, fields: ['@timestamp', 'source.ip', 'http.request.method', 'url.path', 'url.original', 'http.response.status_code', 'user_agent.original']}
+  decide: 'A POST to a file created minutes ago, or a request preceding the spawn by seconds, identifies the shell and the attacker address.'
+- id: inspect-file
+  phase: scope
+  title: 'Inspect the written file without executing it'
+  manual: |
+    On the server, take the file as text: `Get-Content <path>` (do not browse to it), `Get-FileHash <path> -Algorithm SHA256`, creation and modification time, owner (`Get-Acl`), and compare with the files around it and with the application baseline. A web shell has `eval(`, `Request.Item`, `Request.Form`, `System.Diagnostics.Process`, `cmd.exe`, `Convert.FromBase64String`,
+    `Assembly.Load`, `ProcessStartInfo`, or `<%@ Page Language="Jscript"%>` followed by obfuscation. Check against the Microsoft Exchange / SharePoint baseline: files in `\owa\auth\` that are not part of the product are shells. Look up the hash on VirusTotal.
+  tool: virustotal
+  args: {type: hash, value: '{{file.hash.sha256}}'}
+- id: source-reputation
+  phase: scope
+  title: 'Check the address that sent the requests'
+  manual: 'Look the source address of the trigger request up on AbuseIPDB and RDAP. Then search all web logs for the same address in the last 7 days: scans, probes of other paths and prior exploitation attempts belong to the same attacker, and tell you when the compromise started.'
+  tool: abuseipdb
+  args: {ip: '{{source.ip}}'}
+- id: server-scope
+  phase: scope
+  title: 'Scope what the shell ran and what it changed'
+  manual: |
+    Read everything the app pool or service account did on the server since the first suspicious request: children of the worker, file writes, new local users (4720), additions to administrators (4732), services (7045), scheduled tasks (4698), credential access (LSASS), network connections to internal hosts (lateral movement) and to public addresses (a callback, a staging download),
+    and dumped files (`ntds.dit`, `sam`, memory dumps) or archives in Temp. The process runs as the pool identity: look for privilege escalation (potato tools, SYSTEM shell).
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND (event.category:process OR event.category:network OR event.category:iam OR event.code:(4720 OR 4732 OR 7045 OR 4698))', from: alert-6h, to: now, size: 100, fields: ['@timestamp', 'event.category', 'event.code', 'user.name', 'process.name', 'process.command_line', 'destination.ip', 'file.path']}
+  decide: 'Any account creation, service, credential access or internal connection from the server means the compromise went past the shell.'
+- id: other-signals
+  phase: scope
+  title: 'Look at the other signals of this server and network'
+  manual: |
+    Read every alert and signal on this server in the last 7 days (exploit attempts, scans, new accounts) and the same shell file or address on other servers. If the server is one of a farm (several web servers, SharePoint farm, Exchange DAG) check every member.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: isolate-host
+  phase: contain
+  title: 'Isolate the server'
+  manual: |
+    Contain the server from the EDR console after taking a triage package (memory included). For a production web or mail server, coordinate with its owner: you may block inbound traffic at the WAF or firewall first to keep internal services up. Do not delete the shell before it is copied for the case.
+  action: isolate_host
+  args: {host: '{{host.name}}'}
+- id: block-source
+  phase: contain
+  title: 'Block the attacking address at the WAF'
+  manual: 'Block the address that used the shell at the WAF or reverse proxy for 24 h and report it. Block access to the file path and to the management port of the product (ScreenConnect should not be exposed beyond what you need) until patched.'
+  action: block_ip_waf
+  args: {ip: '{{source.ip}}', duration: 24h}
+- id: eradicate
+  phase: eradicate
+  title: 'Remove the shell and what it created'
+  manual: |
+    After copying: quarantine the web shell and any DLL or extension added, remove new accounts, services, tasks and Run keys, and rotate the secrets the server held (database connection strings, machine keys `web.config` `<machineKey>`, service account passwords, certificates, API keys). A web shell on Exchange or SharePoint, or in ScreenConnect, is a domain-level incident: rebuild from clean media rather than clean in place.
+  action: quarantine_file
+  args: {host: '{{host.name}}', path: '{{file.path}}'}
+- id: patch-and-recover
+  phase: recover
+  title: 'Patch the entry point and rebuild'
+  manual: 'Apply the vendor fix for the exploited flaw (ScreenConnect 23.9.8 and later for CVE-2024-1708 and CVE-2024-1709, the Exchange or SharePoint security update, a fix of the vulnerable application), rebuild the server if it was compromised, restore from a backup older than the first request, and verify with a web scan that no shell remains.'
+- id: record-case
+  phase: close
+  title: 'Record the case'
+  manual: 'Write the shell file and hash, the entry point and the first malicious request, the attacker address, the accounts and hosts touched, and the actions taken. Notify the data protection officer if data on the server may have been accessed.'
+  action: create_ticket
+  args: {title: 'Web shell or server spawn on {{host.name}}', severity: critical, body: 'Server process, spawned command or written file, first request, attacker address, scope, actions taken.'}
+escalate_if:
+- 'A server process spawned a shell or LOLBin with reconnaissance, download, encoded or account-management commands, or a new script or extension was written by the worker.'
+- 'The web logs show a POST or request to a file created minutes before, or several requests from one address to a new page.'
+- 'The server is internet-facing (Exchange, SharePoint, ScreenConnect, a public IIS site), or it is a domain-joined server holding secrets.'
+- 'New accounts, services, credential access or internal connections follow from the server.'
+close_if:
+- when: 'A SQL Server instance ran a documented maintenance command through xp_cmdshell from sqlservr.exe that your DBA confirms, the command is the known one and no download, account or recon command follows'
+  verdict: benign_true_positive
+- when: 'A CMS, SharePoint or Exchange update or a deployment tool wrote the page files through the web process during a change window, the files match the product or the build, and the hashes are the release''s'
+  verdict: benign_true_positive
+- when: 'A ScreenConnect upgrade or extension install through the console wrote the files, the ScreenConnect service did it during a change, and the files are signed or match the vendor package'
+  verdict: benign_true_positive

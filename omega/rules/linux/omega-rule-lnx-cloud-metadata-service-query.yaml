@@ -27,6 +27,7 @@ alert_subject: 'Cloud metadata service queried by {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-cloud-credential-and-api-abuse
   description: 'A shell tool queries the cloud instance metadata service (169.254.169.254 and equivalents): credential theft
     after an RCE or SSRF.'
   source: [process]

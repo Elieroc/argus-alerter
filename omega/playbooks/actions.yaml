@@ -1,0 +1,187 @@
+# Catalogue of the response actions a playbook step may name (`action:`). A step never carries its own risk or approval:
+# it comes from here, so a connector configured later (EDR, firewall API, identity provider, ticketing) is wired once.
+# risk: write (changes a system, reversible) | destructive (hard to undo). Read-only checks are `tool:` steps, not actions.
+# approval: none | analyst (a human confirms each run) | two_person. rollback: the action that undoes it, or null with a reason.
+# protected: true = never run on a critical asset (domain controller, hypervisor, the firewall itself) without a human.
+actions:
+  # network
+  block_ip:
+    description: Block an IP address or CIDR on the perimeter firewall (an alias or a floating rule), for a limited time.
+    params: {ip: address or CIDR, duration: "e.g. 24h", direction: in | out | both}
+    risk: write
+    approval: analyst
+    rollback: unblock_ip
+  unblock_ip:
+    description: Remove the block placed by block_ip.
+    params: {ip: address or CIDR}
+    risk: write
+    approval: none
+    rollback: null
+    rollback_reason: it is itself the rollback
+  block_domain:
+    description: Sinkhole or block a domain on the DNS resolver or the web proxy.
+    params: {domain: name}
+    risk: write
+    approval: analyst
+    rollback: unblock_domain
+  unblock_domain:
+    description: Remove the block placed by block_domain.
+    params: {domain: name}
+    risk: write
+    approval: none
+    rollback: null
+    rollback_reason: it is itself the rollback
+  kill_vpn_session:
+    description: Terminate the active VPN or remote-access sessions of a user or an address.
+    params: {user: account, ip: source address}
+    risk: write
+    approval: analyst
+    rollback: null
+    rollback_reason: the user reconnects on their own once allowed
+  disable_firewall_rule:
+    description: Disable a firewall rule or NAT entry without deleting it.
+    params: {rule: rule name or id, observer: firewall name}
+    risk: write
+    approval: two_person
+    rollback: enable_firewall_rule
+    protected: true
+  enable_firewall_rule:
+    description: Re-enable a firewall rule disabled by disable_firewall_rule.
+    params: {rule: rule name or id, observer: firewall name}
+    risk: write
+    approval: analyst
+    rollback: null
+    rollback_reason: it is itself the rollback
+    protected: true
+  restore_firewall_config:
+    description: Restore the last known good configuration backup of a firewall.
+    params: {observer: firewall name, backup: backup id or date}
+    risk: destructive
+    approval: two_person
+    rollback: null
+    rollback_reason: a restore replaces the running configuration; the pre-restore backup is the way back
+    protected: true
+  # identity
+  disable_account:
+    description: Disable a user account in the directory, the VPN or the application.
+    params: {user: account}
+    risk: write
+    approval: analyst
+    rollback: enable_account
+    protected: true
+  enable_account:
+    description: Re-enable an account disabled by disable_account.
+    params: {user: account}
+    risk: write
+    approval: analyst
+    rollback: null
+    rollback_reason: it is itself the rollback
+  reset_password:
+    description: Force a password reset and revoke the sessions and tokens of an account.
+    params: {user: account}
+    risk: write
+    approval: analyst
+    rollback: null
+    rollback_reason: the old password must not come back; the user sets a new one
+  revoke_sessions:
+    description: Revoke the sessions, refresh tokens and API keys of an account without disabling it.
+    params: {user: account}
+    risk: write
+    approval: analyst
+    rollback: null
+    rollback_reason: the user signs in again
+  # endpoint
+  isolate_host:
+    description: Cut a host off the network except the management channel (EDR network containment).
+    params: {host: host name}
+    risk: write
+    approval: analyst
+    rollback: release_host
+    protected: true
+  release_host:
+    description: Lift the network containment placed by isolate_host.
+    params: {host: host name}
+    risk: write
+    approval: analyst
+    rollback: null
+    rollback_reason: it is itself the rollback
+  kill_process:
+    description: Terminate a process and its children on a host.
+    params: {host: host name, pid: process id, executable: path}
+    risk: write
+    approval: analyst
+    rollback: null
+    rollback_reason: a killed process is not restarted by Argus; the service owner restarts it
+    protected: true
+  quarantine_file:
+    description: Move a file to the EDR quarantine.
+    params: {host: host name, path: file path}
+    risk: write
+    approval: analyst
+    rollback: restore_file
+  restore_file:
+    description: Restore a file quarantined by quarantine_file.
+    params: {host: host name, path: file path}
+    risk: write
+    approval: analyst
+    rollback: null
+    rollback_reason: it is itself the rollback
+  collect_triage_package:
+    description: Ask the EDR for a forensic triage package (process list, connections, autoruns, recent files, memory of a process).
+    params: {host: host name}
+    risk: write
+    approval: none
+    rollback: null
+    rollback_reason: it only copies data off the host
+  # web
+  block_ip_waf:
+    description: Block an address on the web application firewall or the reverse proxy in front of the site.
+    params: {ip: address, duration: "e.g. 24h"}
+    risk: write
+    approval: analyst
+    rollback: unblock_ip
+  # case handling
+  create_ticket:
+    description: Open a case in the ticketing system with the alert, the findings and the proposed actions.
+    params: {title: text, severity: low | medium | high | critical, body: text}
+    risk: write
+    approval: none
+    rollback: null
+    rollback_reason: a ticket is closed, not undone
+  notify_oncall:
+    description: Page the on-call analyst or the asset owner.
+    params: {who: role or name, message: text}
+    risk: write
+    approval: none
+    rollback: null
+    rollback_reason: a message cannot be unsent
+  add_to_watchlist:
+    description: Put an address, account or host on a watchlist so later alerts are raised higher.
+    params: {type: ip | user | host, value: text, days: retention}
+    risk: write
+    approval: none
+    rollback: remove_from_watchlist
+  remove_from_watchlist:
+    description: Remove an entry added by add_to_watchlist.
+    params: {type: ip | user | host, value: text}
+    risk: write
+    approval: none
+    rollback: null
+    rollback_reason: it is itself the rollback
+  add_exception:
+    description: Add an exception to the rule (an `exceptions` entry with an expiry) for a confirmed benign activity.
+    params: {rule: rule name, match: fields and values, expires: date}
+    risk: write
+    approval: analyst
+    rollback: null
+    rollback_reason: the entry expires, or is deleted from the rule file
+# Read-only tools a step may call with `tool:` (the tools of rust.llm_triage, see docs/source/enhancements.rst).
+tools:
+  search_logs: {required: [query], allowed: [query, from, to, size, fields, index]}
+  aggregate_logs: {required: [query], allowed: [query, from, to, group_by, group_size, interval, distinct, index]}
+  alert_history: {required: [], allowed: [entity, all_rules, days]}
+  virustotal: {required: [type, value], allowed: [type, value]}
+  abuseipdb: {required: [ip], allowed: [ip]}
+  misp: {required: [value], allowed: [value]}
+  shodan: {required: [ip], allowed: [ip]}
+  rdap: {required: [type, value], allowed: [type, value]}

@@ -43,6 +43,7 @@ alert_subject: 'Execution from WebDAV/public UNC path on {} by {}'
 alert_subject_args: [host.name, user.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-user-lure-execution
   description: 'A program or command that runs from a WebDAV path (DavWWWRoot, @SSL) or from a UNC path on a public IP address:
     the usual stage of search-ms, library-ms and shortcut attacks that bypass Mark-of-the-Web by pulling the payload over
     WebDAV or SMB.'

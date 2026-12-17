@@ -22,6 +22,7 @@ alert_subject: 'SMB to public address {} from {}'
 alert_subject_args: [destination.ip, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-ntlm-coercion-relay
   description: 'A connection to TCP 445 or 139 of a public address: SMB to the Internet (NTLM hash theft through a forced
     authentication, or data exfiltration over SMB).'
   source: [network]

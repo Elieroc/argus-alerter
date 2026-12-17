@@ -55,6 +55,7 @@ alert_subject: 'System script proxy execution by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-lolbin-proxy-execution
   description: 'A signed Windows script is used to run another command: pubprn.vbs with a script: moniker, SyncAppvPublishingServer,
     manage-bde.wsf, CL_Invocation.ps1 or CL_Mutexverifiers.ps1 (diagnostic script proxies).'
   source: [process]

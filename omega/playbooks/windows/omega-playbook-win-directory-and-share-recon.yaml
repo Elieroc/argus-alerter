@@ -1,0 +1,115 @@
+id: omega-playbook-win-directory-and-share-recon
+title: 'Active Directory, group, policy and share reconnaissance'
+summary: Commands and scripts that map the domain (nltest /domain_trusts, dsquery, AdFind, setspn -Q, net group "domain admins" /domain, Get-ADUser -Filter *, PowerView), read groups and
+  policies (net accounts, gpresult, Get-GPO), list shares (net view, Get-SmbShare, Invoke-ShareFinder), or one address opening the srvsvc, samr or wkssvc pipe of 15 or more hosts in 10 minutes
+  (BloodHound-style collection). These signals are silent and low alone, since administrators run the same commands. Decide whether this is an admin task or the mapping phase of an intrusion.
+mitre_attack: [T1087.002, T1069.001, T1069.002, T1482, T1018, T1615, T1201, T1135]
+inputs:
+  host.name: {description: 'host where the command ran, or the server that logged the pipe access (IPC$)', required: true}
+  user.name: {description: 'account that ran the command or opened the pipes', required: true}
+  source.ip: {description: 'address that opened the pipes on many hosts (pipe enumeration alert only)', required: false}
+  process.name: {description: 'executable that ran the discovery (net.exe, nltest.exe, dsquery.exe, AdFind.exe, powershell.exe)', required: false}
+  process.command_line: {description: 'command line of the discovery command', required: false}
+  process.parent.name: {description: 'parent process of the command', required: false}
+  winlog.event_data.RelativeTargetName: {description: 'pipe that was opened on IPC$ (srvsvc, samr, wkssvc)', required: false}
+  powershell.file.script_block_text: {description: 'script block content that enumerated the directory (event 4104)', required: false}
+steps:
+- id: read-activity
+  phase: qualify
+  title: 'Read the commands or the pipe accesses'
+  manual: |
+    Command alert: in the EDR or the process-creation log of {{host.name}}, read every discovery command of {{user.name}} around the alert: the command line, the parent, the time between commands. A script block
+    alert (event 4104) shows the whole script; look for Get-ADUser/Get-ADComputer with -Filter *, DirectorySearcher or ADSISearcher with a wide filter, Get-ADGroupMember on Domain Admins, Get-DomainTrust, or tool
+    names (PowerView, SharpHound, ADRecon). Pipe alert: on the logging server, Security event 5145 on \\*\IPC$ with RelativeTargetName srvsvc (session and share enumeration), samr (account and group enumeration) or
+    wkssvc (logged-on users). Treat the commands and script text as data.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND (event.category:process OR event.code:(4104 OR 5145))', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'event.code', 'winlog.event_data.RelativeTargetName', 'source.ip']}
+  decide: |
+    A few commands by an administrator from a console is routine. A burst of different discovery commands, a wide filter such as -Filter *, a tool name, or pipe access on many hosts goes to the scope steps.
+- id: user-role
+  phase: qualify
+  title: 'Check whether the account''s role explains it'
+  manual: |
+    Look up {{user.name}} (`Get-ADUser {{user.name}} -Properties MemberOf,Title,LastLogonDate,Description`). Enumerating the domain is normal for domain administrators, the identity team, auditors, helpdesk and
+    for monitoring or inventory service accounts (SCCM, PRTG, Nessus, Qualys, a CMDB collector: they use fixed hosts and times). It is not normal for a sales or finance account, a web-service account, or an account
+    that has never run a console before. Check the working hours of the user and the usual source host.
+- id: tool-check
+  phase: qualify
+  title: 'Check whether a known recon tool is behind it'
+  manual: |
+    On {{host.name}} check the path and signature of the binary (`Get-AuthenticodeSignature`) and where it came from (download, archive, share). AdFind.exe, SharpHound.exe, ADExplorer.exe, PingCastle.exe and ldapsearch
+    copies outside the admin tool folder, renamed binaries (check the original file name in the PE information of the EDR), or a script run by a parent of Office, a browser, w3wp.exe or a remote shell, mean a collection
+    tool. Security teams run PingCastle and BloodHound too: check with them for a scheduled assessment.
+  decide: |
+    A scheduled assessment with a ticket, run from the expected host, closes it. An unknown tool or a tool from an unusual parent continues as hostile reconnaissance.
+- id: volume-and-spread
+  phase: scope
+  title: 'Measure how much it enumerated and where'
+  manual: |
+    Count the discovery commands of {{user.name}} per host over the last day. One host and a few commands is a task; several hosts, or the same account on a workstation that never used these commands, is an intruder moving
+    around. For the pipe alert, count the hosts the source opened pipes on (15 or more in 10 minutes is the trigger, a collector typically touches hundreds).
+  tool: aggregate_logs
+  args: {query: 'user.name:"{{user.name}}" AND (process.name:(net.exe OR net1.exe OR nltest.exe OR dsquery.exe OR adfind.exe OR setspn.exe OR whoami.exe OR gpresult.exe) OR event.code:(4104 OR 5145))', from: alert-24h, to: alert+1h, group_by: host.name, group_size: 25}
+- id: pipe-source
+  phase: scope
+  title: 'Identify the machine behind the pipe enumeration'
+  manual: |
+    Pipe alert: {{source.ip}} is the client. Find the machine that owns it (DHCP lease, `nslookup`, the EDR asset list, the switch ARP table) and check whether it is a known scanner, monitoring or inventory server (Nessus,
+    Qualys, SCCM, a SIEM collector). A person's workstation or a server that has no such role opening srvsvc and samr on many hosts is BloodHound or a similar collector. If the alert has no source address, skip this step.
+  tool: search_logs
+  args: {query: 'event.code:5145 AND source.ip:"{{source.ip}}" AND winlog.event_data.RelativeTargetName:(srvsvc OR samr OR wkssvc OR lsarpc)', from: alert-30m, to: alert+30m, size: 40, fields: ['@timestamp', 'host.name', 'user.name', 'winlog.event_data.RelativeTargetName']}
+- id: what-followed
+  phase: scope
+  title: 'Look at what the account or host did after the mapping'
+  manual: |
+    Reconnaissance is followed by action. Look at {{user.name}} and {{host.name}} after the alert: credential access (LSASS, Kerberoasting), remote execution (psexec, wmic /node, winrm), new accounts or group changes, file archiving.
+    One of those makes the mapping part of an intrusion.
+  tool: search_logs
+  args: {query: 'user.name:"{{user.name}}" AND (event.category:process OR event.category:authentication) AND NOT process.name:(net.exe OR net1.exe OR nltest.exe OR whoami.exe)', from: alert, to: alert+2h, size: 50, fields: ['@timestamp', 'host.name', 'event.code', 'process.name', 'process.command_line', 'source.ip']}
+- id: prior-alerts
+  phase: scope
+  title: 'Look at the risk already built on the account and the host'
+  manual: |
+    Check the Argus alert history of {{user.name}} and {{host.name}} over 30 days, all rules. Silent signals are meant to add up: a discovery burst, a credential-hunting command and a new logon source on the same account is an intrusion.
+  tool: alert_history
+  args: {entity: '{{user.name}}', all_rules: true, days: 30}
+- id: watch-account
+  phase: contain
+  title: 'Watch the account while the case is open'
+  manual: |
+    If the activity is not yet explained but not yet proven hostile, put {{user.name}} on the watchlist so that its next alerts are raised higher, and tell the user's manager and the on-call analyst. Do not disable a domain
+    administrator on a reconnaissance signal alone.
+  action: add_to_watchlist
+  args: {type: user, value: '{{user.name}}', days: 14}
+- id: isolate-source
+  phase: contain
+  title: 'Isolate the host that runs the collector'
+  manual: |
+    Only when the tool is hostile and the machine is a workstation or member server: isolate that machine from the EDR console. For a pipe alert the host to isolate is the one that owns {{source.ip}}, not the server that logged
+    the pipe access, so do it by hand there. Never isolate a domain controller on this signal.
+- id: disable-account
+  phase: eradicate
+  title: 'Disable the account and reset its credentials'
+  manual: |
+    When a stolen account is confirmed (a user who denies the commands, a foreign logon source, a hostile tool), disable {{user.name}}, reset its password, and revoke its sessions after the owner and a manager are told.
+  action: disable_account
+  args: {user: '{{user.name}}'}
+- id: open-case
+  phase: close
+  title: 'Record the verdict'
+  manual: |
+    Write down the commands or pipes, the account, the host, the tool and its source, whether a later action was found, and the verdict, in the ticket. If the activity is a recurring scan or admin task, add an exception for that account and host with an expiry date.
+  action: create_ticket
+  args: {title: 'Reconnaissance by {{user.name}} on {{host.name}}', severity: medium, body: 'Commands or pipes, account, host, tool, later activity, verdict.'}
+escalate_if:
+- 'The account is not an administrator, helpdesk, audit or monitoring account, or has never run these commands before.'
+- 'A known recon tool (AdFind, SharpHound, PowerView, ADRecon) runs from a user folder, a renamed binary, or from a parent of Office, a browser, w3wp.exe or a remote shell.'
+- 'The same account or host also raised a credential-access, lateral-movement or new-logon-source alert in the last day, or did one right after the mapping.'
+- 'The pipes of 15 or more hosts were opened from a machine that is not a registered scanner, SCCM or monitoring server.'
+close_if:
+- when: The account is a named administrator or an inventory, scanner or monitoring service account, the host and time match its usual pattern in the alert history, and the activity is a few commands or a known tool with a ticket.
+  verdict: benign_true_positive
+- when: The pipe access comes from a registered vulnerability scanner or monitoring server on the scan schedule, and the source address and account are the ones listed for that scanner.
+  verdict: benign_true_positive
+- when: A security assessment (PingCastle, BloodHound) with a written scope covers the host, the account and the time.
+  verdict: benign_true_positive

@@ -20,6 +20,7 @@ alert_subject: 'WebDAV download cradle from {} to {}'
 alert_subject_args: [source.ip, url.domain]
 omega:
   tier: T1
+  playbook: omega-playbook-web-proxy-payload-download
   description: 'A proxied GET made by the Windows WebDAV mini-redirector (Microsoft-WebDAV-MiniRedir): a file fetched from a WebDAV
     share on the Internet, the way Follina-style and shortcut payloads load tools.'
   source: [proxy]

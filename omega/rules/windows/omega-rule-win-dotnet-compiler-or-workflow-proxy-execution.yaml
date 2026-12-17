@@ -140,6 +140,7 @@ alert_subject: '.NET proxy execution via {} on {}'
 alert_subject_args: [process.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-developer-tool-proxy-execution
   description: 'Microsoft.Workflow.Compiler, aspnet_compiler or AppLaunch on a payload in a user-writable path, AddinUtil -AddinRoot, coregen /L, Tracker /d /c, msxsl, AccCheckConsole -dll, or csi / rcsi / fsi running a .csx / .fsx script: .NET tooling used to run code from a signed binary.'
   source: [process]
   false_positives: 'Developers with the .NET SDK, Visual Studio or Windows SDK tools; exclude their build hosts.'

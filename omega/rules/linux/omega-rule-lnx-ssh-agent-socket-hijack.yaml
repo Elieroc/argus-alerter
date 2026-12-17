@@ -21,6 +21,7 @@ alert_subject: 'SSH agent socket hijack by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-ssh-lateral-movement
   description: 'A command run with SSH_AUTH_SOCK pointing at an agent socket in /tmp or /run/user: using another user''s
     forwarded SSH agent to log in as them.'
   source: [process]

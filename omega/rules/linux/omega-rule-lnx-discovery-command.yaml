@@ -18,6 +18,7 @@ alert_subject: 'Discovery command {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-discovery-activity
   description: System, user or network discovery command (id, whoami, uname, ifconfig, netstat, ss, last, env...). Each
     one alone is normal; many in a short time is not (see the discovery-burst rule).
   source: [process]

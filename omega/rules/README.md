@@ -17,8 +17,13 @@ Every rule is one self-contained file: index, base filter, indicator lists, exce
     description: Execution of a known crypto miner binary or its stratum command line.
     source: [process]     # process | file | network | auditd | auth | web | firewall ...
     false_positives: Security tooling that scans for miner names; exclude it in exceptions.
+    playbook: omega-playbook-lnx-cryptomining   # what the analyst does: omega/playbooks/<pack>/, one per family of rules
     references: ["sigma: proc_creation_lnx_coinminer", "https://attack.mitre.org/techniques/T1496/"]
   ```
+
+Every rule has a `playbook` (T0, T1 and T2): the steps an analyst follows when it fires, written to be done by hand and to be run later by an AI
+with tools. They live in `omega/playbooks/` (see its README); `lint.py` checks that the file exists and that its inputs are fields the
+rule's alerts carry.
 
 ## Tiers
 

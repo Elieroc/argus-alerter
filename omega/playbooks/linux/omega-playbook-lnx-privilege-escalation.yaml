@@ -1,0 +1,101 @@
+id: omega-playbook-lnx-privilege-escalation
+title: Local privilege escalation and shell escape
+summary: >-
+  A root shell whose parent is an unprivileged process, a known sudo exploit command line, a setuid or dangerous file capability set on a file, ASLR switched off, a GTFOBins escape from a binary (find -exec sh, awk system, vim :!sh, tar checkpoint), a service account with an interactive shell, or repeated failed sudo and su. Decide whether someone is climbing to root.
+mitre_attack: [T1068, T1548.001, T1548.003, T1059.004, T1078.003, T1110]
+inputs:
+  host.name: {description: 'host where it happened', required: true}
+  user.name: {description: 'account that ran the command or that failed the authentication', required: true}
+  process.name: {description: 'process of the event (sudo, su, find, python, bash, chmod, setcap...)', required: true}
+  process.command_line: {description: 'full command line (absent on the authentication-failure rule)', required: false}
+  process.parent.name: {description: 'parent process (root-shell rule)', required: false}
+  source.ip: {description: 'address of the session for the sudo and su failures, if the log has it', required: false}
+  process.pid: {description: 'pid, if the sensor fills it; otherwise ps or the EDR console', required: false}
+  process.executable: {description: 'path of the binary', required: false}
+steps:
+- id: read-event
+  phase: qualify
+  title: Read what was run and as whom
+  manual: |
+    Read the command line as data and identify the technique. `sudo -u#-1` or `-u#4294967295` (CVE-2019-14287), `sudoedit -s '\'` (Baron Samedit, CVE-2021-3156), `sudo --chroot` / `-R` (CVE-2025-32463) are sudo flaws;
+    `chmod u+s /bin/bash` or a setuid copy of a shell in /tmp is a SUID backdoor; `setcap cap_setuid+ep` is a capability backdoor; `find . -exec /bin/sh -p \;`, `awk 'BEGIN{system("/bin/sh")}'`, `vim -c ':!/bin/sh'` are GTFOBins.
+    A root shell (uid 0) with a user-owned parent that is not sudo, su, pkexec or a container tool is a kernel or setuid exploit result. For failed sudo and su authentications (5 in 10 minutes) read the log lines in `/var/log/auth.log` or `journalctl _COMM=sudo`.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert+1h, size: 100, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name', 'process.executable']}
+  decide: >-
+    A flaw command line, a setuid shell, a root shell from a user parent, or a service account with `-i` goes on. A found administrator running find -exec with a script you recognise, or a typo in sudo, goes to the close conditions.
+- id: sudo-rights
+  phase: qualify
+  title: Check what the account is allowed to do
+  manual: >-
+    On the host, `sudo -l -U {{user.name}}` and `getent group sudo wheel admin`, then read `/etc/sudoers` and `/etc/sudoers.d/`. A command that an administrator is entitled to run is not an escalation; the same command from an account with no sudo rights is. For a service account (www-data, postgres, jenkins, nginx) no shell should exist: `getent passwd {{user.name}}` shows `/usr/sbin/nologin` normally.
+- id: patch-level
+  phase: scope
+  title: Check whether the host is exposed to the exploit
+  manual: >-
+    Check the version of sudo (`sudo -V | head -1`), the kernel (`uname -r`) and the OS package state (`apt list --upgradable | grep -E 'sudo|linux-image'`, `rpm -q sudo kernel`) against the advisory. A patched host with an exploit command line is an attempt that failed; an unpatched one is a probable success.
+- id: result-of-escalation
+  phase: scope
+  title: See what ran as root afterwards
+  manual: >-
+    Look at everything uid 0 did on the host after the alert, from the user's session: new accounts, SSH keys, setuid files, `/etc/passwd`, `/etc/shadow` reads, log deletion, services stopped. Root activity from a user session that began as {{user.name}} is the real impact.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND user.name:root AND NOT process.parent.name:(systemd OR cron OR sshd)', from: alert, to: alert+2h, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name']}
+  decide: >-
+    Commands from a root shell that match no maintenance task are an active intruder: contain immediately.
+- id: how-did-user-arrive
+  phase: scope
+  title: Find how the account was reached
+  manual: >-
+    Read the logins of {{user.name}} on {{host.name}} in the last day (`last -i`, `lastb`), failed and successful, and the address. A new address, a service account logging in, or a web server as ancestor of the shell shows the entry. For sudo and su failures, note the source.ip and the target account; five failures then a success is a guessed password.
+  tool: search_logs
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:authentication', from: alert-1d, to: alert+1h, size: 50, fields: ['@timestamp', 'event.action', 'event.outcome', 'process.name', 'source.ip', 'system.auth.ssh.method']}
+- id: prior-alerts
+  phase: scope
+  title: Look at the other alerts of the host
+  manual: >-
+    Check the earlier alerts for {{host.name}} (all rules, 7 days). An escalation after a webserver, reverse shell, download or login alert is the middle of an intrusion; alone, on a development host, it is most often a test.
+  tool: alert_history
+  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+- id: collect-evidence
+  phase: contain
+  title: Collect a triage package
+  manual: >-
+    Ask the EDR for a triage package before changing anything, and preserve `/var/log/auth.log`, `/var/log/secure`, the shell history of {{user.name}} and the setuid file if one was created (`find / -perm -4000 -newer /etc/hostname 2>/dev/null`).
+  action: collect_triage_package
+  args: {host: '{{host.name}}'}
+- id: kill-root-shell
+  phase: contain
+  title: Kill the root session and the escalation process
+  manual: >-
+    Kill the root shell and its descendants (`pkill -KILL -t <tty>` or `kill -9 <pid>` of the shell), and remove the setuid bit or capability that was set (`chmod u-s <file>`, `setcap -r <file>`) after copying the file as evidence.
+  action: kill_process
+  args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.executable}}'}
+- id: disable-account
+  phase: contain
+  title: Lock the account that climbed
+  manual: >-
+    Lock the account (`usermod -L {{user.name}}`, expire sessions with `pkill -KILL -u {{user.name}}`) and tell its owner by phone. If a root shell happened, assume root credentials and SSH keys of the host are known.
+  action: disable_account
+  args: {user: '{{user.name}}'}
+- id: eradicate-and-patch
+  phase: eradicate
+  title: Patch the flaw and look for what root left behind
+  manual: >-
+    Update sudo and the kernel, reboot into the fixed kernel, and look for persistence added as root (new users in `/etc/passwd` with uid 0, `authorized_keys`, setuid files, cron, systemd units, `/etc/ld.so.preload`). A host with confirmed root compromise is rebuilt.
+  action: reset_password
+  args: {user: '{{user.name}}'}
+- id: close-case
+  phase: close
+  title: Record the case
+  manual: >-
+    Record the technique, the CVE if any, the patch state and what root did.
+  action: create_ticket
+  args: {title: 'Privilege escalation attempt on {{host.name}} by {{user.name}}', severity: high, body: 'Technique, patch state, root activity, entry point, actions.'}
+escalate_if:
+- 'A root shell, a setuid or capability backdoor, or sudo exploit output was produced on an unpatched host, or root activity followed from the user session.'
+- 'The account is a service account (www-data, postgres, jenkins, nginx) or the session began from a web server or a new address.'
+- 'Five failed sudo or su attempts were followed by a success, or the failures target root from a session that has no sudo right.'
+close_if:
+- {when: 'An administrator with sudo rights ran the command for a documented task (a find -exec for cleanup, a setcap on their own application, ASLR benchmark on a lab host), confirmed by the administrator and the change ticket', verdict: benign_true_positive}
+- {when: 'The failures are a user mistyping their own password and the next attempt succeeded with no other signal, confirmed by the user', verdict: false_positive}

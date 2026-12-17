@@ -38,6 +38,7 @@ alert_subject: 'SSH port forward tunnel by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-lnx-tunnel-c2-remote-access
   description: 'ssh started only to forward ports (-R, -L, -D with -N): a tunnel or SOCKS proxy through the host.'
   source: [process]
   false_positives: Developers and admins reaching internal services, database tunnels. Adds risk.

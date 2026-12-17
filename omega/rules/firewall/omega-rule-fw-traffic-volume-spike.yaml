@@ -19,6 +19,7 @@ alert_subject: 'Firewall traffic volume spike on {}'
 alert_subject_args: [observer.name]
 omega:
   tier: T2
+  playbook: omega-playbook-fw-traffic-anomaly
   description: 'The number of connections logged by a firewall in 5 minutes is 5 times what it was in the previous 5 minutes,
     with at least 2000 connections now: a flood, a scan wave or a worm.'
   source: [firewall]

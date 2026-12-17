@@ -31,6 +31,7 @@ alert_subject: 'Fork bomb command line by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-ransomware-and-destruction
   description: 'Fork bomb in a command line: the classic :(){ :|:& };: or any function that pipes itself into itself in
     the background, or a while-true loop calling fork.'
   source: [process]

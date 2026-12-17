@@ -70,6 +70,7 @@ alert_subject: 'Rundll32 script/user-path DLL by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-win-lolbin-proxy-execution
   description: 'rundll32 running javascript:, vbscript:, a DLL by ordinal from a user path, a DLL from a UNC or URL path,
     or a DLL named like a document: a LOLBin loading attacker code.'
   source: [process]

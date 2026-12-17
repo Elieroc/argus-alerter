@@ -21,6 +21,7 @@ alert_subject: 'RDP to public address {} from {}'
 alert_subject_args: [destination.ip, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-rdp-and-privileged-logon
   description: An outbound RDP connection (TCP 3389) to a public address by mstsc or another process.
   source: [network]
   false_positives: Administrators reaching hosted servers and cloud machines. Adds risk only.

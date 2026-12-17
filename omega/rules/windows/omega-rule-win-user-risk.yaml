@@ -18,6 +18,7 @@ alert_subject: 'Windows user risk threshold exceeded: {}'
 alert_subject_args: [risk_object.value]
 omega:
   tier: T2
+  playbook: omega-playbook-win-entity-risk-rollup
   description: 'A user account whose alerts add up to 100 risk points within 24 hours, from at least two different rules:
     a compromised or misused account seen across hosts.'
   source: [risk]

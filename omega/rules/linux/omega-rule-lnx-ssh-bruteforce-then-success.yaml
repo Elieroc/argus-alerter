@@ -27,6 +27,7 @@ alert_subject: 'SSH brute force then success from {} as {} on {}'
 alert_subject_args: [source.ip, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-ssh-bruteforce-and-spray
   description: 'A source address fails SSH logins ten times, then logs in successfully within 15 minutes: the guessed password
     worked.'
   source: [auth]

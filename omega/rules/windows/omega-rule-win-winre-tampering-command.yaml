@@ -82,6 +82,7 @@ alert_subject: 'WinRE tampering by {} on {}'
 alert_subject_args: [user.name, host.name]
 omega:
   tier: T1
+  playbook: omega-playbook-win-bitlocker-winre-tampering
   description: 'The Windows Recovery Environment disabled or repointed (reagentc /disable, /setreimage, /setosimage) or
     its image mounted for editing (dism /mount-image on winre.wim): preparing a recovery environment that skips BitLocker
     or runs attacker code.'

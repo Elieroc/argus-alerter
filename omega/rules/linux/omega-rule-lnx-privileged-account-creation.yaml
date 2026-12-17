@@ -60,6 +60,7 @@ alert_subject: 'Privileged account created with {} by {} on {}'
 alert_subject_args: [process.name, user.name, host.name]
 omega:
   tier: T0
+  playbook: omega-playbook-lnx-account-and-access-changes
   description: 'Account created or promoted to administrator: usermod/gpasswd/adduser into sudo, wheel, admin or root, useradd
     with UID 0, or a line appended to /etc/passwd or /etc/sudoers.'
   source: [process]
