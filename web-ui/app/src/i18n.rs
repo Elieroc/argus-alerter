@@ -43,6 +43,22 @@ pub fn t(key: &str) -> &'static str {
 
 /// (key, French, English)
 const TEXTS: &[(&str, &str, &str)] = &[
+    // documentation
+    ("nav.help", "Aide", "Help"),
+    ("nav.docs", "Documentation", "Documentation"),
+    ("sub.docs", "Guide d'utilisation, règles, alerteurs et API", "User guide, rules, alerters and API"),
+    ("docs.search", "Rechercher dans la documentation…", "Search the documentation…"),
+    ("docs.on_page", "Sur cette page", "On this page"),
+    ("docs.pages", "Pages", "Pages"),
+    ("docs.none", "Aucun résultat", "No result"),
+    ("docs.missing", "Documentation non générée : lancer python docs/export_webui.py à la racine du dépôt, puis recompiler.", "Documentation not generated: run python docs/export_webui.py at the repository root, then rebuild."),
+    ("docs.english", "La documentation est en anglais.", "The documentation is in English."),
+    ("docs.g.start", "Démarrer", "Getting started"),
+    ("docs.g.rules", "Règles et alertes", "Rules and alerts"),
+    ("docs.g.interfaces", "Interfaces", "Interfaces"),
+    ("docs.g.reference", "Référence", "Reference"),
+    ("docs.g.recipes", "Recettes et FAQ", "Recipes and FAQ"),
+    ("docs.in_docs", "Documentation", "Documentation"),
     // common
     ("cancel", "Annuler", "Cancel"),
     ("ok", "Enregistré", "Saved"),

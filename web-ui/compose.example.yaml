@@ -13,7 +13,9 @@ services:
     # config.yaml needs: web_api_listen: 0.0.0.0:3030 (the port is only reachable inside this network)
 
   web-ui:
-    build: .
+    build:
+      context: ..                      # the repository root: the image also carries the documentation
+      dockerfile: web-ui/Dockerfile
     ports:
       - "127.0.0.1:8080:8080"          # put a TLS reverse proxy in front before exposing it
     environment:

@@ -73,6 +73,9 @@ What it does
   daemon, except the LLM triage switch of the LLM tab (``llm.enabled``), which applies at once.
 
 - **Users**: personal accounts with an ``admin`` or read-only ``viewer`` role (see :ref:`below <web_ui_accounts>`).
+- **Documentation**: this documentation, read in the interface in its theme: page tree, full-text search (``/``, or
+  ``Ctrl K`` from any page), an outline of the page that follows the scroll, copy buttons on the code blocks, previous
+  and next page. Links to a heading (``/docs/ruletypes#frequency``) can be shared. The texts are English only.
 
 French and English, light and dark mode, and a command palette (``Ctrl K``). On a narrow screen (a phone, the
 :ref:`Android app <mobile>`) the side menu is a drawer opened from the top bar.
@@ -86,12 +89,12 @@ The interface needs the :doc:`REST API <api>` of the daemon: set ``web_api_liste
 Running the interface
 =====================
 
-Build and run the image from the ``web-ui`` folder:
+Build and run the image from the repository root (it also carries this documentation, shown under *Documentation* in
+the side menu):
 
 .. code-block:: sh
 
-   cd web-ui
-   docker build -t elastalert3-web-ui .
+   docker build -f web-ui/Dockerfile -t elastalert3-web-ui .
    docker run -d -p 127.0.0.1:8080:8080 -v ea3-web-data:/var/lib/ea3 \
      -e EA3_API_URL=http://elastalert:3030 -e EA3_API_TOKEN=<web_api_token> elastalert3-web-ui
    docker logs <container>     # the temporary password of the first account, admin
@@ -144,6 +147,7 @@ To build without Docker you need the ``wasm32-unknown-unknown`` target and `Trun
 
 .. code-block:: sh
 
+   python docs/export_webui.py                   # the documentation, into web-ui/app/docs-data
    cd web-ui/app && trunk build --release        # app/dist
    cd .. && cargo build --release -p ea3-web
    EA3_API_TOKEN=<web_api_token> target/release/ea3-web

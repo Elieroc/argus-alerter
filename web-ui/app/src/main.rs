@@ -26,6 +26,7 @@ fn main() {
     console_error_panic_hook::set_once();
     // The global signals are created here, outside any reactive owner, so no unmounted view can dispose them.
     let _ = (api::authed(), api::me(), i18n::lang(), mode(), live(), draft(), ui::toasts());
+    pages::docs::init();
     leptos::mount::mount_to_body(App);
 }
 
@@ -151,7 +152,7 @@ struct NavItem {
     admin: bool,
 }
 
-const NAV: [(&str, &[NavItem]); 3] = [
+const NAV: [(&str, &[NavItem]); 4] = [
     ("nav.monitor", &[
         NavItem { href: "/", icon: "dashboard", label: "nav.dashboard", admin: false },
         NavItem { href: "/alerts", icon: "bell", label: "nav.alerts", admin: false },
@@ -169,6 +170,9 @@ const NAV: [(&str, &[NavItem]); 3] = [
         NavItem { href: "/health", icon: "activity", label: "nav.health", admin: false },
         NavItem { href: "/config", icon: "settings", label: "nav.config", admin: true },
         NavItem { href: "/users", icon: "users", label: "nav.users", admin: true },
+    ]),
+    ("nav.help", &[
+        NavItem { href: "/docs", icon: "book", label: "nav.docs", admin: false },
     ]),
 ];
 
@@ -190,6 +194,7 @@ fn page_title(path: &str) -> (&'static str, &'static str) {
         p if p.starts_with("/health") => ("nav.health", "sub.health"),
         p if p.starts_with("/config") => ("nav.config", "sub.config"),
         p if p.starts_with("/users") => ("nav.users", "sub.users"),
+        p if p.starts_with("/docs") => ("nav.docs", "sub.docs"),
         _ => ("notfound", "notfound"),
     }
 }
@@ -339,6 +344,8 @@ fn Shell() -> impl IntoView {
                         <Route path=path!("/users") view=|| admin_only(pages::account::Users)/>
                         <Route path=path!("/attack") view=pages::attack::Attack/>
                         <Route path=path!("/sigma") view=pages::sigma::Sigma/>
+                        <Route path=path!("/docs") view=pages::docs::Docs/>
+                        <Route path=path!("/docs/*any") view=pages::docs::Docs/>
                     </Routes>
                 </main>
             </div>
@@ -370,6 +377,7 @@ fn Palette(open: RwSignal<bool>) -> impl IntoView {
         if open.get() {
             query.set(String::new());
             sel.set(0);
+            pages::docs::ensure_index();
             spawn_local(async move {
                 if let Ok(v) = api::get("/rules").await {
                     rules.set(ui::arr(&v, "rules").iter().map(|r| (ui::s(r, "name"), ui::s(r, "path"))).collect());
@@ -396,6 +404,11 @@ fn Palette(open: RwSignal<bool>) -> impl IntoView {
         out.extend(rules.get().into_iter().map(|(n, p)| ("file", n, format!("/rules/edit?path={}", api::enc(&p)))));
         out.retain(|(_, l, _)| q.is_empty() || l.to_lowercase().contains(&q));
         out.truncate(12);
+        if q.len() >= 2
+            && let Some(idx) = pages::docs::index().get()
+        {
+            out.extend(pages::docs::search(&idx, &q, 6).into_iter().map(|h| ("book", format!("{}: {}", t("docs.in_docs"), h.title), h.url())));
+        }
         out
     });
     let run = move |target: String| {

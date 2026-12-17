@@ -1,12 +1,26 @@
 # elastalert3 web UI: the Leptos front end (WASM, built by Trunk) and the axum server that serves it and
-# proxies /api to the daemon. Build from this folder: docker build -t elastalert3-web-ui .
+# proxies /api to the daemon. It also carries the documentation (docs/, exported by docs/export_webui.py), so build
+# from the repository root: docker build -f web-ui/Dockerfile -t elastalert3-web-ui .
+
+# ---- documentation: Sphinx JSON -> docs-data ----
+FROM python:3.13-slim AS docs
+WORKDIR /src
+COPY docs/requirements.txt docs/requirements.txt
+RUN pip install --no-cache-dir -r docs/requirements.txt
+# conf.py reads the version from Cargo.toml.
+COPY Cargo.toml ./
+COPY docs docs
+RUN python docs/export_webui.py /out
+
+# ---- front end and server ----
 FROM rust:1-bookworm AS build
 RUN rustup target add wasm32-unknown-unknown \
  && cargo install --locked trunk@0.22.2
 WORKDIR /src
-COPY Cargo.toml Cargo.lock ./
-COPY server server
-COPY app app
+COPY web-ui/Cargo.toml web-ui/Cargo.lock ./
+COPY web-ui/server server
+COPY web-ui/app app
+COPY --from=docs /out app/docs-data
 RUN cd app && trunk build --release \
  && cd .. && cargo build --release --locked -p ea3-web
 

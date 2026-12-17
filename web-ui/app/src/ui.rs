@@ -62,6 +62,7 @@ fn icon_path(name: &str) -> &'static str {
         "filter" => "M4 5h16l-6 7v6l-4 2v-8z",
         "chevron-up" => "M6 15l6-6 6 6",
         "chevron-down" => "M6 9l6 6 6-6",
+        "book" => "M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h14v-3M9 7h7",
         "shield" => "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
         _ => "M12 12h0",
     }

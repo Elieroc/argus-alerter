@@ -1,0 +1,8 @@
+*
+!Cargo.toml
+!docs
+!web-ui
+docs/build
+web-ui/target
+web-ui/app/dist
+web-ui/app/docs-data
