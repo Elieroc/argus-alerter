@@ -1,86 +1,51 @@
 id: omega-playbook-win-removable-media-and-hid
-title: 'Removable media autorun and new HID devices'
-summary: >-
-  An autorun.inf at the root of a non-system drive, a program started from a removable USB drive, or a new USB keyboard or other HID device (plug and play audit 6416). A programmable USB stick that types commands by itself shows up as a keyboard,
-  and a USB stick with a payload shows as media. Both are silent signals: the HID one counts only with a command run seconds later. Decide whether it is a new peripheral or a physical-access attack.
+title: Removable media autorun and new HID devices
+summary: An autorun.inf, a program run from a USB drive, or a new USB keyboard. Decide if it is a new peripheral or a physical-access attack.
 mitre_attack: [T1091, T1200, T1204.002]
 inputs:
-  host.name: {description: 'host where the device was plugged or the program ran', required: true}
-  user.name: {description: 'account logged on at the time', required: false}
-  process.name: {description: 'program started from the drive, or the process that wrote autorun.inf', required: false}
-  process.executable: {description: 'path of the program on the removable drive', required: false}
-  process.command_line: {description: 'command line of the program run from the drive', required: false}
-  file.path: {description: 'autorun.inf or file written on the removable drive', required: false}
-  winlog.event_data.DeviceDescription: {description: 'description of the new device (HID rule)', required: false}
-  winlog.event_data.ClassName: {description: 'device class (Keyboard, HIDClass) in the 6416 event', required: false}
+  host.name: {description: "host where the device was plugged or the program ran", required: true}
+  user.name: {description: "account logged on at the time", required: false}
+  process.executable: {description: "path of the program on the removable drive", required: false}
 steps:
 - id: read-event
   phase: qualify
-  title: 'Read the device or the program from the drive'
-  manual: |
-    Read the alert as data. HID: event 6416 with ClassName Keyboard or HIDClass and a description like `HID Keyboard Device`: a new keyboard, mouse, headset or dock is normal; a keyboard that appears on a locked server, at night, or with no person
-    at the desk, or a device whose description does not match what is on the desk, is a programmable USB (BadUSB, rubber-ducky type). Media: autorun.inf at `E:\`, a program from `E:\` or `F:\` with the device bus type USB.
-    On the host: `Get-PnpDevice -PresentOnly -Class Keyboard,HIDClass | Format-List FriendlyName,InstanceId`, the USB history under `HKLM\SYSTEM\CurrentControlSet\Enum\USB` and `USBSTOR` (VID, PID and serial number), `Get-WinEvent -LogName Microsoft-Windows-DriverFrameworks-UserMode/Operational` for the plug times.
+  title: Read the device or the program from the drive
+  manual: "HID: event 6416 ClassName Keyboard or HIDClass. A new keyboard on a locked server, at night or with nobody at the desk is a BadUSB. Media: autorun.inf or a program run from E:\\. Get-PnpDevice, and the USB and USBSTOR keys give VID, PID, serial."
   tool: search_logs
   args: {query: 'host.name:"{{host.name}}" AND event.code:6416', from: alert-30m, to: alert+30m, size: 20, fields: ['@timestamp', 'winlog.event_data.DeviceDescription', 'winlog.event_data.ClassName', 'winlog.event_data.DeviceId']}
-  decide: 'A new HID or removable drive followed by commands within seconds goes on. A known peripheral that the user confirms, with nothing run after it, goes to the closing conditions.'
 - id: commands-after
   phase: qualify
-  title: 'Read what ran in the minutes after the device appeared'
-  manual: |
-    A keystroke-injection device types a command in seconds: look in the two minutes after the plug for powershell, cmd, mshta, wscript, curl or certutil started by explorer.exe (the Run dialog, Win+R) or by a shell with a hidden window, with a download or an encoded command.
-    A person plugging a keyboard does not open a Run dialog and type a download cradle. For a drive, read the process started from it and what it did.
+  title: Read what ran in the next minutes
+  manual: "Keystroke injection types in seconds: powershell, cmd, mshta, curl or certutil from explorer.exe (Win+R) or a hidden shell, with a download or encoded command. A person plugging a keyboard does not do this."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND (process.parent.name:explorer.exe OR process.name:(powershell.exe OR cmd.exe OR mshta.exe OR wscript.exe OR cscript.exe OR curl.exe OR certutil.exe OR rundll32.exe))', from: alert-5m, to: alert+15m, size: 50, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name', 'process.executable']}
-  decide: 'A hidden or encoded command seconds after a new HID, or a program run from the drive that connects out, is an attack from physical access; go on.'
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND (process.parent.name:explorer.exe OR process.name:(powershell.exe OR cmd.exe OR mshta.exe OR wscript.exe OR curl.exe OR certutil.exe))', from: alert-5m, to: alert+15m, size: 30, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name']}
+  decide: "A hidden or encoded command seconds after a new HID, or a drive program that connects out, is physical access: go on."
 - id: who-was-there
   phase: scope
-  title: 'Find who was at the machine'
-  manual: |
-    A physical attack needs a person at the machine: check whether {{user.name}} was logged on at the console (4624 type 2, 7 or 11), if the screen was locked, if the machine is in a public area, a meeting room or a reception, and which badge entries and CCTV cover the time. Ask the user and the facility team.
-    A server or a kiosk with an unexpected USB device is a reason to check the room.
+  title: Find who was at the machine
+  manual: "Check {{user.name}} was at the console (4624 type 2, 7, 11), screen locked or not, public area, badge and CCTV for that time. Ask the user and facilities."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.code:(4624 OR 4800 OR 4801) AND user.name:"{{user.name}}"', from: alert-2h, to: alert+30m, size: 30, fields: ['@timestamp', 'event.code', 'winlog.logon.type', 'user.name']}
+  args: {query: 'host.name:"{{host.name}}" AND event.code:(4624 OR 4800 OR 4801) AND user.name:"{{user.name}}"', from: alert-2h, to: alert+30m, size: 20, fields: ['@timestamp', 'event.code', 'winlog.logon.type']}
 - id: same-device-elsewhere
   phase: scope
-  title: 'Check whether the same device or program hit other hosts'
-  manual: 'The same USB serial (the `DeviceId` in the 6416 event) or the same program name from a removable drive on several hosts means a drop campaign or an insider moving with the device. A new keyboard on one host is one person.'
+  title: Check for the same device on other hosts
+  manual: "The same USB serial (DeviceId of 6416) or program on several hosts is a drop campaign or an insider moving with it; one new keyboard is one person."
   tool: aggregate_logs
   args: {query: 'event.code:6416 AND winlog.event_data.ClassName:(Keyboard OR HIDClass)', from: now-7d, to: now, group_by: host.name, group_size: 30}
-- id: prior-alerts
-  phase: scope
-  title: 'Look at the other signals of the host'
-  manual: 'Open the alerts of {{host.name}} for 7 days (all rules). These two signals only count with others: an unusual-path execution, a download, a persistence entry, a remote access tool or a connection out right after the device.'
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 7}
-- id: collect-evidence
-  phase: contain
-  title: 'Collect a triage package'
-  manual: 'Ask the EDR for a triage package. By hand, record the device (VID, PID, serial, plug time), copy the autorun.inf and the program from the drive, and ask the user to leave the device in place and not to unplug it until you have taken it (chain of custody). Do not open the files from the drive on a production machine.'
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
 - id: quarantine-file
   phase: contain
-  title: 'Quarantine the program from the drive'
-  manual: 'Quarantine the program or the autorun target the drive launched. If a payload ran, isolate the host through the EDR as well, and treat it as an intrusion (see the other persistence and execution playbooks for what it did).'
+  title: Quarantine the program, isolate if it ran
+  manual: "Record VID, PID, serial and time, copy autorun.inf and the program, leave the device in place (chain of custody). If a payload ran, quarantine it and isolate the host; never open the files on a production machine."
   action: quarantine_file
   args: {host: '{{host.name}}', path: '{{process.executable}}'}
 - id: remove-device
   phase: eradicate
-  title: 'Remove the device and close the door (manual)'
-  manual: |
-    Physically remove the device and keep it as evidence, in a bag, with the date and the user. Block removable storage and unknown HID classes by policy (Group Policy: Computer Configuration > Administrative Templates > System > Removable Storage Access, and device installation restrictions by hardware id), and disable AutoRun/AutoPlay for all drives (`NoDriveTypeAutoRun` = 255).
-    Reset the password of {{user.name}} if a payload ran in their session, and check the host's persistence points (Run keys, tasks, services, WMI).
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the device (VID, PID, serial), the time, who was present, what ran, and the policy change.'
-  action: create_ticket
-  args: {title: 'Removable media or new HID device on {{host.name}}', severity: medium, body: 'Device, time, who was present, commands run, actions taken, policy.'}
+  title: Remove the device and close the door (manual)
+  manual: "Bag the device as evidence. GPO: block removable storage and unknown HID by hardware id, NoDriveTypeAutoRun = 255. Reset {{user.name}} if a payload ran, check Run keys, tasks, services, WMI."
 escalate_if:
-- 'A new HID device was followed within seconds by a Run-dialog command, a hidden or encoded PowerShell, or a download.'
-- 'A program run from a removable drive, or an autorun.inf, was followed by a connection out, persistence, or other intrusion signals on the host.'
-- 'The device appeared on a server, a kiosk, a locked or unattended machine, or the same device id or program appears on several hosts.'
+- A new HID was followed within seconds by a Run-dialog command, hidden or encoded PowerShell, or a download.
+- A program from a removable drive or an autorun.inf was followed by a connection out, persistence or other intrusion signals.
+- The device appeared on a server, kiosk or unattended machine, or the same device id appears on several hosts.
 close_if:
-- {when: 'A new keyboard, mouse, headset or dock that the user confirms, with no command run after it and no other signal on the host', verdict: benign_true_positive}
-- {when: 'An old installer or a vendor tool on a CD or USB stick that the user or IT confirms, signed, run once, with no network activity afterwards', verdict: benign_true_positive}
+- {when: "A new keyboard, mouse, headset or dock the user confirms, no command after it, no other signal", verdict: benign_true_positive}
+- {when: "Signed vendor installer on a CD or USB confirmed by user or IT, run once, no network activity after", verdict: benign_true_positive}

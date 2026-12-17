@@ -1,83 +1,59 @@
 id: omega-playbook-fw-internet-scan
 title: Scan or probe from the Internet
-summary: "One public address scans ports, sweeps the address range, collects a burst of denied connections or suddenly multiplies its connections. Most are Internet background noise. Decide whether anything was allowed through, whether the address is targeting you specifically, and whether a block is worth it."
+summary: "A public address scans, sweeps or bursts denied connections. Mostly noise: decide whether anything got through, whether you are targeted, and whether to block."
 mitre_attack: [T1595.001, T1595.002, T1046, T1110, T1498]
 inputs:
   source.ip: {description: "public address that scans or probes", required: true}
   observer.name: {description: "the firewall that logged the connections", required: true}
-  destination.ip: {description: "internal host that was probed (port scans and bursts)", required: false}
+  destination.ip: {description: "internal host probed (port scans, bursts)", required: false}
 steps:
 - id: profile-activity
   phase: qualify
   title: Measure what the address did
-  manual: |
-    In the firewall log (pfSense: Status > System Logs > Firewall, filter on the source address) count what {{source.ip}} did in the last hour: allowed against denied, how many internal hosts,
-    how many ports. 30 ports on one host in 2 minutes is a port scan; 40 hosts in 5 minutes is a sweep; 200 denied connections in 5 minutes is a burst; a tenfold rise over the previous
-    five minutes is the per-source spike. Allowed connections matter far more than denied ones.
+  manual: "Count allowed vs denied, hosts and ports of {{source.ip}} in the last hour (pfSense: Status > System Logs > Firewall). 30 ports in 2 min is a port scan, 40 hosts in 5 min a sweep, 200 denied in 5 min a burst. Allowed matters far more."
   tool: aggregate_logs
   args: {query: 'source.ip:"{{source.ip}}" AND event.category:network', from: alert-1h, to: alert+30m, group_by: event.type, group_size: 5, distinct: destination.ip}
 - id: ports-targeted
   phase: qualify
   title: See which ports it asked for
-  manual: |
-    List the destination ports tried. A list of administration and database ports (22, 23, 445, 1433, 3306, 3389, 5900, 6379, 9200, 27017) is targeted at a known weakness. A long list of
-    sequential ports is a general scan. One port repeated many times on one host is password guessing (see the exposed service playbook).
+  manual: "Admin and database ports (22, 23, 445, 1433, 3306, 3389, 5900, 6379, 9200, 27017) mean targeting a known weakness; sequential ports a general scan; one port repeated on one host is guessing."
   tool: aggregate_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.category:network', from: alert-1h, to: alert+30m, group_by: destination.port, group_size: 20, distinct: destination.ip}
+  args: {query: 'source.ip:"{{source.ip}}" AND event.category:network', from: alert-1h, to: alert+30m, group_by: destination.port, group_size: 15, distinct: destination.ip}
 - id: allowed-hits
   phase: qualify
   title: Look for what got through
-  manual: |
-    List the connections of {{source.ip}} that the firewall allowed in the last six hours (pfSense: filter the Firewall log on "pass"). Each is a service that answered. If it is a published
-    web or mail service that everyone can reach, it is expected. A connection allowed to an administration port, a database or a host that is not published is a hole.
+  manual: "List what the firewall allowed from {{source.ip}} (pfSense: filter the log on pass). A published web or mail service is expected; an admin port, a database or an unpublished host is a hole."
   tool: search_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.category:network AND event.type:allowed', from: alert-6h, to: alert+1h, size: 50, fields: ['@timestamp', 'destination.ip', 'destination.port', 'network.transport', 'network.bytes', 'rule.name']}
-  decide: Any allowed connection to a non-published service or an administration port goes to the exposed service playbook for that destination, and counts as an incident until it is explained.
+  args: {query: 'source.ip:"{{source.ip}}" AND event.category:network AND event.type:allowed', from: alert-6h, to: alert+1h, size: 30}
+  decide: "An allowed unpublished service or admin port: open the exposed service playbook, incident until explained."
 - id: reputation
   phase: qualify
-  title: Check the reputation of the address
-  manual: Look the address up on AbuseIPDB or your threat-intelligence platform. A research scanner (Shodan, Censys, university projects) is noise; a hosting address with many abuse reports and recent activity is an attacker preparing a campaign.
+  title: Check the address
+  manual: "A research scanner (Shodan, Censys, university) is noise; a hosting address with many abuse reports and recent activity is an attacker preparing a campaign."
   tool: abuseipdb
   args: {ip: '{{source.ip}}'}
-- id: owner
-  phase: scope
-  title: Find who owns the address
-  manual: "Read the registration of the address (RDAP, or whois): the network name, the country, hosting company or ISP, and abuse contact. Known scanner networks declare themselves; bulletproof hosting and a freshly registered network are a bad sign."
-  tool: rdap
-  args: {type: ip, value: '{{source.ip}}'}
 - id: other-surfaces
   phase: scope
-  title: Check the same address on the other services
-  manual: |
-    Look for {{source.ip}} on the VPN, the administration interface and the intrusion prevention log in the last day. A scan followed by login attempts or exploit signatures is a
-    targeted attack, not noise.
+  title: Look for it on VPN, admin and IPS
+  manual: "Search {{source.ip}} in authentication and IPS logs for the last day. A scan followed by login attempts or exploit signatures is targeted, not noise."
   tool: search_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND (event.category:authentication OR event.category:intrusion_detection)', from: alert-24h, to: alert+30m, size: 30, fields: ['@timestamp', 'event.category', 'event.outcome', 'user.name', 'rule.name', 'destination.ip']}
-- id: prior-alerts
-  phase: scope
-  title: Look at earlier alerts on the address
-  manual: Check what the other rules said about {{source.ip}} in the last 30 days, and whether its risk roll-up is already high. A repeat visitor over several days is more serious than a one-off scan.
-  tool: alert_history
-  args: {entity: '{{source.ip}}', all_rules: true, days: 30}
+  args: {query: 'source.ip:"{{source.ip}}" AND (event.category:authentication OR event.category:intrusion_detection)', from: alert-24h, to: alert+30m, size: 20}
 - id: block-source
   phase: contain
   title: Block the address when it is worth it
-  manual: |
-    Block it for 24 hours if something was allowed that should not have been, if it also tried to log in or fired signatures, or if it keeps coming back (pfSense: Firewall > Aliases, add it
-    to the block alias of a floating rule on the WAN). Blocking every background scanner is not useful: they change address daily, and the table grows. Fix the exposure instead.
+  manual: "Block 24 h if something was allowed that should not be, it also tried logins or signatures, or it keeps returning (pfSense: Firewall > Aliases, floating WAN rule). Not every background scanner: fix the exposure instead."
   action: block_ip
   args: {ip: '{{source.ip}}', duration: 24h, direction: in}
 - id: watch-source
   phase: close
   title: Watch the address and close
-  manual: Put the address on the watchlist for a week so that a return raises the next alert higher, and write down what it scanned and what, if anything, got through.
+  manual: "Add it to the watchlist for a week so a return ranks higher, and note what it scanned and what got through."
   action: add_to_watchlist
   args: {type: ip, value: '{{source.ip}}', days: 7}
 escalate_if:
-- "Any connection from this address was allowed to an administration port, a database or a host that is not meant to be published."
-- "The same address also attempted logins (VPN, firewall administration) or fired exploit signatures."
-- "The scan is followed within 30 minutes by an allowed connection to an administration port (the correlation rule fires) or by a successful login."
-- "The scan targets a single sensitive host and port repeatedly over days, not the whole range."
+- A connection from this address was allowed to an admin port, a database or an unpublished host.
+- The same address also tried logins (VPN, firewall admin) or fired exploit signatures.
+- The scan is followed within 30 minutes by an allowed admin connection or a successful login.
 close_if:
-- {when: "Internet background scanning, all connections denied or answered only by published services, no login attempts or signatures, and the address is a known research scanner or has no other activity", verdict: false_positive}
-- {when: "The address belongs to a scan that was ordered (a penetration test or an external vulnerability assessment by your provider) and the schedule matches", verdict: benign_true_positive}
+- {when: "Background scanning, everything denied or answered by published services, no logins or signatures, known research scanner", verdict: false_positive}
+- {when: "A scan ordered by you (penetration test, external assessment) and the schedule matches", verdict: benign_true_positive}

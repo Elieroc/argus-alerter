@@ -1,105 +1,56 @@
 id: omega-playbook-web-traffic-flood-anomaly
 title: Request flood, traffic spike or error surge
-summary: One address sends a flood of requests or a sudden spike, the request volume of a web server jumps or drops against its usual
-  level for that hour, or the 5xx errors of a server spike. Decide whether it is an attack (a flood, a scraper, an exploit that crashes the
-  application) or business (a campaign, a release, a crawler, a broken dependency), and restore the service.
+summary: A flood, or a jump or drop of traffic or 5xx on a web server. Decide whether it is an attack or business (campaign, release, crawler, dependency) and restore service.
 mitre_attack: [T1498, T1498.001, T1499, T1499.002, T1499.004, T1190, T1595]
 inputs:
   host.name: {description: "web server whose traffic or errors changed", required: true}
-  source.ip: {description: "address that sent the flood or spike, present only on the per-source alerts", required: false}
+  source.ip: {description: "address behind the flood, per-source alerts only", required: false}
 steps:
 - id: read-timeline
   phase: qualify
-  title: Read the traffic and the errors over time
-  manual: |
-    In the monitoring of {{host.name}} (or the access log), draw the request count in 5-minute steps over the last 6 hours and the
-    number of 5xx answers in the same steps. Note when the change began, how fast it grew, and whether it is still growing. A step
-    that begins at a round time (a mailing, a scheduled post, a cron job) is business; a curve that starts within a minute
-    and is flat on top is a tool. Compare with the same hour of the last two weeks.
+  title: Read traffic and errors over time
+  manual: "Chart requests and 5xx in 5-minute steps over 6 h, against the same hour of the last two weeks. A step at a round time (mailing, cron) = business; a curve that starts within a minute and is flat on top = a tool."
   tool: aggregate_logs
   args: {query: 'event.category:web AND host.name:"{{host.name}}"', from: alert-6h, to: alert+30m, interval: 5m}
 - id: who-sends
   phase: qualify
   title: See who sends the traffic
-  manual: |
-    List the top addresses on {{host.name}} around the alert. One address or a few addresses with most of the requests is a flood or a scraper
-    (one or more sources dominate). Thousands of addresses with a few requests each is a distributed attack or a real audience (a viral link, a campaign, a news
-    mention): the countries, the user agents and the pages tell which. When the log shows the load balancer's address as the source,
-    use the X-Forwarded-For field instead.
+  manual: "A few addresses with most requests = flood or scraper. Thousands with a few each = distributed attack or real audience: countries, user agents and pages tell which. If the log shows the load balancer, use X-Forwarded-For."
   tool: aggregate_logs
   args: {query: 'event.category:web AND host.name:"{{host.name}}"', from: alert-15m, to: alert+15m, group_by: source.ip, group_size: 20}
 - id: what-is-asked
   phase: qualify
   title: See what is requested
-  manual: |
-    List the most requested paths. One expensive path hammered (search, login, report export, an API call, a path with a random query string that
-    bypasses the cache) is an application-layer attack and the server's load is its sign; the home page and the page of a campaign
-    is an audience. A growing share of POST requests, or of requests with a random parameter on the same path, is a flood.
+  manual: "One expensive path hammered (search, login, export, random query string bypassing the cache) = application-layer attack. Home page or campaign page = audience."
   tool: aggregate_logs
   args: {query: 'event.category:web AND host.name:"{{host.name}}"', from: alert-15m, to: alert+15m, group_by: url.path, group_size: 20}
-- id: client-types
-  phase: qualify
-  title: Read the user agents
-  manual: |
-    List the user agents of the traffic. One user agent for most of the requests, an empty one, or an old browser version repeated
-    by thousands of addresses is a botnet; a verified crawler (reverse DNS on the crawler's domain) is a crawl you can rate-limit; a
-    mix of current browsers is people.
-  tool: aggregate_logs
-  args: {query: 'event.category:web AND host.name:"{{host.name}}"', from: alert-15m, to: alert+15m, group_by: user_agent.original, group_size: 15}
 - id: error-profile
   phase: scope
   title: Read the 5xx errors
-  manual: |
-    When the alert is about 5xx answers or the errors rose with the traffic, list the paths and the addresses that get them. 5xx
-    on every path from every address at once is a dependency or the application that fell over (database, a backend, disk, a
-    certificate, a release); 5xx on one path from one address after crafted requests is an exploit crashing the application
-    (read the injection and exploit playbooks); 5xx that begin minutes after a deployment is the release. Read the application
-    error log, the database and upstream health, and the deployment calendar.
+  manual: "5xx on every path from everyone = dependency or app down (DB, disk, certificate, release). 5xx on one path from one address after crafted requests = exploit crashing the app (see the injection and exploit playbooks)."
   tool: aggregate_logs
   args: {query: 'event.category:web AND host.name:"{{host.name}}" AND http.response.status_code:[500 TO 599]', from: alert-1h, to: alert+30m, group_by: url.path, group_size: 15, distinct: source.ip}
 - id: business-check
   phase: scope
-  title: Check the business and change calendars
-  manual: |
-    Ask marketing and the product owner about a campaign, a mailing, a launch, a press mention or a sale at that time. Ask the
-    infrastructure team about a deployment, a DNS or CDN change, a certificate change, a load test, a new monitor, or an upstream outage. A volume
-    that dropped is an outage until proven otherwise (see the playbook of the stopped server): a change of CDN or DNS can send the traffic elsewhere.
-    No explanation within 15 minutes for a rising curve and a dominant source is an attack.
-- id: source-reputation
-  phase: scope
-  title: Check the reputation of the dominant address
-  manual: When one address dominates, look it up on AbuseIPDB. A hosting address with reports fits a flood; a monitoring service, a partner or a search engine fits a rate problem on their side; a CDN or a proxy address fits many users behind one address.
-  tool: abuseipdb
-  args: {ip: '{{source.ip}}'}
+  title: Check business and change calendars
+  manual: "Ask marketing about a campaign, launch or press mention; ask infra about a deployment, DNS or CDN change, load test or upstream outage. A drop is an outage until proven otherwise. No explanation in 15 min for a rising curve = attack."
 - id: limit-source
   phase: contain
   title: Block or rate-limit the sending address
-  manual: |
-    If one address or a few dominate and are not a customer, a partner or a verified crawler, block them for 24 hours on the WAF or
-    the load balancer. For a verified crawler or a scraper you can keep, apply a rate limit. For a distributed flood, enable the
-    provider's DDoS or bot protection and a rate limit on the expensive path, and ask the network provider about
-    upstream filtering; blocking addresses one by one will not keep up.
+  manual: "Block dominant addresses 24 h on the WAF unless customer, partner or verified crawler (rate-limit those). Distributed flood: enable DDoS or bot protection, rate-limit the hot path, ask the provider to filter upstream."
   action: block_ip_waf
   args: {ip: '{{source.ip}}', duration: 24h}
 - id: restore-service
   phase: recover
   title: Restore the service and tell the owner
-  manual: Scale the service or turn on the cache for the hot path, roll back the release that broke it, restore the dependency, and watch the 5xx rate until it is back to its usual level. Tell the application owner of the cause found, and move the case to the roll-up of the address or the server when an attack is confirmed.
+  manual: "Scale or cache the hot path, roll back the release or restore the dependency, watch 5xx back to normal. Tell the owner the cause; if an attack is confirmed, move to the roll-up."
   action: notify_oncall
-  args: {who: 'application owner of {{host.name}}', message: 'Traffic or error anomaly on {{host.name}}; the ticket holds the cause, the dominant sources and the mitigation in place.'}
-- id: record
-  phase: close
-  title: Record the case
-  manual: Write down the start time, the shape of the traffic, the dominant source or the business cause, the effect on the service and what was done.
-  action: create_ticket
-  args: {title: 'Traffic or error anomaly on {{host.name}}', severity: medium, body: 'Start time, shape, dominant sources or business cause, service impact, mitigation.'}
+  args: {who: 'application owner of {{host.name}}', message: 'Traffic or error anomaly on {{host.name}}; the ticket holds the cause, the dominant sources and the mitigation.'}
 escalate_if:
-- "The service is degraded or down for customers and the cause is an attack or is unknown after 15 minutes."
-- "5xx answers began after crafted requests from one address (an exploit may be crashing or compromising the application)."
-- "The flood is distributed (hundreds of addresses) and a block of the main sources does not reduce it."
-- "A ransom or extortion message was received, or the flood hides another attack (watch the roll-up of the server)."
+- The service is degraded or down for customers and the cause is an attack or unknown after 15 minutes.
+- 5xx began after crafted requests from one address (an exploit may be crashing or compromising the application).
+- The flood is distributed and blocking the main sources does not reduce it, or an extortion message arrived.
 close_if:
-- {when: "The change matches a campaign, a mailing, a launch, a press mention or a load test confirmed by the owner, the traffic is varied real browsers, and errors stayed at their usual level", verdict: benign_true_positive}
-- {when: "A verified crawler, a monitoring service or a partner integration caused the volume and is now rate-limited or fixed with its owner", verdict: benign_true_positive}
-- {when: "A release or a dependency outage caused the 5xx, it was fixed or rolled back, and no attacker traffic is seen", verdict: benign_true_positive}
-- {when: "The change is a drop or a rise explained by a DNS, CDN or maintenance change confirmed by the infrastructure team", verdict: false_positive}
+- {when: "A campaign, launch, press mention or load test confirmed by the owner, varied real browsers, errors at usual level", verdict: benign_true_positive}
+- {when: "A verified crawler, monitoring service or partner caused it and is now rate-limited or fixed", verdict: benign_true_positive}
+- {when: "A release, dependency outage or DNS, CDN or maintenance change explains it, fixed, no attacker traffic", verdict: false_positive}

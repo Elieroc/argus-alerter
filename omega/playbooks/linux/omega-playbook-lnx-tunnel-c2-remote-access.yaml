@@ -1,100 +1,64 @@
 id: omega-playbook-lnx-tunnel-c2-remote-access
 title: Tunnel, relay, remote-access tool or callback lookup
-summary: >-
-  A tunnelling or overlay tool (cloudflared, tailscale, ngrok-style services, chisel, gsocket, ssh -R to a public tunnel), an ssh port forward, a socat or netcat relay, a remote desktop agent (AnyDesk, TeamViewer, RustDesk, MeshAgent), or a DNS lookup of a tunnel, chat, paste, IP-lookup or out-of-band callback domain. Decide whether the host is being used as a way in or a way out.
+summary: A tunnel, port forward, relay or remote-access tool ran, or a callback or paste domain was resolved. Decide if the host is a way in or a way out.
 mitre_attack: [T1572, T1090, T1219, T1071.001, T1102, T1567]
 inputs:
   host.name: {description: 'host that ran the tool or made the lookup', required: true}
   user.name: {description: 'account that ran it', required: true}
   process.name: {description: 'tool, or the process that made the DNS lookup', required: true}
-  process.command_line: {description: 'command line (tool rules; absent on the DNS lookup rules)', required: false}
   dns.question.name: {description: 'domain that was resolved (DNS lookup rules)', required: false}
-  process.pid: {description: 'pid of the tool, if the sensor fills it; otherwise ps or the EDR console', required: false}
+  process.pid: {description: 'pid of the tool, if the sensor fills it', required: false}
   process.executable: {description: 'path of the tool binary', required: false}
-  destination.ip: {description: 'address returned or contacted (DNS rules)', required: false}
 steps:
 - id: read-activity
   phase: qualify
-  title: Read the tool, the domain and the process
-  manual: |
-    Note what was started or resolved and by whom. Tool rules: the options that give the direction (`ssh -R 8080:localhost:80 user@serveo.net` exposes a local service to the Internet; `-L` and `-D` reach inward;
-    `cloudflared tunnel --url`, `tailscale up`, `chisel client`, `gs-netcat`, `socat TCP-LISTEN:... TCP:...`). DNS rules: a shell, curl, python or nc resolving telegram, discord, pastebin, transfer.sh, webhook.site,
-    ipinfo.io, trycloudflare.com, ngrok, interact.sh, oast.* or burpcollaborator is a script phoning home or exfiltrating; a browser doing it is a user. Tailscale and ZeroTier names appear on every host that runs them.
+  title: Read the tool, the domain and the approval
+  manual: "`ssh -R` exposes a local service outward; `-L`, `-D` reach inward; also `cloudflared tunnel`, `chisel client`. A shell or script resolving telegram, pastebin or interact.sh is phoning home. Is {{process.name}} approved here? Ask the host owner."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:(process OR network)', from: alert-30m, to: alert+1h, size: 100, fields: ['@timestamp', 'event.category', 'event.action', 'process.name', 'process.command_line', 'dns.question.name', 'destination.ip', 'destination.port', 'process.parent.name']}
-  decide: >-
-    A tool that exposes a local port or a script that resolves a callback, paste or tunnel service goes on. A sanctioned use (the company's Tailscale, Cloudflare tunnel of a known service, an approved remote-support agent) goes to the close conditions.
-- id: check-sanction
-  phase: qualify
-  title: Check whether the tool is approved on this host
-  manual: >-
-    Check the software inventory and the remote-access policy: is {{process.name}} approved, and for this host and user? A host in a DMZ or a server that never ran a remote tool is a different case from a developer laptop. Ask the owner of {{host.name}}, not the account that ran it.
-  decide: >-
-    Approved and expected, with an owner who answers, closes it. A tool installed by hand on a server by an account that is not an administrator goes on.
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:(process OR network)', from: alert-30m, to: alert+1h, size: 50, fields: ['@timestamp', 'process.command_line', 'dns.question.name', 'destination.ip', 'destination.port']}
+  decide: An exposed local port or a callback resolved by a script goes on; an approved tool goes to close.
 - id: domain-reputation
   phase: qualify
-  title: Look up the domain or address
-  manual: >-
-    If the alert has a domain, check its age and registration (RDAP), and its reputation. Domains registered in the last 30 days, free tunnel services and out-of-band interaction domains (interact.sh, oast.*, dnslog.cn, ceye.io) are hostile contexts on a production host. An out-of-band callback is the proof of an RCE or SSRF being tested against this host: find the request that caused it in the web logs.
+  title: Look up the domain
+  manual: "Check age and registration. A domain under 30 days old, a free tunnel service or an out-of-band domain (interact.sh, oast.*, dnslog.cn) on a server is hostile: a callback proves an RCE or SSRF test, find the web request."
   tool: rdap
   args: {type: domain, value: '{{dns.question.name}}'}
-- id: tool-binary-and-origin
+- id: tool-origin
   phase: scope
-  title: Find where the tool came from and how it was started
-  manual: |
-    `readlink /proc/<pid>/exe`, `dpkg -S <path>` or `rpm -qf <path>` (a package-owned binary is normal software; no owner and a path in /tmp, /dev/shm or a home directory is a dropped tool), the parent process, and `systemctl status` if it
-    runs as a service. Look for an unknown unit in `/etc/systemd/system`, `crontab -l -u {{user.name}}` and `ps -ef --forest`. A tunnel started by cron or systemd is persistence.
+  title: Find where the tool came from
+  manual: "`dpkg -S` or `rpm -qf` on the binary: no owner, or a path in /tmp, /dev/shm or a home directory, is a dropped tool. Check the parent, unknown units in `/etc/systemd/system`, `crontab -l -u {{user.name}}`: a tunnel started by cron or systemd is persistence."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND process.name:"{{process.name}}"', from: now-7d, to: alert+1h, size: 30, fields: ['@timestamp', 'user.name', 'process.executable', 'process.command_line', 'process.parent.name']}
-  decide: >-
-    First use today, an executable outside a package path, or a parent that is a shell or web server means the tool was installed by someone for this purpose.
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND process.name:"{{process.name}}"', from: now-7d, to: alert+1h, size: 20, fields: ['@timestamp', 'user.name', 'process.executable', 'process.parent.name']}
+  decide: A first use today, a non-package path, or a shell or web-server parent means someone installed it for this.
 - id: connection-volume
   phase: scope
   title: Measure what went through it
-  manual: >-
-    Count the connections and bytes of the process over the last day. A tunnel that carries steady small traffic is a beacon; a large transfer is exfiltration; a forward to an internal port (22, 3389, 445, 1433) is a pivot into the network.
+  manual: "Steady small traffic is a beacon; a large transfer is exfiltration; a forward to an internal port (22, 3389, 445, 1433) is a pivot."
   tool: aggregate_logs
   args: {query: 'host.name:"{{host.name}}" AND event.category:network AND process.name:"{{process.name}}"', from: alert-1d, to: alert+2h, group_by: destination.ip, group_size: 20, distinct: destination.port}
-- id: prior-alerts
-  phase: scope
-  title: Look at the other alerts of the host
-  manual: >-
-    Check the earlier alerts for {{host.name}} (all rules, 14 days). Tunnels come after a foothold: a reverse shell, a download chain, a webserver alert or a login anomaly. A tunnel with nothing before it on a developer host is most often a developer.
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 14}
 - id: stop-tunnel
   phase: contain
   title: Stop the tool and cut its channel
-  manual: >-
-    Terminate the process and its service (`systemctl disable --now <unit>`, `kill <pid>`), then block the tunnel domain on the DNS resolver or proxy and the address on the firewall. Keep the binary (do not delete) for the hash and strings.
+  manual: "`systemctl disable --now <unit>` or `kill <pid>`, keeping the binary for hash and strings. Block the address on the firewall."
   action: kill_process
   args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.executable}}'}
 - id: block-service-domain
   phase: contain
   title: Block the tunnel or callback domain
-  manual: >-
-    Add the domain to the resolver or proxy blocklist for the whole network, not only this host: the next host will use the same service.
+  manual: "Block it on the resolver or proxy for the whole network: the next host will use the same service."
   action: block_domain
   args: {domain: '{{dns.question.name}}'}
 - id: isolate-if-intrusion
   phase: contain
-  title: Isolate the host when an intruder is using it
-  manual: >-
-    If the previous steps show the tool was dropped by someone who got in (unknown login, shell, download), isolate the host through the EDR and run the reverse-shell and entry-point steps. A developer laptop is not isolated for a tunnel it is meant to run.
+  title: Isolate the host if an intruder is using it
+  manual: "If someone dropped the tool after getting in (unknown login, shell, download), isolate through the EDR and run the reverse-shell playbook. A developer's own tunnel is not isolated."
   action: isolate_host
   args: {host: '{{host.name}}'}
-- id: close-case
-  phase: close
-  title: Record the case
-  manual: >-
-    Record the tool, the destination, who approved it (or that nobody did), and what was blocked. If the tool is approved, add an exception for the host with an expiry and put the policy owner in the ticket.
-  action: create_ticket
-  args: {title: 'Tunnel or remote-access tool on {{host.name}}', severity: medium, body: 'Tool, destination, approval, volume, actions.'}
 escalate_if:
-- 'The tool is not approved, was installed by hand outside a package, or runs under a service account or from /tmp, /dev/shm or a hidden directory.'
-- 'An inbound tunnel exposes a local service (ssh -R, cloudflared quick tunnel) on a production server, or a forward reaches an internal management port.'
-- 'The host also shows a shell, download, credential or login alert, or an out-of-band callback domain was resolved by a server process.'
+- The tool is not approved, was installed outside a package, or runs as a service account or from /tmp or /dev/shm.
+- An inbound tunnel exposes a local service on a production server, or a forward reaches an internal admin port.
+- The host also shows a shell, download, credential or login alert, or a server process resolved an out-of-band domain.
 close_if:
-- {when: 'The tool is the approved company one (Tailscale, a named Cloudflare tunnel, an approved remote-support agent) on a host and user the owner confirms', verdict: benign_true_positive}
-- {when: 'A developer or administrator exposes or reaches a service for a documented task on a non-production host, the owner confirms and the tunnel was closed', verdict: benign_true_positive}
-- {when: 'The lookup is a chat bot or monitoring script posting to Telegram or Discord from a known host, owner confirmed', verdict: false_positive}
+- {when: "The approved company tool (Tailscale, named Cloudflare tunnel, remote-support agent) on a host and user the owner confirms", verdict: benign_true_positive}
+- {when: "A dev or admin used it for a documented task on a non-production host, owner confirms, tunnel closed", verdict: benign_true_positive}
+- {when: "A chat bot or monitoring script posting to Telegram or Discord from a known host, owner confirms", verdict: false_positive}

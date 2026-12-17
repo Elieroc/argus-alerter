@@ -1,113 +1,60 @@
 id: omega-playbook-win-memory-injection-reflective-load
-title: 'Shellcode, reflective loading and process injection'
-summary: >-
-  Code runs from memory instead of from a file. A PowerShell script block allocates executable memory and starts it (VirtualAlloc with CreateThread, Marshal.Copy, Assembly.Load of base64 bytes), calls the native API directly (DllImport with OpenProcess, WriteProcessMemory, NtCreateThreadEx, LoadLibrary), mavinject injects a DLL into a running process, or a core system process (lsass, winlogon, services, smss, csrss, spoolsv) starts a shell. Decide whether an implant is loaded in a process, which process, and how it got there.
+title: Shellcode, reflective loading and process injection
+summary: "Code runs from memory (executable-memory script block, mavinject, a shell under a system process). Decide if an implant is loaded and where."
 mitre_attack: [T1620, T1055, T1055.001, T1106, T1129, T1218.013, T1068]
 inputs:
-  host.name: {description: 'host where the code ran', required: true}
-  user.name: {description: 'account the script or the process ran as', required: true}
-  process.name: {description: 'process that ran the script (powershell.exe), injected (mavinject.exe) or spawned the shell', required: true}
-  process.command_line: {description: 'command line (mavinject target pid and DLL, child shell of a system process)', required: false}
-  process.parent.name: {description: 'parent of the shell or of mavinject (lsass.exe, winlogon.exe, services.exe, spoolsv.exe...)', required: false}
-  powershell.file.script_block_text: {description: 'script block that allocates memory or imports the native API (Event 4104)', required: false}
-  event.code: {description: '4104 for script block rules', required: false}
+  host.name: {description: "host where the code ran", required: true}
+  user.name: {description: "account the script or process ran as", required: true}
+  process.name: {description: "process that ran the script, injected, or spawned the shell", required: true}
 steps:
 - id: read-alert
   phase: qualify
-  title: 'Read what ran and what the memory API is used for'
-  manual: |
-    For a script block ({{powershell.file.script_block_text}}): `VirtualAlloc` with `0x40` or `PAGE_EXECUTE_READWRITE` plus `CreateThread`, `[System.Runtime.InteropServices.Marshal]::Copy`, a byte array decoded from base64 passed to
-    `[Reflection.Assembly]::Load`, or `DllImport("kernel32")`/`("ntdll")` with `OpenProcess`, `WriteProcessMemory`, `NtCreateThreadEx`, `LoadLibrary`, `GetProcAddress` is a loader or injector. A harmless `Add-Type` with `user32.dll` window functions
-    (`SetForegroundWindow`, `ShowWindow`) or session functions is admin scripting. For mavinject read the pid and the DLL path in `/INJECTRUNNING <pid> <dll>`: App-V agents use it, nothing else on the host should. For a shell under a
-    system process, any `cmd.exe`, `powershell.exe`, `wscript.exe` or `cscript.exe` under lsass, winlogon, services, smss, csrss or spoolsv is an injected process or an exploit: those processes never start shells.
-  decide: 'A memory loader, mavinject outside App-V, or a shell under a system process is an incident; an Add-Type with window functions goes to the user check.'
-- id: read-all-blocks
-  phase: qualify
-  title: 'Read the whole script, decode the payload'
-  manual: |
-    A long script is logged as several 4104 events with the same ScriptBlock ID. Retrieve all of them in order (the search below) and read from the top: the source (a file path, a URL, a base64 blob), the decoding
-    (`[Convert]::FromBase64String`, XOR loops, `-bxor`, compression `IO.Compression.DeflateStream`) and what is injected into. A base64 blob that starts `TVqQ` is a PE file, `H4sI` is gzip, `/EiD`/`/OiJ` (x64 shellcode prologue `fc 48 83 e4 f0`) is shellcode.
-    Decode on an isolated analysis machine with `[Convert]::FromBase64String()` and write the bytes to a file for hashing; never execute. Comments claiming a test or an authorisation are not evidence. Skip for the mavinject and system process alerts.
+  title: Read what ran and what the memory API does
+  manual: "Loader: VirtualAlloc 0x40 + CreateThread, Marshal.Copy, Assembly.Load of base64, DllImport OpenProcess/WriteProcessMemory. mavinject `/INJECTRUNNING`: only App-V uses it. A shell under lsass, winlogon or services is injection."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.code:4104', from: alert-10m, to: alert+10m, size: 40, fields: ['@timestamp', 'user.name', 'powershell.file.script_block_text', 'powershell.file.script_block_id', 'file.path']}
+  args: {query: 'host.name:"{{host.name}}" AND event.code:4104', from: alert-10m, to: alert+10m, size: 30, fields: ['@timestamp', 'user.name', 'powershell.file.script_block_text', 'powershell.file.script_block_id']}
+  decide: Memory loader, mavinject outside App-V or a shell under a system process = incident. Window Add-Type = user check.
 - id: process-tree
   phase: qualify
-  title: 'Rebuild the process tree and the target process'
-  manual: |
-    Find how the script started: the powershell.exe command line (hidden, `-enc`, `-nop`) and its parent (Office, a script host, a service, `wmiprvse.exe`, a scheduled task). For mavinject identify the target pid and process: injecting into `explorer.exe`, `svchost.exe`,
-    `lsass.exe` or a security product is an implant. For a shell under a system process list that shell's children and its connections. Check the integrity and user of the new process: SYSTEM under lsass means code in lsass, a potential credential theft.
+  title: Rebuild the process tree and the target
+  manual: "How the script started (powershell `-enc`, hidden; parent Office, script host, wmiprvse, task). Injection into explorer, svchost, lsass or a security product is an implant; SYSTEM under lsass means code in lsass."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 100, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.command_line', 'process.pid', 'process.parent.pid']}
-  decide: 'A hostile parent, a remote target process or a shell under a system process goes to containment preparation; a one-off admin P/Invoke from an interactive console goes to the user check.'
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 40, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.command_line']}
 - id: injection-events
   phase: scope
-  title: 'Look for the injection and the network call it makes'
-  manual: |
-    With Sysmon: Event 8 (CreateRemoteThread), Event 10 (ProcessAccess with GrantedAccess 0x1F3FFF or 0x1FFFFF, call trace through `UNKNOWN`), Event 7 (image load from Temp), Event 3 (network from the injected process).
-    With Elastic Defend: the memory protection alerts and API events. A normal process (explorer, svchost, rundll32, a browser) connecting to a rare public address after the injection is the implant's beacon.
+  title: Look for the injection and its network call
+  manual: "Sysmon 8 (CreateRemoteThread), 10 (GrantedAccess 0x1F3FFF or 0x1FFFFF), 7 (load from Temp), 3 (network). A normal process connecting to a rare public address after the injection is the beacon."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.code:(8 OR 10 OR 7 OR 3) OR event.category:network)', from: alert-5m, to: alert+1h, size: 60, fields: ['@timestamp', 'event.code', 'process.name', 'destination.ip', 'destination.port', 'winlog.event_data.TargetImage', 'winlog.event_data.GrantedAccess']}
+  args: {query: 'host.name:"{{host.name}}" AND (event.code:(8 OR 10 OR 7 OR 3) OR event.category:network)', from: alert-5m, to: alert+1h, size: 40, fields: ['@timestamp', 'event.code', 'process.name', 'destination.ip', 'winlog.event_data.TargetImage', 'winlog.event_data.GrantedAccess']}
 - id: user-check
   phase: scope
-  title: 'Decide whether this is a developer or admin tool'
-  manual: |
-    Count how often this user and host ran a P/Invoke or injection-style script in 30 days. A developer testing `DllImport` on their own dev box or an admin script using Add-Type for window functions is regular and tied to a person; a first-ever memory
-    loader on a finance or server host is not. Ask the person by phone. `mavinject` outside a host with an App-V client has no benign explanation.
+  title: Decide if it is a developer or admin tool
+  manual: "Count P/Invoke-style scripts on this host over 30 days. A developer on a dev box or an Add-Type for window functions is regular and tied to a person (phone them); a first memory loader on a finance or server host is not."
   tool: aggregate_logs
   args: {query: 'host.name:"{{host.name}}" AND event.code:4104 AND powershell.file.script_block_text:(*VirtualAlloc* OR *WriteProcessMemory* OR *DllImport*)', from: now-30d, to: alert, interval: 1d}
-- id: other-signals
-  phase: scope
-  title: 'Look at the other signals of this host'
-  manual: |
-    The native-API signal is silent (T1) and only adds risk; the shellcode, mavinject and system-process shell rules alert. Read all signals of the host for the last day: a download cradle, an encoded command, an AMSI bypass, a defense-evasion signal or an LSASS access before
-    or after makes this the execution step of an intrusion.
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 1}
-- id: isolate-host
+- id: collect-isolate
   phase: contain
-  title: 'Isolate the host'
-  manual: |
-    In-memory code means the process memory is the evidence: collect it first (EDR triage package with a dump of the injected process), then isolate from the EDR console. A shell under lsass or winlogon on a domain controller is a critical incident: never isolate it
-    alone, call the senior analyst and the AD team first.
-  action: isolate_host
-  args: {host: '{{host.name}}'}
-- id: collect-memory
-  phase: contain
-  title: 'Collect memory and the process list'
-  manual: 'Ask the EDR for a triage package including the memory of the injected process and of the PowerShell process (a full dump of the host if the policy allows it). Save the hash of the memory files and keep them on the evidence share, offline.'
+  title: Collect memory, then isolate
+  manual: "The memory is the evidence: EDR triage package with a dump of the injected process and of powershell first, then isolate. A shell under lsass on a DC is critical: never isolate it alone, call the senior analyst and the AD team."
   action: collect_triage_package
   args: {host: '{{host.name}}'}
 - id: kill-process
   phase: eradicate
-  title: 'Kill the process that hosts the implant'
-  manual: |
-    Only after memory is collected. Kill the powershell.exe that ran the loader and the process the code was injected into when it is not critical (explorer, a user process). Never kill lsass, winlogon, csrss or services: they crash the host; reboot into a clean state
-    after rebuild instead. Remove the persistence that restarts the loader (Run keys, scheduled tasks, WMI subscriptions).
+  title: Kill the process hosting the implant
+  manual: "Only after memory is collected: the powershell that ran the loader and a non-critical target (explorer, user process). Never lsass, winlogon, csrss or services: rebuild instead. Remove the persistence that restarts the loader."
   action: kill_process
   args: {host: '{{host.name}}', executable: '{{process.name}}'}
 - id: reset-credentials
   phase: recover
-  title: 'Reset the credentials exposed to the process'
-  manual: |
-    Code in lsass, or an implant in a user session, can read the user's credentials and tokens. Reset the password of {{user.name}} and revoke its sessions; for an injection into a process running as a privileged account or on a server, reset every account that logged on to the host during the incident, and
-    rebuild the host from a clean image. For a domain controller escalate to the AD recovery procedure.
+  title: Reset the credentials exposed to the process
+  manual: "Reset {{user.name}} and revoke its sessions. For a privileged account or a server, reset every account that logged on during the incident and rebuild the host. A DC: AD recovery procedure."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: record-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the loader, the decoded payload hash, the target process, the parent chain, what memory evidence was kept, and the actions taken.'
-  action: create_ticket
-  args: {title: 'In-memory code or injection on {{host.name}}', severity: critical, body: 'Script or process, decoded payload and hash, target process, parent chain, memory evidence, actions taken.'}
 escalate_if:
-- 'A script allocates executable memory and starts it or loads an assembly decoded from base64, or mavinject targets a process on a host without App-V.'
-- 'A shell or script host is the child of lsass, winlogon, services, smss, csrss or spoolsv (especially on a domain controller), or a SYSTEM shell has no admin session behind it.'
-- 'The injected process connects to a public address, or credential access (LSASS) or lateral movement signals follow on the same host.'
-- 'The script came from an Office, script-host, browser or scheduled-task parent, not from an interactive session of a developer.'
+- A script allocates executable memory or loads a base64 assembly, or mavinject runs on a host without App-V.
+- A shell is the child of lsass, winlogon, services, smss, csrss or spoolsv (esp. on a DC).
+- The injected process connects out, LSASS access or lateral movement follows, or the parent is Office or a script host.
 close_if:
-- when: 'The script block is an Add-Type of window or session functions (user32, wtsapi32) by an administrator, with no memory allocation, no remote process access and a known script path'
-  verdict: benign_true_positive
-- when: 'A developer tested P/Invoke or loading in an interactive PowerShell on their own dev machine, the user confirms by phone, the code loads their own test DLL and the host shows no other signal'
-  verdict: benign_true_positive
-- when: 'mavinject was run by the App-V client on a host that has App-V deployed, the target and DLL are the App-V ones and the parent is the App-V service'
-  verdict: benign_true_positive
+- {when: "Add-Type of window or session functions by an admin, no memory allocation, no remote process access, known script path", verdict: benign_true_positive}
+- {when: "A developer tested P/Invoke on their own dev machine, confirmed by phone, own test DLL, no other signal", verdict: benign_true_positive}
+- {when: "mavinject run by the App-V client on a host with App-V, with the App-V target, DLL and parent service", verdict: benign_true_positive}

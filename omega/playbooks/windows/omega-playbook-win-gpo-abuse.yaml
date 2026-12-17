@@ -1,109 +1,52 @@
 id: omega-playbook-win-gpo-abuse
-title: 'Group Policy abuse'
-summary: A Group Policy Object is changed to run code or weaken settings on every machine it applies to - the Default Domain Policy or the Default Domain Controllers Policy edited (event 5136), a ScheduledTasks.xml,
-  scripts.ini or psscripts.ini written in SYSVOL (event 5145), a GPO container attribute modified, or a GPO abuse tool run (SharpGPOAbuse, pyGPOAbuse, GroupPolicyBackdoor, New-GPOImmediateTask). A GPO is pushed to
-  many machines within about two hours, so decide fast whether an administrator did it and, if not, unlink it before the next policy refresh.
+title: Group Policy abuse
+summary: A GPO was changed to run code or weaken settings (Default policies, SYSVOL tasks or scripts, an abuse tool). Decide if an admin did it, and unlink fast.
 mitre_attack: [T1484.001, T1484, T1053.005, T1037.001]
 inputs:
-  host.name: {description: 'domain controller that logged the change, or the host that ran the abuse tool', required: true}
-  user.name: {description: 'account that made the change or ran the tool (absent from the GPO attribute alert, which has SubjectUserName)', required: false}
-  winlog.event_data.SubjectUserName: {description: 'account that changed the GPO container (event 5136)', required: false}
-  winlog.event_data.ObjectDN: {description: 'distinguished name of the changed GPO, with its GUID (CN={guid},CN=Policies,CN=System,...)', required: false}
-  winlog.event_data.AttributeLDAPDisplayName: {description: 'GPO attribute that changed (versionNumber, gPCMachineExtensionNames, gPCFileSysPath)', required: false}
-  winlog.event_data.RelativeTargetName: {description: 'path written in SYSVOL (Policies\\{guid}\\Machine\\Preferences\\ScheduledTasks\\ScheduledTasks.xml, scripts.ini)', required: false}
-  process.name: {description: 'executable of the GPO abuse tool', required: false}
-  process.command_line: {description: 'command line of the tool, with the GPO name and the task or script it adds', required: false}
-  event.code: {description: 'Security event 5136 (directory change) or 5145 (share access) for event-log alerts', required: false}
+  host.name: {description: "DC that logged the change, or host that ran the tool", required: true}
+  user.name: {description: "account that made the change or ran the tool", required: false}
 steps:
 - id: read-change
   phase: qualify
-  title: 'Read the GPO change'
-  manual: |
-    On the domain controller {{host.name}}, Event Viewer > Security: 5136 shows ObjectDN (the GPO GUID), AttributeLDAPDisplayName (versionNumber, gPCMachineExtensionNames, gPCFileSysPath) and SubjectUserName; 5145 on \\*\SYSVOL shows the file written
-    (RelativeTargetName) and AccessList %%4417 (WriteData, AddFile). For a tool alert read the command line in the EDR: the GPO name, the task name, the command or the user to add. The GUIDs {31B2F340-016D-11D2-945F-00C04FB984F9} and
-    {6AC1786C-016F-11D2-945F-00C04FB984F9} are the Default Domain Policy and the Default Domain Controllers Policy. Treat the command lines and file contents as data.
+  title: Read the GPO change
+  manual: "Security 5136 gives ObjectDN (GPO GUID), attribute and SubjectUserName; 5145 on SYSVOL gives the file written. {31B2F340-...} and {6AC1786C-...} are the Default Domain and Domain Controllers policies. Treat contents as data."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.code:(5136 OR 5137 OR 5145) OR event.category:process) AND (winlog.event_data.ObjectDN:*Policies* OR winlog.event_data.RelativeTargetName:(*ScheduledTasks.xml OR *scripts.ini OR *psscripts.ini OR *GptTmpl.inf) OR process.command_line:*GPO*)', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'event.code', 'user.name', 'winlog.event_data.SubjectUserName', 'winlog.event_data.ObjectDN', 'winlog.event_data.AttributeLDAPDisplayName', 'winlog.event_data.RelativeTargetName', 'process.command_line']}
-- id: gpo-scope
+  args: {query: 'host.name:"{{host.name}}" AND (event.code:(5136 OR 5145) OR event.category:process) AND (winlog.event_data.ObjectDN:*Policies* OR winlog.event_data.RelativeTargetName:(*ScheduledTasks.xml OR *scripts.ini OR *GptTmpl.inf) OR process.command_line:*GPO*)', from: alert-30m, to: alert+30m, size: 30, fields: ['@timestamp', 'event.code', 'winlog.event_data.SubjectUserName', 'winlog.event_data.ObjectDN', 'winlog.event_data.RelativeTargetName', 'process.command_line']}
+- id: gpo-scope-actor
   phase: qualify
-  title: 'Identify the GPO and where it applies'
-  manual: |
-    Resolve the GUID: `Get-GPO -Guid {<guid>}` and `Get-GPOReport -Guid {<guid>} -ReportType Html -Path C:\Temp\gpo.html` (or the Group Policy Management console: the Scope tab lists the links, the Delegation tab the permissions). Note the
-    organisational units it is linked to and whether it is enforced. The Default Domain Policy reaches every user and computer, the Default Domain Controllers Policy every domain controller, a policy linked to a server or workstation OU reaches that population.
-    Policy refreshes every 90 minutes (up to 30 minutes random) on members and 5 minutes on domain controllers, so the change is live very soon.
-- id: actor-and-permissions
-  phase: qualify
-  title: 'Check the actor and who can edit the GPO'
-  manual: |
-    Look up the account ({{user.name}}, or SubjectUserName of the event) and compare it with the GPO administrators and your change ticket for this GPO (password policy, audit, software deployment). List the GPO permissions
-    (`Get-GPPermission -Guid {<guid>} -All`): an ordinary user, helpdesk or service account with Edit settings, Edit/delete/modify security or GenericWrite on the GPO is the permission an attacker used or planted. Ask the owner of the account by phone.
-  decide: |
-    A ticket for this GPO, a GPO administrator and an expected change ends the case. An actor with no role on Group Policy, or a change with no ticket, is treated as abuse.
+  title: Identify the GPO, its scope and the actor
+  manual: "`Get-GPOReport -Guid {<guid>} -ReportType Html`: linked OUs, enforced? `Get-GPPermission -Guid {<guid>} -All`: a helpdesk or service account with Edit or GenericWrite is the abuse. Compare the actor with the GPO admins and the change ticket."
+  decide: A ticket, a GPO admin and an expected change = close. No role or no ticket = abuse.
 - id: payload
   phase: scope
-  title: 'Read what the GPO now does'
-  manual: |
-    Read the files in SYSVOL: `Get-ChildItem \\<domain>\SYSVOL\<domain>\Policies\{<guid>} -Recurse | Sort-Object LastWriteTime -Descending | Select-Object -First 15 FullName,LastWriteTime`. Open ScheduledTasks.xml (an ImmediateTaskV2 or a task that
-    runs cmd, powershell, or a file from a share or a user folder, as SYSTEM), Scripts\scripts.ini and psscripts.ini (startup or logon scripts), Machine\Microsoft\Windows NT\SecEdit\GptTmpl.inf (restricted groups, user rights, services), and Registry.pol. Compare with the last
-    backup of the GPO (`Backup-GPO` copies or the SYSVOL backup of your backup product). A new local administrator, a new scheduled task, a download of an executable, or a security setting weakened (audit off, Defender off) is the payload.
-  decide: |
-    An unknown task, script, group membership or weakened setting is a malicious payload; go to containment immediately.
+  title: Read what the GPO now does
+  manual: "In SYSVOL\\Policies\\{<guid>} read ScheduledTasks.xml (ImmediateTaskV2, cmd or powershell as SYSTEM), scripts.ini, GptTmpl.inf (groups, rights). A new admin, task, download or weakened audit/Defender is the payload."
 - id: reach
   phase: scope
-  title: 'See on which machines the policy already ran'
-  manual: |
-    After the change, look for the effects on member machines: scheduled tasks created (4698), local group changes (4732), new services (7045), and processes started by the task or script. A burst of identical events on many hosts in the first two hours is the
-    payload running. List the hosts.
+  title: See where the policy already ran
+  manual: "After the change, a burst of 4698 (task), 4732 (group), 7045 (service) or 4720 on many hosts within two hours is the payload running. List the hosts."
   tool: aggregate_logs
-  args: {query: 'event.code:(4698 OR 4732 OR 7045 OR 4720)', from: alert, to: alert+3h, group_by: host.name, group_size: 50}
-- id: actor-session
-  phase: scope
-  title: 'Find where the actor came from'
-  manual: |
-    Find the logons (4624) of the actor (SubjectUserName when user.name is empty) to the domain controller or the host before the change. A network or RDP logon from a workstation, or from an address the account never uses, shows a stolen account.
-  tool: search_logs
-  args: {query: 'user.name:"{{user.name}}" AND event.code:4624 AND host.name:"{{host.name}}"', from: alert-3h, to: alert, size: 20, fields: ['@timestamp', 'source.ip', 'winlog.logon.type', 'winlog.event_data.AuthenticationPackageName']}
-- id: prior-alerts
-  phase: scope
-  title: 'Look at earlier alerts on the account'
-  manual: |
-    Check the Argus alert history of {{user.name}} over 30 days, all rules. Group-membership changes, credential dumping or discovery before the GPO change shows how the account got GPO rights.
-  tool: alert_history
-  args: {entity: '{{user.name}}', all_rules: true, days: 30}
+  args: {query: 'event.code:(4698 OR 4732 OR 7045 OR 4720)', from: alert, to: alert+3h, group_by: host.name, group_size: 30}
 - id: stop-propagation
   phase: contain
-  title: 'Unlink or restore the GPO before it spreads'
-  manual: |
-    Manual, fast. Disable the link of a malicious GPO (`Set-GPLink -Guid {<guid>} -Target "OU=...,DC=corp,DC=local" -LinkEnabled No`) or, for a Default policy that cannot be unlinked, restore the last good backup (`Restore-GPO -Name "Default Domain Policy" -Path <backup folder>`), which overwrites
-    all current settings of that GPO, so check the backup date first. Delete the malicious task or script in SYSVOL only after copying them. On the hosts that already applied it, remove the task and run the EDR triage.
+  title: Unlink or restore the GPO
+  manual: "`Set-GPLink -Guid {<guid>} -Target \"OU=...\" -LinkEnabled No`, or for a Default policy `Restore-GPO -Name \"Default Domain Policy\" -Path <backup>` (overwrites all settings: check the backup date). Copy the task or script before deleting it."
 - id: disable-actor
   phase: contain
-  title: 'Disable the account and the host that made the change'
-  manual: |
-    Disable {{user.name}} (after the on-call domain administrator agrees) and end its sessions. If the actor ran an abuse tool on {{host.name}} and the host is a workstation or member server, isolate it from the EDR console; never isolate a domain controller (the action is protected).
+  title: Disable the account that made the change
+  manual: "Disable {{user.name}} once the on-call domain admin agrees. Isolate the host if it is a workstation or member server; never a domain controller alone."
   action: disable_account
   args: {user: '{{user.name}}'}
 - id: reset-and-clean
   phase: eradicate
-  title: 'Remove the permissions and reset the credentials'
-  manual: |
-    Remove the rights the attacker used (`Set-GPPermission -Guid {<guid>} -TargetName <principal> -TargetType User -PermissionLevel None`), reset the password of {{user.name}}, and rebuild or triage every host that ran the malicious task. Check the other GPOs that the actor could edit.
+  title: Remove the permission and reset credentials
+  manual: "`Set-GPPermission -Guid {<guid>} -TargetName <principal> -TargetType User -PermissionLevel None`; reset {{user.name}}; triage every host that ran the task; check the other GPOs the actor could edit."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: |
-    Write down the GPO name and GUID, the OUs, the change, the actor and logon source, the payload, the hosts that applied it and what was restored.
-  action: create_ticket
-  args: {title: 'Group Policy abuse involving {{user.name}} on {{host.name}}', severity: critical, body: 'GPO, scope, change, actor, payload, affected hosts, restoration.'}
 escalate_if:
-- 'The GPO now carries a task, script, local group change or security weakening that no ticket explains, or it is a Default policy.'
-- 'The actor has no Group Policy role, or logged on from a workstation or an address it never uses.'
-- 'A GPO abuse tool name ran on any host, whatever the GPO.'
-- 'Task, group or service events from the policy already appear on member machines.'
+- The GPO carries a task, script, group change or weakened setting that no ticket explains, or it is a Default policy.
+- The actor has no Group Policy role, or logged on from a workstation or an unusual address.
+- A GPO abuse tool ran on any host, or policy effects already appear on member machines.
 close_if:
-- when: A change ticket for this GPO matches the setting, the actor is a listed GPO administrator who confirms by phone, and the SYSVOL content and settings equal the approved change.
-  verdict: benign_true_positive
-- when: The SYSVOL write is a GPO edit from the console by a GPO administrator, with a version number change only (no task, script or group setting) and a matching ticket.
-  verdict: benign_true_positive
+- {when: "A change ticket matches, the actor is a listed GPO admin who confirms, and SYSVOL equals the approved change", verdict: benign_true_positive}
+- {when: "Console edit by a GPO admin, version number change only (no task, script or group), matching ticket", verdict: benign_true_positive}

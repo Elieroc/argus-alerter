@@ -1,104 +1,58 @@
 id: omega-playbook-web-proxy-exfiltration-tunnel
-title: Exfiltration, tunnelling and anonymous transfer through the proxy
-summary: A client uses a public tunnelling service, a paste site or anonymous file drop, sends encoded data in a URL, uploads a lot of data
-  (a large upload at night, over 1 GB in an hour, or far more than the other users), or uses the user agent of a miner or rclone. Decide whether
-  company data is leaving, a service is being exposed or hidden behind a tunnel, or it is business use.
+title: Exfiltration, tunnelling or anonymous transfer via the proxy
+summary: A client uses a tunnel, paste or file-drop service, sends encoded data in a URL or uploads far too much. Decide whether data is leaving or it is business.
 mitre_attack: [T1567, T1567.002, T1048, T1048.003, T1572, T1090.003, T1102, T1105, T1132.001, T1496]
 inputs:
-  source.ip: {description: "internal address of the client (present on most of the rules; absent on the per-user volume alert)", required: false}
-  user.name: {description: "proxy user, the key of the per-user volume alerts", required: false}
-  url.domain: {description: "destination site (tunnel service, paste site, cloud storage)", required: false}
-  url.original: {description: "full URL, which holds the encoded value on the encoded-data alert (untrusted text)", required: false}
-  user_agent.original: {description: "user agent of the client (untrusted text)", required: false}
+  source.ip: {description: "internal address of the client (absent on per-user alerts)", required: false}
+  user.name: {description: "proxy user, key of the per-user volume alerts", required: false}
+  url.domain: {description: "destination site (tunnel, paste, storage)", required: false}
+  url.original: {description: "full URL, holds the encoded value (untrusted text)", required: false}
 steps:
 - id: read-uploads
   phase: qualify
-  title: Read the uploads and the destinations of this client
-  manual: |
-    In the proxy log, list the requests of the client (by {{source.ip}} or by user {{user.name}}, whichever the alert gives) in the last 24 hours that
-    sent data: POST and PUT with the bytes sent (http.request.bytes), the destination domain, the status and the time. Large requests to a cloud storage,
-    mail or a file drop domain, in series, are an upload; a few KB to a tunnel domain or a paste site is a command channel or staging; the
-    time of the upload (night, weekend) and its steadiness matter as much as the volume.
+  title: Read the client's uploads
+  manual: "List POST and PUT of the last 24 h with bytes sent and destination. Large series to storage, mail or a drop = upload; a few KB to a tunnel or paste site = command channel or staging. Time (night, weekend) matters as much as volume."
   tool: search_logs
-  args: {query: '(source.ip:"{{source.ip}}" OR user.name:"{{user.name}}") AND event.category:web AND http.request.method:(POST OR PUT)', from: alert-24h, to: alert+1h, size: 50, fields: ['@timestamp', 'source.ip', 'user.name', 'url.domain', 'url.original', 'http.response.status_code', 'http.request.bytes', 'user_agent.original']}
+  args: {query: '(source.ip:"{{source.ip}}" OR user.name:"{{user.name}}") AND event.category:web AND http.request.method:(POST OR PUT)', from: alert-24h, to: alert+1h, size: 40, fields: ['@timestamp', 'url.domain', 'url.original', 'http.response.status_code', 'http.request.bytes', 'user_agent.original']}
 - id: destinations
   phase: qualify
   title: Count what went to each destination
-  manual: |
-    List the destinations of those uploads. A sanctioned corporate tenant (the company's OneDrive, SharePoint, Google Drive or backup provider) is business; a personal cloud storage, an
-    anonymous drop (transfer.sh, file.io, 0x0.st, catbox, gofile), a paste site, or a tunnel service (ngrok, trycloudflare, localtunnel, serveo, pagekite, pinggy, zrok) is not.
-    Remember that the proxy sees the domain, not the account: a corporate and a personal tenant of the same service share a name, so check
-    with the proxy's tenant control or the cloud app's own audit if you have one.
+  manual: "Corporate tenant (company OneDrive, backup provider) = business. Personal storage, transfer.sh, file.io, a paste site or a tunnel (ngrok, trycloudflare, localtunnel) = not. The proxy sees the domain, not the tenant."
   tool: aggregate_logs
   args: {query: '(source.ip:"{{source.ip}}" OR user.name:"{{user.name}}") AND event.category:web AND http.request.method:(POST OR PUT)', from: alert-24h, to: alert+1h, group_by: url.domain, group_size: 20}
 - id: destination-reputation
   phase: qualify
   title: Check the destination
-  manual: Look the destination domain up on VirusTotal and read its registration age and registrar in RDAP. A tunnel or drop service is known by its name; an unknown destination of a few days old that receives much data is the worst case.
+  manual: "VirusTotal and RDAP age. An unknown days-old destination receiving a lot of data is the worst case."
   tool: virustotal
   args: {type: domain, value: '{{url.domain}}'}
 - id: client-tool
-  phase: qualify
-  title: Identify the program that sends the data
-  manual: |
-    Read the user agents of the client. rclone, a miner (xmrig, ccminer, cpuminer, minerd, sgminer, cgminer, bfgminer), a scripting client, or a tunnel client (cloudflared, ngrok)
-    is not a browser upload. Then identify the machine (DHCP lease, asset inventory, the proxy user.name) and in the EDR find the process that opened the connection, its
-    parent, command line and file path. rclone with a config on a user machine is a classic exfiltration tool; a miner is a hijacked machine; a tunnel client on a server
-    publishes an internal service on the Internet.
+  phase: scope
+  title: Identify the program sending the data
+  manual: "rclone, a miner (xmrig, cpuminer), a scripting client or cloudflared/ngrok is not a browser upload. rclone = classic exfiltration; a miner = hijacked machine; a tunnel client on a server exposes an internal service. Confirm in the EDR."
   tool: aggregate_logs
   args: {query: '(source.ip:"{{source.ip}}" OR user.name:"{{user.name}}") AND event.category:web', from: alert-24h, to: alert+1h, group_by: user_agent.original, group_size: 10}
-- id: encoded-value
-  phase: scope
-  title: Decode the long value in the URL (encoded-data alerts)
-  manual: |
-    For a base64-like parameter of 200 characters or more in {{url.original}}, decode it in an isolated tool (never executing the result): a JWT or a SAML
-    token starts with eyJ or PHNhbWw and is a single sign-on or analytics value of a SaaS; a value that decodes to a host name, a user name, a command or a file
-    list is data being sent out by a program. The same long value repeated with small changes at regular intervals is a beacon carrying data.
 - id: data-sources
   phase: scope
-  title: Find what data could have been taken and ask the user
-  manual: |
-    Ask what the user and the machine have access to, and read their activity in the file server audit (file reads, copies of folders), the document platform, the
-    mail gateway and the DLP, in the days before the upload. An upload of the same size as a folder that the user opened or archived is the data. Ask the user (or the machine owner, for a server) what the transfer is: a backup, a hand-over, a demo with a tunnel, a video upload; a business explanation needs a name, a date and a destination that match the logs. Check with the
-    user's manager or HR, in confidence, whether the person is leaving or under notice: insider cases are handled with HR and legal, with a small circle of people.
-- id: prior-alerts
-  phase: scope
-  title: Look at the other alerts of the client
-  manual: |
-    Read the earlier alerts of the client in Argus (14 days): a payload download, a C2 pattern, a credential alert or a login from an
-    unusual place would turn a transfer into an intrusion.
-  tool: alert_history
-  args: {entity: '{{source.ip}}', all_rules: true, days: 14}
+  title: Find what data could be taken, ask the user
+  manual: "Check file-server, DLP and mail audit before the upload: a folder archived at the same size is the data. Ask the user for a purpose matching the logs. Leavers go through HR and legal. Decode URL values safely."
 - id: block-destination
   phase: contain
   title: Block the destination
-  manual: Block the tunnel, paste, drop or unknown storage domain at the proxy and the DNS resolver for everyone, unless it is a sanctioned service. Keep the corporate cloud tenant reachable.
+  manual: "Block the tunnel, paste, drop or unknown storage domain at proxy and DNS, unless sanctioned. Keep the corporate tenant reachable."
   action: block_domain
   args: {domain: '{{url.domain}}'}
 - id: stop-account
   phase: contain
-  title: Revoke the sessions of the user
-  manual: If data is being taken and the user does not explain it, or the account is suspected stolen, revoke its sessions and tokens now, before deciding on disabling it with HR. The machine itself is isolated through the EDR after collecting the triage package; the proxy log only has its address.
+  title: Revoke the user's sessions
+  manual: "If data is leaving and the user does not explain it, or the account looks stolen, revoke sessions and tokens now. Isolate the machine via the EDR after the triage package."
   action: revoke_sessions
   args: {user: '{{user.name}}'}
-- id: remove-tool
-  phase: eradicate
-  title: Remove the tool and rotate what it carried
-  manual: Remove the tunnel client, rclone or the miner and its configuration and persistence, rotate the credentials stored in an rclone configuration or sent out, and revoke the cloud keys involved. After a confirmed theft, the data owner and the data protection officer decide the notifications.
-- id: record
-  phase: close
-  title: Record the case
-  manual: Write down the client and user, the destinations, the volume, the tool, the data at risk and the decisions made with HR, legal and the data owner.
-  action: create_ticket
-  args: {title: 'Possible exfiltration or tunnel from {{source.ip}}, user {{user.name}}', severity: high, body: 'Client and user, destinations and volume, tool, data at risk, containment.'}
 escalate_if:
-- "Company data (folders, documents, databases) went to a personal storage, a paste site, an anonymous drop or an unknown domain."
-- "rclone, a miner or an unauthorised tunnel client runs on the machine."
-- "The user is leaving the company, or the volume is far above their peers and fits files they just collected."
-- "A tunnel exposes an internal service to the Internet."
-- "An encoded value in a URL decodes to internal host names, user names or file lists."
+- Company data went to personal storage, a paste site, an anonymous drop or an unknown domain.
+- rclone, a miner or an unauthorised tunnel client runs on the machine, or a tunnel exposes an internal service.
+- The user is leaving, or the volume far exceeds peers, or an encoded URL value decodes to internal names or file lists.
 close_if:
-- {when: "The destination is the company's sanctioned backup or cloud tenant, the user or owner confirms the job, and its time and volume match the usual schedule", verdict: benign_true_positive}
-- {when: "A developer confirms a tunnel for a demo, it is stopped, and it exposed nothing sensitive", verdict: benign_true_positive}
-- {when: "The long value in the URL is a single sign-on token, an analytics call or a signed download link of a known service", verdict: false_positive}
-- {when: "A publisher, video editor or backup operator whose volume is normal for the role and confirmed by their manager", verdict: benign_true_positive}
+- {when: "Sanctioned backup or cloud tenant, the owner confirms the job, time and volume match the schedule", verdict: benign_true_positive}
+- {when: "A developer confirms a demo tunnel, it is stopped and exposed nothing sensitive", verdict: benign_true_positive}
+- {when: "The long URL value is an SSO token, an analytics call or a signed link of a known service", verdict: false_positive}

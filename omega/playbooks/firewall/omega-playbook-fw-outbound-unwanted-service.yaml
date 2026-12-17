@@ -1,103 +1,58 @@
 id: omega-playbook-fw-outbound-unwanted-service
-title: Internal host uses a service that should not leave the network
-summary: "An internal host is allowed to reach a public address on a port or application that has no place there: a backdoor, mining pool, IRC or Tor port, a remote access or tunnel tool, SSH, direct SMTP, LDAP, or a Windows administration protocol (SMB, RDP, WinRM, RPC, SQL). Decide whether it is a legitimate use, a policy violation, or malware, and close the egress path."
+title: Internal host uses a service that should not leave
+summary: A host reaches a public address on a backdoor, miner, IRC, Tor, remote-access, SSH, SMTP, LDAP or Windows admin port. Decide if legitimate, a breach or malware.
 mitre_attack: [T1571, T1496, T1090.003, T1219, T1572, T1048, T1021, T1187, T1071.003]
 inputs:
   source.ip: {description: "internal host that opens the connection", required: true}
   destination.ip: {description: "public address it connects to", required: true}
   destination.port: {description: "port of the connection", required: true}
-  network.application: {description: "application the firewall identified (TeamViewer, AnyDesk, Tor...), when it identifies applications", required: false}
+  network.application: {description: "application the firewall identified, if any", required: false}
   observer.name: {description: "the firewall that allowed the connection", required: true}
 steps:
 - id: read-connections
   phase: qualify
   title: Read the connections
-  manual: |
-    List the connections of {{source.ip}} to {{destination.ip}} port {{destination.port}} in the last two hours (pfSense: Status > System Logs > Firewall; Diagnostics > States for sessions still open): count,
-    duration, bytes each way. A single short connection is a test; many connections or hours of session is use. A large upload is exfiltration: also open the playbook of data exfiltration.
+  manual: "List {{source.ip}} to {{destination.ip}}:{{destination.port}} (pfSense: Status > System Logs > Firewall; Diagnostics > States): count, duration, bytes. One short connection is a test; hours or many is use. A large upload: see data exfiltration."
   tool: search_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND destination.ip:"{{destination.ip}}" AND destination.port:{{destination.port}}', from: alert-2h, to: alert+30m, size: 50, fields: ['@timestamp', 'network.application', 'event.type', 'network.bytes', 'source.bytes', 'destination.bytes']}
+  args: {query: 'source.ip:"{{source.ip}}" AND destination.ip:"{{destination.ip}}" AND destination.port:{{destination.port}}', from: alert-2h, to: alert+30m, size: 30}
 - id: classify-service
   phase: qualify
   title: Decide what the service is
-  manual: |
-    Name what the port means before judging. 3333, 14433, 14444, 45560, 45700 are Stratum (mining pools). 4444, 4445, 31337, 12345, 54321, 1337 are defaults of Metasploit, Back Orifice, NetBus and similar
-    backdoors, and are also used by ordinary web applications. 6660-6669, 6697, 7000 are IRC; 9001, 9030, 9050, 9051, 9150 are Tor. 22 outbound is SSH (tunnels, reverse shells, git).
-    25 outbound from a workstation is direct SMTP (spam bot or mail theft). 389, 636, 3268, 3269 outbound are LDAP (a JNDI callback of an exploited Java application, or directory data going out).
-    445, 135, 139, 3389, 5985, 5986, 1433, 23, 69 outbound are SMB, RPC, RDP, WinRM, SQL, Telnet and TFTP: an SMB connection to the Internet leaks the user's NTLM hash to the server, and RDP, WinRM or SQL there is remote control or data theft.
-    The port alone proves nothing: a web application can use 4444 or 7000.
+  manual: "3333, 14444, 45700 mining; 4444, 31337, 12345, 1337 backdoor defaults; 6660-6669 IRC; 9001, 9050 Tor; 22 SSH; 25 direct SMTP; 389/636 LDAP (JNDI callback); 445/135/3389/5985 leak NTLM or give control. A port alone proves nothing."
 - id: host-history
   phase: scope
-  title: See whether the host did it before
-  manual: |
-    List the destinations the host reached on this port over the last week. Repeated use of the same known server (a git host, a relay, a cloud file share) for weeks is a habit to document or forbid;
-    a first-time use, or many one-off destinations, is a change of behaviour.
+  title: Did the host do it before?
+  manual: "List the destinations on this port over a week. Weeks of use of one known server (git, relay, cloud share) is a habit to document or forbid; a first use or many one-off destinations is new behaviour."
   tool: aggregate_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND destination.port:{{destination.port}} AND event.type:allowed AND NOT destination.ip:"10.0.0.0/8" AND NOT destination.ip:"172.16.0.0/12" AND NOT destination.ip:"192.168.0.0/16"', from: alert-7d, to: alert+30m, group_by: destination.ip, group_size: 20}
+  args: {query: 'source.ip:"{{source.ip}}" AND destination.port:{{destination.port}} AND event.type:allowed AND NOT destination.ip:"10.0.0.0/8" AND NOT destination.ip:"172.16.0.0/12" AND NOT destination.ip:"192.168.0.0/16"', from: alert-7d, to: alert+30m, group_by: destination.ip, group_size: 15}
 - id: who-else
   phase: scope
-  title: See who else in the company does it
-  manual: |
-    List the internal hosts that reached this port on public addresses over the last week. If only the mail gateway sends SMTP, or only the administrators SSH out, a workstation doing it stands out. If
-    dozens of hosts do it, it is a policy gap or a popular tool, not one infection.
+  title: Who else does it?
+  manual: "List internal hosts using this port outbound over a week. A lone workstation where only the mail gateway sends SMTP stands out; dozens of hosts is a policy gap or popular tool, not one infection."
   tool: aggregate_logs
-  args: {query: 'destination.port:{{destination.port}} AND event.type:allowed AND NOT destination.ip:"10.0.0.0/8" AND NOT destination.ip:"172.16.0.0/12" AND NOT destination.ip:"192.168.0.0/16"', from: alert-7d, to: alert+30m, group_by: source.ip, group_size: 20, distinct: destination.ip}
-- id: applications
-  phase: scope
-  title: List the applications the firewall identified for the host
-  manual: |
-    If the firewall identifies applications (a next-generation firewall; pfSense has no application identification unless Suricata or ntopng is installed), list what it saw for the host in the last day.
-    TeamViewer, AnyDesk, RustDesk, Ngrok, ZeroTier, Psiphon, Tor and BitTorrent are remote access, tunnel, anonymising or peer-to-peer tools; an IT-approved one is expected from the support team only.
-  tool: aggregate_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.type:allowed AND network.application:*', from: alert-24h, to: alert+30m, group_by: network.application, group_size: 20}
+  args: {query: 'destination.port:{{destination.port}} AND event.type:allowed AND NOT destination.ip:"10.0.0.0/8" AND NOT destination.ip:"172.16.0.0/12" AND NOT destination.ip:"192.168.0.0/16"', from: alert-7d, to: alert+30m, group_by: source.ip, group_size: 15, distinct: destination.ip}
 - id: destination-reputation
   phase: scope
   title: Check the destination
-  manual: Look up the address on AbuseIPDB or your threat-intelligence platform. A mining pool, a Tor relay, an IRC server with abuse reports or a hosting address without business link raises the case; a known supplier or a major cloud service lowers it.
+  manual: "A mining pool, Tor relay or reported IRC server raises the case; a known supplier or major cloud lowers it. Next map {{source.ip}} to its user (pfSense: Status > DHCP Leases; CMDB; EDR), find the owning process (EDR; netstat -ano; ss -tpn) and ask why."
   tool: abuseipdb
   args: {ip: '{{destination.ip}}'}
-- id: host-and-owner
-  phase: scope
-  title: Identify the host, the owner and the process
-  manual: |
-    Map {{source.ip}} to a machine and its user (pfSense: Status > DHCP Leases, Diagnostics > ARP Table; the CMDB; the EDR) and ask whether they know why the host connects there. On the host, find the process
-    that owns the connection (EDR network view; Windows: netstat -ano; Linux: ss -tpn). For a miner, look for sustained CPU load; for direct SMTP, the mail queue; for SMB, which user and process
-    started it (a document with a remote image link, a malicious shortcut). Check the other alerts of the host.
-  tool: alert_history
-  args: {entity: '{{source.ip}}', all_rules: true, days: 14}
 - id: block-destination
   phase: contain
-  title: Block the destination
-  manual: |
-    Block the destination address outbound (pfSense: Firewall > Aliases and a floating or LAN rule, or remove the rule that allows the port to the Internet). Better than blocking the address is to
-    block the service for the whole network: close the egress rule for that port and allow it only to the few servers that need it.
+  title: Block the destination or the service
+  manual: "Block the address outbound (pfSense: Firewall > Aliases, floating rule). Better: close the egress rule for that port and allow it only to the few servers that need it."
   action: block_ip
   args: {ip: '{{destination.ip}}', duration: 168h, direction: out}
 - id: isolate-host
   phase: contain
   title: Isolate the host if it is malware
-  manual: |
-    If the process is unknown, a miner, a Tor or tunnel client nobody installed, or SMB, RDP or WinRM went out without explanation, isolate the host (EDR containment, or a block rule on its VLAN
-    interface), keep it on for the triage package, and warn the user.
+  manual: "If the process is unknown, a miner, an uninstalled Tor or tunnel client, or SMB, RDP or WinRM left unexplained: EDR isolation or a VLAN block rule, triage package, warn the user. After SMB or RDP out, reset the logged-on users' passwords."
   action: isolate_host
   args: {host: '{{source.ip}}'}
-- id: eradicate
-  phase: eradicate
-  title: Remove the tool and reset the exposed credentials
-  manual: |
-    Remove the miner, tunnel or remote tool and find how it arrived (download, a vulnerable service, a macro). After an SMB or RDP connection to the Internet, change the passwords of the users logged on
-    to the host: their NTLM hashes may have been captured. After an LDAP callback, patch the Java application named by the host's owner (Log4Shell-type JNDI lookups) and look for a second stage.
-- id: open-case
-  phase: close
-  title: Record the case
-  manual: Write down the host, the service, the destination, what the owner said, whether it was a legitimate use, and what was blocked.
-  action: create_ticket
-  args: {title: 'Unwanted outbound service from {{source.ip}} to {{destination.ip}}:{{destination.port}}', severity: medium, body: 'Host, service, destination, process, owner answer, blocking.'}
 escalate_if:
-- "The process behind the connection is unknown, or the host belongs to a user who has no use for the service (a miner, a Tor client, a Metasploit port, an RDP or SMB connection to a stranger)."
-- "The host sent SMB, RDP, WinRM or SQL to the Internet and holds privileged credentials, or a large upload went with it."
-- "The same destination or tool is used by several hosts that nobody deployed."
-- "The connection started right after an exposed service, a phishing attachment or a vulnerability on the host (see the other alerts of the host)."
+- The process is unknown, or the host's user has no use for the service (miner, Tor, Metasploit port, RDP or SMB to a stranger).
+- The host sent SMB, RDP, WinRM or SQL out while holding privileged credentials, or with a large upload.
+- Several hosts use the same destination or tool that nobody deployed.
 close_if:
-- {when: "The use is approved and documented (the support team's remote tool, a developer's git over SSH, the mail gateway, a cloud file share over SMB) and the host, the destination and the application match the exception", verdict: benign_true_positive}
-- {when: "A web application or a vendor tool that uses the port for something else (a service on 4444, 1337, 7000 or 9001), confirmed by the destination and the process, and excluded for this destination", verdict: false_positive}
+- {when: "Approved and documented use (support remote tool, git over SSH, mail gateway) and host, destination and application match", verdict: benign_true_positive}
+- {when: "A web app or vendor tool using the port for something else, confirmed by destination and process, destination excluded", verdict: false_positive}

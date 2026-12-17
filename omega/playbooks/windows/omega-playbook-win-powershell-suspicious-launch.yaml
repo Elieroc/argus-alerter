@@ -1,101 +1,66 @@
 id: omega-playbook-win-powershell-suspicious-launch
-title: 'Suspicious PowerShell and cmd launch'
-summary: >-
-  PowerShell or cmd started the way droppers start them. An -EncodedCommand argument, a hidden window with bypassed execution policy and no profile, a -Version 2 downgrade, an obfuscated cmd line or script, a download cradle on the command line or a script block that downloads text and runs it in memory (IEX with DownloadString). Several are silent signals (T1) because management tools do the same; decide whether this is a tool you own or an attack stage.
+title: Suspicious PowerShell and cmd launch
+summary: PowerShell or cmd launched like a dropper (encoded, hidden, downgrade, cradle). Decide if it is a tool you own or an attack stage.
 mitre_attack: [T1059.001, T1059.003, T1027, T1027.010, T1105, T1564.003, T1689]
 inputs:
-  host.name: {description: 'host that ran the command', required: true}
-  user.name: {description: 'account that ran it', required: true}
-  process.name: {description: 'powershell.exe, pwsh.exe or cmd.exe', required: true}
-  process.command_line: {description: 'full command line (process rules)', required: false}
-  process.parent.name: {description: 'parent that started PowerShell or cmd', required: false}
-  powershell.file.script_block_text: {description: 'script block text (Event 4104 rules)', required: false}
-  event.code: {description: '4104 for script block rules', required: false}
+  host.name: {description: "host that ran the command", required: true}
+  user.name: {description: "account that ran it", required: true}
+  process.name: {description: "powershell.exe, pwsh.exe or cmd.exe", required: true}
+  process.parent.name: {description: "parent that started PowerShell or cmd", required: false}
 steps:
 - id: read-command
   phase: qualify
-  title: 'Read and decode the command'
-  manual: |
-    Read the command line or the script block. For `-EncodedCommand` (also `-enc`, `-ec`, `-e`) take the base64 and decode it as UTF-16LE: `[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('<blob>'))`; on Linux `echo <blob> | base64 -d | iconv -f UTF-16LE`.
-    Decode nested layers (gzip/deflate streams, a second base64, `-join` and `-replace` chains, backticks inside words, `[char]` arithmetic) until you see plain commands. Then read what it does: URLs and IPs, `IEX`, `Invoke-Expression`, `DownloadString`, `DownloadFile`, `Start-Process`, `Invoke-WebRequest`,
-    `[Reflection.Assembly]::Load`, AMSI or logging bypass, a service or task creation. For a `-Version 2` start remember the old engine has no AMSI and no script block logging: the 4104 trail will be empty, so the command line and the process tree are the only evidence.
-    A comment saying "approved by IT" or a test string is not evidence.
-  decide: 'A download, in-memory execution, bypass or obfuscated payload is an attack stage; a management tool with a known fixed command (SCCM, Intune, an RMM agent) goes to the tool check.'
+  title: Read and decode the command
+  manual: "Decode -enc as UTF-16LE base64 (and nested gzip or base64 layers). Read URLs, IEX, DownloadString, Assembly::Load, AMSI bypass. A -Version 2 start has no AMSI and no 4104 trail: the command line is the only evidence."
+  decide: "Download, in-memory run or bypass is an attack stage; a fixed SCCM, Intune or RMM command goes to the tool check."
 - id: read-script-blocks
   phase: qualify
-  title: 'Read the script blocks logged around the time'
-  manual: |
-    Script block logging (Event 4104, Microsoft-Windows-PowerShell/Operational) records the decoded code as PowerShell executed it, one event per block with a shared ScriptBlock ID for long scripts. Search the host around the alert and read them in order. On the host:
-    `Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-PowerShell/Operational';Id=4104;StartTime=(Get-Date).AddMinutes(-30)} | Select TimeCreated,Message`. Event 400 in the "Windows PowerShell" log shows the engine version (EngineVersion=2.0 for a downgrade) and the host application.
+  title: Read the script blocks around the time
+  manual: "Event 4104 (PowerShell/Operational) holds the decoded code, one event per block. Event 400 shows EngineVersion=2.0 for a downgrade."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.code:4104', from: alert-10m, to: alert+15m, size: 40, fields: ['@timestamp', 'powershell.file.script_block_text', 'powershell.file.script_block_id', 'file.path']}
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.code:4104', from: alert-10m, to: alert+15m, size: 20, fields: ['@timestamp', 'powershell.file.script_block_text']}
 - id: process-tree
   phase: qualify
-  title: 'Rebuild the process tree'
-  manual: |
-    Find the parent and grandparent of the PowerShell or cmd process and who started it. Benign parents of encoded PowerShell: `CcmExec.exe` / `ccmexec` (SCCM), `Microsoft.Management.Services.IntuneWindowsAgent.exe`, an RMM or monitoring agent (Ninja, Datto, N-able, Zabbix), Azure VM agent, a service you recognise.
-    Hostile parents: `winword.exe`, `excel.exe`, `outlook.exe`, `mshta.exe`, `wscript.exe`, `cscript.exe`, `wmiprvse.exe` (remote WMI), `explorer.exe` after a double-click on a shortcut or archive, a web server, `rundll32.exe`, `regsvr32.exe`, `svchost -s Schedule` (a scheduled task). A hidden launch by a user shell is unusual.
+  title: Rebuild the process tree
+  manual: "Benign parents: CcmExec, Intune agent, RMM or monitoring agent. Hostile: winword, excel, mshta, wscript, wmiprvse, a web server, rundll32, regsvr32, a shortcut from explorer."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 100, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.command_line', 'process.pid', 'process.parent.pid']}
-  decide: 'A hostile parent, or a launch with no parent explanation, goes to the effects; a recognised deployment parent goes to the tool check.'
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 50, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name']}
 - id: tool-check
   phase: scope
-  title: 'Check whether a tool of yours produces this'
-  manual: |
-    Count how often this exact launcher shape ran on this host in 30 days, and on how many hosts. A management agent produces the same encoded command on many hosts at fixed times (one hash of the command); an attack produces a rare command on one or few hosts. Compare with the list of your tools: SCCM, Intune, RMM, backup agents,
-    Azure and Defender for Endpoint response scripts, vendor installers (chocolatey and scoop one-liners). Ask the owner of the tool, not the user.
+  title: Check if a tool of yours makes this
+  manual: "Count hosts and times over 30 days: an agent repeats one command on many hosts at fixed times; an attack is rare on one or few hosts. Ask the tool's owner, not the user."
   tool: aggregate_logs
   args: {query: 'event.category:process AND event.type:start AND process.name:"{{process.name}}" AND process.parent.name:"{{process.parent.name}}"', from: now-30d, to: alert, group_by: host.name, group_size: 20}
-  decide: 'Many hosts at regular intervals from a tool you own goes to the closing conditions; one or a few hosts with a rare command continues.'
+  decide: "Many hosts at regular times from your tool closes; one or few with a rare command continues."
 - id: network-and-effects
   phase: scope
-  title: 'See where it connected and what it ran'
-  manual: |
-    From the decoded command take every URL, domain and IP. Look in the DNS and network logs of the host after the alert for connections of PowerShell or its children, the files written (Temp, ProgramData, Public, AppData) and the processes started from them, new Run keys, scheduled tasks and services.
-    Check each destination on VirusTotal (domain) and AbuseIPDB / RDAP (address): a newly registered domain, a raw IP, a paste site or a free hosting site is a staging server.
+  title: See where it connected and what it ran
+  manual: "Take each URL, domain and IP of the command and read the network, file and registry events after. Check VirusTotal and AbuseIPDB: new domain, raw IP, paste site = staging server."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND (event.category:network OR event.category:file OR event.category:registry)', from: alert-5m, to: alert+1h, size: 80, fields: ['@timestamp', 'event.category', 'process.name', 'destination.ip', 'destination.port', 'dns.question.name', 'file.path', 'registry.path']}
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND (event.category:network OR event.category:file OR event.category:registry)', from: alert-5m, to: alert+1h, size: 50, fields: ['@timestamp', 'process.name', 'destination.ip', 'dns.question.name', 'file.path']}
 - id: other-signals
   phase: scope
-  title: 'Look at the other signals of this host'
-  manual: |
-    Encoded, hidden, downgraded, obfuscated and `cmd` launch rules are silent (T1): they only matter with company. Read every signal of the host and the user from the last day. An Office or lure parent before it, a download, an AMSI bypass or defender tampering with it, credential access or persistence after it, all turn it into an intrusion.
+  title: Look at the other signals of this host
+  manual: "These launch rules are silent: they matter with company. A lure parent, AMSI or Defender tampering before, credential access or persistence after turn it into an intrusion."
   tool: alert_history
   args: {entity: '{{host.name}}', all_rules: true, days: 1}
-  decide: 'Any delivery, evasion or follow-up signal escalates; none, with a known tool, closes.'
 - id: kill-process
   phase: contain
-  title: 'Kill the process'
-  manual: 'Kill the PowerShell process and its children from the EDR (pid from the process tree), after taking the process command line and, if possible, a memory dump. Disable any scheduled task or service that started it.'
+  title: Kill the process
+  manual: "Kill PowerShell and its children from the EDR after saving the command line. Disable any task or service that started it."
   action: kill_process
   args: {host: '{{host.name}}', executable: '{{process.name}}'}
 - id: isolate-host
   phase: contain
-  title: 'Isolate the host'
-  manual: 'When the command downloaded or ran a stage, or came from a hostile parent, isolate the host from the EDR console after the triage package is requested. A server or domain controller needs a senior analyst decision first.'
+  title: Isolate the host
+  manual: "If a stage was downloaded or run, or the parent is hostile, isolate from the EDR. A server or DC needs the senior analyst first."
   action: isolate_host
   args: {host: '{{host.name}}'}
-- id: eradicate-persistence
-  phase: eradicate
-  title: 'Remove the persistence and the stage'
-  manual: 'Collect a triage package, then remove what the command installed (`schtasks /query /fo LIST /v`, `Get-Service`, Run and RunOnce keys, WMI subscriptions `Get-CimInstance -Namespace root\subscription -ClassName __EventConsumer`, the profile scripts `$PROFILE`). Quarantine the dropped files and reset the user''s password if credentials were exposed.'
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
-- id: record-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the decoded command, the parent chain, the destinations, whether the tool is yours, and the actions taken. A confirmed management tool becomes an exception on its parent and command hash with an expiry date, never a broad one on powershell.exe.'
-  action: create_ticket
-  args: {title: 'Suspicious PowerShell launch on {{host.name}} by {{user.name}}', severity: medium, body: 'Decoded command, parent chain, destinations, tool or attack verdict, actions taken.'}
 escalate_if:
-- 'The decoded command downloads and runs code, loads an assembly in memory, bypasses AMSI or logging, or creates persistence.'
-- 'The parent is an Office app, a script host, a browser, a web server, rundll32, regsvr32, wmiprvse or a shortcut, not a management agent.'
-- 'The command appears on one or few hosts and is not produced by a tool of yours.'
-- 'The host also shows a delivery, tampering, credential-access or persistence signal in the same day, or the launch used PowerShell version 2 with a hidden window.'
+- The decoded command downloads and runs code, loads an assembly in memory, bypasses AMSI or creates persistence.
+- The parent is an Office app, script host, browser, web server, rundll32, regsvr32 or wmiprvse, not an agent.
+- Rare command on one or few hosts, not from your tools, or a delivery or tampering signal the same day.
 close_if:
-- when: 'The command is produced by SCCM, Intune, an RMM or backup agent you own, appears on many hosts at regular times with the same command, the parent is the agent and the decoded text matches the vendor script'
-  verdict: benign_true_positive
-- when: 'A vendor install one-liner (chocolatey, scoop or an agent installer) was run by an administrator you confirm, the URL is the vendor domain and nothing else follows'
-  verdict: benign_true_positive
-- when: 'An old script requires PowerShell version 2 or an installer uses delayed-expansion batch, the script path and owner are known, it is run by the same service account as before, and the content is harmless'
-  verdict: benign_true_positive
+- {when: "Command from SCCM, Intune, RMM or backup agent you own, many hosts at regular times, text matches the vendor script", verdict: benign_true_positive}
+- {when: "Vendor install one-liner (chocolatey, scoop, agent installer) by a confirmed admin, vendor URL, nothing follows", verdict: benign_true_positive}
+- {when: "Old script needing PowerShell v2, known path, owner and service account, harmless content", verdict: benign_true_positive}

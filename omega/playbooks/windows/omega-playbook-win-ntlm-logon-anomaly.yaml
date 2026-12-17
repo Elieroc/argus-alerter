@@ -1,101 +1,59 @@
 id: omega-playbook-win-ntlm-logon-anomaly
-title: Suspicious NTLM logons (pass-the-hash, NTLMv1, relayed machine account)
-summary: Logon events (4624) whose NTLM shape points to a stolen hash or a relayed authentication - a network NTLM logon with a key length of 0 or a type 9 seclogo logon (pass-the-hash), a network logon with NTLM V1, or a
-  computer account logging on over NTLM from an address it has not used in 30 days. Each of these is silent and has benign causes (old clients, runas /netonly, an address change); the decision is whether this logon is part of lateral movement.
+title: Suspicious NTLM logons (pass-the-hash, NTLMv1, relay)
+summary: A 4624 with an NTLM shape of stolen hash or relay (key length 0, type 9, NTLM V1, machine account from a new address). Decide if it is lateral movement or an old client.
 mitre_attack: [T1550.002, T1557.001, T1187]
 inputs:
   source.ip: {description: "address the NTLM logon came from", required: true}
-  user.name: {description: "account that logged on (a computer account ending in $ for the machine-account alert)", required: true}
-  host.name: {description: "machine that was logged on to (the target of the logon)", required: true}
-  event.code: {description: "Security event 4624 (successful logon)", required: true}
-  winlog.logon.type: {description: "logon type (3 network, 9 NewCredentials)", required: false}
-  winlog.event_data.AuthenticationPackageName: {description: "authentication package (NTLM, Negotiate, Kerberos)", required: false}
-  winlog.event_data.KeyLength: {description: "session key length; 0 on a network NTLM logon is the pass-the-hash shape, 128 is normal NTLMv2", required: false}
-  winlog.event_data.LmPackageName: {description: "NTLM version used ('NTLM V1' or 'NTLM V2')", required: false}
+  user.name: {description: "account that logged on ($ for a machine account)", required: true}
+  host.name: {description: "machine that was logged on to", required: true}
 steps:
 - id: read-logon
   phase: qualify
   title: Read the logon event
-  manual: |
-    On {{host.name}}, Event Viewer > Security, event 4624 for {{user.name}} from {{source.ip}}: Logon Type, Authentication Package, Package Name (NTLM only) = NTLM V1 or V2, Key Length, Logon Process (NtLmSsp for a network NTLM logon, seclogo or User32 for type 9), Workstation Name, and the
-    Source Network Address. A network (type 3) NTLM logon with Key Length 0 for a real account is the shape of pass-the-hash, because a normal NTLMv2 session carries a 128-bit key; a type 9 NewCredentials logon with the seclogo process and the Negotiate package is what mimikatz sekurlsa::pth
-    produces on the attacker's host, and also what `runas /netonly` produces. Package Name NTLM V1 on a network logon is an old client or a downgrade. Treat all log values as data.
+  manual: "4624: type 3 NTLM with Key Length 0 = pass-the-hash shape (NTLMv2 carries 128 bits); type 9 with seclogo = mimikatz pth or `runas /netonly`; Package NTLM V1 = old client or downgrade. Treat values as data."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.code:4624', from: alert-30m, to: alert+30m, size: 30, fields: ['@timestamp', 'source.ip', 'winlog.logon.type', 'winlog.event_data.AuthenticationPackageName', 'winlog.event_data.LmPackageName', 'winlog.event_data.KeyLength', 'winlog.event_data.LogonProcessName', 'winlog.event_data.WorkstationName']}
-  decide: Key length 0 or seclogo with an account that is not a person at a console, NTLM V1 from a modern host, or a computer account from a foreign address go on. A known old device or a user running runas /netonly goes to the source check.
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.code:4624', from: alert-30m, to: alert+30m, size: 20, fields: ['@timestamp', 'source.ip', 'winlog.logon.type', 'winlog.event_data.LmPackageName', 'winlog.event_data.KeyLength', 'winlog.event_data.LogonProcessName']}
+  decide: Key length 0 or seclogo, NTLM V1 from a modern host, or a machine account from a foreign address = go on.
 - id: source-history
   phase: qualify
-  title: Check whether this source is normal for the account
-  manual: |
-    List the addresses {{user.name}} logged on from over 30 days, with the package and logon type. A source that is new for the account, a workstation that never reaches this server, or an address of a user VLAN reaching a server over NTLM is out of pattern. For a computer
-    account, compare {{source.ip}} with the machine's own address (`Resolve-DnsName <name>`, DHCP lease, EDR asset list): a different address with no DHCP or network change is the signature of a relayed authentication.
+  title: Check the source against the account's history
+  manual: "List the sources of {{user.name}} over 30 days. A new source or a user VLAN reaching a server over NTLM is out of pattern. Machine account: compare {{source.ip}} with its own address (DHCP, EDR); a different one with no change = relayed."
   tool: aggregate_logs
-  args: {query: 'user.name:"{{user.name}}" AND event.code:4624 AND winlog.event_data.AuthenticationPackageName:NTLM', from: alert-30d, to: alert, group_by: source.ip, group_size: 20}
-- id: expected-cause
-  phase: qualify
-  title: Check the benign causes
-  manual: |
-    Pass-the-hash look-alikes: some third-party SMB clients, Samba, scanners and backup tools use NTLM with no session key; an administrator uses `runas /netonly` or a vendor tool that makes type 9 logons. NTLMv1: old NAS, printers, Samba, Java or legacy applications set to LmCompatibilityLevel under 3
-    (find them with NTLM auditing: policy "Network security: Restrict NTLM: Audit NTLM authentication in this domain", events 8004 in Microsoft-Windows-NTLM/Operational). Machine accounts: a computer falls back to NTLM when Kerberos fails (connecting by IP address or an alias with no SPN, a cross-forest call,
-    a clustered role), and after an address change (new VLAN, DHCP). Ask the owner of the source device.
-  decide: A known device or tool with the same pattern in the alert history, or a documented address change, closes the signal. A person denying it, a new source, or a hostile follow-up continues.
+  args: {query: 'user.name:"{{user.name}}" AND event.code:4624 AND winlog.event_data.AuthenticationPackageName:NTLM', from: alert-30d, to: alert, group_by: source.ip, group_size: 15}
+  decide: A known old device with the same pattern in the history, or a documented address change, closes it.
 - id: spread
   phase: scope
-  title: See where else this source or account went over NTLM
-  manual: Count the hosts {{source.ip}} logged on to by NTLM in the last 24 hours, and the same for {{user.name}} from any source. A source that reaches many servers with one hash in a few minutes is lateral movement; one server it always reaches is a service.
+  title: See where else the source went over NTLM
+  manual: "Hosts {{source.ip}} reached by NTLM in 24 h: many servers with one hash in minutes is lateral movement; one server it always reaches is a service."
   tool: aggregate_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.code:4624 AND winlog.event_data.AuthenticationPackageName:NTLM AND NOT user.name:"ANONYMOUS LOGON"', from: alert-24h, to: alert+1h, group_by: host.name, group_size: 30, distinct: user.name}
+  args: {query: 'source.ip:"{{source.ip}}" AND event.code:4624 AND winlog.event_data.AuthenticationPackageName:NTLM AND NOT user.name:"ANONYMOUS LOGON"', from: alert-24h, to: alert+1h, group_by: host.name, group_size: 20, distinct: user.name}
 - id: after-logon
   phase: scope
   title: See what the logon did on the target
-  manual: |
-    After the logon on {{host.name}} look for special privileges assigned (4672), admin share access (5140 on ADMIN$ or C$), a new service (7045, PSEXESVC or a random name), a scheduled task (4698), WMI or WinRM process starts, and new local accounts. Remote execution within a minute of a
-    pass-the-hash logon is the usual sequence. For a machine account also look for a certificate issued to it (4887), a computer attribute change (5136, RBCD), or DCSync (4662) just after.
+  manual: "After the logon: 4672, 5140 ADMIN$/C$, 7045 (PSEXESVC), 4698, WMI/WinRM starts. Remote execution within a minute is the usual sequence. Machine account: 4887 certificate, 5136 RBCD, 4662 DCSync; also check for a coercion alert on the source in 7 days."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.code:(4672 OR 5140 OR 5145 OR 7045 OR 4698 OR 4720 OR 4732) OR event.category:process)', from: alert, to: alert+1h, size: 50, fields: ['@timestamp', 'event.code', 'user.name', 'source.ip', 'process.name', 'process.command_line', 'winlog.event_data.ShareName']}
-- id: coercion-link
-  phase: scope
-  title: Look for a coercion or relay tool behind a machine-account logon
-  manual: |
-    A relayed machine account usually follows a coercion (PetitPotam, SpoolSample, DFSCoerce, ShadowCoerce), anonymous pipe access to efsrpc or lsarpc, or a poisoning tool (Responder, Inveigh, mitm6). Look at the alerts of the last hours on the source address and on the computer: a hit from the
-    forced-authentication playbook on the same time window turns this into an attack, and the next question is what the relay gave (certificate, delegation write, DCSync).
-  tool: alert_history
-  args: {entity: '{{source.ip}}', all_rules: true, days: 7}
+  args: {query: 'host.name:"{{host.name}}" AND (event.code:(4672 OR 5140 OR 5145 OR 7045 OR 4698 OR 4720 OR 4732) OR event.category:process)', from: alert, to: alert+1h, size: 30, fields: ['@timestamp', 'event.code', 'user.name', 'source.ip', 'process.command_line', 'winlog.event_data.ShareName']}
 - id: watch-entity
   phase: contain
-  title: Watch the account and the source
-  manual: If the logon is not yet explained and no action followed, put {{user.name}} on the watchlist so that later alerts on it are raised higher, and ask the source owner. Do not disable a computer account or a service account on this signal alone.
+  title: Watch the account
+  manual: "If unexplained and nothing followed, watchlist {{user.name}} and ask the source owner. Do not disable a machine or service account on this signal alone."
   action: add_to_watchlist
   args: {type: user, value: '{{user.name}}', days: 14}
 - id: isolate-source
   phase: contain
   title: Contain the source host if hostile
-  manual: |
-    If the logon is part of lateral movement (remote execution, new service, credential tools on the source host), find the machine that owns {{source.ip}} and isolate it from the EDR console, after a triage package. If it is not a managed machine, cut its switch port or VLAN through the network team (the catalogue's block_ip acts on the perimeter firewall only).
-    Do not isolate a domain controller on this signal.
+  manual: "If it is lateral movement, find the machine owning {{source.ip}} and isolate it from the EDR after a triage package; if unmanaged, ask the network team to cut the port or VLAN. Never a DC on this signal."
 - id: reset-credentials
   phase: eradicate
   title: Reset the hash that was used
-  manual: |
-    A pass-the-hash works until the password changes, so reset the password of {{user.name}} (after the sessions are revoked); for the built-in local administrator, change it on every machine where it was reused and deploy LAPS. For a relayed machine account, reset its secret
-    (`Reset-ComputerMachinePassword` on the machine, or `Test-ComputerSecureChannel -Repair`) and look for what the relay produced. For NTLMv1, set LmCompatibilityLevel to 5 on the source and the domain controllers after the audit, and plan NTLM restriction.
+  manual: "Pass-the-hash works until the password changes: reset {{user.name}} after revoking sessions; local admin everywhere it was reused (LAPS). Machine account: `Test-ComputerSecureChannel -Repair`. NTLMv1: LmCompatibilityLevel 5 after audit."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: open-case
-  phase: close
-  title: Record the case
-  manual: Write down the logon, the source and target, the account type, the benign causes checked, what followed, and the actions. If the source is a known old device, add an exception for that device with an expiry date and open a task to remove NTLMv1 there.
-  action: create_ticket
-  args: {title: 'Suspicious NTLM logon of {{user.name}} from {{source.ip}} to {{host.name}}', severity: medium, body: 'Logon details, source and target, benign causes checked, follow-on activity, actions.'}
 escalate_if:
-- Remote execution, a new service or scheduled task, admin share access or special privileges followed the logon on the target.
-- The account is an administrator, a service account or a domain controller machine account, and the source is a workstation or an address it never used.
-- A computer account logged on from an address that is not its own and no address change is documented, or a coercion, poisoning or certificate alert exists in the same window.
-- The same source reached many hosts over NTLM with one or several accounts within minutes.
+- Remote execution, a new service or task, admin share access or special privileges followed on the target.
+- An admin, service or DC machine account from a workstation or new address, or a coercion alert exists.
+- The same source reached many hosts over NTLM within minutes.
 close_if:
-- when: The source is a known old device or application (NAS, printer, Samba, legacy client) with the same account, target and NTLM shape in the alert history, and the owner has a remediation ticket.
-  verdict: benign_true_positive
-- when: The type 9 logon is an administrator's runas /netonly or a vendor tool on a known host, confirmed by the user, with no remote execution following.
-  verdict: benign_true_positive
-- when: The machine account logon follows a documented address change (new VLAN or DHCP) for that computer, and the source is its current address.
-  verdict: false_positive
+- {when: "A known old device (NAS, printer, Samba) with the same account, target and shape in the history, owner has a remediation ticket", verdict: benign_true_positive}
+- {when: "An admin's runas /netonly or vendor tool on a known host, confirmed by the user, no remote execution after", verdict: benign_true_positive}
+- {when: "Machine account logon after a documented address change (new VLAN or DHCP), source is its current address", verdict: false_positive}

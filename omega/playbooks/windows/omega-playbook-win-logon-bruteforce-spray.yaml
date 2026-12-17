@@ -1,115 +1,61 @@
 id: omega-playbook-win-logon-bruteforce-spray
-title: 'Windows password guessing, spraying and user enumeration'
-summary: One address fails Windows logons in volume (20 or more 4625 in five minutes), fails ten times then succeeds, tries ten or more different accounts in ten minutes (spray), fails Kerberos pre-authentication
-  for ten or more accounts (4771, status 0x18) or asks for twenty or more accounts that do not exist (4768, status 0x6, kerbrute style). Decide whether an attacker is guessing passwords against the domain,
-  whether one guess worked, and which accounts were locked or taken.
+title: Windows password guessing, spraying and user enumeration
+summary: One address fails Windows logons in volume, tries many accounts (spray) or unknown accounts (kerbrute). Decide if a guess worked and which accounts were locked or taken.
 mitre_attack: [T1110.001, T1110.003, T1087.002, T1078]
 inputs:
-  source.ip: {description: 'address the failed or enumerating authentications come from', required: true}
-  host.name: {description: 'machine or domain controller that logged the events', required: true}
-  user.name: {description: 'account that was tried (one of many for a spray or an enumeration)', required: true}
-  event.code: {description: 'Security event ID: 4625 failed logon, 4624 success, 4771 Kerberos pre-authentication failed, 4768 TGT request', required: true}
-  winlog.event_data.Status: {description: 'failure status (0xC000006A wrong password, 0xC0000064 no such user, 0xC0000234 locked out; Kerberos 0x18 wrong password, 0x6 unknown user)', required: false}
-  winlog.logon.type: {description: 'logon type of the attempt (3 network, 10 remote desktop, 2 interactive)', required: false}
+  source.ip: {description: "address the failed or enumerating authentications come from", required: true}
+  host.name: {description: "machine or DC that logged the events", required: true}
+  user.name: {description: "account that was tried (one of many in a spray)", required: true}
 steps:
 - id: read-attempts
   phase: qualify
-  title: 'Read the failed authentications of the address'
-  manual: |
-    On the machine that logged them ({{host.name}}; for Kerberos the domain controllers), open Event Viewer > Security and filter on {{source.ip}}: 4625 (Status and SubStatus, Logon Type, Authentication Package, Workstation Name),
-    4771 (Failure Code 0x18 = wrong password, 0x12 = disabled, locked or expired), 4768 (Result Code 0x6 = client not found). 0xC000006A is a wrong password for an existing account, 0xC0000064 an account that does not exist
-    (enumeration), 0xC0000234 locked out, 0xC0000072 disabled. Logon type 3 is network (SMB, WinRM, many Kerberos paths), 10 remote desktop, 2 console.
+  title: Read the failed authentications of the address
+  manual: "4625 Status: 0xC000006A wrong password, 0xC0000064 no such user (enumeration), 0xC0000234 locked. Kerberos 4771 0x18 wrong password; 4768 0x6 unknown user. Logon type 3 network, 10 RDP."
   tool: search_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.code:(4625 OR 4771 OR 4768 OR 4624)', from: alert-30m, to: alert+30m, size: 60, fields: ['@timestamp', 'event.code', 'host.name', 'user.name', 'event.outcome', 'winlog.logon.type', 'winlog.event_data.Status', 'winlog.event_data.SubStatus', 'winlog.event_data.AuthenticationPackageName']}
-  decide: |
-    Many accounts with a few tries each is a spray, one account with many tries is guessing, mostly 0xC0000064 or 0x6 is enumeration, and any success from this address after failures is the worrying case.
+  args: {query: 'source.ip:"{{source.ip}}" AND event.code:(4625 OR 4771 OR 4768 OR 4624)', from: alert-30m, to: alert+30m, size: 40, fields: ['@timestamp', 'event.code', 'host.name', 'user.name', 'winlog.logon.type', 'winlog.event_data.Status']}
+  decide: Many accounts = spray; one account = guessing; 0xC0000064 or 0x6 = enumeration; any success after failures = worrying.
 - id: count-accounts
   phase: qualify
-  title: 'Count the accounts tried and the shape of the attack'
-  manual: |
-    Count the distinct accounts {{source.ip}} tried in the last 24 hours and how many tries each got. A spray keeps under the lockout threshold (often two or three tries per account), one account with hundreds of tries is guessing, and a list of non-existing names is enumeration.
+  title: Count the accounts tried
+  manual: "A spray stays under the lockout threshold (2 or 3 tries per account); hundreds of tries on one account is guessing."
   tool: aggregate_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.code:(4625 OR 4771 OR 4768)', from: alert-24h, to: alert+30m, group_by: user.name, group_size: 30, distinct: user.name}
+  args: {query: 'source.ip:"{{source.ip}}" AND event.code:(4625 OR 4771 OR 4768)', from: alert-24h, to: alert+30m, group_by: user.name, group_size: 20, distinct: user.name}
 - id: success-after-failures
   phase: qualify
-  title: 'Look for a successful logon from the same address'
-  manual: |
-    Search the successful logons (4624) from {{source.ip}} after the failures, and the Kerberos tickets issued (4768 with result 0x0, 4769). A success for one of the tried accounts is a guessed password: note the account, the logon type (10 is RDP, 3 network), the host and the time. Do
-    the same for any account in the tried list, because the attacker keeps the one that worked.
+  title: Look for a success from the same address
+  manual: "4624 or a 4768 result 0x0 from {{source.ip}} for any tried account = guessed password: note account, logon type, host, time. Then see what that account did (4672, other hosts, new tasks)."
   tool: search_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.code:(4624 OR 4768 OR 4769) AND NOT user.name:*$', from: alert-30m, to: alert+2h, size: 30, fields: ['@timestamp', 'event.code', 'host.name', 'user.name', 'winlog.logon.type', 'winlog.event_data.AuthenticationPackageName', 'winlog.event_data.Status']}
-  decide: |
-    A success means treat the account as compromised and go to account-activity at once. No success means the attack failed so far, but keep the source on the watch.
+  args: {query: 'source.ip:"{{source.ip}}" AND event.code:(4624 OR 4768 OR 4769) AND NOT user.name:*$', from: alert-30m, to: alert+2h, size: 20, fields: ['@timestamp', 'event.code', 'host.name', 'user.name', 'winlog.logon.type']}
+  decide: A success = compromised account, go to containment. None = attack failed so far, keep the source watched.
 - id: source-classification
   phase: scope
-  title: 'Classify the source address'
-  manual: |
-    Public address: look it up on AbuseIPDB; an address with reports, or a hosting or residential range, is Internet noise against an exposed service (RDP or SMB reachable from outside is the exposure to fix). Internal address: find the machine (DHCP lease, EDR
-    asset list) and whether it is a scanner, a jump host, or a server with a service account whose password expired (a single account, the same logon type 4 or 5 or 3, repeating at a fixed interval, often a scheduled task or a mapped drive: that is a misconfiguration, not an attack).
-    Skip the reputation lookup for private addresses.
+  title: Classify the source address
+  manual: "Public: reports or a hosting range = Internet noise on an exposed RDP/SMB (the exposure to fix). Internal: find the machine; one account at a fixed interval is an expired service password, not an attack. Skip the lookup for private addresses."
   tool: abuseipdb
   args: {ip: '{{source.ip}}'}
 - id: lockouts
   phase: scope
-  title: 'See the lockouts and the impact on accounts'
-  manual: |
-    Check how many accounts were locked (event 4740 on the domain controller, with Caller Computer Name) and which are still locked (`Search-ADAccount -LockedOut`). `Get-ADUser <name> -Properties LockedOut,BadLogonCount,LastBadPasswordAttempt,PasswordLastSet`
-    shows the state of one account. A spray that stays under the threshold leaves no lockouts, so no lockout does not mean no attack.
+  title: See the lockouts
+  manual: "4740 on the DC with Caller Computer Name; `Search-ADAccount -LockedOut`. A spray under the threshold leaves no lockouts: no lockout is not no attack."
   tool: aggregate_logs
-  args: {query: 'event.code:4740', from: alert-1h, to: alert+30m, group_by: user.name, group_size: 20}
-- id: account-activity
-  phase: scope
-  title: 'See what a successful account did'
-  manual: |
-    For an account that logged on from the address, list its activity after the logon: other hosts it reached (4624 type 3 and 10), special-privilege logons (4672), commands run (whoami, net, nltest), services and scheduled tasks created, and mail or VPN
-    sign-ins if the same password is used there (check the other authentication logs). Reuse of the password on VPN or mail is common after a spray.
-  tool: search_logs
-  args: {query: 'user.name:"{{user.name}}" AND (event.code:(4624 OR 4672 OR 4698 OR 7045) OR event.category:process)', from: alert, to: alert+2h, size: 50, fields: ['@timestamp', 'event.code', 'host.name', 'source.ip', 'winlog.logon.type', 'process.name', 'process.command_line']}
-- id: prior-alerts
-  phase: scope
-  title: 'Look at earlier alerts on the address and the account'
-  manual: |
-    Check the Argus alert history of {{source.ip}} and {{user.name}} over 30 days, all rules. The same address in a firewall, VPN or web alert shows a wider campaign.
-  tool: alert_history
-  args: {entity: '{{source.ip}}', all_rules: true, days: 30}
+  args: {query: 'event.code:4740', from: alert-1h, to: alert+30m, group_by: user.name, group_size: 15}
 - id: block-source
   phase: contain
-  title: 'Block the attacking address'
-  manual: |
-    If the address is public and not a partner, block it on the perimeter firewall for 24 hours. For an internal address, isolate the machine from the EDR console only if it is compromised; a scanner or a misconfigured service is fixed at its owner, not blocked.
-    Restrict RDP and SMB from the Internet at the firewall if they were exposed.
+  title: Block the attacking address
+  manual: "Public and not a partner: block 24 h on the perimeter firewall, and close RDP/SMB from the Internet if exposed. Internal: isolate only if compromised; a scanner or misconfigured service is fixed at its owner."
   action: block_ip
   args: {ip: '{{source.ip}}', duration: 24h, direction: in}
-- id: disable-compromised
-  phase: contain
-  title: 'Disable and reset an account that logged on'
-  manual: |
-    Only if a logon succeeded from the address: disable {{user.name}} (or the account that succeeded), end its sessions, and tell the user by phone. Check that multi-factor authentication is on for VPN and mail.
-  action: disable_account
-  args: {user: '{{user.name}}'}
 - id: reset-credentials
   phase: eradicate
-  title: 'Reset the passwords that were guessed'
-  manual: |
-    Reset the password of every account that succeeded from the address, revoke its sessions, and require a long unique password. For a spray, force a password change for accounts with weak or seasonal passwords and ban the guessed ones in the password policy.
+  title: Disable and reset the guessed accounts
+  manual: "Only if a logon succeeded: disable {{user.name}} or the account that succeeded, revoke sessions, phone the user, reset the password, check MFA on VPN and mail. After a spray, ban the guessed passwords."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: |
-    Write down the address, the accounts tried, whether any logon succeeded, the exposure of the targeted service, and the actions.
-  action: create_ticket
-  args: {title: 'Windows password attack from {{source.ip}}', severity: medium, body: 'Address, accounts tried, success, exposed service, actions taken.'}
 escalate_if:
-- 'A logon succeeded from the address after the failures, or for any account of the tried list.'
-- 'The attacked service is exposed to the Internet (RDP, SMB, ADFS, OWA) and the address has abuse reports, or the same address also appears in firewall, VPN or web alerts.'
-- 'Privileged accounts, service accounts or many accounts were tried, or the spray stayed under the lockout threshold on purpose.'
-- 'The source is an internal workstation or server that is not a scanner.'
+- A logon succeeded from the address after the failures, for any account of the tried list.
+- An exposed service (RDP, SMB, ADFS, OWA) is attacked from an address with abuse reports, or it also hits firewall or VPN alerts.
+- Privileged, service or many accounts were tried, or the source is an internal host that is not a scanner.
 close_if:
-- when: The source is an internal server whose service account has an expired or changed password, the failures repeat at a fixed interval against one account, and the owner confirms the fix.
-  verdict: benign_true_positive
-- when: The source is a registered authenticated vulnerability scanner or password-audit tool on its schedule, and no success outside the scan occurred.
-  verdict: benign_true_positive
-- when: All attempts failed, the address is Internet noise against a service that is not exposed or is already blocked, and no success or follow-up exists.
-  verdict: false_positive
+- {when: "An internal server with an expired service password: one account, fixed interval, the owner confirms the fix", verdict: benign_true_positive}
+- {when: "A registered authenticated scanner or password-audit tool on its schedule, no success outside the scan", verdict: benign_true_positive}
+- {when: "All attempts failed, Internet noise against a service that is not exposed or already blocked, no follow-up", verdict: false_positive}

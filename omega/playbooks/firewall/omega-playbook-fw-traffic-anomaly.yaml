@@ -1,6 +1,6 @@
 id: omega-playbook-fw-traffic-anomaly
 title: Firewall traffic anomaly
-summary: "The traffic a firewall sees changed sharply: far above or below the same hour of past weeks, five times the previous five minutes, or mostly denied. These are not attacks by themselves. Decide whether it is a real change (a flood, a scan wave, an outage, a policy that blocks everything) or a seasonal or business one (backup, campaign, migration, holiday)."
+summary: "Firewall traffic changed sharply: far from past weeks, 5x the last 5 minutes, or mostly denied. Decide whether it is a flood, scan wave or outage, or a business pattern."
 mitre_attack: [T1498, T1499, T1595, T1686]
 inputs:
   observer.name: {description: "the firewall whose traffic changed", required: true}
@@ -8,79 +8,45 @@ steps:
 - id: shape
   phase: qualify
   title: Look at the shape of the change
-  manual: |
-    Plot the connections of {{observer.name}} per five minutes over the last three hours (the firewall index in Kibana, Graylog or OpenSearch; pfSense: Status > Monitoring for the
-    states and traffic graphs). A step at an exact minute is a configuration, a device or a route change. A steep ramp is a flood or a scan wave. A short burst that returns by itself is a job.
-    A fall is an outage, a policy that blocks, or a log source that lost part of its traffic.
+  manual: "Plot connections per 5 minutes over 3 hours (pfSense: Status > Monitoring). A step at an exact minute is a config, device or route change; a steep ramp a flood or scan wave; a burst that returns a job; a fall an outage or a blocking policy."
   tool: aggregate_logs
   args: {query: 'observer.name:"{{observer.name}}" AND event.category:network', from: alert-3h, to: alert+30m, interval: 5m}
-  decide: A step change points to a change on the device (go to the recent configuration step); a ramp points to the sources; a fall goes to the device and the link.
 - id: compare-last-week
   phase: qualify
-  title: Compare with the same hours of the last days
-  manual: |
-    Look at the hourly volume of the last seven days. The baseline rule compares with the same hour of the same weekday over four weeks: check yesterday and the same day last week by eye
-    before believing the score. A weekly pattern (Monday morning, a nightly backup) is not an anomaly; a new level that stays is a new normal to document.
+  title: Compare with the same hours of past days
+  manual: "Read the hourly volume over 7 days, yesterday and the same day last week. A weekly pattern (Monday morning, nightly backup) is not an anomaly; a new level that stays is a new normal to document."
   tool: aggregate_logs
   args: {query: 'observer.name:"{{observer.name}}" AND event.category:network', from: alert-7d, to: alert+1h, interval: 1h}
 - id: split-outcome
   phase: qualify
   title: Split allowed and denied
-  manual: |
-    Count the allowed and denied connections of the last hour. A flood or scan that the firewall absorbs shows as mostly denied (the alert on the denied share fires at 70% over
-    500 connections). A policy mistake that blocks normal traffic shows as denied connections from internal sources to ordinary services.
+  manual: "Count allowed and denied over the last hour. A flood the firewall absorbs is mostly denied (the rule fires at 70% over 500). A policy mistake shows as internal sources denied to ordinary services."
   tool: aggregate_logs
   args: {query: 'observer.name:"{{observer.name}}" AND event.category:network', from: alert-1h, to: alert+30m, group_by: event.type, group_size: 5}
 - id: top-sources
   phase: scope
   title: Find who generates the traffic
-  manual: |
-    List the main source addresses during the anomaly. One or a few public addresses is a flood or a scan (continue with the playbook of Internet scanning for each). Many different
-    internal addresses at the same time is a backup, an update, a login storm after an outage, or a worm. One internal address is a host that went wrong.
+  manual: "List the main sources. A few public addresses is a flood or scan (see Internet scan); many internal ones is a backup, update, login storm or worm; one internal address is a host gone wrong."
   tool: aggregate_logs
-  args: {query: 'observer.name:"{{observer.name}}" AND event.category:network', from: alert-30m, to: alert+30m, group_by: source.ip, group_size: 20, distinct: destination.ip}
+  args: {query: 'observer.name:"{{observer.name}}" AND event.category:network', from: alert-30m, to: alert+30m, group_by: source.ip, group_size: 15, distinct: destination.ip}
 - id: top-ports
   phase: scope
   title: Find what they ask for
-  manual: |
-    List the destination ports. A single port on many destinations is a sweep or a worm; many ports on one destination is a port scan; port 53, 123 or 1900 with large volume from the Internet
-    is a reflection or amplification attack; port 443 on one published service is an application-layer flood. A normal mix of 443 and 53 at a higher level is business traffic.
+  manual: "One port on many destinations is a sweep or worm; many ports on one is a scan; large 53, 123 or 1900 from the Internet is reflection; 443 on one published service is an application flood."
   tool: aggregate_logs
-  args: {query: 'observer.name:"{{observer.name}}" AND event.category:network', from: alert-30m, to: alert+30m, group_by: destination.port, group_size: 20, distinct: source.ip}
-- id: recent-changes
-  phase: scope
-  title: Look for a configuration change on the device
-  manual: |
-    Read the configuration events of {{observer.name}} in the last 24 hours (pfSense: Diagnostics > Backup & Restore > Config History). A new rule, a removed rule, an interface
-    or route change or a new VPN right before the step explains a jump in denied traffic or a fall in allowed traffic.
-  tool: search_logs
-  args: {query: 'observer.name:"{{observer.name}}" AND event.category:configuration', from: alert-24h, to: alert+30m, size: 20, fields: ['@timestamp', 'user.name', 'message']}
+  args: {query: 'observer.name:"{{observer.name}}" AND event.category:network', from: alert-30m, to: alert+30m, group_by: destination.port, group_size: 15, distinct: source.ip}
 - id: business-context
   phase: scope
   title: Ask for the business explanation
-  manual: |
-    Check the calendar before calling it an attack: a marketing campaign or a sale, a migration, a backup or patch window, a new site or user group, an ISP failover, a holiday or a
-    closure, a software release. Ask the owner of the traffic seen in the top sources. A confirmed business reason with matching numbers closes the alert; a reason that does not match the volume does not.
+  manual: "Check the calendar and ask the traffic owner: campaign, migration, backup or patch window, ISP failover, holiday, release. Confirmed with matching numbers closes it; a reason that does not match the volume does not."
 - id: mitigate
   phase: contain
-  title: Mitigate only if it is hostile
-  manual: |
-    If a few public addresses make the flood, block them (pfSense: Firewall > Aliases and a floating block rule), or rate-limit new connections to the targeted service with a firewall
-    rule's advanced options (max new connections per second) and ask the ISP for upstream filtering if the link is saturated. If a policy mistake blocks business traffic, roll the
-    change back through the configuration-tampering playbook. Do not block internal backup or update traffic.
-- id: open-case
-  phase: close
-  title: Record and tune
-  manual: |
-    Write down the shape, the sources, the ports, the cause and the decision. If the cause is a recurring business pattern, note the day and hour so the next alert closes faster, and
-    raise or tune the threshold of the rule for this device rather than ignoring it.
-  action: create_ticket
-  args: {title: 'Firewall traffic anomaly on {{observer.name}}', severity: low, body: 'Shape, sources, ports, cause, decision.'}
+  title: Mitigate only if hostile
+  manual: "Block a few flooding public addresses (pfSense: Firewall > Aliases, floating rule) or rate-limit new connections to the target and ask the ISP for filtering if the link saturates. Roll back a policy mistake (configuration tampering). Never block backups."
 escalate_if:
-- "A few public addresses cause the rise and the target service slows down or is unavailable (denial of service)."
-- "Denied traffic jumped after a configuration change nobody can explain, or allowed traffic fell to near zero on a device that should carry traffic."
-- "Many internal hosts suddenly talk to the same port of many addresses (a worm), or one internal host generates the load."
-- "The change also shows a drop in logs, a new unusual port from the Internet, or a flow to an administration port."
+- A few public addresses cause the rise and the target service slows down or fails.
+- Denied traffic jumped after an unexplained configuration change, or allowed traffic fell to near zero.
+- Many internal hosts suddenly talk to one port of many addresses (worm), or one host generates the load.
 close_if:
-- {when: "The rise matches a known business event or a weekly pattern (campaign, backup, migration, update window) confirmed by its owner, and the sources and ports are the expected internal ones", verdict: benign_true_positive}
-- {when: "A short burst from an Internet scanner that the firewall denied, returned to normal by itself and touched no allowed port", verdict: false_positive}
+- {when: "A known business event or weekly pattern confirmed by its owner, with the expected internal sources and ports", verdict: benign_true_positive}
+- {when: "A short Internet-scanner burst the firewall denied, back to normal, no allowed port touched", verdict: false_positive}

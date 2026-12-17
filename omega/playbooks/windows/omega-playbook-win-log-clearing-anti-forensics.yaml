@@ -1,107 +1,60 @@
 id: omega-playbook-win-log-clearing-anti-forensics
-title: 'Event log clearing, logging disabled and other anti-forensics'
-summary: >-
-  The evidence on a Windows host is being destroyed or switched off. The Security (1102) or another log (104) was cleared, wevtutil, Clear-EventLog or auditpol did it, event logging or an ETW session was disabled, the audit policy of a domain controller changed (4719), the USN journal was deleted or free space wiped, a script deleted shadow copies, or a host that always reports went silent. Whoever does this is usually finishing an intrusion or ransomware: decide quickly which, and recover the evidence from the central log store.
+title: Event log clearing, logging disabled, anti-forensics
+summary: Logs cleared (1102, 104, wevtutil), logging or audit policy turned off, or shadow copies wiped. Decide if an intrusion or ransomware is ending, and save the evidence.
 mitre_attack: [T1070.001, T1070.004, T1562.002, T1562.006, T1490, T1485]
 inputs:
-  host.name: {description: 'host whose logs were cleared, disabled or that stopped reporting', required: true}
-  user.name: {description: 'account that cleared or changed the logging (Security 1102 carries it as SubjectUserName)', required: false}
-  event.code: {description: '1102 or 104 (log cleared), 4719 (audit policy), 4104 (script block)', required: false}
-  process.name: {description: 'process that did it (wevtutil.exe, auditpol.exe, fsutil.exe, cipher.exe, powershell.exe)', required: false}
-  process.command_line: {description: 'full command line', required: false}
-  process.parent.name: {description: 'parent of the process', required: false}
-  powershell.file.script_block_text: {description: 'script block that cleared logs or deleted shadow copies', required: false}
+  host.name: {description: "host whose logs were cleared or disabled, or went silent", required: true}
+  user.name: {description: "account that cleared or changed the logging", required: false}
 steps:
 - id: read-event
   phase: qualify
-  title: 'Read exactly what was cleared or turned off'
-  manual: |
-    Identify the situation from the alert. Security 1102 and System 104 say the log was cleared and by which account (SubjectUserName, SubjectDomainName, SubjectLogonId, the Channel for 104).
-    `wevtutil cl <log>`, `Clear-EventLog`, `Remove-EventLog`, `auditpol /clear` or `/remove` are commands that did it; `wevtutil sl <log> /e:false`, the Event Log service stopped or set disabled,
-    an `Enabled` value 0 under `WINEVT\Channels`, `logman stop` on an ETW session turn logging off instead. 4719 shows an audit category switched off (look at "Changes": Success or Failure removed).
-    `fsutil usn deletejournal /d C:` and `cipher /w:C:` erase file-system traces. Note the time and the Logon ID: it is the pivot for the steps below.
+  title: Read what was cleared or turned off
+  manual: "1102/104 = cleared (SubjectUserName, SubjectLogonId). `wevtutil cl`, `Clear-EventLog`, `auditpol /clear`; `wevtutil sl /e:false`, `logman stop` turn logging off; 4719 = audit category removed. Note the Logon ID: it is the pivot."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.code:(1102 OR 104 OR 1100 OR 4719 OR 7040 OR 7036) OR process.name:(wevtutil.exe OR auditpol.exe OR fsutil.exe OR cipher.exe OR logman.exe))', from: alert-1h, to: alert+30m, size: 80, fields: ['@timestamp', 'event.code', 'user.name', 'process.name', 'process.command_line', 'winlog.event_data.SubjectUserName', 'winlog.event_data.SubjectLogonId', 'winlog.channel']}
-  decide: 'Whatever the method, this is evidence destruction: go on to who did it and what they did before.'
+  args: {query: 'host.name:"{{host.name}}" AND (event.code:(1102 OR 104 OR 1100 OR 4719 OR 7040) OR process.name:(wevtutil.exe OR auditpol.exe OR fsutil.exe OR cipher.exe OR logman.exe))', from: alert-1h, to: alert+30m, size: 40, fields: ['@timestamp', 'event.code', 'user.name', 'process.command_line', 'winlog.event_data.SubjectLogonId']}
 - id: who-did-it
   phase: qualify
-  title: 'Identify the actor and the session'
-  manual: |
-    Find the logon (4624, same Logon ID as the clearing event) that owns the session: logon type 10 or 3 from an address, type 2 at the console, a service logon. Read the parent of the
-    command: an interactive cmd or PowerShell of an administrator after a normal logon, or `psexec`/`wmiprvse`/`WinRM` from another host, or a scheduled task. Compare with change records:
-    planned log maintenance and an archive-and-clear by a collection tool exist, but both are scheduled, by a named service account, outside business hours, and repeat.
-    A clearing by a human at 3 a.m. is not maintenance.
+  title: Identify the actor and the session
+  manual: "Find the 4624 with the same Logon ID: type 10 or 3 from an address, type 2, service. Read the parent: admin console, psexec, wmiprvse, WinRM or a task. Maintenance is scheduled, by a named service account, off-hours and repeats; a human at 3 a.m. is not."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.code:4624 AND winlog.event_data.TargetUserName:"{{user.name}}"', from: alert-2h, to: alert+10m, size: 20, fields: ['@timestamp', 'winlog.event_data.TargetUserName', 'winlog.logon.type', 'source.ip', 'winlog.event_data.TargetLogonId', 'winlog.event_data.LogonProcessName']}
-  decide: 'A named maintenance account on a schedule goes to the closing conditions; a remote logon, a new account or an unknown source address goes on.'
+  args: {query: 'host.name:"{{host.name}}" AND event.code:4624 AND winlog.event_data.TargetUserName:"{{user.name}}"', from: alert-2h, to: alert+10m, size: 15, fields: ['@timestamp', 'winlog.logon.type', 'source.ip', 'winlog.event_data.TargetLogonId']}
+  decide: A named maintenance account on a schedule = close. A remote logon, a new account or an unknown address = go on.
 - id: before-after
   phase: scope
-  title: 'Reconstruct what happened before the clearing'
-  manual: |
-    The clearing is the last step of the intrusion, so the earlier steps are in the central log store (the host copy is gone). Search the same host for the hour before: account creation
-    (4720, 4732), new services (7045, 4697), scheduled tasks (4698), encoded PowerShell, credential tools, remote access tools, RDP logons, large file writes or renames (ransomware). Also look at what
-    came next: `vssadmin delete shadows`, `wbadmin delete`, `bcdedit /set recoveryenabled no` mean ransomware is about to run or ran.
+  title: Reconstruct what happened before and after
+  manual: "The earlier steps are in the central store. Before: 4720/4732, 7045/4697, 4698, encoded PowerShell, credential or remote tools. After: `vssadmin delete shadows`, `wbadmin delete`, `bcdedit recoveryenabled no` = ransomware."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.category:process OR event.category:authentication OR event.category:iam)', from: alert-3h, to: alert+1h, size: 100, fields: ['@timestamp', 'event.code', 'user.name', 'process.name', 'process.command_line', 'process.parent.name', 'source.ip']}
+  args: {query: 'host.name:"{{host.name}}" AND (event.category:process OR event.category:authentication OR event.category:iam)', from: alert-3h, to: alert+1h, size: 60, fields: ['@timestamp', 'event.code', 'user.name', 'process.command_line', 'source.ip']}
 - id: other-hosts
   phase: scope
-  title: 'Check whether other hosts were touched by the same account or address'
-  manual: |
-    Search the whole fleet for the same account and for clearing events in the last day (1102, 104, wevtutil cl). Several hosts cleared within minutes by the same account is a domain-wide action
-    (ransomware pre-encryption or an operator cleaning up). Also check whether the clearing host is a domain controller or a server holding a role (backup, hypervisor management, CA): those are high-value.
+  title: Check other hosts and the logging health
+  manual: "Same account clearing several hosts in minutes = domain-wide (pre-encryption or clean-up). A DC, backup server or hypervisor is high-value. A silent host still answering ping has a tampered agent."
   tool: aggregate_logs
-  args: {query: 'event.code:(1102 OR 104) OR process.command_line:(*wevtutil* AND *cl*)', from: alert-24h, to: alert+30m, group_by: host.name, group_size: 20}
-  decide: 'More than one host, or a server in a critical role, is an incident whatever the account says.'
-- id: logging-health
-  phase: scope
-  title: 'Check that the host still reports and what is missing'
-  manual: |
-    Count the events of the host per 10 minutes around the alert. A drop to zero after the clearing means the agent, the Event Log service or Sysmon was stopped (the host-stopped-reporting rule
-    is the same fact from the collection side). A silent host that is also off the network is a shutdown or a crash; a silent host that still answers ping is a tampered agent. For a domain controller
-    read 4719 to see which audit categories were weakened, and compare the audit policy with the GPO (`auditpol /get /category:*` against the baseline).
-  tool: aggregate_logs
-  args: {query: 'host.name:"{{host.name}}"', from: alert-2h, to: now, interval: 10m}
+  args: {query: 'event.code:(1102 OR 104) OR process.command_line:(*wevtutil* AND *cl*)', from: alert-24h, to: alert+30m, group_by: host.name, group_size: 15}
+  decide: More than one host, or a critical server, is an incident whatever the account says.
 - id: isolate-host
   phase: contain
-  title: 'Isolate the host'
-  manual: |
-    If the actor is not a named maintenance process, isolate the host from the EDR console (containment keeps the management channel) and take a triage package before any reboot. A domain controller or
-    a hypervisor is never isolated on this signal alone: have a senior analyst decide.
+  title: Isolate the host
+  manual: "Unless the actor is a named maintenance process: isolate via the EDR and take a triage package before any reboot. A DC or hypervisor is never isolated on this signal alone: a senior analyst decides."
   action: isolate_host
   args: {host: '{{host.name}}'}
 - id: disable-account
   phase: contain
-  title: 'Disable the account that cleared the logs'
-  manual: |
-    Disable {{user.name}} in Active Directory (`Disable-ADAccount`) after confirming it is not the account of a running service; revoke its sessions. A cleared log by an administrator account means
-    that account is compromised until the owner proves otherwise by phone.
+  title: Disable the account that cleared the logs
+  manual: "`Disable-ADAccount` {{user.name}} after checking it is not a running service. An admin who cleared a log is compromised until the owner proves otherwise by phone."
   action: disable_account
   args: {user: '{{user.name}}'}
 - id: preserve-evidence
   phase: eradicate
-  title: 'Preserve what is left'
-  manual: |
-    Ask the EDR for a triage package, copy the remaining .evtx files (`C:\Windows\System32\winevt\Logs`), the Amcache, Prefetch and the registry hives, and check the shadow copies still present
-    (`vssadmin list shadows`): they may contain the cleared logs. Export the central log store for the host for the last 7 days before its retention removes anything. Restart a stopped Event Log
-    service only after the evidence is copied, then re-enable the channels and audit policy from the GPO.
+  title: Preserve what is left
+  manual: "Copy the remaining .evtx (`winevt\\Logs`), Amcache, Prefetch, hives; check `vssadmin list shadows` (they may hold the cleared logs); export the central store for 7 days. Restart a stopped logging service only after copying."
   action: collect_triage_package
   args: {host: '{{host.name}}'}
-- id: record-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the log cleared, the actor and session, what was found before, what other hosts, and what was preserved. Never close without the "before" step done.'
-  action: create_ticket
-  args: {title: 'Logs cleared or logging disabled on {{host.name}}', severity: high, body: 'Log or policy, actor, method, earlier activity, other hosts, evidence preserved, actions taken.'}
 escalate_if:
-- 'The Security log was cleared and the actor is not a named maintenance service account running on a schedule.'
-- 'More than one host cleared logs or lost its agent within the same hour, or the host is a domain controller, backup server or other server in a critical role.'
-- 'Shadow copies were deleted, backups removed, or recovery disabled in the same window (ransomware).'
-- 'Anything suspicious (new account, new service, remote logon, credential tool, encoded PowerShell) is found in the hours before the clearing.'
-- 'A domain controller audit policy was weakened (directory access or account logon audit turned off) outside a change.'
+- Security log cleared by an actor that is not a named maintenance account on a schedule.
+- Several hosts cleared or went silent in the hour, or it is a DC, backup server or critical server.
+- Shadow copies or backups deleted, or something suspicious (new account, service, remote logon) before.
 close_if:
-- when: 'A named log-maintenance or collection service account cleared the log on its fixed schedule, the same event occurred at the same hour on previous days, the central store has the logs, and nothing else suspicious is on the host'
-  verdict: benign_true_positive
-- when: 'An administrator cleared a log during a documented test, rebuild or decommission of the host (change record, owner confirms by phone) and the host is not otherwise suspicious'
-  verdict: benign_true_positive
-- when: 'The host-stopped-reporting alert is a laptop or lab machine that was switched off, shown by no logons, the agent back after boot and no clearing events'
-  verdict: false_positive
+- {when: "A named maintenance account cleared on its usual schedule, the logs are in the central store, nothing else suspicious", verdict: benign_true_positive}
+- {when: "Admin cleared during a documented test, rebuild or decommission, owner confirms by phone", verdict: benign_true_positive}
+- {when: "A laptop or lab machine that was switched off: no logons, agent back after boot, no clearing events", verdict: false_positive}

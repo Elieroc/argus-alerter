@@ -1,97 +1,62 @@
 id: omega-playbook-win-masquerading-unusual-path
-title: 'Masquerading and execution from unusual paths'
-summary: >-
-  A program pretending to be something else or sitting where programs do not belong: a system utility copied under another name (the PE original file name gives it away), svchost or lsass running outside System32, an executable started from
-  Users\Public, PerfLogs, the Recycle Bin, Windows\Temp, a user Temp or Downloads folder, an unsigned DLL loaded by a system process from a user-writable path, or a LOLBin writing an alternate data stream. The renamed utility and the wrong-path system
-  name are strong; the unusual path and the DLL load are silent signals. Decide which program it really is, and where it came from.
+title: Masquerading and execution from unusual paths
+summary: A program disguised as another or run from where none belongs (renamed utility, system name outside System32, Public path). Decide what it is and where it came from.
 mitre_attack: [T1036.003, T1036.005, T1036, T1204.002, T1574.001, T1574, T1564.004]
 inputs:
-  host.name: {description: 'host where the program ran or the DLL was loaded', required: true}
-  user.name: {description: 'account the program ran as', required: false}
-  process.name: {description: 'name the program runs under (or the system process that loaded the DLL)', required: true}
-  process.executable: {description: 'full path of the program (process rules)', required: false}
-  process.pid: {description: 'pid of the program, if the sensor fills it, otherwise read it in the EDR', required: false}
-  process.command_line: {description: 'command line (process rules)', required: false}
-  process.parent.name: {description: 'parent of the program', required: false}
-  process.pe.original_file_name: {description: 'name the binary was built with, from the PE header (renamed-utility rule)', required: false}
-  dll.path: {description: 'path of the DLL that was loaded (DLL rule)', required: false}
+  host.name: {description: "host where the program ran or the DLL was loaded", required: true}
+  process.name: {description: "name the program runs under, or the loading process", required: true}
+  process.executable: {description: "full path of the program", required: false}
+  process.pid: {description: "pid of the program, if the sensor fills it", required: false}
+  dll.path: {description: "path of the DLL that was loaded (DLL rule)", required: false}
 steps:
 - id: identify-program
   phase: qualify
-  title: 'Identify what the program really is'
-  manual: |
-    Read the alert as data. Renamed utility: `process.name` is not `process.pe.original_file_name` (a file called svch0st.exe or update.exe whose original name is cmd.exe, powershell.exe, rundll32.exe, mshta.exe, certutil.exe, bitsadmin.exe, MSBuild.exe, psexec.c...).
-    Wrong-path system name: the genuine svchost.exe lives in `C:\Windows\System32` (or SysWOW64) and its parent is services.exe with `-k <group>`; lsass.exe is one instance whose parent is wininit.exe; csrss.exe, smss.exe, wininit.exe and winlogon.exe each have a fixed parent and session.
-    Unusual path: Users\Public, PerfLogs, `$Recycle.Bin`, Windows\Temp, Windows\Tasks, `AppData\Local\Temp`, Downloads, the ProgramData root. Alternate data stream: a name like `file.txt:payload.exe` on the command line.
-    On the host: `Get-AuthenticodeSignature <path>`, `Get-FileHash <path>`, `(Get-Item <path>).VersionInfo | fl *`, `dir /a /r <folder>` for streams. List what ran with {{process.name}} and its parent.
+  title: Identify what the program really is
+  manual: "Renamed: `process.name` differs from `process.pe.original_file_name` (cmd, rundll32, mshta, certutil, MSBuild). Real svchost is in System32 with parent services.exe; lsass has parent wininit. Check `Get-AuthenticodeSignature` and `Get-FileHash`."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'user.name', 'process.executable', 'process.command_line', 'process.parent.name', 'process.pe.original_file_name']}
-  decide: 'A system name outside System32, a renamed utility, or a program from a public folder with a command line that downloads, decodes or tunnels is a masquerade; go on. A portable tool the user just downloaded or a vendor installer in Temp goes to the prevalence check.'
+  args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert+30m, size: 30, fields: ['@timestamp', 'user.name', 'process.executable', 'process.command_line', 'process.parent.name', 'process.pe.original_file_name']}
+  decide: A system name outside System32, a renamed utility, or a Public-folder program that downloads or tunnels = masquerade.
 - id: origin-of-file
   phase: qualify
-  title: 'Find where the file came from'
-  manual: |
-    Find the creation of the file and the process that wrote it, in the day before: a browser or mail client download, an archive extraction, an Office document, a remote copy over SMB, a PowerShell or certutil download. The Mark-of-the-Web (`Get-Content <path> -Stream Zone.Identifier`) tells that it came from the Internet.
-    A file dropped by a remote execution service, a web server process or a document is intrusion; one extracted by the user from a vendor installer is not.
+  title: Find where the file came from
+  manual: "Find who wrote the file the day before: browser or mail download, archive, Office document, SMB copy, PowerShell or certutil. Zone.Identifier shows the Internet. A remote-exec, web server or document drop is an intrusion."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:file AND event.type:creation AND (file.path:"{{process.executable}}" OR file.path:"{{dll.path}}")', from: alert-24h, to: alert+30m, size: 20, fields: ['@timestamp', 'file.path', 'process.name', 'user.name']}
+  args: {query: 'host.name:"{{host.name}}" AND event.category:file AND event.type:creation AND (file.path:"{{process.executable}}" OR file.path:"{{dll.path}}")', from: alert-24h, to: alert+30m, size: 15, fields: ['@timestamp', 'file.path', 'process.name', 'user.name']}
 - id: fleet-prevalence
   phase: scope
-  title: 'Count the hosts that run the same name or path'
-  manual: 'Portable tools, game launchers and vendor installers show up on several machines; a masquerade usually does not. A system name outside System32 should be on no host at all. Count the hosts and the paths for the same process name over 30 days.'
+  title: Count the hosts that run the same name or path
+  manual: "Portable tools and installers appear on several hosts; a masquerade usually does not. A system name outside System32 should be on none."
   tool: aggregate_logs
-  args: {query: 'event.category:process AND event.type:start AND process.name:"{{process.name}}"', from: now-30d, to: now, group_by: process.executable, group_size: 20}
-  decide: 'One path on one host, outside the system folders, is the anomaly; the genuine path on every host means the rule saw a rare legitimate copy to be excluded after a check.'
+  args: {query: 'event.category:process AND event.type:start AND process.name:"{{process.name}}"', from: now-30d, to: now, group_by: process.executable, group_size: 15}
 - id: loaded-modules
   phase: scope
-  title: 'Check what the process loaded and connected to'
-  manual: |
-    For a DLL alert, the loading process is a system process (svchost, explorer, services, spoolsv, wmiprvse, lsass): a DLL from a user-writable path that is not signed there is a side-loading or search-order hijack, find the signed application next to it that loads it
-    (a legitimate exe copied with a malicious `version.dll`, `dbghelp.dll` or `wtsapi32.dll`). For the other alerts read the outbound connections of the program.
+  title: Check what it loaded and connected to
+  manual: "DLL alert: an unsigned DLL from a user path loaded by a system process is side-loading; find the signed exe beside it (`version.dll`, `dbghelp.dll`). Otherwise read the outbound connections."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND (event.category:network OR event.category:library)', from: alert-30m, to: alert+1h, size: 50, fields: ['@timestamp', 'destination.ip', 'destination.port', 'dll.path', 'dll.code_signature.trusted', 'event.category']}
-- id: prior-alerts
-  phase: scope
-  title: 'Look at the other signals of the host'
-  manual: 'A masquerading program is a tool of someone already on the host. Open the alerts of {{host.name}} for 7 days (all rules): credential access, persistence, discovery, remote execution. A silent unusual-path signal with nothing else around it is most often a downloaded installer.'
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+  args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND (event.category:network OR event.category:library)', from: alert-30m, to: alert+1h, size: 30, fields: ['@timestamp', 'destination.ip', 'dll.path', 'dll.code_signature.trusted']}
 - id: collect-evidence
   phase: contain
-  title: 'Collect a triage package and copy the file'
-  manual: 'Ask the EDR for a triage package; copy the program, the DLL and its signed host application before they are quarantined. Take the hash (`Get-FileHash -Algorithm SHA256 <path>`) and look it up on VirusTotal (the hash only, never upload the file from the corporate network).'
+  title: Collect a triage package
+  manual: "Copy the program, the DLL and its signed host app; take the SHA-256 and look it up on VirusTotal (hash only, never upload the file)."
   action: collect_triage_package
   args: {host: '{{host.name}}'}
 - id: kill-program
   phase: contain
-  title: 'Kill the masquerading process'
-  manual: 'Terminate the process and its children. Never kill a genuine system process (svchost, lsass, csrss, smss, wininit, winlogon): this is only for the copy that runs outside System32, after you checked its path. If the real lsass.exe loaded the DLL, isolate and reboot the host instead of killing it.'
+  title: Kill the masquerading process
+  manual: "Only the copy running outside System32. Never kill a genuine svchost, lsass, csrss or winlogon: if the real lsass loaded the DLL, isolate and reboot instead."
   action: kill_process
   args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.executable}}'}
 - id: quarantine-file
-  phase: contain
-  title: 'Quarantine the file'
-  manual: 'Quarantine the masquerading program, or the unsigned DLL (not the signed application that loaded it), through the EDR. Check the file is not the one running the company''s software first.'
+  phase: eradicate
+  title: Quarantine the file and what starts it
+  manual: "Quarantine the program or unsigned DLL (not the signed app that loaded it). Remove its persistence (tasks, services, Run keys, WMI). ADS: `Get-Item <file> -Stream *`, `Remove-Item -Stream <name>`."
   action: quarantine_file
   args: {host: '{{host.name}}', path: '{{process.executable}}'}
-- id: clean-up
-  phase: eradicate
-  title: 'Remove what started it and the streams (manual)'
-  manual: |
-    Find what starts the program: scheduled tasks (`schtasks /query /fo LIST /v`), services (`sc qc <name>`), Run keys, WMI subscriptions; remove them (see the persistence playbooks). Alternate data stream: `Get-Item <file> -Stream *` lists them,
-    `Remove-Item <file> -Stream <name>` removes one, `more < file.txt:payload.exe` reads text streams; remove the host file after copying it. Side-loaded DLL: delete it from the folder after the copy and verify the signed application is back to its vendor version.
-    Reset the account if the program ran with credentials that a person would not use.
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the program, its real name, its path, its origin, the hosts that have it, the persistence found and what was removed.'
-  action: create_ticket
-  args: {title: 'Masquerading or unusual-path execution on {{host.name}}', severity: high, body: 'Program, real identity, path, origin, hosts, persistence, actions taken.'}
 escalate_if:
-- 'A system process name runs outside System32 or SysWOW64, or a binary built as a system utility runs under another name, with a command line that downloads, decodes, tunnels or touches credentials.'
-- 'The file was dropped by a document, a browser download from an unknown site, a remote execution service or a web server process, or a system process loaded an unsigned user-path DLL.'
-- 'Other intrusion signals exist on the host in 7 days, or the same path or hash exists on several hosts.'
+- A system name outside System32, or a renamed utility that downloads, decodes, tunnels or touches credentials.
+- The file came from a document, unknown download, remote execution or web server, or a system process loaded a user-path DLL.
+- Other intrusion signals on the host in 7 days, or the same path or hash on several hosts.
 close_if:
-- {when: 'A signed vendor installer, a portable administration tool or a game launcher ran from Downloads or Temp, the user confirms it, it is on no other host as a system name, and nothing else is on the host', verdict: benign_true_positive}
-- {when: 'A renamed copy of a utility is bundled with a known product (a renamed curl or 7-Zip stub in its folder, signed by the vendor) and present on every host with that product', verdict: false_positive}
-- {when: 'A backup script names an alternate data stream on purpose and the owner confirms it', verdict: benign_true_positive}
+- {when: "A signed vendor installer, portable admin tool or game launcher ran from Downloads or Temp, the user confirms, on no other host", verdict: benign_true_positive}
+- {when: "A renamed utility bundled with a known product, vendor-signed, present on every host with that product", verdict: false_positive}
+- {when: "A backup script names an alternate data stream on purpose and the owner confirms", verdict: benign_true_positive}

@@ -1,99 +1,59 @@
 id: omega-playbook-lnx-ssh-bruteforce-and-spray
-title: SSH brute force, password spraying and success after failures
-summary: >-
-  Ten or more failed SSH logins from one address in five minutes, one address failing against eight or more accounts in ten minutes, or ten failures followed by a success within 15 minutes. The first two are Internet noise on an exposed host and only add risk; the third means a password was guessed. Decide whether an account is compromised.
+title: SSH brute force, spraying and success after failures
+summary: Many failed SSH logins from one address, against one or many accounts, or a success after failures. Decide if an account is compromised.
 mitre_attack: [T1110.001, T1110.003, T1110.004, T1078]
 inputs:
   source.ip: {description: 'address the attempts come from', required: true}
   host.name: {description: 'SSH server that logged the attempts', required: true}
-  user.name: {description: 'account targeted (or the account that succeeded after failures)', required: true}
+  user.name: {description: 'account targeted, or that succeeded after failures', required: true}
 steps:
 - id: read-attempts
   phase: qualify
   title: Read the attempts of this address
-  manual: |
-    Read the SSH authentication log of {{host.name}} for {{source.ip}} in the last two hours (`grep {{source.ip}} /var/log/auth.log`, `journalctl -u ssh -u sshd --since '-2h' | grep {{source.ip}}`, `lastb -i | grep {{source.ip}}`). List the accounts tried, how many failures, and whether a success came after.
-    One account many times is guessing; many accounts with one or two tries each (root, admin, ubuntu, oracle, test, postgres) is spraying or user enumeration; a success after failures is the case that matters. On an Internet-facing host this noise runs all day; the question is only whether it worked.
+  manual: "On {{host.name}}: `grep {{source.ip}} /var/log/auth.log`, `lastb -i`. One account many times is guessing; many accounts with 1-2 tries (root, admin, ubuntu) is spraying; a success after failures is the case that matters."
   tool: search_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.category:authentication AND event.action:ssh_login', from: alert-2h, to: alert+1h, size: 100, fields: ['@timestamp', 'host.name', 'user.name', 'event.outcome', 'source.ip', 'system.auth.ssh.method']}
-  decide: >-
-    A success from this address after failures goes straight to the account check. Failures only, with no success, goes on to scope and then to blocking.
+  args: {query: 'source.ip:"{{source.ip}}" AND event.category:authentication AND event.action:ssh_login', from: alert-2h, to: alert+1h, size: 50, fields: ['@timestamp', 'host.name', 'user.name', 'event.outcome']}
 - id: success-check
   phase: qualify
   title: Check for any success from this address
-  manual: >-
-    Search the whole estate, not only this host, for successful logins from {{source.ip}} in the last 7 days. A success on any host, even for an account that was not the target of the burst, means the password or key worked.
+  manual: "Look across the whole estate for successes from {{source.ip}} over 7 days: any success, even on another account, means the password or key worked."
   tool: aggregate_logs
   args: {query: 'source.ip:"{{source.ip}}" AND event.category:authentication AND event.action:ssh_login AND event.outcome:success', from: now-7d, to: now, group_by: user.name, group_size: 20, distinct: host.name}
-  decide: >-
-    Any success is a probable compromise of that account: go to the contain step for the account at once. No success goes on.
-- id: count-accounts
-  phase: scope
-  title: Count the accounts and hosts tried
-  manual: >-
-    Count the distinct accounts and the hosts this address tried in the last day. More than 8 accounts is spraying whatever the result; the same address on many hosts is a scanner working through the network.
-  tool: aggregate_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.category:authentication AND event.action:ssh_login AND event.outcome:failure', from: alert-24h, to: alert+1h, group_by: user.name, group_size: 20, distinct: host.name}
+  decide: "Any success is a probable compromise: lock the account. No success goes on."
 - id: source-reputation
   phase: scope
-  title: Check the reputation of the address
-  manual: >-
-    Look the address up (AbuseIPDB, your threat-intelligence platform). Hosting and residential addresses with many reports are background scanners; an address of a partner, your own site or a pentest is not an attacker. A well-reported address that succeeded is still the case that matters.
+  title: Check the address
+  manual: "Hosting or residential addresses with many reports are background scanners. A partner, your own site or a pentest is not an attacker."
   tool: abuseipdb
   args: {ip: '{{source.ip}}'}
 - id: account-history
   phase: scope
-  title: Check whether the account normally logs in from here
-  manual: >-
-    For {{user.name}}, list the addresses of its successful SSH logins over 30 days. A login from an address never seen, after failures, is a compromise until proven otherwise; the account used from this address regularly (a user behind a shared NAT that mistyped the password) is not.
+  title: Does the account log in from here?
+  manual: "List the addresses of {{user.name}}'s successful logins over 30 days. A never-seen address after failures is a compromise; a regular one (a user behind a shared NAT) is not."
   tool: aggregate_logs
   args: {query: 'user.name:"{{user.name}}" AND event.category:authentication AND event.action:ssh_login AND event.outcome:success', from: alert-30d, to: alert, group_by: source.ip, group_size: 20}
 - id: post-login-activity
   phase: scope
   title: See what the session did after a success
-  manual: >-
-    If a login succeeded, list the commands of {{user.name}} on {{host.name}} after it (`last -i`, `history`, the central process log): discovery, downloads, a key added to authorized_keys, sudo, other hosts. A login that is followed by nothing for minutes then a burst of commands is an operator.
+  manual: "Read the commands of {{user.name}} on {{host.name}} after the login: discovery, downloads, a key added to `authorized_keys`, sudo, other hosts."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert, to: alert+2h, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name']}
-- id: prior-alerts
-  phase: scope
-  title: Look at earlier alerts on the address and the account
-  manual: >-
-    Check earlier alerts and verdicts for the address in Argus (all rules, 30 days). A repeating background scanner with the same verdict each week is noise; a new address that succeeded is not.
-  tool: alert_history
-  args: {entity: '{{source.ip}}', all_rules: true, days: 30}
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert, to: alert+2h, size: 50, fields: ['@timestamp', 'process.command_line', 'process.parent.name']}
 - id: block-source
   phase: contain
   title: Block the attacking address
-  manual: >-
-    If the address is not a partner, one of your sites or an authorised scan, block it for 24 hours on the perimeter firewall (an alias with a floating rule, direction in). For repeated sources, put the SSH service behind a VPN or allow list, and enable fail2ban or sshguard.
+  manual: "Unless it is a partner, your own site or an authorised scan, block it 24 h on the perimeter firewall (direction in). Put SSH behind a VPN or allow list, enable fail2ban."
   action: block_ip
   args: {ip: '{{source.ip}}', duration: 24h, direction: in}
 - id: reset-account
   phase: contain
   title: Lock and reset a compromised account
-  manual: >-
-    If a login succeeded from this address for an account that does not use it, kill its sessions (`pkill -KILL -u {{user.name}}`), lock it and force a password reset; remove unknown keys from `authorized_keys`. Tell the user by phone.
+  manual: "If a login succeeded for an account that does not use this address: `pkill -KILL -u {{user.name}}`, lock it, reset the password, remove unknown keys, phone the user. Then set `PasswordAuthentication no`."
   action: disable_account
   args: {user: '{{user.name}}'}
-- id: reset-credentials
-  phase: eradicate
-  title: Reset the credentials and harden the service
-  manual: >-
-    Reset the password, review the account's activity in the session, and turn off password authentication for SSH (`PasswordAuthentication no`, keys or certificates only, `PermitRootLogin no`) so a guessed password cannot work again.
-  action: reset_password
-  args: {user: '{{user.name}}'}
-- id: close-case
-  phase: close
-  title: Record the case
-  manual: >-
-    Record the address, accounts tried, whether a login succeeded and the actions. For a pure failure burst, a short note is enough.
-  action: create_ticket
-  args: {title: 'SSH brute force from {{source.ip}} on {{host.name}}', severity: medium, body: 'Address, accounts, success or not, actions.'}
 escalate_if:
-- 'A login succeeded from the attacking address, on any host, for any account, and the session ran commands.'
-- 'The account is root, an administrator, a service account or has sudo rights, or a key was added to authorized_keys.'
-- 'The same address succeeded on several hosts, or other alerts for it or the host (risk roll-up) exist.'
+- A login succeeded from the attacking address, on any host or account, and the session ran commands.
+- The account is root, an admin, a service account or has sudo, or a key was added to authorized_keys.
+- The same address succeeded on several hosts, or a risk roll-up exists for it.
 close_if:
-- {when: 'All attempts failed, the address is Internet background noise with no success anywhere and no other activity, and a block is in place or not needed', verdict: false_positive}
-- {when: 'The address belongs to the company, a partner or a vulnerability scanner, or a known user behind a shared NAT mistyped a password and then succeeded, the user confirms', verdict: benign_true_positive}
+- {when: "All attempts failed, Internet background noise, no success anywhere, block in place or not needed", verdict: false_positive}
+- {when: "Company, partner or scanner address, or a known user behind a shared NAT mistyped then succeeded and confirms", verdict: benign_true_positive}

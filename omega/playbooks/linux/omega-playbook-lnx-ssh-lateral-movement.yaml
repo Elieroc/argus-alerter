@@ -1,98 +1,56 @@
 id: omega-playbook-lnx-ssh-lateral-movement
 title: SSH lateral movement, agent hijacking and remote staging
-summary: >-
-  One account opens SSH connections to ten or more addresses in ten minutes (worm or intruder), a command runs with SSH_AUTH_SOCK pointing at another user's agent socket in /tmp or /run/user, or scp, rsync or sftp push files into /tmp, /var/tmp or /dev/shm of another host. Decide whether a compromised host is being used to reach the rest of the network.
+summary: One account fans out over SSH, uses another user's agent socket, or pushes files to remote temp directories. Decide if a compromised host is reaching the network.
 mitre_attack: [T1021.004, T1563.001, T1570, T1018, T1550]
 inputs:
   host.name: {description: 'host the movement starts from', required: true}
   user.name: {description: 'account used', required: true}
-  process.name: {description: 'ssh, scp, rsync, sftp or the command run with the hijacked agent', required: true}
-  process.command_line: {description: 'command line with the target and SSH_AUTH_SOCK (process rules)', required: false}
-  destination.ip: {description: 'one of the addresses contacted over SSH (fan-out rule)', required: false}
-  destination.port: {description: 'port contacted (fan-out rule)', required: false}
 steps:
 - id: read-activity
   phase: qualify
   title: Read the connections and the commands
-  manual: |
-    Read the command as data. Fan-out: which addresses, which port (22 or an unusual one), how many in 10 minutes, with which options (`-o StrictHostKeyChecking=no`, `-o UserKnownHostsFile=/dev/null`, `BatchMode=yes` are used by worms and scripts).
-    Agent hijack: `SSH_AUTH_SOCK=/tmp/ssh-XXXX/agent.NNN ssh host` run by an account that does not own the socket (`ls -l /tmp/ssh-*/ /run/user/*/keyring/ssh`). Staging: `scp tool user@host:/tmp/`, `rsync -a x host:/dev/shm/`.
-    A configuration-management controller, a jump host, a monitoring poller or an orchestration tool fans out to many hosts all day; a developer account on a web server does not.
+  manual: "Read the command as data. Fan-out: how many targets in 10 minutes, port, `-o StrictHostKeyChecking=no` or `BatchMode=yes` (worms). Hijack: `SSH_AUTH_SOCK=/tmp/ssh-*` owned by another user. Staging: `scp x host:/tmp/`, `rsync` to /dev/shm."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:network AND destination.port:22', from: alert-30m, to: alert+1h, size: 100, fields: ['@timestamp', 'destination.ip', 'destination.port', 'process.name', 'user.name']}
-  decide: >-
-    Many new internal targets from a host that never connects out over SSH, a socket owned by another user, or files pushed to a temporary directory goes on. A known controller or jump host with its usual targets goes to the close conditions.
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:network AND destination.port:22', from: alert-30m, to: alert+1h, size: 50, fields: ['@timestamp', 'destination.ip', 'process.name']}
+  decide: New internal targets, a foreign socket or temp-dir pushes go on; a known controller or jump host goes to close.
 - id: expected-role
   phase: qualify
-  title: Check whether the host and account normally do this
-  manual: >-
-    Count the distinct targets {{user.name}} reached over SSH from {{host.name}} per day in the last 30 days. A host with a long steady history of outbound SSH to the same machines is a controller; a first fan-out is an event. Check the inventory for the role of the host.
+  title: Does the host normally do this?
+  manual: "Count the targets {{user.name}} reached from {{host.name}} per day over 30 days. Weeks of the same targets is a controller; a first fan-out is an event. Check the host's role in the inventory."
   tool: aggregate_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:network AND destination.port:22', from: now-30d, to: alert, group_by: destination.ip, group_size: 30, interval: 1d}
-  decide: >-
-    Targets and rhythm already present for weeks are routine; new targets are not.
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:network AND destination.port:22', from: now-30d, to: alert, group_by: destination.ip, group_size: 20, interval: 1d}
 - id: target-logins
   phase: scope
   title: See what happened on the targets
-  manual: >-
-    Read the SSH logins on the target hosts from this source in the same period (`Accepted publickey|password for` lines, with the source address of {{host.name}}). Successful logins mean the movement worked; only failures mean a spray or a worm trying keys.
+  manual: "Read the SSH logins from this source on the targets. Successes on hosts the account does not usually reach are the new foothold: apply this playbook to them. Failures only mean a spray or a worm."
   tool: search_logs
-  args: {query: 'event.category:authentication AND event.action:ssh_login AND user.name:"{{user.name}}"', from: alert-30m, to: alert+1h, size: 100, fields: ['@timestamp', 'host.name', 'source.ip', 'event.outcome', 'system.auth.ssh.method']}
-  decide: >-
-    Successes on hosts the account does not usually reach are the new foothold: apply this playbook and the reverse-shell playbook to those hosts too.
+  args: {query: 'event.category:authentication AND event.action:ssh_login AND user.name:"{{user.name}}"', from: alert-30m, to: alert+1h, size: 50, fields: ['@timestamp', 'host.name', 'source.ip', 'event.outcome']}
 - id: key-origin
   phase: scope
   title: Find where the key or agent came from
-  manual: >-
-    Find how the account got a key or agent that opens many hosts: `ls -la ~{{user.name}}/.ssh`, `ssh-add -l` (as the owner), `grep -r 'BEGIN OPENSSH PRIVATE KEY' /home 2>/dev/null` and the earlier credential-read alerts. A forwarded agent (`ForwardAgent yes`) lets root on the server use the user's keys while they are connected.
-  tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:authentication', from: alert-1d, to: alert, size: 50, fields: ['@timestamp', 'user.name', 'event.action', 'event.outcome', 'source.ip', 'system.auth.ssh.method']}
+  manual: "Check `ls -la ~{{user.name}}/.ssh`, `ssh-add -l`, private keys under /home, earlier credential-read alerts. A forwarded agent (`ForwardAgent yes`) lets root use the user's keys."
 - id: staged-files
   phase: scope
-  title: Look for the files pushed to the targets
-  manual: >-
-    On the target hosts, `ls -la /tmp /var/tmp /dev/shm` for files written in the same minutes, then follow the temporary-directory playbook on any program found. Pushed binaries with `chmod +x` and executed are the next stage.
+  title: Look for files pushed to the targets
+  manual: "On the targets, `ls -la /tmp /var/tmp /dev/shm` for files written at the same time. A pushed binary with `chmod +x` is the next stage."
   tool: search_logs
-  args: {query: 'event.category:file AND event.type:creation AND (file.path:/tmp/* OR file.path:/var/tmp/* OR file.path:/dev/shm/*) AND process.name:(sshd OR scp OR sftp-server OR rsync)', from: alert-30m, to: alert+1h, size: 50, fields: ['@timestamp', 'host.name', 'file.path', 'process.name', 'user.name']}
-- id: prior-alerts
-  phase: scope
-  title: Look at the other alerts of the host and the account
-  manual: >-
-    Check the earlier alerts for {{host.name}} (all rules, 7 days). Lateral movement follows credential access and discovery on the first host; it is rarely the first sign.
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 7}
-- id: collect-evidence
-  phase: contain
-  title: Collect a triage package
-  manual: >-
-    Take the EDR triage package from the source host and from each target that accepted a login, with `~/.ssh` (`known_hosts`, `authorized_keys`, `config`), the agent sockets (`ls -l /tmp/ssh-*`) and the SSH logs.
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
+  args: {query: 'event.category:file AND event.type:creation AND (file.path:/tmp/* OR file.path:/var/tmp/* OR file.path:/dev/shm/*) AND process.name:(sshd OR scp OR sftp-server OR rsync)', from: alert-30m, to: alert+1h, size: 30, fields: ['@timestamp', 'host.name', 'file.path']}
 - id: isolate-source
   phase: contain
   title: Isolate the host the movement starts from
-  manual: >-
-    If this is not a known controller, isolate the source host through the EDR with the owner told: a worm or an operator is using it as a launch point. Kill the sessions (`pkill -KILL -u {{user.name}}`), the hijacked socket included.
+  manual: "Unless it is a known controller, isolate it through the EDR and tell the owner. Kill the sessions (`pkill -KILL -u {{user.name}}`), hijacked socket included."
   action: isolate_host
   args: {host: '{{host.name}}'}
 - id: disable-account
   phase: contain
   title: Lock the account and rotate its keys
-  manual: >-
-    Lock the account used, remove its public key from `authorized_keys` on every host that trusts it, and generate new keys. Disable agent forwarding (`ForwardAgent no`) in `/etc/ssh/ssh_config` where it is not needed.
+  manual: "Lock {{user.name}}, remove its public key from `authorized_keys` on every host that trusts it, generate new keys, set `ForwardAgent no` where unneeded."
   action: disable_account
   args: {user: '{{user.name}}'}
-- id: close-case
-  phase: close
-  title: Record the case
-  manual: >-
-    Record the source, targets reached, accounts and keys involved and files pushed. List every host where a login succeeded; those are all in scope for the incident.
-  action: create_ticket
-  args: {title: 'SSH lateral movement from {{host.name}}', severity: high, body: 'Source, targets, accounts and keys, files pushed, actions.'}
 escalate_if:
-- 'Logins succeeded on hosts the account never reaches, or files were pushed to temporary directories and run.'
-- 'The source host is not a controller or jump host, or the account is a service account, root, or a user whose agent was used by another user.'
-- 'The same account or key appears moving across several hosts, or a login anomaly or credential alert exists on the source.'
+- Logins succeeded on hosts the account never reaches, or pushed files were run.
+- The source is not a controller or jump host, or the account is root, a service account, or a user whose agent was hijacked.
+- The same account or key moves across several hosts, or a login or credential alert exists on the source.
 close_if:
-- {when: 'The host is a documented controller, jump host, monitoring poller or deployment server, the targets match its usual list and the account is its own', verdict: false_positive}
-- {when: 'An administrator copied tools to temporary directories of known hosts for a documented maintenance task, confirmed by the administrator', verdict: benign_true_positive}
+- {when: "Documented controller, jump host, poller or deployment server, usual targets, its own account", verdict: false_positive}
+- {when: "An admin copied tools to temp directories of known hosts for a documented task and confirms", verdict: benign_true_positive}

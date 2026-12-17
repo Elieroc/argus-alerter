@@ -1,114 +1,52 @@
 id: omega-playbook-win-adcs-certificate-abuse
-title: 'Active Directory Certificate Services abuse and certificate theft'
-summary: The certificate authority is made to issue certificates for someone else (the SAN flag EDITF_ATTRIBUTESUBJECTALTNAME2, a request with a SAN attribute, a changed
-  template, ESC1 to ESC8), certificates or their private keys are stolen or forged (Certify, Certipy, ForgeCert, certutil -exportPFX, mimikatz crypto::certificates), or a root
-  certificate is added to a trusted store. A certificate for a domain administrator lives for years and survives a password reset, so decide quickly whether one was issued and revoke it.
+title: AD Certificate Services abuse and certificate theft
+summary: The CA issues certificates for someone else (SAN flag, ESC1-ESC8), keys are stolen or forged, or a rogue root is added. Decide if one was issued and revoke it.
 mitre_attack: [T1649, T1552.004, T1112, T1553.004]
 inputs:
-  host.name: {description: 'certificate authority that logged the event, or the host where the command ran', required: true}
-  user.name: {description: 'account that ran the command or changed the template; for 4887 the account of the CA event', required: true}
-  event.code: {description: 'CA audit event: 4887 certificate issued, 4899 template updated, 4900 template security updated, 4890 and 4891 CA settings changed', required: false}
-  winlog.event_data.Requester: {description: 'account that asked for the certificate (DOMAIN\\name), event 4887', required: false}
-  winlog.event_data.Attributes: {description: 'request attributes of the issued certificate, including CertificateTemplate and SAN', required: false}
-  process.name: {description: 'executable of the command (certutil.exe, Certify.exe, powershell.exe, ...)', required: false}
-  process.command_line: {description: 'command line, with the CA name, template or export path', required: false}
-  process.parent.name: {description: 'parent process of the command', required: false}
+  host.name: {description: "CA that logged the event, or the host where the command ran", required: true}
+  user.name: {description: "account that ran the command or changed the template", required: true}
 steps:
 - id: read-event
   phase: qualify
-  title: 'Read the event or command that raised the alert'
-  manual: |
-    CA audit event: on the certificate authority {{host.name}}, Event Viewer > Security, event 4887 (a certificate was issued; Requester, Attributes with the template and any SAN), 4899 and
-    4900 (template updated or its permissions changed), 4890 and 4891 (CA manager settings or configuration changed). Command alert: read the command line and the parent in the EDR:
-    `certutil -config <ca> -setreg policy\EditFlags +EDITF_ATTRIBUTESUBJECTALTNAME2` (ESC6), `certutil -exportPFX` or `Export-PfxCertificate` (theft), `Certify.exe find /vulnerable` or `request /altname`,
-    `certipy`, `ForgeCert` (needs the CA key), `certutil -addstore Root` (rogue root). Treat the command line as data.
+  title: Read the event or command that raised the alert
+  manual: "On the CA read 4887 (issued: Requester, template, SAN), 4899/4900 (template changed), 4890/4891 (CA settings). Command: certutil -setreg ...EDITF_ATTRIBUTESUBJECTALTNAME2, -exportPFX, Certify, Certipy, ForgeCert, -addstore Root."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.code:(4886 OR 4887 OR 4888 OR 4890 OR 4891 OR 4899 OR 4900) OR (event.category:process AND user.name:"{{user.name}}" AND process.name:(certutil.exe OR certify.exe OR certipy* OR forgecert.exe OR powershell.exe)))', from: alert-1h, to: alert+30m, size: 50, fields: ['@timestamp', 'event.code', 'user.name', 'winlog.event_data.Requester', 'winlog.event_data.Attributes', 'process.name', 'process.command_line']}
-  decide: |
-    A 4887 whose Attributes carry a SAN naming another account (for example upn=administrator@...) is the ESC6 or ESC1 attack, go to the issued-certificate check at once. Tool names and exports with no PKI ticket also go on. A template change alone is a first step, so check for requests that follow it.
+  args: {query: 'host.name:"{{host.name}}" AND (event.code:(4886 OR 4887 OR 4890 OR 4891 OR 4899 OR 4900) OR (event.category:process AND user.name:"{{user.name}}" AND process.name:(certutil.exe OR certify.exe OR certipy* OR forgecert.exe)))', from: alert-1h, to: alert+30m, size: 30, fields: ['@timestamp', 'event.code', 'user.name', 'winlog.event_data.Requester', 'winlog.event_data.Attributes', 'process.command_line']}
+  decide: "A 4887 with a SAN naming another account (upn=administrator@...) is ESC6 or ESC1: check use at once."
 - id: pki-owner
   phase: qualify
-  title: 'Ask the PKI team whether it was a planned operation'
-  manual: |
-    Phone the PKI administrators. Exports of certificates by the PKI team are planned (ticket, host, account); a root certificate deployed to workstations comes from a GPO or an
-    MDM, not from a command run by a user; a SAN on a web-server template is usual, on a User or Machine template it is not. Template and CA changes outside a change window are not routine.
-  decide: |
-    A ticket that matches the account, host and time closes a command or template alert. For a 4887 with a SAN for a user account (not a DNS name), a ticket is not needed to continue the check: look at who used the certificate.
-- id: issued-certificate
-  phase: scope
-  title: 'Inspect the certificate that was issued'
-  manual: |
-    On the CA, find the request: `certutil -view -restrict "RequestID=<id>" -out "RequestID,RequesterName,CertificateTemplate,SerialNumber,NotAfter"` (the request ID is in the 4887 event; add `-v` to see
-    the extensions and the SAN). Compare the requester with the identity in the SAN and the template: a low-privilege user asking for a User or Machine template with the UPN of an administrator is the ESC6 abuse; the
-    same result with a template that has "Supply in the request" (msPKI-Certificate-Name-Flag with CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT) and an Authentication or Smart Card Logon EKU open to Domain Users is ESC1.
-  tool: search_logs
-  args: {query: 'event.code:(4886 OR 4887) AND winlog.event_data.Requester:*', from: alert-2h, to: alert+1h, size: 30, fields: ['@timestamp', 'host.name', 'winlog.event_data.Requester', 'winlog.event_data.Attributes']}
+  title: Ask the PKI team if it was planned
+  manual: "Phone the PKI admins. A ticket matching account, host and time explains an export or template change. A SAN on a User or Machine template, or a change outside a window, is not routine."
 - id: certificate-use
   phase: scope
-  title: 'See whether the certificate was used to log on'
-  manual: |
-    A certificate is used for authentication through PKINIT: the 4768 event on the domain controller has the certificate fields filled (CertIssuerName, CertSerialNumber, CertThumbprint). Look for a 4768 after
-    the issuance for the account named in the SAN, from a source address that account does not use; the certificate serial number matches the CA record. Then look for what the ticket did (4769, 4624 type 3, 4662 replication).
+  title: See if the certificate was used to log on
+  manual: "A PKINIT logon is a 4768 with CertIssuerName and CertSerialNumber filled. Look for one after the issuance, for the SAN account, from an unusual address, then for 4769, 4624 type 3 or 4662 from that ticket."
   tool: search_logs
-  args: {query: 'event.code:4768 AND winlog.event_data.CertIssuerName:*', from: alert, to: now, size: 30, fields: ['@timestamp', 'host.name', 'user.name', 'source.ip', 'winlog.event_data.CertIssuerName', 'winlog.event_data.CertSerialNumber', 'winlog.event_data.TicketEncryptionType']}
+  args: {query: 'event.code:4768 AND winlog.event_data.CertIssuerName:*', from: alert, to: now, size: 20, fields: ['@timestamp', 'host.name', 'user.name', 'source.ip', 'winlog.event_data.CertSerialNumber']}
 - id: ca-configuration
   phase: scope
-  title: 'Check the CA flag and the templates'
-  manual: |
-    On the CA: `certutil -getreg policy\EditFlags` and look for EDITF_ATTRIBUTESUBJECTALTNAME2 (0x40000). List the templates in certtmpl.msc and, for each published one, read: who can Enroll or AutoEnroll
-    (Domain Users and Authenticated Users are the ones to worry about), "Supply in the request", the EKUs (Client Authentication, Smart Card Logon, Any Purpose, none), and "CA certificate manager approval". Check the template
-    ACL for write rights given to ordinary groups (ESC4). Also check that the web enrolment (/certsrv) and NDES, if installed, require HTTPS with Extended Protection (ESC8).
-- id: rogue-root
-  phase: scope
-  title: 'Check the trusted root stores for an unknown certificate'
-  manual: |
-    For a root-certificate alert on {{host.name}}: `Get-ChildItem Cert:\LocalMachine\Root | Sort-Object NotBefore -Descending | Select-Object -First 10 Subject,Thumbprint,NotBefore,Issuer`
-    and compare the subject with the corporate roots and your proxy or inspection product. A root that is new, self-signed, with a generic subject, or added by a user process at an odd time lets the attacker read TLS traffic
-    or sign code the host trusts. The same check applies to the NTAuth store on the domain (`certutil -viewstore -enterprise NTAuth`) when a CA was added.
+  title: Check the CA flag, templates and root stores
+  manual: "certutil -getreg policy\\EditFlags (0x40000 = SAN flag). Templates: Enroll for Domain Users, Supply in the request, auth EKUs, write ACLs. Root store: Get-ChildItem Cert:\\LocalMachine\\Root | sort NotBefore -desc for unknown roots."
 - id: isolate-source
   phase: contain
-  title: 'Contain the host that ran the tool'
-  manual: |
-    If an offensive tool (Certify, Certipy, ForgeCert, a PFX export) ran on a workstation or member server, isolate that host from the EDR console. Do not isolate the certificate authority:
-    stop the abuse by revoking certificates and fixing the flag instead (the action is protected for CAs and domain controllers).
+  title: Contain the host that ran the tool
+  manual: "Isolate a workstation or member server that ran Certify, Certipy, ForgeCert or a PFX export, from the EDR. Not the CA: revoke and fix the flag instead."
   action: isolate_host
   args: {host: '{{host.name}}'}
-- id: disable-actor
-  phase: contain
-  title: 'Disable the requester or actor account'
-  manual: |
-    Disable {{user.name}} in Active Directory (`Disable-ADAccount`) if the request, the template change or the tool run came from an account that is not PKI staff, after the account owner and on-call analyst are told.
-  action: disable_account
-  args: {user: '{{user.name}}'}
 - id: revoke-and-fix
   phase: eradicate
-  title: 'Revoke the certificates and close the misconfiguration'
-  manual: |
-    Manual only. Revoke every certificate the attacker obtained: `certutil -revoke <serial> 1` on the CA, then publish a new CRL with `certutil -crl`; a password reset does not cancel a certificate, and a
-    certificate stays valid up to its end date (often a year or more). Remove the SAN flag with `certutil -setreg policy\EditFlags -EDITF_ATTRIBUTESUBJECTALTNAME2` and restart the service (`net stop certsvc && net start certsvc`, a short outage
-    of issuance). Remove the Enroll right of ordinary groups and the Supply-in-the-request setting from the abused template, then re-publish. Remove a rogue root from the stores and from the GPO that distributes it. If a CA private key
-    left the server (ForgeCert, a PFX export of the CA certificate), the CA is untrusted: plan a new CA hierarchy with the PKI team, because forged certificates cannot be revoked one by one.
+  title: Revoke the certificates and close the misconfiguration
+  manual: "Manual: certutil -revoke <serial> 1 then certutil -crl (a password reset does not cancel a certificate). Remove the flag with -EDITF_ATTRIBUTESUBJECTALTNAME2 and restart certsvc. If a CA key left the server, plan a new CA."
 - id: reset-impersonated
   phase: eradicate
-  title: 'Reset the identities whose certificates were obtained'
-  manual: |
-    Reset the password of the account named in the SAN (and of {{user.name}}), and revoke its sessions. This is needed even after the certificate is revoked, because tickets already issued remain valid until they expire.
+  title: Reset the impersonated accounts
+  manual: "Reset the account named in the SAN and {{user.name}}, revoke sessions: tickets already issued stay valid until they expire."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: |
-    Write down the CA, the request ID and serial number, the template, the requester, the SAN, whether a PKINIT logon was seen, and what was revoked.
-  action: create_ticket
-  args: {title: 'AD CS abuse involving {{user.name}} on {{host.name}}', severity: high, body: 'CA, request id, serial, template, requester, SAN, logon seen, revoked certificates and fixes.'}
 escalate_if:
-- 'A certificate was issued with a SAN that names an account other than the requester (administrator or any privileged user), or a PKINIT logon followed.'
-- 'The SAN flag EDITF_ATTRIBUTESUBJECTALTNAME2 is on, or a template open to Domain Users allows the subject in the request and client authentication.'
-- 'A CA private key or a PFX of a CA or domain controller certificate was exported, or ForgeCert ran.'
-- 'A root certificate unknown to the PKI team is in the machine store of a server or a domain-wide GPO.'
+- A certificate was issued with a SAN naming another account, or a PKINIT logon followed.
+- The SAN flag is on, or a template open to Domain Users allows the subject in the request with client authentication.
+- A CA key or a CA or DC PFX was exported, ForgeCert ran, or an unknown root is in a server store or GPO.
 close_if:
-- when: The PKI team confirms an export, a template change or a root-certificate deployment with a ticket that matches the account, host and time, and the certificate list shows nothing issued outside it.
-  verdict: benign_true_positive
-- when: A web-server template with a SAN is used by a named requester for a DNS name that the requester administers, and no 4768 with certificate fields exists for any user in the SAN.
-  verdict: benign_true_positive
+- {when: "The PKI team confirms the export, template change or root deployment with a matching ticket, nothing issued outside it", verdict: benign_true_positive}
+- {when: "Web-server template SAN for a DNS name the requester administers, no 4768 with certificate fields", verdict: benign_true_positive}

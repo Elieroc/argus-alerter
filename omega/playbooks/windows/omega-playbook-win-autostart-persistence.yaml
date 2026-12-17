@@ -1,112 +1,59 @@
 id: omega-playbook-win-autostart-persistence
-title: 'Autostart persistence (Run keys, Winlogon, Startup folder, logon scripts)'
-summary: >-
-  A program set to start by itself at logon: a Run, RunOnce or Explorer\Run value, a changed Winlogon Userinit or Shell, a file dropped in a Startup
-  folder, a screensaver or a UserInitMprLogonScript. The Run key, Startup folder and screensaver signals are silent and weak on their own; the Winlogon
-  change is not. Decide whether the entry is a product updater or a foothold, and whether it is part of a larger intrusion on the same host.
+title: Autostart persistence (Run keys, Winlogon, Startup)
+summary: A program set to start at logon (Run key, Winlogon Userinit or Shell, Startup folder, screensaver). Decide if it is a product updater or a foothold.
 mitre_attack: [T1547.001, T1547.004, T1037.001, T1546.002]
 inputs:
-  host.name: {description: 'host where the autostart entry was written', required: true}
-  user.name: {description: 'account that owns the session or the hive that was changed', required: true}
-  process.name: {description: 'process that wrote the registry value or the file (reg.exe, powershell.exe, an installer)', required: true}
-  registry.path: {description: 'key and value that were written (registry rules)', required: false}
-  registry.value: {description: 'name of the value that was written (registry rules)', required: false}
-  registry.data.strings: {description: 'the command or path stored in the value (registry rules)', required: false}
-  file.path: {description: 'file dropped in a Startup folder (file rule); for registry alerts take the program path from registry.data.strings', required: false}
+  host.name: {description: "host where the autostart entry was written", required: true}
+  user.name: {description: "account that owns the session or hive that was changed", required: true}
+  process.name: {description: "process that wrote the value or file (reg.exe, an installer)", required: true}
+  registry.value: {description: "name of the value that was written (registry rules)", required: false}
+  file.path: {description: "file dropped in a Startup folder (file rule)", required: false}
 steps:
 - id: read-entry
   phase: qualify
-  title: 'Read the entry that was written'
-  manual: |
-    Read the alert as data: the command stored in the value is what Windows will run at the next logon, never run it yourself.
-    The places are: HKCU or HKLM `Software\Microsoft\Windows\CurrentVersion\Run` and `RunOnce`, `...\Policies\Explorer\Run`, the Startup folders
-    `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup` and `C:\ProgramData\Microsoft\Windows\Start Menu\Programs\StartUp`,
-    `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon` (Userinit must be exactly `C:\Windows\system32\userinit.exe,` and Shell exactly `explorer.exe`),
-    `HKCU\Control Panel\Desktop\SCRNSAVE.EXE` and `HKCU\Environment\UserInitMprLogonScript`.
-    Anything other than the defaults in Userinit or Shell, a script host (powershell, wscript, mshta, cmd /c), a path under Users\Public, ProgramData, AppData\Local\Temp or Downloads,
-    or a file with an .exe, .scr, .hta, .vbs, .js, .lnk or .bat extension in a Startup folder is what the rule is after.
-    List every registry change and file creation on {{host.name}} around the alert.
+  title: Read the entry that was written
+  manual: "Never run the stored command. Winlogon Userinit must be userinit.exe, and Shell explorer.exe. Suspect: script hosts, paths in Users\\Public, ProgramData or Temp, .exe/.hta/.vbs/.lnk in a Startup folder."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.category:registry OR event.category:file) AND event.type:(change OR creation)', from: alert-30m, to: alert+30m, size: 100, fields: ['@timestamp', 'registry.path', 'registry.data.strings', 'file.path', 'process.name', 'user.name']}
-  decide: >-
-    A Winlogon value other than the defaults, or a command that downloads, decodes or runs from a user-writable path, goes on as a foothold. A per-user updater under
-    AppData\Local from a software your company installs (Teams, Zoom, Spotify, OneDrive) goes to the closing conditions after the prevalence check.
+  args: {query: 'host.name:"{{host.name}}" AND (event.category:registry OR event.category:file) AND event.type:(change OR creation)', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'registry.path', 'registry.data.strings', 'file.path', 'process.name']}
+  decide: A non-default Winlogon value, or a command run from a user-writable path, is a foothold.
 - id: writer-process
   phase: qualify
-  title: 'Find what wrote the entry'
-  manual: |
-    In the EDR process tree, or with the search, find the process {{process.name}} and its parent. msiexec.exe, a vendor setup.exe or a software-deployment agent writing a Run value at install time is normal.
-    reg.exe, powershell.exe, cmd.exe or wscript.exe started by an Office application, a browser, a mail client, a remote-execution parent (wmiprvse.exe, services.exe running a random service) or a SYSTEM shell
-    is how an intruder sets persistence. Note the parent, the command line and the time.
+  title: Find what wrote the entry
+  manual: "Find {{process.name}} and its parent. msiexec or a vendor setup writing a Run value is normal. reg.exe or powershell started by Office, a browser, a remote service or a SYSTEM shell is persistence."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.executable']}
-  decide: 'A script interpreter or reg.exe with a hidden window, an encoded command or a download in its command line, started by a document or a remote service, is a compromise; go on.'
-- id: logon-context
-  phase: qualify
-  title: 'See how the account got onto the host'
-  manual: |
-    List the logons (event 4624) of {{user.name}} on {{host.name}} in the two hours before the alert. Type 2 (console) or 11 (cached) with an address that is the user's own is a person at the keyboard;
-    type 10 (RDP) or 3 (network) from an address the user never uses means somebody else used the account to set the entry.
-  tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.code:4624', from: alert-2h, to: alert+15m, size: 30, fields: ['@timestamp', 'winlog.logon.type', 'source.ip', 'user.name', 'event.outcome']}
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 50, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name']}
 - id: fleet-prevalence
   phase: scope
-  title: 'Count the hosts that have the same entry'
-  manual: |
-    A value name or file name that exists on dozens of machines is a product (check which one). One that appears on this host only, or on a handful with nothing in common, is not.
-    Run the query with the value name of the alert (registry.value); for a Startup folder alert replace it by the file name and use the file index.
+  title: Count the hosts with the same entry
+  manual: "A value on dozens of machines is a product. One only on this host, or a few unrelated, is not."
   tool: aggregate_logs
   args: {query: 'event.category:registry AND registry.value:"{{registry.value}}"', from: now-30d, to: now, group_by: host.name, group_size: 20}
 - id: prior-alerts
   phase: scope
-  title: 'Look for the other signals of the host'
-  manual: |
-    This family is mostly silent signals. Open every alert of {{host.name}} and of {{user.name}} in the last 7 days (all rules): a download, an Office child process, a credential access or a scheduled task
-    or service creation near the autostart entry makes it part of an intrusion; nothing else in a week makes a product installer likely.
+  title: Look for other signals on the host
+  manual: "Alerts of {{host.name}} over 7 days: a download, Office child process, credential access or scheduled task near the entry makes it an intrusion."
   tool: alert_history
   args: {entity: '{{host.name}}', all_rules: true, days: 7}
-- id: collect-evidence
-  phase: contain
-  title: 'Collect a triage package'
-  manual: |
-    Ask the EDR for a triage package before changing anything: autoruns, process list, connections, recent files. By hand, on the host from an elevated prompt:
-    `autorunsc64.exe -accepteula -a * -c -h -s -nobanner > C:\IR\autoruns.csv` (Sysinternals; `-s` checks signatures, `-h` adds hashes), `Get-FileHash <program path>`, `Get-AuthenticodeSignature <program path>`.
-    Copy the program the entry points to before it is quarantined.
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
 - id: quarantine-payload
   phase: contain
-  title: 'Quarantine the program the entry runs'
-  manual: |
-    If the target is not signed by a vendor you know and the writer process was not an installer, quarantine the program (EDR) so it cannot run at the next logon.
-    For a registry alert take the path from registry.data.strings; for a Startup folder alert it is the file itself. Do not quarantine cmd.exe, powershell.exe or userinit.exe: remove the entry instead.
+  title: Quarantine the program the entry runs
+  manual: "If unsigned by a known vendor and not written by an installer, quarantine it from the EDR (registry alert: path in registry.data.strings). Never cmd, powershell or userinit: remove the entry."
   action: quarantine_file
   args: {host: '{{host.name}}', path: '{{file.path}}'}
 - id: remove-entry
   phase: eradicate
-  title: 'Remove the entry and look for its siblings'
-  manual: |
-    There is no catalogue action for registry or file clean-up, so do it by hand once the evidence is copied.
-    Run key: `reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v <value> /f` (same for HKLM, RunOnce and the `Wow6432Node` copy).
-    Winlogon: put the defaults back with `reg add "HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon" /v Userinit /t REG_SZ /d "C:\Windows\system32\userinit.exe," /f` and `/v Shell /t REG_SZ /d explorer.exe /f`.
-    Screensaver: `reg delete "HKCU\Control Panel\Desktop" /v SCRNSAVE.EXE /f`. Logon script: `reg delete "HKCU\Environment" /v UserInitMprLogonScript /f`. Startup folder: delete the file.
-    Then run the same autoruns listing for all loaded profiles (`autorunsc64 -a * -c -s` per user hive) and compare with a clean peer machine: an intruder who sets one persistence usually sets two (scheduled task, service, WMI subscription).
+  title: Remove the entry and look for siblings
+  manual: "Copy evidence first, then reg delete the Run value; Winlogon: reg add Userinit userinit.exe, and Shell explorer.exe. Run autorunsc64 -a * -c -s: persistence usually comes in twos (task, service, WMI)."
 - id: reset-credentials
   phase: eradicate
-  title: 'Reset the account if the writer was not the user'
-  manual: 'Only if the logon-context or writer-process step showed that somebody other than {{user.name}} set the entry (remote logon, document child process): force a password reset and revoke the sessions of the account, and tell the user by phone.'
+  title: Reset the account if the writer was not the user
+  manual: "If a remote logon or a document child process set the entry: reset the password, revoke sessions, tell the user by phone."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the registry path or file, the command it ran, the writer process and parent, whether other signals exist on the host, and what was removed.'
-  action: create_ticket
-  args: {title: 'Autostart persistence on {{host.name}}', severity: medium, body: 'Entry, writer process, other signals of the host, actions taken.'}
 escalate_if:
-- 'Winlogon Userinit or Shell is not the default, or the entry runs a script host, an encoded command or a program from a user-writable path that no vendor owns.'
-- 'The writer process was started by an Office application, a browser, a remote execution service or a SYSTEM shell, or the logon that preceded it came from an address the user never uses.'
-- 'Other signals exist on the host or the account in the last 7 days (download, credential access, scheduled task, service or WMI persistence, lateral movement).'
+- Winlogon Userinit or Shell is not default, or the entry runs a script host or an unowned user-writable program.
+- The writer was started by Office, a browser, a remote service or a SYSTEM shell.
+- Other signals on the host in 7 days (download, credential access, task, service or WMI persistence).
 close_if:
-- {when: 'The value is a per-user updater or launcher of a product your company installs, written by its installer or updater, signed by the vendor, and present on many hosts', verdict: benign_true_positive}
-- {when: 'The entry was set by an administrator or a deployment tool that the owner confirms (logon script, kiosk shell on a kiosk host), the program is yours and signed, and nothing else was seen on the host', verdict: benign_true_positive}
+- {when: "Per-user updater of a product you install, written by its vendor-signed updater, on many hosts", verdict: benign_true_positive}
+- {when: "Set by an admin or deployment tool the owner confirms, program signed and yours, nothing else on the host", verdict: benign_true_positive}

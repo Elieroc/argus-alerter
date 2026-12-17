@@ -1,89 +1,59 @@
 id: omega-playbook-lnx-security-tool-tampering
 title: Security agent stopped or host silent
-summary: >-
-  A security, audit or log service stopped, disabled or killed (auditd, rsyslog, EDR agent, firewall, fail2ban), auditd rules deleted, SELinux set permissive; a command that looks for security tools by name; or a host that stopped reporting for longer than it ever does. Decide whether someone is blinding the host or the agent and host are simply down.
+summary: A security, audit or log service was stopped or disabled, or a host went silent. Decide if someone is blinding the host or it is simply down.
 mitre_attack: [T1562.001, T1562.004, T1562.006, T1518.001, T1685]
 inputs:
-  host.name: {description: 'host whose agent or service was touched or that went silent', required: true}
-  user.name: {description: 'account that ran the command (not set when the host simply stopped reporting)', required: false}
-  process.name: {description: 'command that stopped or searched for the tool (systemctl, service, kill, auditctl, setenforce, grep...)', required: false}
-  process.command_line: {description: 'command line with the target service', required: false}
+  host.name: {description: 'host whose agent was touched or that went silent', required: true}
 steps:
 - id: read-command
   phase: qualify
   title: Read what was stopped, and by whom
-  manual: |
-    Tampering: read the command (`systemctl stop|disable|mask auditd`, `service rsyslog stop`, `kill -9 <edr pid>`, `auditctl -D` or `-e 0`, `setenforce 0`, `iptables -F`, `ufw disable`, `chkconfig off`), and what started it. Discovery: a `grep -i 'falcon\|crowdstrike\|sentinel\|osquery\|wazuh\|clamav\|auditd\|rkhunter'`
-    on process, service or package lists is an actor learning what to disable. Silence (host-stopped-reporting): there is no command; the alert says the agent was quiet longer than the host's own pattern.
-    A package upgrade stopping and restarting a service in its maintenance script, or a planned window, is normal. A `stop` with no `start` after it, or a stop by an interactive shell, is not.
+  manual: "Read the command: `systemctl stop|disable|mask auditd`, `kill -9 <edr pid>`, `auditctl -D`, `setenforce 0`, `iptables -F`; or a `grep` for security tool names (recon). A stop with no restart, or from a shell, is not normal."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND (process.name:(systemctl OR service OR kill OR pkill OR killall OR auditctl OR setenforce OR iptables OR ufw OR chkconfig) OR process.command_line:*audit* OR process.command_line:*rsyslog* OR process.command_line:*falcon* OR process.command_line:*sentinel*)', from: alert-1h, to: alert+1h, size: 50, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name']}
-  decide: >-
-    A stop followed by a restart in the same maintenance window, or a package parent, closes it. A stop left in place or run by an interactive shell goes on. For a silent host, go to the next step.
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND process.name:(systemctl OR service OR kill OR pkill OR killall OR auditctl OR setenforce OR iptables OR ufw OR chkconfig)', from: alert-1h, to: alert+1h, size: 30, fields: ['@timestamp', 'user.name', 'process.command_line', 'process.parent.name']}
+  decide: A stop then restart in a maintenance window, or from a package parent, closes it.
 - id: host-alive
   phase: qualify
   title: Tell a dead host from a blinded one
-  manual: |
-    For a host that stopped reporting: ping it, check the hypervisor or cloud console (is the VM running, was it stopped or rebooted), check the monitoring system (Zabbix, Nagios, Prometheus: is the host up and its CPU active), and try SSH.
-    A host that is up and answering but silent in the logs means the agent or log forwarding was killed or blocked; a host that is down was powered off, crashed or is on a laptop that left the network. Look at the last events it sent before the silence.
+  manual: "Ping it, check the hypervisor or monitoring (Zabbix, Prometheus), try SSH. Up but silent in the logs means the agent or forwarding was killed; down means off, crashed or a laptop off-network."
   tool: aggregate_logs
   args: {query: 'host.name:"{{host.name}}"', from: alert-1d, to: now, interval: 1h, group_by: event.category, group_size: 10}
-  decide: >-
-    Events continuing from another source (auth logs, syslog) while the EDR is silent means the EDR was targeted. A host that is down, off or in a maintenance calendar goes to the close conditions after the owner confirms.
+  decide: Auth or syslog events continuing while the EDR is silent mean the EDR was targeted.
 - id: actor-login
   phase: scope
   title: See who was on the host when it went quiet
-  manual: >-
-    Read the logins before the stop or the silence (`last -i`, `/var/log/auth.log`, `journalctl -u ssh`). A login from a new address, a root session or a service account minutes before the agent stopped is the actor.
+  manual: "Read the logins before the stop (`last -i`, `/var/log/auth.log`). A new address, a root session or a service account minutes before is the actor. Read the commands of the previous 30 minutes: monitoring is cut before a noisy step."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:authentication', from: alert-2h, to: alert+1h, size: 50, fields: ['@timestamp', 'user.name', 'event.action', 'event.outcome', 'source.ip', 'process.name']}
-- id: what-ran-before
-  phase: scope
-  title: See what happened just before the stop
-  manual: >-
-    Read the commands of the 30 minutes before the stop, from the central log (the host may no longer send). Intruders disable monitoring just before a noisy step (a scan, a transfer, an encryption, a wipe); what ran after the last event is in the host's local logs (`journalctl --since`, `/var/log/audit/audit.log`, `last`).
-  tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert, size: 100, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name']}
+  args: {query: 'host.name:"{{host.name}}" AND event.category:authentication', from: alert-2h, to: alert+1h, size: 30, fields: ['@timestamp', 'user.name', 'event.outcome', 'source.ip']}
 - id: fleet-check
   phase: scope
   title: Check whether other hosts went silent
-  manual: >-
-    Count the hosts that reported nothing in the last 2 hours against their usual rate. Many hosts going silent at once is a log-pipeline, network or collector problem, not tampering on each; one host is a targeted event.
+  manual: "Many hosts silent at once is a pipeline, network or collector problem; one host is targeted."
   tool: aggregate_logs
-  args: {query: 'event.category:process AND event.type:start', from: now-3h, to: now, group_by: host.name, group_size: 200, interval: 1h}
+  args: {query: 'event.category:process AND event.type:start', from: now-3h, to: now, group_by: host.name, group_size: 100, interval: 1h}
 - id: prior-alerts
   phase: scope
   title: Look at the other alerts of the host
-  manual: >-
-    Check the earlier alerts for {{host.name}} (all rules, 7 days). Blinding comes in the middle of an intrusion; tampering with no other signal on a production server is a change someone did not announce.
+  manual: "Blinding comes in the middle of an intrusion; with no other signal on a production server, it is an unannounced change."
   tool: alert_history
   args: {entity: '{{host.name}}', all_rules: true, days: 7}
 - id: restore-and-collect
   phase: contain
   title: Collect evidence, then restore the logging
-  manual: >-
-    Ask the EDR (or go to the console) for a triage package, copy the local logs to another host, then restart what was stopped (`systemctl unmask auditd && systemctl enable --now auditd`, `auditctl -R /etc/audit/audit.rules`, `setenforce 1`, restart the EDR agent). If the agent will not start, the host is not monitored: treat it as compromised.
+  manual: "Take the triage package and copy the local logs away, then restart what stopped (`systemctl unmask auditd && systemctl enable --now auditd`, `setenforce 1`, the EDR agent). If the agent will not start, treat the host as compromised."
   action: collect_triage_package
   args: {host: '{{host.name}}'}
 - id: isolate-host
   phase: contain
   title: Isolate the host when an intruder did it
-  manual: >-
-    If the actor is not the owner or the stop follows a login you cannot explain, isolate the host through the EDR, or at the switch or hypervisor if the agent is dead (disconnect the virtual NIC), after calling the owner.
+  manual: "If the actor is not the owner or follows an unexplained login, isolate through the EDR, or at the switch or hypervisor if the agent is dead, after calling the owner."
   action: isolate_host
   args: {host: '{{host.name}}'}
-- id: close-case
-  phase: close
-  title: Record the case
-  manual: >-
-    Record what stopped, when, the actor, how long the host was blind and what happened in that window (read it from the local logs after recovery).
-  action: create_ticket
-  args: {title: 'Security tooling stopped or host silent: {{host.name}}', severity: high, body: 'What stopped, actor, blind window, local logs read, actions.'}
 escalate_if:
-- 'The security service was stopped, disabled or killed by an interactive shell, a service account or an unknown login, and was not restarted.'
-- 'The agent is silent while the host answers on the network, or the stop was followed by other alerts or a noisy action.'
-- 'A privileged host (domain-joined, jump host, hypervisor, database) is affected, or several hosts show the same stop.'
+- A security service was stopped by an interactive shell, a service account or an unknown login and not restarted.
+- The agent is silent while the host answers, or the stop was followed by other alerts.
+- A privileged host (domain-joined, jump host, hypervisor, database) is affected, or several hosts show the same stop.
 close_if:
-- {when: 'A package upgrade or a planned maintenance window explains the stop, the service came back, the owner confirms', verdict: benign_true_positive}
-- {when: 'The silent host is off on purpose (laboratory, laptop, decommissioned) according to the owner or the asset inventory, and it reports again when powered on', verdict: false_positive}
-- {when: 'The search command is a health or inventory check by an administrator or an inventory agent from a known parent', verdict: false_positive}
+- {when: "A package upgrade or planned window explains the stop, the service came back, the owner confirms", verdict: benign_true_positive}
+- {when: "The silent host is off on purpose (lab, laptop, decommissioned) and reports again when on", verdict: false_positive}
+- {when: "The search is an inventory or health check by an admin or agent from a known parent", verdict: false_positive}

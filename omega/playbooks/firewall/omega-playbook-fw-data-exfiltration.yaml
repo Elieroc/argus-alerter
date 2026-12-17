@@ -1,98 +1,62 @@
 id: omega-playbook-fw-data-exfiltration
 title: Large or automated data transfer out
-summary: "An internal host sends more than 1 GB to public addresses in an hour, sends far more than the other hosts, uploads 1 MB or more to the same address at regular intervals, stages 500 MB inside the network and then uploads 100 MB or more outside, or reads more than 2 GB from internal file shares. Decide whether it is a business transfer (backup, release, synchronisation) or data theft."
+summary: A host sends large, outlier or periodic volumes to the Internet, or stages then uploads data. Decide whether it is a business transfer or data theft.
 mitre_attack: [T1048, T1567, T1041, T1020, T1074, T1039, T1119]
 inputs:
-  source.ip: {description: "internal host that moves the data", required: true}
-  destination.ip: {description: "public address that receives it, when the alert has one", required: false}
+  source.ip: {description: "internal host moving the data", required: true}
+  destination.ip: {description: "public address receiving it, if the alert has one", required: false}
   observer.name: {description: "the firewall that logged the sessions", required: true}
 steps:
 - id: large-sessions
   phase: qualify
   title: List the large uploads
-  manual: |
-    Read the biggest outbound sessions of {{source.ip}} in the last 24 hours: destination, time, bytes sent. Volume needs a log that carries bytes (state-close or traffic logs of FortiGate and Palo Alto,
-    NetFlow or ntopng; the pfSense filter log carries no byte counts, so read Diagnostics > States for the Bytes columns of live sessions, or use a flow exporter). One session of several GB is a
-    single copy; hundreds of 1 MB sessions to the same address is a job; a tail of small sessions is not a transfer.
+  manual: "Read the biggest outbound sessions of {{source.ip}} over 24 hours. Needs bytes in the log (FortiGate, Palo Alto, NetFlow; pfSense has none: use Diagnostics > States). One session of GB is a copy; hundreds of 1 MB sessions is a job."
   tool: search_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.type:allowed AND source.bytes:>=10000000 AND NOT destination.ip:"10.0.0.0/8" AND NOT destination.ip:"172.16.0.0/12" AND NOT destination.ip:"192.168.0.0/16"', from: alert-24h, to: alert+30m, size: 30, fields: ['@timestamp', 'destination.ip', 'destination.port', 'source.bytes', 'destination.bytes', 'network.application']}
-  decide: "No large session in the log with bytes, but the alert fired, means the volume is many smaller sessions: look at the top destinations next."
+  args: {query: 'source.ip:"{{source.ip}}" AND event.type:allowed AND source.bytes:>=10000000 AND NOT destination.ip:"10.0.0.0/8" AND NOT destination.ip:"172.16.0.0/12" AND NOT destination.ip:"192.168.0.0/16"', from: alert-24h, to: alert+30m, size: 20}
 - id: top-destinations
   phase: qualify
   title: Rank the destinations
-  manual: |
-    Count the sessions of the host per destination in the last day. One or two destinations that take most of the sessions are a target; many different ones is a different pattern (browsing, a P2P client).
+  manual: "Count sessions per public destination over 24 hours. One or two destinations taking most of it is a target; many is browsing or P2P."
   tool: aggregate_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.type:allowed AND NOT destination.ip:"10.0.0.0/8" AND NOT destination.ip:"172.16.0.0/12" AND NOT destination.ip:"192.168.0.0/16"', from: alert-24h, to: alert+30m, group_by: destination.ip, group_size: 20, distinct: destination.port}
-- id: destination-owner
-  phase: qualify
-  title: Check who receives the data
-  manual: |
-    Read the registration of the destination of the alert, or the main one of the previous step when the alert has none (RDAP). A cloud storage or backup provider that the company contracts is a business destination; a personal storage service, a free file host, an unknown
-    VPS or an address in a country with no business link is not. Ask the owner of the host which service is supposed to be used.
-  tool: rdap
-  args: {type: ip, value: '{{destination.ip}}'}
+  args: {query: 'source.ip:"{{source.ip}}" AND event.type:allowed AND NOT destination.ip:"10.0.0.0/8" AND NOT destination.ip:"172.16.0.0/12" AND NOT destination.ip:"192.168.0.0/16"', from: alert-24h, to: alert+30m, group_by: destination.ip, group_size: 10}
 - id: destination-reputation
   phase: qualify
-  title: Check the reputation of the destination
-  manual: Look the same address up on AbuseIPDB or your threat-intelligence platform. A destination with abuse reports or a fresh hosting address receiving a large upload is a strong sign of theft.
+  title: Check who receives the data
+  manual: "Check the main destination (alert or ranking) on AbuseIPDB. A contracted cloud or backup provider is business; personal storage, a free file host, an unknown VPS or a reported address is a strong sign of theft."
   tool: abuseipdb
   args: {ip: '{{destination.ip}}'}
-- id: time-pattern
-  phase: scope
-  title: Read the time pattern
-  manual: |
-    Count the outbound sessions of the host per 30 minutes over the last 12 hours. A job runs at the same minutes every day (a backup at 02:00); a manual copy is a burst during working hours; a burst at night or a weekend
-    from a workstation is worrying. Constant spacing is what the periodic upload rule looks for.
-  tool: aggregate_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.type:allowed AND source.bytes:>=1000000 AND NOT destination.ip:"10.0.0.0/8" AND NOT destination.ip:"172.16.0.0/12" AND NOT destination.ip:"192.168.0.0/16"', from: alert-12h, to: alert+30m, interval: 30m}
 - id: host-baseline
   phase: scope
-  title: Compare with the host's own history
-  manual: |
-    Count the large outbound sessions of the host per day over the last two weeks. A backup server or a build server uploads every day; a workstation that never uploaded more than a few MB and now
-    uploads GB is the change that matters.
+  title: Compare with the host's history
+  manual: "Count large uploads per day over 14 days. A backup or build server uploads daily; a workstation that never sent more than a few MB and now sends GB is the change that matters. Night or weekend bursts are worrying."
   tool: aggregate_logs
   args: {query: 'source.ip:"{{source.ip}}" AND event.type:allowed AND source.bytes:>=10000000 AND NOT destination.ip:"10.0.0.0/8" AND NOT destination.ip:"172.16.0.0/12" AND NOT destination.ip:"192.168.0.0/16"', from: alert-14d, to: alert+30m, interval: 1d}
 - id: staging
   phase: scope
-  title: Look for staging inside the network
-  manual: |
-    Look at what the host read inside the network in the hours before: connections to file-sharing, copy and remote-shell ports (SMB 445, NFS 2049, rsync 873, FTP 21, SSH 22) of internal servers. Bulk
-    reads from a file server followed by an upload are the staging-then-exfiltration pattern. Ask the file server's team which account read what (Windows file share events 5140 and 5145).
+  title: Look for staging inside
+  manual: "Check what the host read in the previous hours on internal SMB 445, NFS 2049, rsync 873, FTP 21, SSH 22. Bulk reads then an upload is the staging pattern; ask the file server team which account read what (events 5140, 5145)."
   tool: aggregate_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.type:allowed AND destination.port:(445 OR 2049 OR 873 OR 21 OR 22) AND destination.ip:("10.0.0.0/8" OR "172.16.0.0/12" OR "192.168.0.0/16")', from: alert-6h, to: alert+30m, group_by: destination.ip, group_size: 20}
+  args: {query: 'source.ip:"{{source.ip}}" AND event.type:allowed AND destination.port:(445 OR 2049 OR 873 OR 21 OR 22) AND destination.ip:("10.0.0.0/8" OR "172.16.0.0/12" OR "192.168.0.0/16")', from: alert-6h, to: alert+30m, group_by: destination.ip, group_size: 10}
 - id: owner-and-purpose
   phase: scope
   title: Ask the owner what the host does
-  manual: |
-    Map {{source.ip}} to a machine and its user (pfSense: Status > DHCP Leases, Diagnostics > ARP Table; the CMDB; the EDR) and ask: backup, release publishing, synchronisation, a video call, a migration? Check the
-    other alerts of the host in the last two weeks. A business purpose must match the destination, the volume and the time.
-  tool: alert_history
-  args: {entity: '{{source.ip}}', all_rules: true, days: 14}
+  manual: "Map {{source.ip}} to a machine and user (pfSense: Status > DHCP Leases; CMDB; EDR). Backup, release, sync, migration? The purpose must match the destination, volume and time."
 - id: block-destination
   phase: contain
   title: Stop the transfer
-  manual: "Block the destination outbound for 24 hours (the main one of the ranking when the alert has none; pfSense: Firewall > Aliases and a floating rule; Diagnostics > States > Reset states for the host, to cut the transfer in progress). Do not block a contracted backup provider."
+  manual: "Block the destination outbound 24 h (pfSense: Firewall > Aliases, floating rule; Diagnostics > States > Reset states to cut the transfer). Never block a contracted backup provider."
   action: block_ip
   args: {ip: '{{destination.ip}}', duration: 24h, direction: out}
 - id: isolate-host
   phase: contain
   title: Isolate the host if it is theft
-  manual: If the destination is not a service the company uses and the owner does not know the transfer, isolate the host (EDR containment or a block rule on its VLAN) and collect its triage package. Warn the data owner and the privacy officer at once if personal data may be involved.
+  manual: "If the destination is not a company service and the owner does not know the transfer: EDR isolation or a VLAN block rule, collect triage. Warn the data owner and privacy officer if personal data may be involved."
   action: isolate_host
   args: {host: '{{source.ip}}'}
-- id: open-case
-  phase: close
-  title: Record the case
-  manual: Write down the host, the destination, the volume and time, what was staged, the owner's answer, and what was blocked. State what data the transfer may contain, for the breach assessment.
-  action: create_ticket
-  args: {title: 'Large or automated data transfer out from {{source.ip}}', severity: high, body: 'Host, destination, volume, staging, owner answer, containment, data at risk.'}
 escalate_if:
-- "The destination is not a service the company uses, and the owner of the host does not know the transfer."
-- "A bulk read of file shares or databases preceded the upload (the staging-then-upload chain), or the account that read is not the owner of the data."
-- "The transfer happens at night or on a weekend from a workstation that never uploaded more than a few MB."
-- "The data may contain personal, customer or confidential data (a breach assessment is due within the legal deadline)."
+- The destination is not a company service and the host owner does not know the transfer.
+- A bulk read of shares or databases preceded the upload.
+- The data may hold personal, customer or confidential data (breach assessment deadline).
 close_if:
-- {when: "The host is a backup, build, publishing or synchronisation server whose job, destination and schedule match an approved service, and the volume is within what it sent in the last two weeks", verdict: benign_true_positive}
-- {when: "A user's approved large transfer to a contracted cloud service (a release, a video upload, a migration), confirmed by the user and their manager, with a matching destination", verdict: benign_true_positive}
+- {when: "A backup, build or sync server whose job, destination, schedule and volume match an approved service", verdict: benign_true_positive}
+- {when: "An approved large transfer to a contracted cloud service, confirmed by the user and their manager", verdict: benign_true_positive}

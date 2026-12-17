@@ -1,96 +1,57 @@
 id: omega-playbook-web-data-transfer-volume
 title: Abnormal download or upload volume on a web server
-summary: One address downloads far more than the other clients (more than 500 MB in 15 minutes, a tenfold jump, or 50 times the median), or sends a
-  request body of 50 MB or more. Decide whether it is scraping, a data dump through the application, a legitimate bulk client (mirror, backup,
-  CDN), or an exfiltration or resource exhaustion attempt.
+summary: One address downloads far more than other clients or sends a 50 MB body. Decide whether it is scraping, a legitimate bulk client, or exfiltration or resource exhaustion.
 mitre_attack: [T1567, T1119, T1213, T1030, T1048, T1190]
 inputs:
-  source.ip: {description: "address that downloaded or uploaded the volume (the client address, not the load balancer)", required: true}
+  source.ip: {description: "address behind the volume (not the load balancer)", required: true}
   host.name: {description: "web server that logged the transfer", required: true}
-  user.name: {description: "authenticated account behind the transfer, when the log carries it", required: false}
-  http.request.method: {description: "HTTP method of the request (POST or PUT for an oversized body)", required: false}
-  http.response.body.bytes: {description: "size of the answer in bytes", required: false}
-  http.request.body.bytes: {description: "size of the request body in bytes, on the oversized-request alert", required: false}
+  user.name: {description: "authenticated account behind the transfer, if logged", required: false}
 steps:
 - id: biggest-transfers
   phase: qualify
-  title: List the largest transfers of this address
-  manual: |
-    In the access log of {{host.name}}, list the requests of {{source.ip}} with the biggest responses or request bodies in the last hours: path,
-    status, bytes. The same large file again and again (an ISO, a video, a release archive) is a mirror, a CDN origin pull or a download
-    accelerator; many different objects, a rising counter in the URL (page=1, 2, 3 or ids that count up) or an export endpoint is scraping or a data dump.
-    Status 200 means the data left; 206 is a partial range download; 304 sent no body; 413 means a request body was refused as too large.
+  title: List the largest transfers
+  manual: "Same big file again and again (ISO, release) = mirror, CDN pull or accelerator. Many objects, a counter in the URL or an export endpoint = scraping or dump. 200 = data left; 206 partial; 413 = oversized body refused."
   tool: search_logs
-  args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND (http.response.body.bytes:[1000000 TO *] OR http.request.body.bytes:[1000000 TO *])', from: alert-1h, to: alert+30m, size: 40, fields: ['@timestamp', 'http.request.method', 'url.original', 'http.response.status_code', 'http.response.body.bytes', 'http.request.body.bytes', 'user_agent.original']}
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND (http.response.body.bytes:[1000000 TO *] OR http.request.body.bytes:[1000000 TO *])', from: alert-1h, to: alert+30m, size: 30, fields: ['@timestamp', 'http.request.method', 'url.original', 'http.response.status_code', 'http.response.body.bytes', 'http.request.body.bytes']}
 - id: transfer-history
   phase: qualify
-  title: Check whether this address normally transfers this much
-  manual: |
-    Look at the daily request count of this address over the last two weeks. A mirror, a partner or a backup job shows the same
-    volume every day at the same time; an address that appears today and transfers a lot is new. For a spike alert, the previous half hour was small by
-    definition: a user who started a legitimate large download after a quiet period is the common false alarm.
+  title: Is this volume normal for the address?
+  manual: "A mirror, partner or backup job shows the same volume daily at the same time; a new address is not. For a spike alert, a user starting a large legitimate download after a quiet period is the usual false alarm."
   tool: aggregate_logs
   args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: now-14d, to: alert+1h, interval: 1d}
 - id: client-kind
   phase: qualify
   title: Identify the client
-  manual: |
-    List the user agents of the address and look it up in RDAP: a software mirror, a search engine, a monitoring provider, a partner
-    or a cloud hosting range (scraping tools run from hosting). A user agent of a scripting client (python-requests, curl, wget, Go-http-client), an empty
-    one, or a headless browser on a human page is automation. Authenticated traffic carries user.name: a logged-in account downloading
-    thousands of records is a user to call, or a stolen account (see the account takeover playbook).
+  manual: "RDAP owner: mirror, search engine, monitoring, partner or hosting range (scrapers run from hosting). python-requests, curl, wget, empty or headless user agent = automation. A logged-in user.name pulling thousands of records = call the user or suspect theft."
   tool: rdap
   args: {type: ip, value: '{{source.ip}}'}
-- id: data-sensitivity
-  phase: scope
-  title: Find out what data was in the transfers
-  manual: |
-    Ask the application owner what the downloaded URLs return: public media (low risk), documents, customer or staff records, exports, backups, or
-    internal files. For an API, ask which fields and how many records per call, and read the application log for the account or API key used. For an
-    oversized upload, find what was stored (the upload folder, the object storage), its size and type, and
-    whether the application scans or limits uploads. Personal data that left the application is a possible breach: involve the data protection officer.
 - id: source-reputation
   phase: scope
-  title: Check the reputation of the address
-  manual: Look the address up on AbuseIPDB. A hosting address with scraping reports fits a data thief; a known search engine, partner or monitoring service does not, but a forged user agent can pretend to be one, so verify with reverse DNS.
+  title: Check the address
+  manual: "Hosting address with scraping reports fits a data thief. A search-engine, partner or monitoring user agent can be forged: verify with reverse DNS."
   tool: abuseipdb
   args: {ip: '{{source.ip}}'}
-- id: server-impact
+- id: data-sensitivity
   phase: scope
-  title: Check the load and the other requests of the address
-  manual: |
-    For an oversized request body or a high-volume dump, look at the bandwidth, the CPU, memory and disk of {{host.name}} and its upload
-    storage at the time: a repeated large POST is a resource exhaustion attempt (disk or memory), and a successful one fills the volume. List the other
-    requests of the address in the same period to see whether it did anything else (logins, scans, payloads).
-  tool: aggregate_logs
-  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-1h, to: alert+1h, group_by: url.path, group_size: 15}
+  title: Find what data was transferred
+  manual: "Ask the owner what the URLs return: public media (low), documents, customer or staff records, exports, backups. For an upload, find what was stored. Personal data out = possible breach: involve the DPO."
 - id: limit-source
   phase: contain
   title: Block or rate-limit the address
-  manual: |
-    If the client is not a known partner, mirror or backup, block {{source.ip}} for 24 hours on the WAF or the reverse proxy, or apply a bandwidth
-    limit and a body size limit on the path (client_max_body_size on nginx, LimitRequestBody on Apache, maxAllowedContentLength on IIS). A known
-    mirror gets a rate limit and a contact, not a block.
+  manual: "Unless it is a known partner, mirror or backup, block {{source.ip}} 24 h on the WAF, or limit bandwidth and body size on the path. A known mirror gets a rate limit and a contact."
   action: block_ip_waf
   args: {ip: '{{source.ip}}', duration: 24h}
 - id: revoke-api-access
   phase: contain
   title: Revoke the account behind an authenticated dump
-  manual: If an authenticated account or an API key produced the volume and its owner does not confirm it, revoke its sessions and keys. The account name is the user.name of the requests, or is in the application log when the access log lacks it.
+  manual: "If an account or API key produced the volume and its owner does not confirm it, revoke its sessions and keys."
   action: revoke_sessions
   args: {user: '{{user.name}}'}
-- id: notify-owner
-  phase: close
-  title: Tell the data owner and record the case
-  manual: Tell the owner of the data, say what left and in how many records, and record the case. For a personal data breach, the data protection officer decides the notification.
-  action: create_ticket
-  args: {title: 'Abnormal transfer volume from {{source.ip}} on {{host.name}}', severity: medium, body: 'Address, volume and direction, data involved, client type, actions taken.'}
 escalate_if:
-- "The downloads are customer, staff, document or backup data and the client is not a known partner or mirror."
-- "An authenticated account downloaded or exported far more than its usual volume, or from a new place."
-- "The same address scanned or sent payloads before the download, or logged in after a brute force alert."
-- "A repeated large upload fills a disk or degrades the service."
+- The downloads are customer, staff, document or backup data and the client is not a known partner or mirror.
+- An authenticated account moved far more than usual or from a new place, or the address scanned or sent payloads before.
+- A repeated large upload fills a disk or degrades the service.
 close_if:
-- {when: "The client is a known mirror, CDN origin pull, backup job or partner that downloads this volume regularly, confirmed by its owner", verdict: benign_true_positive}
-- {when: "A user downloaded one large public file (an ISO, a video, a release) after a quiet period, the file is public content, and the user agent is a normal browser", verdict: false_positive}
-- {when: "A scraper takes public pages only, is rate-limited or blocked, and the data are public", verdict: benign_true_positive}
+- {when: "Known mirror, CDN pull, backup job or partner with this regular volume, confirmed by its owner", verdict: benign_true_positive}
+- {when: "One large public file by a normal browser after a quiet period", verdict: false_positive}
+- {when: "A scraper taking only public pages, rate-limited or blocked", verdict: benign_true_positive}

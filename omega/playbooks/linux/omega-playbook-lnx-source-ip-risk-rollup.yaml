@@ -1,86 +1,55 @@
 id: omega-playbook-lnx-source-ip-risk-rollup
 title: Source address risk roll-up
-summary: >-
-  A source address whose alerts add up to 100 risk points within 6 hours from at least two different rules (password spray, brute force, login success, impossible travel, off-hours or new-source logins...). The roll-up is not an event: it is a reading of other alerts. Open the underlying alerts first and decide whether one address is working through the SSH surface and whether it got in.
+summary: One address added up 100 risk points from two or more SSH rules in 6 hours. Read the underlying alerts and decide if it got in.
 mitre_attack: [T1110, T1078, T1021.004]
 inputs:
-  source.ip: {description: 'address the roll-up is about (the risk object of the alert)', required: true}
+  source.ip: {description: 'address the roll-up is about', required: true}
 steps:
 - id: list-contributing-alerts
   phase: qualify
   title: Open the alerts that make the score
-  manual: |
-    Open the roll-up and list the alerts that contributed: rule, time, host, account, risk points. Do not triage the sum; read each part. A spray plus a success plus an impossible-travel from the same address is one attacker getting in;
-    a brute force plus an off-hours login by a shared NAT or a jump host may just be a busy address.
+  manual: "List the contributing alerts (rule, time, host, account, points) and read each one, not the sum. Spray plus success plus impossible travel is one attacker getting in."
   tool: alert_history
   args: {entity: '{{source.ip}}', all_rules: true, days: 2}
-  decide: >-
-    A success (login, success-after-failures, new-source or impossible-travel login) from the address means an account may be compromised: go to the success steps at once. Only failures and no login go to the noise path.
-- id: all-attempts
-  phase: qualify
-  title: Read everything the address did
-  manual: >-
-    List the authentication attempts of {{source.ip}} over the last 6 hours on every host: accounts, hosts, outcome, method, the order. Note the first success after failures and which account it was.
-  tool: search_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.category:authentication AND event.action:ssh_login', from: alert-6h, to: alert+1h, size: 100, fields: ['@timestamp', 'host.name', 'user.name', 'event.outcome', 'system.auth.ssh.method']}
+  decide: "A success from the address means a possible compromise: go to the success steps. Only failures go to close."
 - id: successes
   phase: scope
   title: List the accounts and hosts it got into
-  manual: >-
-    List the successes by account and host over the last 7 days. Any success for an account that does not normally log in from here is to be called compromised until the user confirms. A success to root or a service account is worse.
+  manual: "A success for an account that does not normally log in from here is compromised until the user confirms. Root or a service account is worse. List the commands run after each login: none is a failed take-over, a burst is an operator."
   tool: aggregate_logs
   args: {query: 'source.ip:"{{source.ip}}" AND event.category:authentication AND event.action:ssh_login AND event.outcome:success', from: now-7d, to: now, group_by: user.name, group_size: 20, distinct: host.name}
 - id: source-reputation
   phase: scope
   title: Check the address
-  manual: >-
-    Look up the address (AbuseIPDB, RDAP, your allow lists). Is it a company site, a partner, a VPN exit shared by many users, a vulnerability scanner, or a hosting address with reports? A shared NAT or proxy explains a lot of failures; a hosting address that also succeeded does not.
+  manual: "A company site, partner, shared VPN exit or scanner explains failures; a hosting address that also succeeded does not."
   tool: abuseipdb
   args: {ip: '{{source.ip}}'}
-- id: post-login-activity
-  phase: scope
-  title: See what the logins did on the hosts
-  manual: >-
-    For each host where a login succeeded, list the commands of the account after the login (discovery, key plant, downloads, sudo, credential reads). A session with no command is a failed take-over or a scan; a session with commands is an operator.
-  decide: >-
-    Search the process events of each host and account of a success (the alert carries neither, so read them from the previous step); commands right after the login make the account compromised.
 - id: prior-alerts
   phase: scope
   title: Check earlier history of the address
-  manual: >-
-    Check earlier alerts and verdicts for the address (30 days). A repeating background scanner with the same benign verdict every week is noise; a first-time address with a success is new.
+  manual: "A background scanner with the same benign verdict every week is noise; a first-time address with a success is new."
   tool: alert_history
   args: {entity: '{{source.ip}}', all_rules: true, days: 30}
 - id: block-source
   phase: contain
   title: Block the address
-  manual: >-
-    Block the address on the perimeter firewall for 24 hours, direction in (both for a confirmed intruder), unless it is a corporate VPN exit, a partner or a jump host that others use; then block by account instead.
+  manual: "Block it 24 h on the perimeter firewall, direction in, unless it is a corporate VPN exit, a partner or a jump host: then block by account."
   action: block_ip
   args: {ip: '{{source.ip}}', duration: 24h, direction: in}
 - id: lock-accounts
   phase: contain
   title: Lock the accounts it got into
-  manual: >-
-    For each account with a success from this address that the user does not confirm, kill its sessions, lock it and reset the password (use the SSH suspicious-login playbook for each account). Remove unknown keys from `authorized_keys`.
+  manual: "For each success the user does not confirm: kill sessions, lock, reset the password, remove unknown `authorized_keys` (see the SSH suspicious-login playbook)."
 - id: add-watch
   phase: recover
   title: Keep the address on the watchlist
-  manual: >-
-    Put the address on the watchlist for 30 days so that a return is raised higher, and tell the owners of the hosts that were tried. Enable `fail2ban` or put SSH behind a VPN or an allow list where the exposure is not needed.
+  manual: "Watch it 30 days so a return scores higher. Put SSH behind a VPN or allow list where it is not needed."
   action: add_to_watchlist
   args: {type: ip, value: '{{source.ip}}', days: 30}
-- id: close-case
-  phase: close
-  title: Record the case
-  manual: >-
-    Record the address, accounts tried, successes, hosts and the actions. If the address is a legitimate shared one, exclude it in the exception of the rule that fed the roll-up, with an expiry.
-  action: create_ticket
-  args: {title: 'Source address risk roll-up for {{source.ip}}', severity: high, body: 'Alerts in order, successes, accounts, hosts, actions.'}
 escalate_if:
-- 'A login succeeded from the address for any account, especially after failures, from a new country, or for root or a service account.'
-- 'The session that followed ran commands (discovery, key plant, downloads, sudo), or the address succeeded on several hosts.'
-- 'The user of a successful login denies it, or the address is a hosting, VPN or Tor address with abuse reports.'
+- A login succeeded from the address for any account, especially after failures, for root or a service account.
+- The session ran commands (discovery, key plant, downloads, sudo), or the address succeeded on several hosts.
+- The user of a successful login denies it, or the address is hosting, VPN or Tor with abuse reports.
 close_if:
-- {when: 'The address is a corporate VPN exit, a partner, a jump host or a vulnerability scanner whose activity is known and no unexpected login succeeded', verdict: benign_true_positive}
-- {when: 'All alerts are failures from Internet background noise with no success anywhere, and the address is blocked or the exposure accepted', verdict: false_positive}
+- {when: "Corporate VPN exit, partner, jump host or known scanner, and no unexpected login succeeded", verdict: benign_true_positive}
+- {when: "Only failures from Internet noise, no success anywhere, address blocked or exposure accepted", verdict: false_positive}

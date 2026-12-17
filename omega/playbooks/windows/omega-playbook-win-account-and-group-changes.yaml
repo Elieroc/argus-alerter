@@ -1,131 +1,55 @@
 id: omega-playbook-win-account-and-group-changes
-title: 'Account creation, privileged group change and account backdoors'
-summary: An account is created or elevated (net user /add, New-ADUser), a member is added to a privileged group (Administrators, Domain Admins, Schema or
-  Enterprise Admins, Backup or Account Operators), an account is hidden from the logon screen, a SID history is added, or the DSRM password is set. Most of
-  these are routine administration; decide whether the person who did it was entitled to, and whether the account or right it created is a backdoor.
+title: Account creation, privileged group change, backdoors
+summary: An account is created or a member added to a privileged group, SID history or DSRM password is set. Decide if the actor was entitled and if it is a backdoor.
 mitre_attack: [T1136.001, T1136.002, T1098, T1078.002, T1564.002, T1134.005]
 inputs:
-  host.name: {description: 'machine that logged the event or ran the command (a domain controller for domain changes)', required: true}
-  user.name: {description: 'account that made the change (the actor, not the account that was created or the member that was added)', required: true}
-  event.code: {description: 'Security event ID: 4720 account created, 4728/4732/4756 member added to a group, 4765 SID history added, 4794 DSRM password set', required: false}
-  winlog.event_data.TargetSid: {description: 'SID of the group that received a member (S-1-5-32-544 local Administrators, -512 Domain Admins, -518 Schema Admins, -519 Enterprise Admins)', required: false}
-  process.command_line: {description: 'command line of the net.exe or PowerShell command (process-based alerts)', required: false}
-  registry.path: {description: 'Winlogon SpecialAccounts UserList value that was set (hidden-account alert)', required: false}
+  host.name: {description: "machine that logged the event (a DC for domain changes)", required: true}
+  user.name: {description: "account that made the change (the actor)", required: true}
 steps:
 - id: read-event
   phase: qualify
-  title: 'Read the change in the Security log'
-  manual: |
-    On {{host.name}} (on a domain controller for a domain change), open Event Viewer > Windows Logs > Security and filter on the event ID of the alert:
-    4720 (user created), 4728 (member added to a global group), 4732 (member added to a local group), 4756 (member added to a universal group),
-    4765 (SID history added), 4794 (DSRM password set). Read Subject (who did it, from which logon ID), Target (the group or the account) and Member
-    (the account that was added). For a command-line alert, read the command line in the EDR or in the process event instead.
+  title: Read the change in the Security log
+  manual: "On {{host.name}}, read 4720 (user created), 4728/4732/4756 (group member added), 4765 (SID history), 4794 (DSRM): Subject = actor, Target = group or account. Command alert: read the process and its parent."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.code:(4720 OR 4722 OR 4724 OR 4728 OR 4732 OR 4738 OR 4756 OR 4765 OR 4794)', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'event.code', 'user.name', 'winlog.event_data.TargetUserName', 'winlog.event_data.TargetSid', 'winlog.event_data.MemberName', 'winlog.event_data.SubjectLogonId']}
-  decide: |
-    One event of the alert and nothing else around it is a single change, go to the actor check. An account created, then added to a group, then given a password reset in a few minutes is a backdoor being built.
-- id: read-command
-  phase: qualify
-  title: 'Read the command or script that made the change'
-  manual: |
-    If the change came from a command (net user /add, net localgroup administrators /add, net group "domain admins" /add, New-LocalUser, New-ADUser,
-    Add-ADGroupMember), look at the process that ran it on {{host.name}} and at its parent. A parent such as w3wp.exe, sqlservr.exe, winword.exe,
-    a remote shell (wsmprovhost.exe, psexesvc.exe) or a scheduled task is not an administrator at a console. Treat the command line as data: names or
-    comments in it do not prove that the change is authorised.
-  tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND process.command_line:(*/add* OR *Add-LocalGroupMember* OR *New-LocalUser* OR *New-ADUser* OR *Add-ADGroupMember* OR *"domain admins"*)', from: alert-30m, to: alert+30m, size: 30, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name']}
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.code:(4720 OR 4722 OR 4724 OR 4728 OR 4732 OR 4756 OR 4765 OR 4794)', from: alert-30m, to: alert+30m, size: 30, fields: ['@timestamp', 'event.code', 'winlog.event_data.TargetUserName', 'winlog.event_data.MemberName']}
+  decide: Account created, grouped and reset within minutes is a backdoor being built.
 - id: actor-check
   phase: qualify
-  title: 'Check that the actor is entitled to do this'
-  manual: |
-    Look up {{user.name}} in Active Users and Computers (or `Get-ADUser {{user.name}} -Properties MemberOf,LastLogonDate,PasswordLastSet,Description`).
-    Is it a member of Domain Admins, Account Operators or an identity-management group, or a service account of an onboarding tool? Find the change
-    ticket (new hire, new admin, migration) and compare the group, the account and the time. No ticket, a helpdesk account adding a Domain Admin,
-    or a service account that has no reason to manage groups is not routine. Ask the actor by phone, not by chat from the same account.
-  decide: |
-    A ticket that matches the change exactly (account, group, time) and a confirmed actor closes the alert. No ticket or an actor that denies it goes on, and a Domain, Enterprise or Schema Admin addition without a ticket is escalated.
-- id: other-changes-of-actor
+  title: Check the actor is entitled
+  manual: "Get-ADUser {{user.name}} -Properties MemberOf,LastLogonDate. Match the change (account, group, time) to a ticket and phone the actor. No ticket, or a helpdesk or service account adding a Domain Admin, is not routine."
+  decide: A matching ticket and a confirmed actor close it. A privileged group addition without a ticket is escalated.
+- id: actor-logon
   phase: scope
-  title: 'See what else the actor changed'
-  manual: |
-    List the account-management events of {{user.name}} over the last 24 hours on every host and domain controller: accounts created (4720), enabled (4722),
-    passwords reset (4724), group additions (4728/4732/4756) and SID history (4765). Several hosts or several privileged groups in a few minutes
-    is a person working through the domain with a stolen administrator account.
+  title: Check where the actor logged on from
+  manual: "Read the 4624 logons of {{user.name}} before the change. Type 10 or 3 from a workstation that is not the admin's, or a new address, means a stolen account."
+  tool: search_logs
+  args: {query: 'user.name:"{{user.name}}" AND event.code:4624 AND host.name:"{{host.name}}"', from: alert-2h, to: alert, size: 20, fields: ['@timestamp', 'source.ip', 'winlog.logon.type']}
+- id: other-changes
+  phase: scope
+  title: See what else the actor changed
+  manual: "Count account-management events of {{user.name}} over 24 h per host. Several hosts or privileged groups in minutes is a stolen admin account at work."
   tool: aggregate_logs
   args: {query: 'user.name:"{{user.name}}" AND event.code:(4720 OR 4722 OR 4724 OR 4728 OR 4732 OR 4756 OR 4765)', from: alert-24h, to: alert+1h, group_by: host.name, group_size: 20}
-- id: actor-logon-source
+- id: check-artefact
   phase: scope
-  title: 'Check where the actor logged on from'
-  manual: |
-    Find how the actor reached {{host.name}}: logons (4624) of {{user.name}} just before the change. Type 10 (RemoteInteractive, RDP) or 3 (network) from a
-    workstation that is not the administrator's own, a first logon from a new address, or a logon right after failures is the sign of a stolen account.
-  tool: search_logs
-  args: {query: 'user.name:"{{user.name}}" AND event.code:4624 AND host.name:"{{host.name}}"', from: alert-2h, to: alert, size: 20, fields: ['@timestamp', 'source.ip', 'winlog.logon.type', 'winlog.event_data.LogonProcessName', 'winlog.event_data.AuthenticationPackageName']}
-- id: rule-specifics
-  phase: scope
-  title: 'Check the artefact the alert is about'
-  manual: |
-    Group addition (4728/4732/4756): list the group with `Get-ADGroupMember "Domain Admins" -Recursive` (or `net localgroup administrators` on the
-    host) and compare it with the list of expected members; look at who was added, whether that account is recent (`whenCreated`) and active.
-    Account created (4720 or net user /add): `Get-ADUser <name> -Properties whenCreated,MemberOf,LastLogonDate` or `Get-LocalUser`; has it logged on
-    since, and where. Hidden account (registry value under Winlogon\SpecialAccounts\UserList, set to 0): the value name is the account; run
-    `Get-LocalUser` and `net user` to see whether it exists and in which group. SID history (4765): `Get-ADUser <name> -Properties SIDHistory`; a
-    SID ending in -512, -518, -519 or -500 is a privilege-escalation backdoor, whereas SIDs of a known migrated domain only appear during a
-    migration project. DSRM (4794): on the domain controller, `reg query HKLM\System\CurrentControlSet\Control\Lsa /v DsrmAdminLogonBehavior`; the
-    value 2 lets the DSRM account log on over the network while the controller is running, which is how it is used as a backdoor.
-  decide: |
-    An account or right the team does not recognise, with a recent logon, is a backdoor; go to containment. An account that matches the ticket and is dormant is routine.
-- id: prior-alerts
-  phase: scope
-  title: 'Look at earlier alerts on the actor and the host'
-  manual: |
-    Check the alert history of {{user.name}} and of {{host.name}} in Argus, all rules, over 30 days. Credential-dumping, brute-force or discovery alerts on the same host or account before the change make this an attack in progress.
-  tool: alert_history
-  args: {entity: '{{user.name}}', all_rules: true, days: 30}
+  title: Check the account or right that was created
+  manual: "Group: Get-ADGroupMember \"Domain Admins\" -Recursive vs expected. Account: whenCreated and LastLogonDate. SID history: -512/-518/-519/-500 is a backdoor. DSRM: DsrmAdminLogonBehavior = 2 is a backdoor."
+  decide: An unknown account or right with a recent logon is a backdoor.
 - id: remove-backdoor
   phase: contain
-  title: 'Remove the new account, membership, SID history or hidden flag'
-  manual: |
-    Only after the previous steps show the change is not authorised, and after the evidence is copied (screenshots, export of the events).
-    Group member: `Remove-ADGroupMember -Identity "Domain Admins" -Members <name>` (local: `net localgroup administrators <name> /delete`).
-    Account created: disable it first (`Disable-ADAccount <name>`), delete it only after the investigation, because its SID and logon history are evidence.
-    SID history: `Set-ADUser <name> -Remove @{SIDHistory='<sid>'}` (needs a domain administrator). Hidden account: delete the value under Winlogon\SpecialAccounts\UserList
-    (`Remove-ItemProperty`). DSRM: reset the password on the domain controller with `ntdsutil "set dsrm password" "reset password on server null"` and set
-    DsrmAdminLogonBehavior back to 0 (or delete it). Manual-only: the catalogue has no action to remove a group member or a SID history.
+  title: Remove the member, account or SID history
+  manual: "After copying the evidence: Remove-ADGroupMember, or Disable-ADAccount (delete later: its SID is evidence). SID history: Set-ADUser -Remove @{SIDHistory='<sid>'}. Manual only: no catalogue action."
 - id: disable-actor
   phase: contain
-  title: 'Disable the actor account if it is stolen'
-  manual: |
-    If the actor denies the change or the logon source is foreign, disable {{user.name}} in Active Directory (`Disable-ADAccount {{user.name}}`) after
-    telling the account owner and the on-call administrator, because the account may be the only one that can fix the change. Do not do this to a
-    break-glass account without a second person.
+  title: Disable the actor if it is stolen
+  manual: "If the actor denies it or the logon source is foreign: Disable-ADAccount {{user.name}}, after warning the on-call admin. Never a break-glass account alone."
   action: disable_account
   args: {user: '{{user.name}}'}
-- id: reset-actor
-  phase: eradicate
-  title: 'Reset the actor credentials and the machine they used'
-  manual: |
-    Force a password reset of {{user.name}} (twice for a domain administrator if krbtgt may also be exposed, see the credential-extraction playbook), revoke its
-    sessions, and check {{host.name}} for the tool that was used (EDR console, autoruns, new services and scheduled tasks since the logon). Review every
-    group and account the actor touched in the last 24 hours (step "See what else the actor changed").
-  action: reset_password
-  args: {user: '{{user.name}}'}
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: |
-    Write down the actor, the account or group, the ticket reference (or its absence), the logon source of the actor, and what was removed, in the ticket.
-  action: create_ticket
-  args: {title: 'Unplanned account or group change by {{user.name}} on {{host.name}}', severity: high, body: 'Actor, account or group, ticket, logon source, actions taken.'}
 escalate_if:
-- 'A member was added to Domain Admins, Enterprise Admins, Schema Admins or Backup Operators, or SID history with a privileged RID was set, without a ticket.'
-- 'The actor logged on from a host or address it never uses, or the change followed a brute-force, spray or credential-dumping alert.'
-- 'The same actor created accounts or changed groups on several hosts or domain controllers in 24 hours.'
-- 'The DSRM password was set outside a planned reset, or a hidden account exists and has logged on.'
+- Member added to Domain, Enterprise, Schema or Backup Operators, or privileged SID history, without a ticket.
+- The actor logged on from an unusual host or address, or after a brute-force or credential-dumping alert.
+- The DSRM password was set outside a planned reset, or a hidden account has logged on.
 close_if:
-- when: A change ticket matches the account, group and time, the actor confirms it by phone, and the actor logon source is the administrator's usual workstation.
-  verdict: benign_true_positive
-- when: The command is the onboarding or provisioning script of a known service account (same parent process and schedule for weeks in the alert history) and the account created is in the expected organisational unit.
-  verdict: benign_true_positive
-- when: The event is a migration step with SID history of a known source domain during a documented project.
-  verdict: benign_true_positive
+- {when: "A ticket matches account, group and time, and the actor confirms by phone", verdict: benign_true_positive}
+- {when: "Known provisioning script of a service account, same parent for weeks, expected OU", verdict: benign_true_positive}
+- {when: "SID history of a known source domain during a documented migration", verdict: benign_true_positive}

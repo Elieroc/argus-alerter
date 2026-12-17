@@ -1,102 +1,58 @@
 id: omega-playbook-lnx-outbound-beaconing
 title: Regular outbound connections to one public address
-summary: >-
-  A host contacts the same public address at near-constant intervals (20 or more connections in 6 hours, jitter under 15 %, at least 30 s apart). This is an anomaly, not an attack by itself: monitoring agents, NTP, update checks and heartbeats look the same. Decide whether a process of the host is a command-and-control implant or an operational client.
+summary: A host contacts one public address at near-constant intervals; decide if a process is a C2 implant or an operational client.
 mitre_attack: [T1071, T1573, T1029, T1571]
 inputs:
   host.name: {description: 'host that makes the regular connections', required: true}
   destination.ip: {description: 'public address contacted at regular intervals', required: true}
-  process.name: {description: 'process that makes the connections (not carried by the alert; you read it in the network events)', required: false}
-  process.executable: {description: 'path of that process, read in the network events', required: false}
-  process.pid: {description: 'pid of that process, read in the network events', required: false}
 steps:
 - id: find-process
   phase: qualify
-  title: Find the process that makes the connections
-  manual: |
-    The alert has the host and the address, not the process. In the EDR network events, or on the host with `ss -tnp | grep <address>` and `lsof -i @<address>`, find the process, its executable, its owner, its parent and its start time (`ps -o pid,ppid,user,lstart,cmd -p <pid>`, `readlink /proc/<pid>/exe`).
-    Beacons look the same as heartbeats; the process decides. Normal: a package-owned daemon (`dpkg -S`, `rpm -qf`) such as chronyd, ntpd, a monitoring agent (zabbix, node_exporter push, telegraf, datadog), an EDR or backup agent, a cloud agent, a package update check. Not normal: an unpackaged binary in /tmp, /dev/shm, a home directory or a hidden path,
-    a shell or interpreter (python, perl, bash), a process with a random name, or a name copied from a kernel thread.
+  title: Find the process that connects
+  manual: "The alert has no process: read it in the network events or `ss -tnp | grep <ip>`, then `readlink /proc/<pid>/exe` and `dpkg -S`. Packaged chronyd, zabbix, EDR or backup agent = normal; unpackaged /tmp binary or interpreter = not."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND destination.ip:"{{destination.ip}}" AND event.category:network AND event.action:connection_attempted', from: alert-6h, to: alert+30m, size: 50, fields: ['@timestamp', 'process.name', 'process.executable', 'user.name', 'destination.port']}
-  decide: >-
-    A package-owned monitoring, time or update client goes to the close conditions after you confirm the address is the product's. An unpackaged, temporary-path or interpreter process goes on.
-- id: destination-owner
+  args: {query: 'host.name:"{{host.name}}" AND destination.ip:"{{destination.ip}}" AND event.category:network AND event.action:connection_attempted', from: alert-6h, to: alert+30m, size: 30, fields: ['@timestamp', 'process.name', 'process.executable', 'user.name', 'destination.port']}
+  decide: A packaged client on the product's own address closes; an unpackaged, temp-path or interpreter process goes on.
+- id: reputation
   phase: qualify
-  title: Identify who owns the address
-  manual: >-
-    Look the address up (RDAP for the owner and the network, reverse DNS, your list of approved SaaS and vendor ranges). A vendor's, cloud provider's or monitoring service's address that matches the product is operational; a VPS on a small hosting provider, a dynamic DNS name or a country you have no business with is not.
-  tool: rdap
-  args: {type: ip, value: '{{destination.ip}}'}
-- id: destination-reputation
-  phase: qualify
-  title: Check the reputation of the address
-  manual: >-
-    Check reputation (AbuseIPDB, VirusTotal, MISP). Remember that a clean reputation does not clear a beacon: an operator uses new addresses until they are reported.
+  title: Check who owns the address
+  manual: "RDAP, reverse DNS, approved SaaS ranges. A vendor address matching the product is operational; a small VPS or dynamic DNS is not. A clean reputation does not clear a beacon."
   tool: abuseipdb
   args: {ip: '{{destination.ip}}'}
 - id: pattern-shape
   phase: scope
   title: Look at the shape of the traffic
-  manual: >-
-    Look at the connections per hour and the ports over 3 days. A heartbeat keeps the same port (443, 8443, 123) and the same period for weeks, starting at boot; an implant has a start time close to a login or a download and may change its period (jitter) or use an odd port (4444, 8080, 53 with a long name).
+  manual: "Hourly counts and ports over 3 days. A heartbeat keeps one port (443, 123) and one period for weeks from boot; an implant starts near a login or download and may use an odd port (4444, 8080)."
   tool: aggregate_logs
   args: {query: 'host.name:"{{host.name}}" AND destination.ip:"{{destination.ip}}" AND event.category:network', from: now-3d, to: now, interval: 1h, group_by: destination.port, group_size: 10}
-  decide: >-
-    Connections that began on a recent date, with no earlier trace, are new and need the process check; ones that predate the last 30 days with a package-owned process are operational.
 - id: fleet-comparison
   phase: scope
-  title: Check which other hosts contact the same address
-  manual: >-
-    Count the hosts that contact the address. A product address seen on many hosts of the same role is an agent or a service; one host alone, among peers that do not, is an implant.
+  title: Which other hosts contact it?
+  manual: "A product address on many hosts of one role is an agent; one host alone among peers is an implant."
   tool: aggregate_logs
   args: {query: 'destination.ip:"{{destination.ip}}" AND event.category:network AND event.action:connection_attempted', from: now-7d, to: now, group_by: host.name, group_size: 30}
-- id: process-origin
-  phase: scope
-  title: Find out when and how the process appeared
-  manual: >-
-    Find the first start of the process on the host (`stat <exe>`, `ps -o lstart`), its parent and the user. Read the logins and the commands of that time (`last -i`, `/var/log/auth.log`) for a download, a shell or a service that explains its arrival.
-  tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND process.name:"{{process.name}}"', from: now-30d, to: alert, size: 20, fields: ['@timestamp', 'user.name', 'process.executable', 'process.command_line', 'process.parent.name']}
-- id: prior-alerts
-  phase: scope
-  title: Look at the other alerts of the host
-  manual: >-
-    Check the earlier alerts for {{host.name}} (all rules, 14 days). A beacon after a download, a shell, a persistence or a login alert is a real implant; a beacon alone with a package-owned process is a configuration to exclude.
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 14}
-- id: collect-evidence
-  phase: contain
-  title: Collect a triage package before touching the process
-  manual: >-
-    Ask the EDR for a triage package (memory of the process, connections, binary). Copy `/proc/<pid>/exe` and record the hash.
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
 - id: block-destination
   phase: contain
-  title: Block the address when it is confirmed hostile
-  manual: >-
-    Block the address on the perimeter firewall, direction out, and check that the beacon stops and that nothing else breaks (a block of a vendor address cuts the product). Do this only for a process that you found suspect, not for a heartbeat.
+  title: Block the address if hostile
+  manual: "Only for a process found suspect, not a heartbeat: block outbound on the perimeter firewall and check that nothing else breaks."
   action: block_ip
   args: {ip: '{{destination.ip}}', duration: 7d, direction: out}
-- id: kill-implant
+- id: isolate-host
   phase: contain
-  title: Kill the implant and isolate when confirmed
-  manual: >-
-    Kill the process and its parent, quarantine the binary, and isolate the host through the EDR if the process is an implant. Then follow the reverse-shell and persistence playbooks for entry and persistence.
+  title: Isolate if it is an implant
+  manual: "Copy `/proc/<pid>/exe` and take the EDR triage package, then kill the process, quarantine the binary, isolate the host."
   action: isolate_host
   args: {host: '{{host.name}}'}
-- id: close-case
+- id: add-exception
   phase: close
-  title: Record the case, or tune the rule
-  manual: >-
-    If it is operational, record the process, the vendor and the address, and add an exception for that destination or process in the rule (with the owner's name), so the next period does not alert. If it is an implant, record the binary, address, period and the entry point.
+  title: Exclude an operational client
+  manual: "If it is operational, add an exception for this host and address with the owner's name and an expiry."
   action: add_exception
   args: {rule: omega-rule-lnx-outbound-beaconing, match: {host.name: '{{host.name}}', destination.ip: '{{destination.ip}}'}, expires: '2027-06-30'}
 escalate_if:
-- 'The process is unpackaged, in a temporary or hidden path, an interpreter or shell, or its first appearance follows a login, download or shell alert.'
-- 'The address is on a small hosting provider, dynamic DNS, or has reports, and only this host among its peers contacts it.'
-- 'The host already has another alert in the last 14 days (download, reverse shell, persistence, credential access).'
+- The process is unpackaged, in a temp or hidden path, or an interpreter, or first appeared after a login, download or shell alert.
+- The address is on a small host or dynamic DNS, or has reports, and only this host among peers contacts it.
+- The host has another alert in the last 14 days (download, reverse shell, persistence, credential access).
 close_if:
-- {when: 'The process is a package-owned time, monitoring, backup, EDR or update client contacting the product''s known address, seen on peers for weeks', verdict: false_positive}
-- {when: 'The owner of the host confirms a heartbeat to a SaaS service they use and the address matches the vendor''s published ranges', verdict: benign_true_positive}
+- {when: "Packaged time, monitoring, backup, EDR or update client on the product's known address, seen on peers for weeks", verdict: false_positive}
+- {when: "Owner confirms a heartbeat to a SaaS they use; address matches the vendor's published ranges", verdict: benign_true_positive}

@@ -1,91 +1,59 @@
 id: omega-playbook-win-service-persistence
-title: 'Service installation and ImagePath persistence'
-summary: >-
-  A service created or its binary changed in a way that runs something unusual: event 7045 or 4697 with a command interpreter, script host, ADMIN$ file, user-writable path, PsExec-style name or base64 PowerShell as the binary, sc create or New-Service from the
-  command line, an ImagePath written to the registry with such a command, or a service name never seen on the host in 30 days. The first is a strong signal; the others are silent. Decide whether it is a product install or a way to run code as SYSTEM (also how PsExec and Cobalt Strike work).
+title: Service installation and ImagePath persistence
+summary: A service was created or changed to run something unusual (shell, ADMIN$ file, user path, encoded PowerShell). Decide if it is a product or code run as SYSTEM.
 mitre_attack: [T1543.003, T1569.002, T1574.011]
 inputs:
-  host.name: {description: 'host where the service was installed', required: true}
-  user.name: {description: 'account that ran sc, wrote the key or installed the service (absent on event-log rules)', required: false}
-  process.name: {description: 'process that ran sc.exe or wrote the ImagePath', required: false}
-  process.pid: {description: 'pid of the service process, if the sensor fills it, otherwise read it in the EDR', required: false}
-  process.command_line: {description: 'sc create or New-Service command line (command-line rule)', required: false}
-  registry.path: {description: 'HKLM\SYSTEM\CurrentControlSet\Services\<name>\ImagePath that was written (registry rule)', required: false}
-  registry.data.strings: {description: 'command stored in ImagePath (registry rule)', required: false}
-  winlog.event_data.ServiceName: {description: 'name of the service (events 7045 and 4697)', required: false}
-  winlog.event_data.ServiceFileName: {description: 'binary and arguments of the service (events 7045 and 4697)', required: false}
+  host.name: {description: "host where the service was installed", required: true}
+  user.name: {description: "account that ran sc or wrote the key (absent on event-log rules)", required: false}
+  process.pid: {description: "pid of the service process if the sensor fills it", required: false}
+  winlog.event_data.ServiceName: {description: "name of the service (events 7045 and 4697)", required: false}
+  winlog.event_data.ServiceFileName: {description: "binary and arguments of the service (7045, 4697)", required: false}
 steps:
 - id: read-service
   phase: qualify
-  title: 'Read the service and its binary'
-  manual: |
-    Read the definition as data. In the 7045 event, `ServiceName`, `ImagePath` (`ServiceFileName`), `ServiceType` (user mode, or kernel driver which means a driver load), `StartType` and `AccountName`. On the host: `sc qc <name>`, `sc query <name>`, `sc qfailure <name>`,
-    `Get-CimInstance Win32_Service -Filter "Name='<name>'" | Select Name,PathName,StartName,State,StartMode`, and the registry key `HKLM\SYSTEM\CurrentControlSet\Services\<name>`.
-    Typical attacker forms: `%COMSPEC% /b /c start /b /min powershell -nop -w hidden -enc ...` (what Cobalt Strike and Metasploit psexec-style modules install), `\\<host>\ADMIN$\<random>.exe` or `%SystemRoot%\<random>.exe` (PsExec and clones, name PSEXESVC), `cmd.exe /c <path>`,
-    a binary in Users\Public, ProgramData, Temp or AppData, or a kernel driver in a user path (a vulnerable driver loaded to kill the EDR). List the service events and the creator on {{host.name}}.
+  title: Read the service and its binary
+  manual: "7045: ServiceName, ServiceFileName, ServiceType, AccountName; sc qc <name>. Attacker forms: %COMSPEC% /b /c start /b powershell -enc, \\\\host\\ADMIN$\\<random>.exe, PSEXESVC, a binary in Public or Temp, a .sys in a user path."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.code:(7045 OR 4697) OR (event.category:process AND process.name:(sc.exe OR powershell.exe)) OR event.category:registry)', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'event.code', 'winlog.event_data.ServiceName', 'winlog.event_data.ServiceFileName', 'process.command_line', 'registry.data.strings', 'user.name']}
-  decide: 'A service whose binary is a shell or encoded PowerShell, an ADMIN$ file or a user-writable path goes on. A service for a named product from its vendor in Program Files, at an install time, goes to the closing conditions after the check of the install.'
+  args: {query: 'host.name:"{{host.name}}" AND (event.code:(7045 OR 4697) OR (event.category:process AND process.name:(sc.exe OR powershell.exe)) OR event.category:registry)', from: alert-30m, to: alert+30m, size: 30, fields: ['@timestamp', 'event.code', 'winlog.event_data.ServiceName', 'winlog.event_data.ServiceFileName', 'process.command_line', 'user.name']}
+  decide: "A shell, encoded PowerShell, ADMIN$ or user-path binary goes on; a vendor product at install time goes to the check."
 - id: install-context
   phase: qualify
-  title: 'Check whether an install or an update explains it (anomaly check)'
-  manual: |
-    A new service name is only a signal: software installs and updates create services. Look at the Application log around the time for `MsiInstaller` events (11707 installation completed) and at the process tree: msiexec.exe, TrustedInstaller.exe or a vendor setup creating the service is normal.
-    A service created by services.exe from a remote logon, by sc.exe from a shell, or with no install around it is not. Read the logons just before the creation.
+  title: Check if an install explains it
+  manual: "MsiInstaller 11707, msiexec, TrustedInstaller or a vendor setup creating it is normal. services.exe after a remote logon, sc.exe from a shell, or no install around is not. Read the logons just before."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.code:(4624 OR 4648 OR 5140)', from: alert-15m, to: alert+5m, size: 50, fields: ['@timestamp', 'event.code', 'winlog.logon.type', 'source.ip', 'user.name', 'winlog.event_data.ShareName']}
-  decide: 'A network logon (type 3) and ADMIN$ access seconds before the service means remote execution (PsExec style); go to the lateral movement playbook as well. A local logon at an install means a product.'
+  args: {query: 'host.name:"{{host.name}}" AND event.code:(4624 OR 4648 OR 5140)', from: alert-15m, to: alert+5m, size: 30, fields: ['@timestamp', 'event.code', 'winlog.logon.type', 'source.ip', 'user.name', 'winlog.event_data.ShareName']}
+  decide: "A type 3 logon and ADMIN$ seconds before is PsExec-style remote execution: also use the lateral movement playbook."
 - id: fleet-prevalence
   phase: scope
-  title: 'Count the hosts with the same service name'
-  manual: 'A product''s service is on many hosts; a service on one host with a random name (5 to 8 random letters, or the name PSEXESVC) is not. Count the hosts over 30 days.'
+  title: Count the hosts with the same service name
+  manual: "A product's service is on many hosts; one host with a random name (5 to 8 letters) or PSEXESVC is not."
   tool: aggregate_logs
   args: {query: 'event.code:(7045 OR 4697) AND winlog.event_data.ServiceName:"{{winlog.event_data.ServiceName}}"', from: now-30d, to: now, group_by: host.name, group_size: 20}
 - id: inspect-binary
   phase: scope
-  title: 'Check the service binary'
-  manual: 'Take the path of the binary (without the arguments): `Get-AuthenticodeSignature`, `Get-FileHash -Algorithm SHA256`, creation time and the process that wrote it, and look the hash up on VirusTotal (never upload the file). A signed vendor binary in Program Files is a product; an unsigned one in a user-writable path made minutes ago is not. A driver (`.sys`) from a user path: check it against the known vulnerable drivers list.'
-- id: prior-alerts
-  phase: scope
-  title: 'Look at the other signals of the host'
-  manual: 'Open the alerts of {{host.name}} for 7 days (all rules). A service is SYSTEM persistence or a remote execution: look for a remote logon, a lateral movement alert, a UAC bypass, credential access or a scheduled task from the same actor.'
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 7}
-- id: collect-evidence
-  phase: contain
-  title: 'Collect a triage package'
-  manual: 'Ask the EDR for a triage package. By hand: `sc qc`, `reg export "HKLM\SYSTEM\CurrentControlSet\Services\<name>" C:\IR\svc.reg`, copy the binary, `wevtutil epl System C:\IR\system.evtx`, before the service is stopped.'
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
+  title: Check the service binary
+  manual: "Path without arguments: Get-AuthenticodeSignature, Get-FileHash, creator and creation time, hash on VirusTotal (never upload). Unsigned in a user path made minutes ago is not a product. A .sys from a user path: check the vulnerable-driver list."
 - id: kill-service-process
   phase: contain
-  title: 'Kill the process the service runs'
-  manual: 'Terminate the service''s process and its children through the EDR. Do not kill services.exe or a genuine svchost. If the service restarts the process, stop it first with `sc stop <name>`.'
+  title: Copy the evidence, then kill the service process
+  manual: "Save reg export of the Services key, the binary and the System log (EDR triage package). sc stop <name> first if it restarts. Never kill services.exe or a genuine svchost."
   action: kill_process
   args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{winlog.event_data.ServiceFileName}}'}
 - id: isolate-if-remote
   phase: contain
-  title: 'Isolate the host when the service came from a remote logon'
-  manual: 'If the creation was preceded by a network logon, an ADMIN$ copy or a lateral movement alert, an operator is working on the host: isolate it through the EDR (the source host as well, find it in the 4624 event). A server needs the owner; the delay is minutes.'
+  title: Isolate the host when it came from a remote logon
+  manual: "After a network logon, an ADMIN$ copy or a lateral alert an operator is on the host: isolate it and the source (4624) via the EDR. A server needs the owner; the delay is minutes."
   action: isolate_host
   args: {host: '{{host.name}}'}
 - id: delete-service
   phase: eradicate
-  title: 'Stop and delete the service and its files (manual)'
-  manual: |
-    No catalogue action removes a service. `sc stop <name>`, `sc delete <name>` (it disappears at the next reboot if handles are open), then check `HKLM\SYSTEM\CurrentControlSet\Services\<name>` is gone (`reg delete "HKLM\SYSTEM\CurrentControlSet\Services\<name>" /f` for a leftover), delete the binary after copying it and the folder if it was a drop.
-    A service that was hijacked rather than created (ImagePath changed on an existing name): put back the original from `sc qc` of a clean peer, `sc config <name> binPath= "<original>"`. Search the fleet for the same name, binary hash and ImagePath. For a kernel driver, a reboot is needed and the host should be rebuilt if the EDR was tampered with.
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the service name, its binary, who or what created it, whether it came from a remote logon, and what was removed.'
-  action: create_ticket
-  args: {title: 'Suspicious service on {{host.name}}', severity: high, body: 'Service, binary, creator, remote logon, other signals, actions taken.'}
+  title: Stop and delete the service and its files (manual)
+  manual: "sc stop <name>, sc delete <name>, reg delete HKLM\\SYSTEM\\CurrentControlSet\\Services\\<name> /f for a leftover; delete the binary after copying. Hijacked service: sc config <name> binPath= <original from a clean peer>. Search the fleet."
 escalate_if:
-- 'The service binary is a command interpreter, encoded PowerShell, an ADMIN$ file or a user-writable path, or a PsExec-style name, and a network logon preceded it.'
-- 'A kernel driver was installed from a user path, or security tools stopped after it.'
-- 'Other intrusion signals exist on the host, or the same service name and binary exist on several hosts.'
+- The binary is a shell, encoded PowerShell, an ADMIN$ file or a user-path file, or a PsExec-style name, after a network logon.
+- A kernel driver was installed from a user path, or security tools stopped after it.
+- Other intrusion signals on the host, or the same service name and binary on several hosts.
 close_if:
-- {when: 'A product installer or update created the service from its vendor path in Program Files, signed, at an install the owner confirms, and the same service name exists across the deployment group', verdict: benign_true_positive}
-- {when: 'An administrator or a deployment tool (SCCM, PDQ) used PsExec or sc create for a documented job on the hosts in the change ticket', verdict: benign_true_positive}
-- {when: 'A known RMM or AV product registers its service from ProgramData or Temp as its installer does, confirmed by the vendor name and signature, and an exception for the service name is justified', verdict: false_positive}
+- {when: "Installer or update made it from the vendor path in Program Files, signed, at a confirmed install, same service on the group", verdict: benign_true_positive}
+- {when: "Admin or deployment tool (SCCM, PDQ) used PsExec or sc create for a documented job on the hosts of a change ticket", verdict: benign_true_positive}
+- {when: "Known RMM or AV registers its service from ProgramData or Temp like its installer does, vendor and signature confirm", verdict: false_positive}

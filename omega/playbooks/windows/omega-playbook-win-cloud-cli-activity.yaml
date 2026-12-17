@@ -1,85 +1,49 @@
 id: omega-playbook-win-cloud-cli-activity
-title: 'Cloud CLI discovery and remote command execution'
-summary: >-
-  A cloud command line on a Windows host lists resources, accounts or roles (aws ec2 describe, aws iam list, aws sts get-caller-identity, az role assignment list, gcloud projects list,
-  Get-AzResource, Get-MgUser) or runs code on virtual machines through the control plane (aws ssm send-command, az vm run-command invoke, az aks command invoke, aws ecs execute-command).
-  Both are silent signals: a cloud administrator does the same all day. Decide whether this host and account normally run cloud tools, and whether a stolen key is at work.
+title: Cloud CLI discovery and remote command execution
+summary: A cloud CLI on a Windows host lists resources or roles, or runs code on VMs (ssm send-command, az vm run-command). Decide if a stolen key is at work.
 mitre_attack: [T1580, T1526, T1087.004, T1651, T1059.009, T1078.004]
 inputs:
-  host.name: {description: 'host where the cloud CLI ran', required: true}
-  user.name: {description: 'account that ran it', required: true}
-  process.name: {description: 'cloud tool (aws.exe, az.cmd, gcloud, powershell.exe)', required: true}
-  process.command_line: {description: 'full cloud command line', required: true}
-  process.parent.name: {description: 'parent of the CLI (explorer.exe for a person, a pipeline agent, a script host)', required: true}
+  host.name: {description: "host where the cloud CLI ran", required: true}
+  user.name: {description: "account that ran it", required: true}
 steps:
 - id: read-command
   phase: qualify
-  title: 'Read the cloud command and what ran around it'
-  manual: |
-    Read the command line as data. Discovery (`aws ec2 describe-instances`, `aws iam list-users`, `aws sts get-caller-identity`, `az vm list`, `az role assignment list`, `gcloud projects list`, `Get-AzResource`, `Get-MgUser`) is what an intruder does first with a stolen key
-    to learn what it opens. Execution (`aws ssm send-command`, `aws ssm start-session`, `az vm run-command invoke`, `Invoke-AzVMRunCommand`, `az aks command invoke`, `aws ecs execute-command`) runs code on a machine without touching the network, and is the step that matters.
-    Note the target ids (instance, VM, cluster), the region and the profile. List what {{user.name}} ran on {{host.name}} in the last hour.
+  title: Read the cloud command and what ran around it
+  manual: "Discovery (describe, list, sts get-caller-identity, role assignment list) is what an intruder does first with a stolen key. Execution (ssm send-command, run-command invoke, ecs execute-command) is what matters: note target, region, profile."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert+30m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.executable']}
-  decide: 'A cloud command started by a shell or script host launched from a document, a browser download or a remote service goes on. Started by explorer.exe from a cloud administrator on their usual workstation goes to the baseline check.'
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name']}
+  decide: A script host started by a document or download goes on. explorer.exe from a cloud admin goes to the baseline.
 - id: baseline
   phase: qualify
-  title: 'Check whether this host and account normally run cloud tools'
-  manual: |
-    This is an anomaly check, not an attack: count the cloud CLI executions of this host and this account over 30 days. A host with weeks of daily `aws` or `az` calls from the same account and parent is a DevOps workstation or a pipeline
-    agent; a host that never ran a cloud tool, or an account that never did, running `sts get-caller-identity` and then a listing is an intruder with a key. A new tool installed the same day (aws.exe, az.cmd created in the last hours) is a strong sign.
+  title: Check this host and account normally run cloud tools
+  manual: "Count cloud CLI runs over 30 days. Weeks of daily calls from the same account and parent is DevOps. No history, or a CLI installed today, then sts get-caller-identity and a listing, is an intruder with a key."
   tool: aggregate_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND (process.name:aws.exe OR process.name:az.cmd OR process.name:az.exe OR process.name:gcloud.cmd OR process.name:azcopy.exe OR process.command_line:*Az*)', from: now-30d, to: now, group_by: user.name, group_size: 10}
-  decide: 'No history on this host or account means the call is out of pattern; go on. Daily history from the same account and parent means a normal user; ask them to confirm the specific command.'
-- id: command-volume
-  phase: scope
-  title: 'See how much the account asked of the cloud in the last day'
-  manual: 'Count the cloud CLI executions of the account in the last 24 hours by command family. A burst of describe and list calls over several services (ec2, iam, s3, sts) is enumeration; one send-command after it is the use.'
-  tool: aggregate_logs
-  args: {query: 'user.name:"{{user.name}}" AND event.category:process AND event.type:start AND process.command_line:(*aws* OR *az* OR *gcloud* OR *Az*)', from: alert-24h, to: alert+30m, group_by: host.name, group_size: 10}
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND (process.name:aws.exe OR process.name:az.cmd OR process.name:az.exe OR process.name:gcloud.cmd)', from: now-30d, to: now, group_by: user.name, group_size: 10}
+  decide: No history means out of pattern. Daily history means ask the user to confirm the command.
 - id: cloud-side-audit
   phase: scope
-  title: 'Read the cloud audit log for the same credential (manual)'
-  manual: |
-    The host log shows the call, the cloud log shows what happened. Find the access key or identity: `aws sts get-caller-identity` on the host (never with a command you did not read), or the profile in `%USERPROFILE%\.aws\credentials` (do not copy the secret into a ticket).
-    In CloudTrail, filter on that `userIdentity.accessKeyId` or ARN for the last 24 hours (eventName, sourceIPAddress, userAgent). Azure: Entra sign-in logs and the Activity Log for the user or service principal. GCP: Cloud Audit Logs for the principal.
-    A source address that is not the company's, or calls from a region you do not use, mean the key is used elsewhere, not only here.
+  title: Read the cloud audit log for the same credential
+  manual: "Find the key (aws sts get-caller-identity, never paste the secret). CloudTrail on that accessKeyId over 24 h; Entra sign-in logs; GCP audit. A foreign sourceIPAddress or region means the key is used elsewhere."
 - id: prior-alerts
   phase: scope
-  title: 'Look at the other signals of the host and the account'
-  manual: 'Open the alerts of {{host.name}} and {{user.name}} in the last 7 days (all rules): credential file reads (.aws, .azure), browser credential access or a new remote tool before the cloud command make it an intrusion.'
+  title: Look at other signals of the host and account
+  manual: "Alerts of {{user.name}} over 7 days: reads of .aws or .azure credential files, browser credential access or a new remote tool before the command mean an intrusion."
   tool: alert_history
   args: {entity: '{{user.name}}', all_rules: true, days: 7}
 - id: revoke-sessions
   phase: contain
-  title: 'Revoke the sessions of the account'
-  manual: |
-    If the baseline or the cloud log looks wrong, revoke the sessions and tokens of the directory account of {{user.name}} (Entra ID: revoke sign-in sessions; the identity provider you use). Cloud keys are not covered by this action: see the manual step below.
+  title: Revoke the sessions of the account
+  manual: "If the baseline or the cloud log looks wrong, revoke the sessions and tokens of {{user.name}} (Entra ID: revoke sign-in sessions). Cloud keys are rotated by hand next."
   action: revoke_sessions
   args: {user: '{{user.name}}'}
-- id: collect-evidence
-  phase: contain
-  title: 'Collect a triage package of the host'
-  manual: 'Ask the EDR for a triage package when the host is out of pattern, before anything is deleted: process list, connections, shell history, the credential files and the browser profile that hold cloud secrets.'
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
 - id: rotate-keys
   phase: eradicate
-  title: 'Rotate the cloud credentials (manual)'
-  manual: |
-    No catalogue action reaches the cloud account, do it in the cloud consoles. AWS: `aws iam update-access-key --user-name <user> --access-key-id <id> --status Inactive`, then delete it and issue a new one; revoke role sessions with the
-    `AWSRevokeOlderSessions` inline deny policy; check CloudTrail for IAM changes (CreateUser, CreateAccessKey, AttachUserPolicy) made with the key. Azure: reset the secret of the service principal or the user, revoke sessions, review role assignments added in the window.
-    GCP: disable the service-account key, review IAM bindings. If a send-command or run-command ran, treat that target machine as compromised and open a case for it.
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the command, the key or identity, the targets, the cloud-side findings and the rotations.'
-  action: create_ticket
-  args: {title: 'Cloud CLI activity from {{host.name}} by {{user.name}}', severity: high, body: 'Command, key or identity, targets, cloud audit findings, rotations, actions taken.'}
+  title: Rotate the cloud credentials
+  manual: "Manual. AWS: aws iam update-access-key --status Inactive, delete, reissue, check CloudTrail for CreateUser or AttachUserPolicy. Azure: reset the secret, review new role assignments. GCP: disable the key. A target of send-command is compromised."
 escalate_if:
-- 'A remote-execution command (send-command, run-command, command invoke, ecs execute-command) came from a host or account with no cloud-tool history, or from a script host started by a document or a download.'
-- 'The cloud audit log shows the same key used from an address, region or user agent that is not the company''s, or IAM changes (users, keys, policies, role assignments) made with it.'
-- 'Discovery was followed by credential-file reads or other intrusion signals on the host.'
+- A remote-execution command came from a host or account with no cloud history, or from a script host started by a document.
+- The cloud log shows the key used from a foreign address or region, or IAM changes made with it.
+- Discovery was followed by credential-file reads or other intrusion signals.
 close_if:
-- {when: 'The command was run by the cloud administrator or DevOps account on its usual workstation or pipeline agent, matches daily history, and the person confirms the specific command', verdict: benign_true_positive}
-- {when: 'A pipeline, a deployment or an inventory job of a known service account, from its known host and parent, whose history matches and for which an exception is justified', verdict: false_positive}
+- {when: "Run by the cloud admin or DevOps account on its usual workstation, matches its history, person confirms", verdict: benign_true_positive}
+- {when: "A known service account's pipeline or inventory job from its known host and parent", verdict: false_positive}

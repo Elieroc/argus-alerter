@@ -1,105 +1,66 @@
 id: omega-playbook-lnx-ssh-suspicious-login
 title: Suspicious successful SSH login
-summary: >-
-  A successful SSH login that does not look like the account's habits - direct root login, a password login for root or a system account (the OpenSSH authentication bypass pattern, CVE-2026-123158 on musl systems), a password login followed by a key plant or secret read, an impossible-travel pair, a source address new for the account, or a login outside working hours. Decide whether the login is the real user.
+summary: An SSH login that breaks the account's habits (root, password on a locked account, new place, impossible travel, off hours). Decide if it is the real user.
 mitre_attack: [T1078, T1078.003, T1021.004, T1098.004, T1552.004, T1550]
 inputs:
   host.name: {description: 'SSH server that accepted the login', required: true}
   user.name: {description: 'account that logged in', required: true}
   source.ip: {description: 'address of the login', required: true}
-  system.auth.ssh.method: {description: 'password, publickey or other method of the login (present on the password-login rules)', required: false}
-  process.command_line: {description: 'command run after the login (password-login-then-key-or-secret-access rule)', required: false}
 steps:
 - id: read-login
   phase: qualify
   title: Read the login and its context
-  manual: |
-    Read the accepted line (`grep 'Accepted' /var/log/auth.log | grep {{user.name}}`, `journalctl -u ssh -u sshd | grep Accepted`, `last -i {{user.name}}`): method (publickey or password), address, time, port. Compare with what you know of the user: usual hours,
-    usual addresses, whether they use a key. Root with a password, a service account (www-data, postgres, nobody, daemon, sync...) logging in at all, or a password login for an account whose password is locked (`*` or `!` in `/etc/shadow`) is the abnormal case: on musl systems such as Alpine, before OpenSSH 10.6p2,
-    accounts with `*` accepted an oversized password. A login at night or on a weekend by a user on call is normal; at 03:00 from a country the user has not visited is not. Also look for failures for the same account or address just before the success: failures then a success is a guessed password (see the brute-force playbook); no failures and a password login on a locked account is the bypass pattern; a key login from a new address with no failures may be a stolen key.
+  manual: "`last -i {{user.name}}`, `grep Accepted /var/log/auth.log`: method, address, time. Root, a service account or a locked password (`*`, `!`) accepted with a password is abnormal (musl bypass, OpenSSH < 10.6p2). Failures then success is a guess."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:authentication AND event.action:ssh_login', from: alert-2h, to: alert+1h, size: 50, fields: ['@timestamp', 'event.outcome', 'source.ip', 'system.auth.ssh.method', 'source.geo.country_name']}
-  decide: >-
-    A password login for root or a system account, or a first login from a new place followed by commands, goes on. A known user from the usual address at their usual or on-call hours goes to the close conditions after a check with them.
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:authentication AND event.action:ssh_login', from: alert-2h, to: alert+1h, size: 30, fields: ['@timestamp', 'event.outcome', 'source.ip', 'system.auth.ssh.method']}
+  decide: A password login for root or a system account, or a new place followed by commands, goes on.
 - id: account-history
   phase: qualify
-  title: Check the account's usual addresses and hours
-  manual: >-
-    List the addresses the account used for successful SSH logins over 30 days. An address in that list, or a new address inside the same ISP or company range, is a change of connection; a new country or hosting provider is not. For off-hours, check the hours of the previous logins.
+  title: Check the account's usual addresses
+  manual: "List its source addresses over 30 days. A new address in the same ISP or company range is a change of connection; a new country or hosting provider is not. Compare the hours too."
   tool: aggregate_logs
-  args: {query: 'user.name:"{{user.name}}" AND event.category:authentication AND event.action:ssh_login AND event.outcome:success', from: alert-30d, to: alert, group_by: source.ip, group_size: 20, interval: 1d}
-  decide: >-
-    An address never used in 30 days combined with a new time or country is probable misuse; confirm with the user.
+  args: {query: 'user.name:"{{user.name}}" AND event.category:authentication AND event.action:ssh_login AND event.outcome:success', from: alert-30d, to: alert, group_by: source.ip, group_size: 20}
 - id: source-reputation
   phase: qualify
   title: Check the address
-  manual: >-
-    Look the address up (AbuseIPDB, RDAP for the owner and country). A VPN, Tor exit, hosting provider or an address with abuse reports on an account that normally logs in from home is suspicious. A corporate VPN exit or a known mobile carrier is not.
+  manual: "A VPN, Tor exit, hosting provider or reported address for a user who logs in from home is suspicious. A corporate VPN exit or mobile carrier is not."
   tool: abuseipdb
   args: {ip: '{{source.ip}}'}
 - id: session-activity
   phase: scope
   title: See what the session did
-  manual: >-
-    List what {{user.name}} ran on {{host.name}} after the login: ssh-key writes to `~/.ssh/authorized_keys`, reads of `/etc/shadow` or private keys, queries to 169.254.169.254, discovery commands, downloads, new accounts, sudo. The first actions after an authentication bypass are the key plant, the shadow read and the metadata query.
+  manual: "Look for writes to `~/.ssh/authorized_keys`, reads of `/etc/shadow` or private keys, queries to 169.254.169.254, discovery, downloads, new accounts, sudo."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert, to: alert+1h, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name']}
-  decide: >-
-    Commands that plant a key, read secrets or query metadata right after a password login make it a compromise: contain at once. Quiet routine work is a normal session.
-- id: same-source-elsewhere
-  phase: scope
-  title: See where else this address logged in
-  manual: >-
-    Count the hosts and accounts this address logged into in the last 7 days. An address that succeeded on several hosts or for several accounts is an operator moving, or a shared jump host.
-  tool: aggregate_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.category:authentication AND event.action:ssh_login AND event.outcome:success', from: now-7d, to: now, group_by: host.name, group_size: 20, distinct: user.name}
-- id: prior-alerts
-  phase: scope
-  title: Look at the earlier alerts on the account and the address
-  manual: >-
-    Check earlier alerts for {{user.name}} and {{source.ip}} (all rules, 30 days). A new-source or off-hours login alone is a small signal; with a brute-force, an impossible-travel, or a command alert it is a compromise. Use the source-address risk roll-up if one exists.
-  tool: alert_history
-  args: {entity: '{{user.name}}', all_rules: true, days: 30}
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert, to: alert+1h, size: 50, fields: ['@timestamp', 'process.command_line', 'process.parent.name']}
+  decide: "A key plant, secret read or metadata query after a password login is a compromise: contain."
 - id: confirm-with-user
   phase: contain
   title: Ask the account owner out of band
-  manual: >-
-    Call or message the user by a channel that does not use the suspected account (phone, chat) and ask if they logged in to {{host.name}} from that place at that time. For root or a system account, ask the administrator of the host. Do not use the host itself or the e-mail of the account.
-  decide: >-
-    Confirmed by the person on a second channel is evidence of a legitimate login; no answer or a denial goes to the actions below.
+  manual: "Phone or chat the user (not the host or the account's e-mail): did they log in to {{host.name}} from there, then? For root or a system account ask the host admin."
+  decide: Confirmed on a second channel means legitimate; no answer or a denial means act.
 - id: kill-session
   phase: contain
   title: Kill the session and lock the account
-  manual: >-
-    If the login is not the user's, end the session (`pkill -KILL -u {{user.name}}`, `loginctl terminate-user {{user.name}}`), lock the account (`usermod -L`, and for root consider `passwd -l root`), and block the address at the firewall.
+  manual: "End the session (`pkill -KILL -u {{user.name}}`, `loginctl terminate-user {{user.name}}`) and lock the account (`usermod -L`)."
   action: disable_account
   args: {user: '{{user.name}}'}
 - id: block-source
   phase: contain
   title: Block the source address
-  manual: >-
-    Block the address on the perimeter firewall for 24 hours, direction in, unless it is a corporate VPN exit shared with legitimate users (then block only the account).
+  manual: "Block it 24 h on the perimeter firewall, direction in; for a shared corporate VPN exit block only the account."
   action: block_ip
   args: {ip: '{{source.ip}}', duration: 24h, direction: in}
 - id: reset-credentials
   phase: eradicate
-  title: Reset the account and remove planted access
-  manual: >-
-    Reset the password, remove unknown keys from `authorized_keys`, review `sudoers`, and disable SSH password login (`PasswordAuthentication no`) and root login (`PermitRootLogin no`). On musl-based systems, update OpenSSH to 10.6p2 or later and lock the passwords of system accounts with `!`.
+  title: Reset the account, remove planted access
+  manual: "Reset the password, remove unknown `authorized_keys`, review sudoers, set `PasswordAuthentication no` and `PermitRootLogin no`."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: close-case
-  phase: close
-  title: Record the case
-  manual: >-
-    Record the login, the account, the address, the user's answer and the actions. If it was the user, add an exception on the account and address or the time window with an expiry.
-  action: create_ticket
-  args: {title: 'Suspicious SSH login for {{user.name}} on {{host.name}}', severity: high, body: 'Login, address, user answer, session commands, actions.'}
 escalate_if:
-- 'A password login for root or a system account whose password is locked, or a password login followed by a key plant, a shadow or key read, or a metadata query.'
-- 'The user denies the login, or the login is from a new country or a hosting, VPN or Tor address, or two logins show impossible travel with no VPN explanation.'
-- 'The session ran discovery, downloads, sudo or reached other hosts, or the address also failed on other accounts.'
+- A password login for root or a locked system account, or a password login followed by a key plant, shadow read or metadata query.
+- The user denies the login, it comes from a new country or a hosting, VPN or Tor address, or two logins show impossible travel.
+- The session ran discovery, downloads or sudo, reached other hosts, or the address failed on other accounts.
 close_if:
-- {when: 'The user confirms the login by a second channel (travelling, on call, a new ISP) and the session was ordinary', verdict: benign_true_positive}
-- {when: 'A monitoring, backup or operations account logs in at night by design from its known address', verdict: benign_true_positive}
-- {when: 'The two impossible-travel logins are the same user through a corporate VPN or proxy whose exit changes country', verdict: false_positive}
+- {when: "The user confirms on a second channel (travel, on call, new ISP) and the session was ordinary", verdict: benign_true_positive}
+- {when: "A monitoring or backup account logs in at night by design from its known address", verdict: benign_true_positive}
+- {when: "Impossible travel is the same user behind a corporate VPN or proxy whose exit changes country", verdict: false_positive}

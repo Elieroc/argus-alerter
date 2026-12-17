@@ -1,103 +1,60 @@
 id: omega-playbook-fw-outbound-c2
 title: Outbound command and control suspicion
-summary: "An internal host calls the same public address at a regular rhythm (beaconing), keeps retrying a connection the firewall denies, produces bursts of denied outbound connections, is mostly denied, or switches to another port after being blocked. Decide whether malware on the host is reaching its server, and which process."
+summary: An internal host beacons to one public address, retries denied connections or switches ports after a block. Decide whether malware reaches its server, and which process.
 mitre_attack: [T1071, T1071.001, T1573, T1029, T1008, T1571]
 inputs:
-  source.ip: {description: "internal host that makes the connections", required: true}
-  destination.ip: {description: "public address the host calls, when the alert has one", required: false}
-  destination.port: {description: "port of the connections, when the alert has one", required: false}
+  source.ip: {description: "internal host making the connections", required: true}
+  destination.ip: {description: "public address the host calls, if any", required: false}
+  destination.port: {description: "port of the connections, if any", required: false}
   observer.name: {description: "the firewall that logged the connections", required: true}
 steps:
 - id: read-destinations
   phase: qualify
   title: List where the host connects
-  manual: |
-    Read the outbound connections of {{source.ip}} to public addresses over the last day (pfSense: Status > System Logs > Firewall, filter on the source; Diagnostics > States for live ones) and rank
-    the destinations by count, allowed and denied together. One address that stands out with hundreds of connections, or many denied attempts to the same address and port, is the lead. A mostly
-    denied host (the percentage rule) with many different destinations is more likely a scanner or a broken application than a C2.
+  manual: "Rank the host's public destinations over a day (pfSense: Status > System Logs > Firewall). One address with hundreds of connections, or many denied retries to one address and port, is the lead. Mostly denied across many destinations is a scanner or broken app."
   tool: aggregate_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.category:network AND NOT destination.ip:"10.0.0.0/8" AND NOT destination.ip:"172.16.0.0/12" AND NOT destination.ip:"192.168.0.0/16"', from: alert-24h, to: alert+30m, group_by: destination.ip, group_size: 20, distinct: destination.port}
-  decide: Take the destination of the alert, or the top one if the alert has none, as the suspect pair for the next steps.
+  args: {query: 'source.ip:"{{source.ip}}" AND event.category:network AND NOT destination.ip:"10.0.0.0/8" AND NOT destination.ip:"172.16.0.0/12" AND NOT destination.ip:"192.168.0.0/16"', from: alert-24h, to: alert+30m, group_by: destination.ip, group_size: 15, distinct: destination.port}
+  decide: "The alert's destination, or the top one, is the suspect pair."
 - id: pair-timing
   phase: qualify
   title: Look at the rhythm
-  manual: |
-    Count the connections of {{source.ip}} to {{destination.ip}} per ten minutes over the last six hours. A flat series (about the same count every bucket, day and night, also when the user is away)
-    is automated: a beacon. The rules fire at 20 connections in 6 hours with a jitter under 15% (at least 30 seconds apart), or 12 connections in 24 hours under 10% for the slow one (10 minutes or more).
-    A series that follows working hours is a user or an application that a person drives.
+  manual: "Count the pair's connections per 10 minutes over 6 hours. A flat series day and night, also when the user is away, is a beacon (rules: 20 in 6 h under 15% jitter, or 12 in 24 h under 10%). Working-hours series is a person or an app."
   tool: aggregate_logs
   args: {query: 'source.ip:"{{source.ip}}" AND destination.ip:"{{destination.ip}}"', from: alert-6h, to: alert+30m, interval: 10m}
-- id: pair-bytes
-  phase: qualify
-  title: Read sizes and ports of the pair
-  manual: |
-    Read a sample of the connections of the pair. C2 beacons send nearly the same small request and get a small or empty answer each time; a regular update check sends the same too, so compare with the
-    destination's owner. Different ports on the same address (443, then 8443, then 80) after denied attempts is a fallback channel. An unusual destination port for a web-like rhythm is a lead.
-  tool: search_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND destination.ip:"{{destination.ip}}"', from: alert-6h, to: alert+30m, size: 30, fields: ['@timestamp', 'destination.port', 'event.type', 'network.bytes', 'source.bytes', 'destination.bytes']}
 - id: pair-ports
   phase: qualify
-  title: Count the ports tried against the destination
-  manual: List the ports of the pair and their outcome in the last six hours. Many ports tried with a few allowed is a host that probes for an open channel; one port allowed after the others were denied is the fallback the correlation rule looks for.
+  title: Check ports and outcomes of the pair
+  manual: "List ports and outcomes. 443 then 8443 then 80 after denials is a fallback channel; many ports tried with a few allowed is probing. Beacons send near-identical small requests, but so do update checks: compare with the owner."
   tool: aggregate_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND destination.ip:"{{destination.ip}}"', from: alert-6h, to: alert+30m, group_by: destination.port, group_size: 20, distinct: network.transport}
+  args: {query: 'source.ip:"{{source.ip}}" AND destination.ip:"{{destination.ip}}"', from: alert-6h, to: alert+30m, group_by: destination.port, group_size: 15, distinct: network.transport}
 - id: destination-reputation
   phase: scope
-  title: Check the reputation of the destination
-  manual: Look the destination up on AbuseIPDB or your threat-intelligence platform. A clean address of a large cloud or CDN with update-like traffic is usually a benign agent; an address with C2 reports or a hosting network with no business link is a lead.
+  title: Check the destination
+  manual: "Clean large cloud or CDN address with update-like traffic is usually a benign agent. C2 reports, or hosting with no business link, is a lead."
   tool: abuseipdb
   args: {ip: '{{destination.ip}}'}
-- id: destination-owner
-  phase: scope
-  title: Check who owns the destination
-  manual: "Read the registration of the address (RDAP): the owner, the country, and the creation date of the network. A software vendor or cloud provider that matches the host's software explains it; a young registration or anonymous hosting does not."
-  tool: rdap
-  args: {type: ip, value: '{{destination.ip}}'}
 - id: host-and-process
   phase: scope
   title: Identify the host and the process
-  manual: |
-    Map {{source.ip}} to a machine and its user (pfSense: Status > DHCP Leases, Diagnostics > ARP Table; the CMDB; the EDR). On the host, find the process that owns the connection to the destination
-    (EDR network view; Windows: netstat -ano then tasklist /fi "pid eq N"; Linux: ss -tpn). An update agent, a monitoring client, a chat or mail client is expected. A process in a user folder,
-    a temp folder or a renamed system binary is not. Also check what other alerts the host has in the last two weeks.
+  manual: "Map {{source.ip}} to a machine and user (pfSense: Status > DHCP Leases; CMDB; EDR). Find the process owning the connection (EDR; Windows: netstat -ano; Linux: ss -tpn). Updater, monitoring, chat or mail is expected; a user or temp folder binary is not."
   tool: alert_history
   args: {entity: '{{source.ip}}', all_rules: true, days: 14}
-- id: collect-evidence
-  phase: contain
-  title: Collect a triage package
-  manual: |
-    Take the triage package from the EDR (processes, connections, autoruns, recent files) or capture the pair's traffic on the firewall (pfSense: Diagnostics > Packet Capture, host {{source.ip}}, port of the destination).
-  action: collect_triage_package
-  args: {host: '{{source.ip}}'}
 - id: block-destination
   phase: contain
   title: Block the destination
-  manual: |
-    Block the destination for everybody, outbound, for a week if it is not a legitimate service (pfSense: Firewall > Aliases, add to the block alias of an outbound rule or floating rule). A blocked beacon often
-    switches to fallback channels: watch the host after the block.
+  manual: "If not a legitimate service, block it outbound for a week (pfSense: Firewall > Aliases, floating rule). Take a triage package first (EDR, or Diagnostics > Packet Capture). Watch the host: a blocked beacon often changes channel."
   action: block_ip
   args: {ip: '{{destination.ip}}', duration: 168h, direction: out}
 - id: isolate-host
   phase: contain
   title: Isolate the host if the process is not legitimate
-  manual: Cut the host off the network except the management channel (EDR containment, or a block rule on its VLAN interface) when the process is suspicious or the owner cannot explain the traffic. Warn the user.
+  manual: "If the process is suspicious or the owner cannot explain the traffic, cut it off except the management channel (EDR, or a VLAN block rule). Warn the user. Then reimage, reset credentials, search 30 days for other hosts calling the destination."
   action: isolate_host
   args: {host: '{{source.ip}}'}
-- id: eradicate
-  phase: eradicate
-  title: Remove the implant and reset credentials
-  manual: Reimage the host or remove the implant after the evidence is taken, and reset the passwords of the users and service accounts that were active on it. Search the firewall log of the last 30 days for other hosts that call the same destination.
-- id: open-case
-  phase: close
-  title: Record the case
-  manual: Write down the host, the destination, the rhythm, the process, the verdict and what was isolated and blocked.
-  action: create_ticket
-  args: {title: 'Outbound C2 suspicion from {{source.ip}}', severity: high, body: 'Host, destination, rhythm, process, containment.'}
 escalate_if:
-- "The process that owns the connection is unknown, unsigned, in a user or temporary folder, or the owner cannot explain it."
-- "The destination is on a threat list, was registered recently, or other internal hosts call it too."
-- "The host also fires other alerts (internal scan, large upload, known-bad traffic, login anomalies) in the last two weeks."
-- "Denied attempts were followed by an allowed connection to the same address on another port (a fallback channel)."
+- The process owning the connection is unknown, unsigned or in a user or temp folder, or the owner cannot explain it.
+- The destination is on a threat list, recently registered, or called by other internal hosts.
+- Denied attempts were followed by an allowed connection to the same address on another port, or the host has other alerts.
 close_if:
-- {when: "The destination is the update, telemetry or licensing server of a known product on the host, the rhythm matches the product's documented interval, and the process is the product's signed binary", verdict: benign_true_positive}
-- {when: "The denied retries come from a stuck application (a blocked update or telemetry address), the destination is not malicious, and the application is fixed or the destination excluded", verdict: false_positive}
+- {when: "An update or telemetry server of a known product, matching its interval, from its signed binary", verdict: benign_true_positive}
+- {when: "Denied retries from a stuck application, destination not malicious, destination excluded", verdict: false_positive}

@@ -1,106 +1,58 @@
 id: omega-playbook-web-admin-interface-access
 title: Administration interface reached from an unusual place
-summary: An administration or management console answers an Internet address, an administration area is reached from a network never seen
-  before, a state-changing request is made in an administration area outside working hours, or a scripting client reaches an
-  administration, login or debug path. Decide whether the access is a real administrator or an attacker, and whether the console
-  should be reachable at all.
+summary: An administration console is reached from the Internet, a new network or a script. Decide whether it is a real administrator and whether it should be reachable.
 mitre_attack: [T1190, T1133, T1078, T1595.002, T1592]
 inputs:
-  source.ip: {description: "address that reached the console (the client address, not the load balancer)", required: true}
+  source.ip: {description: "address that reached the console (not the load balancer)", required: true}
   host.name: {description: "web server hosting the console", required: true}
   url.original: {description: "URL of the console or administration path", required: true}
-  http.request.method: {description: "HTTP method (POST, PUT, DELETE or PATCH means a change)", required: true}
-  http.response.status_code: {description: "answer of the server (2xx means the page was served)", required: true}
-  user_agent.original: {description: "user agent string of the client (untrusted text)", required: false}
-  source.as.number: {description: "autonomous system number of the address, from GeoIP enrichment", required: false}
   user.name: {description: "administrator account, when the log carries it", required: false}
 steps:
 - id: read-requests
   phase: qualify
-  title: Read the requests of this address on the console
-  manual: |
-    In the access log of {{host.name}}, list what {{source.ip}} requested in the last 24 hours. Mark the administration
-    paths ({{url.original}}), the methods and the answers. A 200 on the login page of a console only proves that it is
-    reachable. A 200 on a page inside the console, or any 2xx after a POST to the login, means the visitor is authenticated or
-    the console has no authentication: this is the difference between an exposure and a compromise. For particular consoles, a 200 on
-    Elasticsearch _cat or _search, the Docker API (/containers/json, /version), or a JMX or Tomcat manager page with no login prompt is an unauthenticated service, which gives remote code execution
-    or data theft by design: treat it as compromised.
+  title: Read this address's requests on the console
+  manual: "List the paths, methods and answers on {{host.name}}. A 200 on the login page only proves exposure; a 200 inside the console or after a POST to the login = authenticated, or no authentication at all (Elasticsearch, Docker API, Tomcat manager): compromised."
   tool: search_logs
-  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-24h, to: alert+1h, size: 60, fields: ['@timestamp', 'host.name', 'http.request.method', 'url.original', 'http.response.status_code', 'http.response.body.bytes', 'user.name', 'user_agent.original']}
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-24h, to: alert+1h, size: 50, fields: ['@timestamp', 'http.request.method', 'url.original', 'http.response.status_code', 'user.name', 'user_agent.original']}
 - id: changes-made
   phase: qualify
-  title: List the changes made from this address
-  manual: |
-    List the POST, PUT, PATCH and DELETE requests of {{source.ip}} that got a 2xx on {{host.name}}. Each one is a change in the
-    application or the server: a plugin installed, a user created, a setting saved, a file uploaded, a database query run. Read the
-    audit trail of the application itself for the same period (who, what object), since the access log does not show the body.
+  title: List the changes made
+  manual: "POST, PUT, PATCH or DELETE with a 2xx = a change (plugin, user, setting, upload, query). The access log hides the body: read the application's audit trail."
   tool: search_logs
-  args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND http.request.method:(POST OR PUT OR PATCH OR DELETE) AND http.response.status_code:[200 TO 399]', from: alert-24h, to: alert+2h, size: 40, fields: ['@timestamp', 'http.request.method', 'url.original', 'http.response.status_code', 'user.name']}
-- id: administrator-check
-  phase: qualify
-  title: Ask the administrator
-  manual: |
-    Call the administrator who owns {{host.name}}, using the phone number from the directory (not one in the alert or in a ticket
-    reply). Ask whether they were on the console at that time, from which network (home, a hotel, a phone hotspot, a new
-    provider), and whether the changes listed above are theirs. A user name in the log that matches an administrator does not
-    prove it is them: a stolen password is the same. If nobody is reachable and a change is in place, go on and contain.
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND http.request.method:(POST OR PUT OR PATCH OR DELETE) AND http.response.status_code:[200 TO 399]', from: alert-24h, to: alert+2h, size: 30, fields: ['@timestamp', 'http.request.method', 'url.original', 'http.response.status_code', 'user.name']}
 - id: network-history
   phase: scope
-  title: Compare with the networks that used the console before
-  manual: |
-    List the autonomous systems (or countries, when the GeoIP has no AS) that reached administration paths on {{host.name}} in the
-    last 30 days. A new provider that is a home ISP in the city of the administrator, or a mobile carrier, is common; a hosting provider, a VPN or
-    anonymising service, or a country where the company has nobody is not. Without GeoIP fields, compare the addresses.
+  title: Compare with the networks that used the console
+  manual: "List the ASNs that reached admin paths in 30 days. A home ISP or carrier is common; hosting, VPN or anonymising services are not."
   tool: aggregate_logs
-  args: {query: 'event.category:web AND host.name:"{{host.name}}" AND http.response.status_code:[200 TO 399] AND (url.original:*admin* OR url.original:*manager* OR url.original:*phpmyadmin* OR url.original:*console* OR url.original:*wp-login* OR url.original:*dashboard*)', from: now-30d, to: alert, group_by: source.as.number, group_size: 20}
+  args: {query: 'event.category:web AND host.name:"{{host.name}}" AND http.response.status_code:[200 TO 399] AND (url.original:*admin* OR url.original:*manager* OR url.original:*phpmyadmin* OR url.original:*console*)', from: now-30d, to: alert, group_by: source.as.number, group_size: 20}
 - id: source-reputation
   phase: scope
-  title: Check the reputation of the address
-  manual: Look the address up on AbuseIPDB (VPN, proxy, Tor and hosting addresses are marked there), then in Shodan to see what the address itself exposes. An address that scans and then logs in to your console is an attacker.
+  title: Check the address
+  manual: "VPN, proxy, Tor and hosting addresses are flagged. An address that scans, then logs in to the console, is an attacker."
   tool: abuseipdb
   args: {ip: '{{source.ip}}'}
-- id: exposure-check
+- id: administrator-check
   phase: scope
-  title: Check whether the console should be reachable from the Internet
-  manual: |
-    Ask what the console is for, and check whether it is meant to be reached from the Internet. Database consoles (phpMyAdmin, Adminer),
-    application server managers (Tomcat manager, JMX, WebLogic), search and container APIs (Elasticsearch, Docker),
-    installers and CI servers should be reachable only from a VPN or an allow list. If a console is open that should not be, the
-    firewall or the reverse proxy configuration is the fix, whatever the intent of the visitor.
+  title: Ask the administrator
+  manual: "Phone the owner of {{host.name}} (directory number): were you on the console, from which network, are the changes yours? A matching user name proves nothing (stolen password). Unreachable with a change in place: contain."
 - id: block-source
   phase: contain
   title: Block the address
-  manual: If the administrator does not confirm the access, or the address is a hosting, VPN or anonymising service with no link to the company, block {{source.ip}} for 24 hours on the WAF or reverse proxy in front of {{host.name}}.
+  manual: "If the administrator does not confirm, or it is a hosting, VPN or anonymising address, block {{source.ip}} for 24 h on the WAF or reverse proxy."
   action: block_ip_waf
   args: {ip: '{{source.ip}}', duration: 24h}
-- id: revoke-admin-sessions
-  phase: contain
-  title: Revoke the sessions of the account
-  manual: If an administrator account was used from the address and the administrator denies it, revoke its sessions and API keys now (the account name is in user.name, or in the application's authentication log).
-  action: revoke_sessions
-  args: {user: '{{user.name}}'}
 - id: restrict-and-reset
   phase: eradicate
-  title: Restrict the console and reset the credentials
-  manual: |
-    Restrict the console to a VPN or an allow list at the firewall or reverse proxy (not only by obscurity of the path), set
-    multi-factor authentication on it, and reset the password of the account used. Review what the changes made from the address
-    left behind: new accounts, new plugins, new scheduled jobs, changed settings, and undo them. An unauthenticated service needs
-    its rebuild with credentials changed.
+  title: Restrict the console and reset the account
+  manual: "Limit the console to a VPN or allow list (database, app-server, search and CI consoles never face the Internet), enable MFA, reset {{user.name}}, undo the changes (accounts, plugins, jobs, settings). An unauthenticated service must be rebuilt."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: record
-  phase: close
-  title: Record the case
-  manual: Write down the console, who reached it, whether authenticated, the changes found and what was restricted.
-  action: create_ticket
-  args: {title: 'Administration access to {{host.name}} from {{source.ip}}', severity: medium, body: 'Console, source, authentication state, changes made, restrictions applied.'}
 escalate_if:
-- "The administrator does not confirm the access and a change was made (a POST, PUT or DELETE with 2xx)."
-- "The console answered with content and has no authentication (Elasticsearch, Docker API, an installer, a manager with default credentials)."
-- "The address is a hosting, VPN or anonymising service, or the user agent is a scripting client, and a login succeeded."
-- "An administrator account is used from two networks at once, or after a brute force alert for the same address."
+- The administrator does not confirm the access and a change was made (POST, PUT or DELETE with 2xx).
+- The console served content with no authentication (Elasticsearch, Docker API, installer, default credentials).
+- A login succeeded from a hosting, VPN or anonymising address, or from a scripting client.
 close_if:
-- {when: "The administrator confirms by phone that they were working from that network (a new home provider, a hotel, a phone hotspot) and the changes are theirs", verdict: benign_true_positive}
-- {when: "The console is reachable on purpose (a monitored API behind authentication), the requests are by a known integration, and the owner confirms the script and its address", verdict: benign_true_positive}
-- {when: "Only the login page was served to a scanner and no login or change followed, and the console is restricted afterwards", verdict: benign_true_positive}
+- {when: "The administrator confirms the network (new home provider, hotel, hotspot) and the changes are theirs", verdict: benign_true_positive}
+- {when: "A known integration behind authentication, confirmed by the owner with its script and address", verdict: benign_true_positive}
+- {when: "Only the login page was served to a scanner, no login or change followed, and the console is restricted", verdict: benign_true_positive}

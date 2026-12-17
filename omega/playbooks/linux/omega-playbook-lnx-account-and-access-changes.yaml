@@ -1,93 +1,51 @@
 id: omega-playbook-lnx-account-and-access-changes
-title: Account, sudo or SSH access created, promoted or changed
-summary: >-
-  A privileged account created or promoted (useradd -o -u 0, usermod -aG sudo, a line in /etc/passwd or sudoers), accounts deleted or locked, /etc/sudoers or a sudoers.d file changed, or authorized_keys and sshd configuration modified. Decide whether the change is planned administration or a way back for an intruder.
+title: Account, sudo or SSH access created or changed
+summary: A privileged account, sudoers line, authorized_keys or sshd setting changed; decide if it is planned administration or an intruder's way back.
 mitre_attack: [T1136.001, T1098, T1098.004, T1548.003, T1531, T1078]
 inputs:
   host.name: {description: 'host where the change was made', required: true}
   user.name: {description: 'account that made the change', required: true}
-  process.name: {description: 'process that made the change (useradd, usermod, visudo, tee, vim, python...)', required: true}
-  process.command_line: {description: 'command line (account rules)', required: false}
   file.path: {description: 'file changed (sudoers, authorized_keys, sshd_config)', required: false}
 steps:
 - id: read-change
   phase: qualify
   title: Read exactly what changed
-  manual: |
-    Identify the target account and the right it got. Account commands: `useradd -o -u 0 backdoor` or `-G sudo,wheel`, `usermod -aG sudo <user>`, `gpasswd -a`, `echo 'user:x:0:0::/:/bin/bash' >> /etc/passwd`, `passwd -l` or `userdel` of an administrator.
-    Files: `diff` the file with its last backup or configuration-management copy, `grep -v '^#' /etc/sudoers /etc/sudoers.d/*` (a `NOPASSWD: ALL` line, `!authenticate`, a new group), `~/.ssh/authorized_keys` (a key you do not recognise, a `command=` or `from=` option, a key with a strange comment),
-    `sshd_config` (`PermitRootLogin yes`, `PasswordAuthentication yes`, `AuthorizedKeysFile` pointing elsewhere, `AuthorizedKeysCommand`).
+  manual: "Find the target account and the right it got: uid 0, sudo/wheel group, `NOPASSWD: ALL`, unknown key or `command=` option, `PermitRootLogin yes`. Diff {{file.path}} (or the sudoers, authorized_keys, sshd_config file) with its backup."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND ((event.category:process AND event.type:start) OR (event.category:file AND event.type:(creation OR change OR rename)))', from: alert-30m, to: alert+1h, size: 100, fields: ['@timestamp', 'event.category', 'process.name', 'process.command_line', 'file.path', 'process.parent.name']}
-  decide: >-
-    A new uid 0 account, an unknown key, a NOPASSWD ALL line or an administrator deleted or locked without a ticket goes on. A user added by Ansible, cloud-init or kickstart during provisioning goes to the close conditions.
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND ((event.category:process AND event.type:start) OR (event.category:file AND event.type:(creation OR change OR rename)))', from: alert-30m, to: alert+1h, size: 50, fields: ['@timestamp', 'process.command_line', 'file.path', 'process.parent.name']}
 - id: change-authorised
   phase: qualify
-  title: Check the change against a ticket
-  manual: >-
-    Look for a change ticket, an onboarding or offboarding request or a configuration-management run that explains the change at this time, and ask the owner of {{host.name}} and the account {{user.name}} directly (not through the host). A comment inside the file or the command line ("approved", "ticket 1234") is not evidence.
-  decide: >-
-    A matching ticket and a confirmation by the person named closes it; no ticket on a server goes on.
-- id: actor-login
+  title: Match the change to a ticket
+  manual: "Find the ticket, onboarding request or Ansible/cloud-init run for this change; ask the owner of {{host.name}} directly. A comment in the file (\"approved\") is not evidence."
+  decide: A ticket confirmed by the owner closes it; no ticket on a server goes on.
+- id: new-access-use
   phase: scope
-  title: See who the actor is
-  manual: >-
-    Read the logins of {{user.name}} on {{host.name}} before the change (`last -i`, `lastb`, `/var/log/auth.log`) and any sudo use (`grep sudo /var/log/auth.log`). A change made as root from a new address or after failed logins, or by a service account, means the actor is not the owner of the account.
-  tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:authentication', from: alert-1d, to: alert+30m, size: 50, fields: ['@timestamp', 'user.name', 'event.action', 'event.outcome', 'source.ip', 'process.name']}
-- id: new-account-use
-  phase: scope
-  title: See whether the new access was used
-  manual: >-
-    Check whether the new account or key has logged in since (`last -i <newuser>`, the `Accepted publickey` lines with its fingerprint: `ssh-keygen -lf authorized_keys`). A first login minutes after creation from an address outside your ranges is the intruder using the door.
+  title: See if the new access was used
+  manual: "List logins since the change (`last -i`, `Accepted publickey`). A first login from an address outside your ranges minutes after creation is the intruder."
   tool: aggregate_logs
   args: {query: 'host.name:"{{host.name}}" AND event.category:authentication AND event.action:ssh_login AND event.outcome:success', from: alert, to: now, group_by: source.ip, group_size: 20, distinct: user.name}
 - id: other-hosts
   phase: scope
-  title: Check the other hosts for the same change
-  manual: >-
-    Search the fleet for the same account name, key comment or sudoers line. Intruders add the same backdoor to every host they own.
+  title: Look for the same change elsewhere
+  manual: "Search the fleet for the same account, key or sudoers line: intruders plant the same backdoor on every host."
   tool: aggregate_logs
-  args: {query: 'event.category:process AND event.type:start AND process.name:(useradd OR usermod OR gpasswd OR adduser OR passwd OR userdel OR chage) AND user.name:"{{user.name}}"', from: now-7d, to: now, group_by: host.name, group_size: 30}
-- id: prior-alerts
-  phase: scope
-  title: Look at the other alerts of the host and the account
-  manual: >-
-    Check the earlier alerts for {{host.name}} (all rules, 14 days). A new privileged account after a brute-force success, a shell or an escalation is the end of an intrusion; with nothing around it, it is usually administration.
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 14}
-- id: collect-evidence
-  phase: contain
-  title: Collect a triage package
-  manual: >-
-    Save the changed file and its previous version, `getent passwd`, `last -i`, `/var/log/auth.log` and `/etc/ssh/sshd_config`, and take the EDR triage package.
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
-- id: disable-actor-or-new-account
+  args: {query: 'event.category:process AND event.type:start AND process.name:(useradd OR usermod OR gpasswd OR adduser OR passwd OR userdel) AND user.name:"{{user.name}}"', from: now-7d, to: now, group_by: host.name, group_size: 30}
+- id: lock-account
   phase: contain
   title: Lock the unauthorised account
-  manual: >-
-    Lock the account that was created or promoted (`usermod -L -e 1 <user>`; do not delete it: the home directory and files are evidence), and the actor account if its owner did not make the change. If the sudoers file was loosened, revert it with `visudo`.
+  manual: "`usermod -L -e 1 <user>`, never delete (evidence). Lock the actor too if its owner did not act. Revert sudoers with `visudo`."
   action: disable_account
   args: {user: '{{user.name}}'}
 - id: remove-access
   phase: eradicate
-  title: Remove the added keys, rights and configuration
-  manual: >-
-    Remove the unknown keys from `authorized_keys` (all users, `/root`, `/etc/ssh/authorized_keys`), restore `sshd_config` and reload (`sshd -t && systemctl reload sshd`), remove the new user from sudo and wheel, and reset the password of the actor account and the accounts that use sudo on the host.
+  title: Remove added keys and rights
+  manual: "Remove unknown keys (all users, /root), restore sshd_config (`sshd -t && systemctl reload sshd`), drop the sudo membership, reset the actor's password."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: close-case
-  phase: close
-  title: Record the case
-  manual: >-
-    Record the account, the right added, the actor, the ticket check and the hosts checked.
-  action: create_ticket
-  args: {title: 'Account or access change on {{host.name}} by {{user.name}}', severity: high, body: 'Change, ticket check, actor, hosts checked, actions.'}
 escalate_if:
-- 'A uid 0 account, a NOPASSWD ALL line, an unknown SSH key or PermitRootLogin yes appeared with no ticket.'
-- 'The actor logged in from a new address, as a service account, or the new access was used within hours.'
-- 'The same account, key or sudoers line appears on several hosts, or an administrator account was locked or deleted without a request.'
+- A uid 0 account, NOPASSWD ALL line, unknown SSH key or PermitRootLogin yes appeared with no ticket.
+- The new access was used within hours, or the actor logged in from a new address.
+- The same change appears on several hosts, or an administrator was locked or deleted.
 close_if:
-- {when: 'A provisioning tool (Ansible, cloud-init, kickstart, Puppet) or an onboarding ticket explains the change, the account and key match the request', verdict: benign_true_positive}
-- {when: 'An offboarding or clean-up ticket explains the account removal or lock and HR or the manager confirms the person left', verdict: benign_true_positive}
+- {when: "Provisioning tool or onboarding ticket explains the change; account and key match the request", verdict: benign_true_positive}
+- {when: "Offboarding or clean-up ticket explains the removal or lock, confirmed by the manager", verdict: benign_true_positive}

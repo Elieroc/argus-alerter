@@ -9,6 +9,9 @@ ACTION_PHASES = {'contain', 'eradicate', 'recover', 'close'}
 VERDICTS = {'false_positive', 'benign_true_positive'}
 PLACE = re.compile(r'\{\{\s*([^}]+?)\s*\}\}')
 WHEN = re.compile(r'^(alert|now)([+-]\d+[smhd])?$|^\d{4}-\d\d-\d\d')
+# Playbooks are read at three in the morning: short. Limits in characters (steps: count).
+MAX = {'summary': 170, 'title': 60, 'manual': 260, 'decide': 120, 'condition': 130, 'input': 70}
+MAX_STEPS = 8
 NO_DOCS = {'risk', 'baseline', 'log_loss', 'flatline', 'outlier', 'beacon'}  # the alert carries no event of the cases
 
 
@@ -81,6 +84,8 @@ def check(packs, strict=True):
             for k in ('title', 'summary'):
                 if not isinstance(p.get(k), str) or not p[k].strip():
                     e(f'{k} missing or empty')
+                elif len(p[k]) > MAX[k if k in MAX else 'summary']:
+                    e(f'{k} is {len(p[k])} characters, at most {MAX[k]}')
             if not isinstance(p.get('mitre_attack'), list) or not p['mitre_attack']:
                 e('mitre_attack must be a non-empty list')
             inputs = p.get('inputs')
@@ -90,6 +95,8 @@ def check(packs, strict=True):
             for k, v in inputs.items():
                 if not isinstance(v, dict) or not v.get('description'):
                     e(f'inputs.{k} needs a description')
+                elif len(v['description']) > MAX['input']:
+                    e(f'inputs.{k}: description is {len(v["description"])} characters, at most {MAX["input"]}')
                 elif set(v) - {'description', 'required'}:
                     e(f'inputs.{k} has keys {sorted(set(v) - {"description", "required"})}: a comma in an inline mapping splits the text, quote it')
             if stem not in rules:
@@ -97,16 +104,22 @@ def check(packs, strict=True):
             esc = p.get('escalate_if')
             if not isinstance(esc, list) or not esc or not all(isinstance(x, str) and x.strip() for x in esc):
                 e('escalate_if must be a non-empty list of conditions')
+            elif len(esc) > 3 or any(len(x) > MAX['condition'] for x in esc):
+                e(f'escalate_if: at most 3 conditions of {MAX["condition"]} characters')
             cl = p.get('close_if')
             if not isinstance(cl, list) or not cl:
                 e('close_if must be a non-empty list of {when, verdict}')
             else:
+                if len(cl) > 3:
+                    e('close_if: at most 3 conditions')
                 for c in cl:
+                    if isinstance(c, dict) and len(str(c.get('when', ''))) > MAX['condition']:
+                        e(f'close_if: a condition is longer than {MAX["condition"]} characters')
                     if not isinstance(c, dict) or set(c) != {'when', 'verdict'} or c.get('verdict') not in VERDICTS:
                         e(f'close_if entries are {{when, verdict: {"|".join(sorted(VERDICTS))}}}')
             steps = p.get('steps')
-            if not isinstance(steps, list) or len(steps) < 3:
-                e('steps must be a list of at least 3 steps')
+            if not isinstance(steps, list) or not 3 <= len(steps) <= MAX_STEPS:
+                e(f'steps must be a list of 3 to {MAX_STEPS} steps')
                 continue
             ids, last, n_tool = set(), -1, 0
             if steps[0].get('phase') != 'qualify':
@@ -128,6 +141,10 @@ def check(packs, strict=True):
                 for k in ('title', 'manual'):
                     if not isinstance(s.get(k), str) or not s[k].strip():
                         e(f'{w}: {k} is required (the step must be doable by hand)')
+                    elif len(s[k]) > MAX[k]:
+                        e(f'{w}: {k} is {len(s[k])} characters, at most {MAX[k]}')
+                if s.get('decide') and len(s['decide']) > MAX['decide']:
+                    e(f'{w}: decide is {len(s["decide"])} characters, at most {MAX["decide"]}')
                 if s.get('tool') and s.get('action'):
                     e(f'{w}: tool and action are exclusive')
                 args = s.get('args')

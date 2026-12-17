@@ -1,103 +1,50 @@
 id: omega-playbook-fw-vpn-authentication
 title: VPN authentication attack
-summary: "Failed VPN logins in volume (one account, many accounts or many addresses), or a login that succeeds after them or from an impossible place. Decide whether an account is compromised and whether to cut the session."
+summary: Failed VPN logins in volume, or a login after them or from an impossible place. Decide if an account is compromised.
 mitre_attack: [T1110.001, T1110.003, T1078, T1550.004]
 inputs:
-  source.ip: {description: "address the VPN attempts come from", required: true}
-  user.name: {description: "VPN account that was targeted or used", required: false}
-  observer.name: {description: "the firewall or VPN gateway that logged the attempts", required: false}
-  source.geo.country_iso_code: {description: "country of the source address (GeoIP), when the logs are enriched", required: false}
+  source.ip: {description: "address the attempts come from", required: true}
+  user.name: {description: "VPN account targeted or used", required: false}
 steps:
 - id: read-attempts
   phase: qualify
   title: Read the attempts of this address
-  manual: |
-    In the firewall authentication log (pfSense: Status > System Logs > OpenVPN / IPsec, or the logs of the VPN package you run),
-    list the logins from {{source.ip}} in the last two hours: accounts tried, failures, successes, and the order they came in.
-    Many accounts with a few tries each is password spraying; one account with many tries is guessing; a success after failures is the worrying case.
+  manual: "List the logins from {{source.ip}} (pfSense: Status > System Logs > OpenVPN/IPsec). Many accounts = spraying; one account = guessing; a success after failures = worrying."
   tool: search_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.category:authentication', from: alert-2h, to: alert+30m, size: 50, fields: ['@timestamp', 'user.name', 'event.outcome', 'source.ip', 'observer.name']}
-  decide: A success from this address after failures means go to the check of the account; failures only means the account is not yet compromised, go on to the reputation.
-- id: count-accounts
+  args: {query: 'source.ip:"{{source.ip}}" AND event.category:authentication', from: alert-2h, to: alert+30m, size: 50}
+- id: reputation
   phase: qualify
-  title: Count the accounts tried
-  manual: Count how many distinct accounts {{source.ip}} tried in the last day, and which ones. More than 5 accounts is spraying, whatever the success.
-  tool: aggregate_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND event.category:authentication', from: alert-24h, to: alert+30m, group_by: user.name, group_size: 20, distinct: user.name}
-- id: source-reputation
-  phase: qualify
-  title: Check the reputation of the address
-  manual: Look the address up on AbuseIPDB (or the threat-intelligence platform you use). Residential or cloud hosting addresses with abuse reports are noise from the Internet; an address of a partner or of the company's own sites is not.
+  title: Check the address
+  manual: "Abuse reports on a hosting or residential address = Internet noise. A partner or company site is not."
   tool: abuseipdb
   args: {ip: '{{source.ip}}'}
 - id: account-history
   phase: scope
-  title: Check whether the account normally logs in from here
-  manual: |
-    For {{user.name}}, list the addresses and countries of its successful VPN logins over 30 days. A login from an address or a
-    country never seen before, right after failures, is a compromise until proven otherwise. If the alert has no account (spraying), skip to the next step.
+  title: Does the account log in from here?
+  manual: "List the source addresses of {{user.name}}'s successful logins over 30 days. A new address or country right after failures = compromise until proven otherwise."
   tool: aggregate_logs
   args: {query: 'user.name:"{{user.name}}" AND event.category:authentication AND event.outcome:success', from: alert-30d, to: alert, group_by: source.ip, group_size: 20}
-- id: account-countries
-  phase: scope
-  title: Check the countries of the account
-  manual: |
-    For {{user.name}}, list the countries of its successful VPN logins over 30 days (GeoIP of the source address; without GeoIP, use the owner of the address range). A new country that the user has no
-    reason to visit, or two countries within a few minutes, is stolen credentials or a session replayed from another network. Many addresses in one country at the same hour is a mobile carrier pool. If the alert
-    has no account, skip it.
-  tool: aggregate_logs
-  args: {query: 'user.name:"{{user.name}}" AND event.category:authentication AND event.outcome:success', from: alert-30d, to: alert+30m, group_by: source.geo.country_iso_code, group_size: 10, distinct: source.ip}
-- id: other-activity
-  phase: scope
-  title: See what the address did on the other perimeter services
-  manual: "Look for the same address on the firewall in the same period: scans, other denied traffic, connections to the exposed services. An address that also scanned is an attacker."
-  tool: search_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND NOT event.category:authentication', from: alert-6h, to: alert+30m, size: 20}
-- id: prior-alerts
-  phase: scope
-  title: Look at earlier alerts on the same address
-  manual: Check the earlier alerts and verdicts for this address or account in Argus (alert history). A verdict of benign for the same account last week with the same source helps; it is context, not proof.
-  tool: alert_history
-  args: {entity: '{{source.ip}}', all_rules: true, days: 30}
-- id: confirm-with-user
-  phase: scope
-  title: Ask the user
-  manual: |
-    Phone {{user.name}} (the number in the directory, not one given in a message) and ask whether they logged in at that time and from where: a trip, a night shift, a new phone or home network. For several logins
-    from different addresses, ask if the account is shared. A user who did not log in means a stolen account: go to the session cut. Note the answer, and the time of the call, in the case.
 - id: block-source
   phase: contain
-  title: Block the attacking address
-  manual: |
-    If the address is not a partner or one of your sites, block it for 24 hours on the firewall (pfSense: Firewall > Aliases, add
-    it to the block alias used by a floating rule; Diagnostics > States > Kill states for {{source.ip}} to cut what is open).
+  title: Block the address
+  manual: "Block it 24 h unless it is a partner or your own site (pfSense: Firewall > Aliases, then Diagnostics > States > kill states)."
   action: block_ip
   args: {ip: '{{source.ip}}', duration: 24h, direction: in}
 - id: cut-session
   phase: contain
   title: Cut the session of a compromised account
-  manual: |
-    Only if a login of {{user.name}} succeeded from an address or a country that account does not use: end its VPN session
-    (pfSense: Status > OpenVPN, kill the connection; or the equivalent of your VPN package) and tell the user by phone, not by e-mail.
+  manual: "Only if a login of {{user.name}} succeeded from a new address or country: kill the VPN session (pfSense: Status > OpenVPN) and phone the user."
   action: kill_vpn_session
   args: {user: '{{user.name}}', ip: '{{source.ip}}'}
 - id: reset-credentials
   phase: eradicate
-  title: Reset the compromised account
-  manual: Force a password reset of {{user.name}}, revoke its sessions, and check that multi-factor authentication is on. Look for what the session did inside the network in the time it was open (the firewall log of the user's VPN address).
+  title: Reset the account
+  manual: "Reset the password of {{user.name}}, revoke its sessions, check that MFA is on."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: open-case
-  phase: close
-  title: Record the case
-  manual: Write down the address, the accounts, whether a login succeeded and what was done, in the ticket.
-  action: create_ticket
-  args: {title: 'VPN authentication attack from {{source.ip}}', severity: medium, body: 'Accounts tried, outcome, actions taken.'}
 escalate_if:
-- "A login succeeded for an account from an address or country it never used, and the session did anything after it."
-- "The same address also scanned or attacked other services, or several accounts were tried and one of them succeeded."
-- "The account is an administrator, a service account or a member of a privileged group."
+- A login succeeded from a new address or country and the session did something.
+- The account is an administrator or a service account.
 close_if:
-- {when: "A successful login outside working hours, or from a new country or address, that the user confirms by phone (on call, travelling, new network) and the account has no other signal", verdict: benign_true_positive}
-- {when: "The address belongs to the company, a partner or a known remote worker, the user confirms the failures (forgotten password) and no other account was tried", verdict: benign_true_positive}
-- {when: "All attempts failed, the address is Internet noise with no success and no other activity, and a block is in place or not needed", verdict: false_positive}
+- {when: "Known address, the user confirms a forgotten password, no other account tried", verdict: benign_true_positive}
+- {when: "Only failures from Internet noise, blocked or not needed", verdict: false_positive}

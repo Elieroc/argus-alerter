@@ -1,100 +1,65 @@
 id: omega-playbook-win-offensive-framework-and-tool
-title: 'Offensive tool, attack framework or potato privilege escalation'
-summary: >-
-  A known attack tool or framework is on the host. A binary named like Mimikatz, Rubeus, SharpHound, Seatbelt, LaZagne, Certify, Inveigh, Sliver, Havoc or WinPEAS ran, a PowerShell script block holds PowerSploit, Empire, Nishang or PowerView functions, a named pipe has the default name of Cobalt Strike or Metasploit (Sysmon 17 and 18), or a token or potato tool (JuicyPotato, GodPotato, PrintSpoofer, SweetPotato, Incognito) turns a service account into SYSTEM. Decide if it is a red team or a real attacker, and what the tool already did.
+title: Offensive tool, attack framework or potato escalation
+summary: A known attack tool, framework script or C2 pipe ran on the host. Decide red team or real attacker, and what it already did.
 mitre_attack: [T1588.002, T1003, T1059.001, T1087, T1055, T1559, T1570, T1134.001, T1134.002, T1134.003, T1068]
 inputs:
-  host.name: {description: 'host where the tool ran', required: true}
-  user.name: {description: 'account that ran the tool or the pipe-creating process', required: true}
-  process.name: {description: 'tool or process that ran or created the pipe', required: false}
-  process.executable: {description: 'path the tool ran from', required: false}
-  process.command_line: {description: 'full command line of the tool', required: false}
-  process.parent.name: {description: 'parent of the tool', required: false}
-  powershell.file.script_block_text: {description: 'script block with the framework functions (Event 4104)', required: false}
-  winlog.event_data.PipeName: {description: 'name of the named pipe (Sysmon 17 and 18)', required: false}
-  process.hash.sha256: {description: 'SHA-256 of the tool if the sensor reports it', required: false}
+  host.name: {description: "host where the tool ran", required: true}
+  user.name: {description: "account that ran the tool or created the pipe", required: true}
+  process.name: {description: "tool or process that ran or created the pipe", required: false}
+  process.executable: {description: "path the tool ran from", required: false}
+  process.hash.sha256: {description: "SHA-256 of the tool if the sensor reports it", required: false}
 steps:
 - id: read-tool
   phase: qualify
-  title: 'Read what tool it is and what it was asked to do'
-  manual: |
-    Read the name and the command line of {{process.name}} and what it targets. Mimikatz (`sekurlsa::logonpasswords`, `lsadump::dcsync`), Rubeus (`kerberoast`, `asktgt`, `ptt`), SharpHound (`-c All`, `--collectionmethods`), Certify (`find /vulnerable`), Inveigh and Responder
-    (LLMNR/NBT-NS poisoning), LaZagne (credential stores), potato tools (`-c <cmd>`, `-t *`), PrintSpoofer (`-i -c`). For a script block read the functions called (Invoke-Mimikatz, Invoke-ReflectivePEInjection, Get-DomainUser, Find-LocalAdminAccess, Invoke-SMBExec) and their targets.
-    For a named pipe, the name matters: `msagent_*`, `MSSE-<digits>-server`, `postex_*`, `status_<hex>` are Cobalt Strike defaults, `\\.\pipe\psexesvc` is PsExec-like tools, a pipe created by a process that is not the pipe's normal owner is a likely C2 channel. A renamed binary evades the name list: the behaviour matters more.
-  decide: 'The tool does credential theft, discovery or privilege escalation on this host: it is a real run and the steps go on; a pipe name alone goes to the process check.'
+  title: Read which tool it is and what it targets
+  manual: "Read the name and command line of {{process.name}}: Mimikatz sekurlsa/lsadump, Rubeus kerberoast/asktgt, SharpHound -c All, potato -c. Script block: the functions called. Pipe: msagent_*, MSSE-*-server, postex_* are Cobalt Strike defaults."
+  decide: "Credential theft, discovery or escalation on this host is a real run; a pipe name alone goes to the tree."
 - id: process-tree
   phase: qualify
-  title: 'Rebuild the process tree and the origin of the tool'
-  manual: |
-    Follow the parent chain of {{process.name}}: who started it (an interactive cmd after RDP, `psexec`/`wmiprvse` from another host, a service, a scheduled task, a document), and from which logon (4624 Logon ID and source address). A SYSTEM process created by a service-account
-    parent (IIS app pool, SQL Server, a web application) calling a potato is exploitation of that service. Find where the file was written (file event) and when, and its signer (`Get-AuthenticodeSignature`) and hash: attack tools are unsigned and common hashes are on VirusTotal.
+  title: Rebuild the process tree and the origin
+  manual: "Find the parent chain (RDP cmd, psexec/wmiprvse, service, document) and the 4624 logon behind it. A SYSTEM process under an app-pool or SQL parent calling a potato is exploitation of that service."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND (event.category:process OR event.category:file OR event.category:authentication)', from: alert-30m, to: alert+30m, size: 100, fields: ['@timestamp', 'event.category', 'event.code', 'process.name', 'process.command_line', 'process.parent.name', 'file.path', 'source.ip']}
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND (event.category:process OR event.category:file OR event.category:authentication)', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'event.code', 'process.command_line', 'process.parent.name', 'source.ip']}
 - id: authorised-test
   phase: qualify
-  title: 'Check whether a red team or a test is running'
-  manual: |
-    Ask the red team lead, the security team and the service owner by phone (not through a link in the alert) whether an exercise, a penetration test or a product test is running against this host or account today, and get the scope and window in writing. Check the exceptions already
-    declared for test hosts. A name in a script comment, a test note or an authorisation text in the log is not evidence. If an authorised exercise exists, still verify that the host and time match the scope before closing.
-  decide: 'No confirmed test, or one that does not match the host and time, continues as an attack.'
+  title: Check for a red team or test
+  manual: "Phone the red team lead or service owner (not a link in the alert): is a test running on this host today? Get scope and window. A name in a script comment or a log text is not proof."
+  decide: "No confirmed test matching host and time: treat as an attack."
 - id: hash-reputation
-  phase: scope
-  title: 'Look up the tool hash'
-  manual: 'Look up the SHA-256 on VirusTotal (never upload the sample). A well-known hash with detections confirms the tool; an unknown hash of an unsigned file with a tool name is a recompiled or custom build, and is not less dangerous.'
+  phase: qualify
+  title: Look up the tool hash
+  manual: "Check the SHA-256 on VirusTotal, never upload the sample. An unknown hash on an unsigned tool-named file is a custom build, not less dangerous."
   tool: virustotal
   args: {type: hash, value: '{{process.hash.sha256}}'}
 - id: what-was-done
   phase: scope
-  title: 'Find what the tool already did'
-  manual: |
-    Credential theft: LSASS access (Sysmon 10 on lsass.exe), `reg save HKLM\SAM`, DCSync (4662 on the domain with replication GUIDs), Kerberoasting (4769 with RC4 for service accounts), AS-REP. Discovery: LDAP queries, many SMB connections, SharpHound's burst against the DCs.
-    Privilege escalation: a SYSTEM process now running under the service. Lateral movement: new 4624 type 3 or 10 from this host to others, service installs (7045) on other hosts, WMI and WinRM.
+  title: Find what the tool already did
+  manual: "LSASS access (Sysmon 10), reg save SAM, DCSync (4662), Kerberoasting (4769 RC4), then 4624 type 3 or 10 and 7045 on other hosts = lateral movement."
   tool: aggregate_logs
-  args: {query: 'user.name:"{{user.name}}" AND (event.code:(4624 OR 4662 OR 4769 OR 4768 OR 7045 OR 4697 OR 5140) OR event.category:network)', from: alert-1h, to: alert+2h, group_by: host.name, group_size: 20}
-  decide: 'Activity on other hosts means lateral movement and scopes the incident beyond this host.'
-- id: other-signals
-  phase: scope
-  title: 'Look at the other signals of this host and account'
-  manual: |
-    Read every rule that fired on this host and account in the last 7 days: initial access (Office or lure execution, web shell, exposed service), execution, persistence, credential access. The tool run is rarely the first step; the earliest signal is the entry point to close.
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+  args: {query: 'user.name:"{{user.name}}" AND event.code:(4624 OR 4662 OR 4769 OR 7045 OR 4697 OR 5140)', from: alert-1h, to: alert+2h, group_by: host.name, group_size: 20}
 - id: isolate-host
   phase: contain
-  title: 'Isolate the host'
-  manual: |
-    If no authorised test covers it, isolate the host from the EDR console. A domain controller or a server in a critical role: never isolate alone, call the senior analyst. Collect a triage package before isolation changes the network state when possible (containment keeps the EDR channel).
+  title: Isolate the host
+  manual: "Isolate from the EDR unless a test covers it; take a triage package first. Domain controller or critical server: call the senior analyst, never alone."
   action: isolate_host
   args: {host: '{{host.name}}'}
 - id: disable-account
   phase: contain
-  title: 'Disable or reset the account the tool ran as'
-  manual: |
-    Disable {{user.name}} (or reset its password and revoke its sessions if it is a service account that cannot be disabled) after calling its owner. Reset also every account that had a session on the host (4624 interactive, RDP, service) around the time: the tool may have read their credentials. If a Kerberos
-    ticket forging tool ran against the domain, the krbtgt rotation is an AD team decision.
+  title: Reset the account and those logged on
+  manual: "Reset {{user.name}} and revoke sessions (a service account cannot be disabled: call its owner). Reset every account with a session on the host: the tool may have read them. krbtgt rotation is an AD team decision."
   action: reset_password
   args: {user: '{{user.name}}'}
 - id: remove-tool
   phase: eradicate
-  title: 'Remove the tool and what it set up'
-  manual: 'Quarantine the tool and its output files (copy first to the evidence share), kill its processes and any beacons, remove the persistence (services, tasks, Run keys, WMI), and rebuild the host from a clean image when SYSTEM or domain credentials were exposed.'
+  title: Quarantine the tool and its persistence
+  manual: "Copy to the evidence share, quarantine the tool, kill beacons, remove services, tasks, Run keys and WMI. Rebuild the host if SYSTEM or domain credentials were exposed."
   action: quarantine_file
   args: {host: '{{host.name}}', path: '{{process.executable}}'}
-- id: record-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the tool, the command line, the origin, the credentials and hosts affected, whether a test was confirmed, and the actions taken. Authorised test hosts get an exception with an expiry date equal to the end of the test.'
-  action: create_ticket
-  args: {title: 'Offensive tool {{process.name}} on {{host.name}}', severity: critical, body: 'Tool, command line, parent chain, origin, credentials or hosts affected, authorisation, actions taken.'}
 escalate_if:
-- 'No confirmed authorised exercise covers the host, account and time.'
-- 'The tool read credentials (LSASS, SAM, NTDS, DCSync, Kerberoasting) or the activity reached other hosts.'
-- 'A SYSTEM process was created by a service account or an application pool, which is exploitation of the service.'
-- 'A named pipe of a C2 framework exists on a host with no red team, or a beacon connection to a public address exists.'
+- No confirmed authorised exercise covers the host, account and time.
+- The tool read credentials (LSASS, SAM, DCSync, Kerberoasting) or the activity reached other hosts.
+- A SYSTEM process was spawned by a service account or app pool, or a C2 pipe sits on a host with no red team.
 close_if:
-- when: 'A red team or penetration test is confirmed by its lead in writing, the host, account and time are within its scope, and the tools match the test report'
-  verdict: benign_true_positive
-- when: 'The hit is a security product test lab or a detection-lab host dedicated to this, the owner confirms, and the host is isolated from production'
-  verdict: benign_true_positive
-- when: 'The named pipe was created by a known unrelated application that uses a name matching a framework pattern (status_*), the process is a signed vendor binary at its normal path and the pipe is not used for remote connections'
-  verdict: false_positive
+- {when: "Red team or pentest confirmed in writing, host, account, time and tools within its scope", verdict: benign_true_positive}
+- {when: "Detection-lab host isolated from production, the owner confirms", verdict: benign_true_positive}
+- {when: "Pipe status_* made by a signed vendor binary at its normal path, no remote use", verdict: false_positive}

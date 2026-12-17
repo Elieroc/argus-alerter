@@ -1,91 +1,54 @@
 id: omega-playbook-web-internal-attacker
 title: Internal machine attacking web servers
-summary: A host inside the private ranges sends injection payloads or uses a scanner or exploitation tool user agent against a web
-  server directly or through the forward proxy. Decide whether it is an authorised scan or a compromised machine looking for its next
-  target, and contain the machine.
+summary: An internal host sends injection payloads or uses a scanner or exploit tool on web servers. Decide whether it is an authorised scan or a compromised machine.
 mitre_attack: [T1595.002, T1190, T1210, T1071.001]
 inputs:
   source.ip: {description: "internal address of the machine that sent the requests", required: true}
-  host.name: {description: "server (or proxy) that logged the requests", required: false}
-  user.name: {description: "authenticated proxy user of the client, when the proxy knows it", required: false}
-  url.domain: {description: "site the requests were sent to through the proxy", required: false}
-  user_agent.original: {description: "user agent string of the tool (untrusted text)", required: false}
+  user.name: {description: "authenticated proxy user of the client, if known", required: false}
 steps:
 - id: read-requests
   phase: qualify
   title: Read what the machine sent
-  manual: |
-    In the web server or proxy log, list the requests of {{source.ip}} in the last two hours: the user agent (sqlmap, nikto, nmap,
-    nuclei, wfuzz, hydra, Metasploit and similar), the payloads in the URLs, the targets (url.domain or the server that logged
-    them) and the answers. The user agent is text chosen by the client: a name that looks like a security tool is a fact worth
-    chasing, a name that looks like a browser proves nothing. Write down the first request time: it is the start of the activity.
+  manual: "List the user agents (sqlmap, nikto, nmap, nuclei, hydra...), payloads, targets and answers. A security-tool name is worth chasing; a browser name proves nothing. Note the first request time."
   tool: search_logs
-  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-2h, to: alert+30m, size: 50, fields: ['@timestamp', 'host.name', 'url.domain', 'http.request.method', 'url.original', 'http.response.status_code', 'user_agent.original', 'user.name']}
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-2h, to: alert+30m, size: 50, fields: ['@timestamp', 'host.name', 'url.domain', 'url.original', 'http.response.status_code', 'user_agent.original', 'user.name']}
 - id: scan-authorised
   phase: qualify
-  title: Check whether it is an authorised scan or test
-  manual: |
-    Ask the vulnerability management team and check the penetration test calendar: is {{source.ip}} the scanner or a tester, and
-    is the time inside the agreed window and the target inside the agreed scope? Ask by ticket or by phone, not by trusting a
-    message from the machine itself or a user agent that claims to be a scanner. An authorised scan changes the verdict only when
-    the address, the window and the target all match. A scanner left running by mistake, or aimed at a server outside the scope,
-    is still to be reported to its owner.
+  title: Is it an authorised scan or test?
+  manual: "Ask vulnerability management and check the pentest calendar, by ticket or phone, not by trusting the machine. Authorised only if address, window and target all match; a forgotten or out-of-scope scan is still reported."
+  decide: Authorised and in scope = close; otherwise treat the machine as compromised.
 - id: target-breadth
   phase: scope
-  title: See how many targets it went after
-  manual: Count the servers and sites this machine attacked in the last day. One target is a test; many servers of the company in a sweep, or external sites through the proxy, is a machine working as an attacker's pivot.
+  title: Count its targets
+  manual: "One target = a test. Many company servers, or external sites through the proxy = a machine used as pivot."
   tool: aggregate_logs
   args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-24h, to: alert+30m, group_by: host.name, group_size: 20, distinct: url.domain}
-- id: machine-identity
-  phase: scope
-  title: Identify the machine and its user
-  manual: |
-    Find the host behind {{source.ip}}: DHCP leases at the request time, the asset inventory, the network access control or the
-    switch port. Note the owner, the role (a developer's workstation, a server, a VPN client, a Wi-Fi guest) and the last
-    logged-on user. A server or an unmanaged device that attacks the web servers is more serious than a developer
-    workstation with a security tool installed.
 - id: machine-evidence
   phase: scope
-  title: Look for the tool and for signs of compromise on the machine
-  manual: |
-    On the machine, in the EDR or the process logs, find the process that sent the traffic around the first request time:
-    the parent, the command line, the user, and where the binary lies. A scanner started by an administrator from a terminal is
-    different from python or an unknown binary started from a temp folder by a service, or by a document or a script. Look
-    also at its other alerts (Linux and Windows packs) and at inbound logins in the hour before the first request: remote
-    access from the Internet or from another internal machine is how an attacker usually arrives.
+  title: Identify the machine and look for compromise
+  manual: "Find the host (DHCP, inventory, NAC), its owner and last user. In the EDR, read the process that sent the traffic: admin terminal = scan; python or a temp-folder binary = suspect. Check inbound logins before the first request."
   tool: alert_history
   args: {entity: '{{source.ip}}', all_rules: true, days: 14}
 - id: watch-source
   phase: contain
   title: Put the machine on the watchlist
-  manual: Add the address to the watchlist for 14 days so that every later alert from it is raised higher while the case is open.
+  manual: "Watch the address for 14 days so later alerts from it rank higher."
   action: add_to_watchlist
   args: {type: ip, value: '{{source.ip}}', days: 14}
 - id: isolate-machine
   phase: contain
   title: Isolate the machine
-  manual: |
-    If the scan is not authorised, or the machine runs something its owner does not recognise, isolate it with the EDR (network
-    containment) or cut its switch port or VLAN, after collecting the EDR triage package (process list, connections, autoruns,
-    recent files). Resolve the host name from step "Identify the machine and its user" first: the web server named in the alert is the
-    target, not the attacker. A production server needs its owner's agreement before isolation.
+  manual: "If the scan is not authorised or the owner does not recognise it, collect the EDR triage package then isolate (EDR containment, switch port or VLAN). The server in the alert is the target, not the attacker. Production needs its owner's agreement."
 - id: credentials
   phase: eradicate
   title: Reset what the machine could expose
-  manual: Force a password reset for the user logged on the machine and for service accounts that run on it, revoke its sessions and tokens, and rebuild the machine if the intrusion is confirmed. Check which other internal machines it connected to, in the firewall and proxy logs, since the first request.
+  manual: "Reset the logged-on user and service accounts on it, revoke sessions and tokens, rebuild if confirmed. Check which machines it reached since the first request."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: notify-owner
-  phase: close
-  title: Tell the owner and open the case
-  manual: Tell the owner of the machine and of the attacked servers. An authorised-scan finding is closed with the ticket number of the scan; an unexplained one stays open as an incident.
-  action: create_ticket
-  args: {title: 'Internal machine {{source.ip}} attacking web servers', severity: high, body: 'Machine, owner, tool seen, targets, whether authorised, containment done.'}
 escalate_if:
-- "The scan is not on the calendar or not in its scope, or nobody claims the machine."
-- "The machine is a server, an unmanaged device or a VPN or guest-network client."
-- "The process that sent the traffic is not a known security tool, or the machine has other alerts (remote access, credential dumping, new accounts)."
-- "Payloads reached servers of other business units or external sites, or any request got a 2xx that shows an effect."
+- The scan is not on the calendar or out of scope, or nobody claims the machine, or it is a server, unmanaged or guest device.
+- The sending process is not a known security tool, or the machine has other alerts (remote access, credential dumping).
+- Payloads reached other business units or external sites, or a request got a 2xx showing an effect.
 close_if:
-- {when: "The address, the window and the target all match an authorised vulnerability scan or penetration test confirmed by its owner with a ticket", verdict: benign_true_positive}
-- {when: "A load or QA tool named in the user agent runs from a test machine, the test is on the project calendar, and the targets are the test environment", verdict: benign_true_positive}
+- {when: "Address, window and target all match an authorised scan or pentest confirmed by its owner with a ticket", verdict: benign_true_positive}
+- {when: "A load or QA tool from a test machine, on the project calendar, against the test environment", verdict: benign_true_positive}

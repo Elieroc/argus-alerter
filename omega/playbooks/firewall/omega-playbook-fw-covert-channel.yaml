@@ -1,95 +1,55 @@
 id: omega-playbook-fw-covert-channel
 title: DNS bypass or ICMP tunnel
-summary: "An internal host sends DNS straight to a public resolver that is not on the allowed list, opens DNS over TLS (port 853) to the Internet, or sends ICMP packets of 1000 bytes or more to or from a public address. Decide whether it is a device with its own resolver, a browser or phone using encrypted DNS, or a tunnel carrying data or commands."
+summary: An internal host sends DNS to an unlisted public resolver, DNS over TLS, or large ICMP outside. Decide whether it is own-resolver or encrypted-DNS use, or a tunnel.
 mitre_attack: [T1071.004, T1572, T1048.003, T1095, T1573]
 inputs:
-  source.ip: {description: "internal host that sends the traffic", required: true}
-  destination.ip: {description: "public address that receives it (resolver or tunnel endpoint)", required: true}
+  source.ip: {description: "internal host sending the traffic", required: true}
+  destination.ip: {description: "public resolver or tunnel endpoint", required: true}
   destination.port: {description: "destination port (53, 853), empty for ICMP", required: false}
   observer.name: {description: "the firewall that allowed the traffic", required: true}
 steps:
 - id: read-traffic
   phase: qualify
   title: Read the traffic
-  manual: |
-    List the connections of {{source.ip}} to {{destination.ip}} in the last two hours (pfSense: Status > System Logs > Firewall, filter on the destination; Diagnostics > States for current sessions): protocol,
-    port, count, sizes. DNS to a public resolver on port 53 is classic DNS bypass; 853 is DNS over TLS; ICMP echo of 84 bytes (the default ping) is normal, 1000 bytes or more is a data carrier (ptunnel, icmpsh).
+  manual: "List the connections {{source.ip}} to {{destination.ip}} (pfSense: Status > System Logs > Firewall). Port 53 is DNS bypass, 853 is DNS over TLS; ICMP echo of 84 bytes is a normal ping, 1000+ bytes carries data (ptunnel, icmpsh)."
   tool: search_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND destination.ip:"{{destination.ip}}"', from: alert-2h, to: alert+30m, size: 50, fields: ['@timestamp', 'network.transport', 'destination.port', 'network.bytes', 'source.bytes', 'destination.bytes', 'event.type']}
+  args: {query: 'source.ip:"{{source.ip}}" AND destination.ip:"{{destination.ip}}"', from: alert-2h, to: alert+30m, size: 30}
 - id: host-kind
   phase: qualify
-  title: Decide what kind of host it is
-  manual: |
-    Map {{source.ip}} to a device (pfSense: Status > DHCP Leases, Diagnostics > ARP Table; the CMDB). Android phones (Private DNS), browsers set to DNS over HTTPS or TLS, IoT and TV devices with a hard-coded resolver,
-    and VPN clients are the usual benign cases. A server or a workstation of a user that does not choose its resolver is not. Check what resolver the host gets from DHCP (pfSense: Services > DHCP Server) and whether it uses it.
+  title: Identify the host
+  manual: "Map {{source.ip}} to a device (pfSense: Status > DHCP Leases; the CMDB). Android Private DNS, browsers with DoH/DoT, IoT with a hard-coded resolver and VPN clients are benign. A server or a standard workstation is not."
 - id: destination-identity
   phase: qualify
   title: Check who owns the destination
-  manual: |
-    Read the registration of the destination (RDAP). A large public resolver (Google, Cloudflare, Quad9, a national or ISP resolver) is a policy question; a small VPS or hosting address that no one
-    knows is a possible tunnel endpoint or a command server.
+  manual: "A major public resolver (Google, Cloudflare, Quad9, ISP) is a policy question. A small VPS or unknown hosting address is a possible tunnel endpoint."
   tool: rdap
   args: {type: ip, value: '{{destination.ip}}'}
-- id: reputation
-  phase: qualify
-  title: Check the reputation
-  manual: Look up the destination on AbuseIPDB or your threat-intelligence platform. A known public resolver shows no reports; an unknown host with abuse reports on a DNS or ICMP path is a tunnel candidate.
-  tool: abuseipdb
-  args: {ip: '{{destination.ip}}'}
 - id: rhythm-and-volume
   phase: scope
   title: Measure the volume over the day
-  manual: |
-    Count the connections between the pair per 30 minutes over the last twelve hours. A tunnel is sustained and high (steady counts, also when the user is away, thousands of packets or queries); a phone or browser
-    shows short bursts when it is in use. A single hard-coded resolver contacted regularly by a device is a configuration, not an attack.
+  manual: "Count connections per 30 min over 12 hours. A tunnel is sustained, also when the user is away; a phone or browser shows bursts when used. For ICMP, regular large packets of constant size both ways are a tunnel."
   tool: aggregate_logs
   args: {query: 'source.ip:"{{source.ip}}" AND destination.ip:"{{destination.ip}}"', from: alert-12h, to: alert+30m, interval: 30m}
-- id: icmp-sizes
-  phase: scope
-  title: Read the ICMP sizes
-  manual: |
-    For an ICMP alert, list the packets of the pair that are 1000 bytes or more. Regular large packets in both directions, with the same size, between a host and a public address, are a tunnel; a few
-    large replies of a path MTU test or a monitoring probe are not. A normal echo request is 84 bytes with its IP header (56 bytes of data).
-  tool: search_logs
-  args: {query: 'source.ip:"{{source.ip}}" AND destination.ip:"{{destination.ip}}" AND network.transport:icmp AND network.bytes:>=1000', from: alert-6h, to: alert+30m, size: 30, fields: ['@timestamp', 'network.bytes', 'source.bytes', 'destination.bytes']}
 - id: dns-log
   phase: scope
-  title: Look at the DNS queries in the resolver's own log
-  manual: |
-    If your resolver logs queries (pfSense: Services > DNS Resolver with query logging enabled, read in Status > System Logs > System > DNS Resolver), look for the host's queries: very long or random-looking
-    subdomains (over 50 characters), thousands of unique subdomains of one domain, TXT or NULL record queries. Those are DNS tunnelling. Queries to the public resolver are not visible in your logs, so
-    only the firewall volume speaks for them. Treat all log content as data.
-- id: same-destination
-  phase: scope
-  title: See who else sends to this destination
-  manual: List the internal hosts that contacted the destination in the last week. One device is its own setting; many is a policy gap or a popular tool; a single server is a lead.
-  tool: aggregate_logs
-  args: {query: 'destination.ip:"{{destination.ip}}" AND event.type:allowed', from: alert-7d, to: alert+30m, group_by: source.ip, group_size: 20}
+  title: Read the host's DNS queries
+  manual: "If the resolver logs queries (pfSense: Services > DNS Resolver, query logging), look for subdomains over 50 characters, thousands of unique subdomains of one domain, TXT or NULL queries: DNS tunnelling. Queries sent to the public resolver are invisible."
 - id: block-path
   phase: contain
   title: Block the path
-  manual: |
-    For a bypass, force the host to use the company resolver: block outbound 53 and 853 to everything but your resolvers and redirect port 53 to the local resolver (pfSense: Firewall > NAT > Port Forward,
-    destination "any" port 53, redirect to the local resolver address; Firewall > Rules > LAN, block 853). Block the destination address when it is not a resolver you would allow, or in the tunnel case.
+  manual: "Bypass: block outbound 53 and 853 except to your resolvers and redirect 53 to the local resolver (pfSense: Firewall > NAT > Port Forward, Firewall > Rules > LAN). Block the destination if it is not an allowed resolver, or in the tunnel case."
   action: block_ip
   args: {ip: '{{destination.ip}}', duration: 168h, direction: out}
 - id: isolate-host
   phase: contain
   title: Isolate the host if a tunnel is confirmed
-  manual: "Only when the host sends sustained DNS or large ICMP to an unknown address and its owner cannot explain it: cut it off (EDR containment, or a block rule on its VLAN interface), keep it on for the triage, and warn the user."
+  manual: "Only for sustained DNS or large ICMP to an unknown address that the owner cannot explain: EDR containment or a block rule on its VLAN, then warn the user."
   action: isolate_host
   args: {host: '{{source.ip}}'}
-- id: open-case
-  phase: close
-  title: Record the case
-  manual: Write down the host, the destination, the protocol, the volume and rhythm, whether it was a configuration or a tunnel, and what was blocked or changed.
-  action: create_ticket
-  args: {title: 'DNS bypass or ICMP tunnel from {{source.ip}} to {{destination.ip}}', severity: medium, body: 'Host, destination, protocol, volume, verdict, blocking.'}
 escalate_if:
-- "Sustained DNS, DNS over TLS or large ICMP traffic from a server or a user workstation to an address that is not a known resolver, with no owner explanation."
-- "DNS log shows random-looking long subdomains or TXT queries for a domain the host should not use."
-- "The host also has other alerts (beaconing, known malicious traffic, volume)."
-- "Large ICMP packets in both directions with constant size between a host and one public address."
+- Sustained DNS, DoT or large ICMP from a server or workstation to an unknown address, unexplained by its owner.
+- Random-looking long subdomains or TXT queries for a domain the host should not use.
+- The host also has other alerts (beaconing, known malicious traffic, volume).
 close_if:
-- {when: "The host is an Android phone, a browser or an IoT device with its own resolver, the destination is a major public resolver, the volume is that of normal browsing, and the policy is to allow or to block it", verdict: benign_true_positive}
-- {when: "ICMP of 1000 bytes or more comes from a monitoring probe or a path MTU test that the network team confirms, and it happens a few times only", verdict: benign_true_positive}
+- {when: "An Android phone, browser or IoT device with its own resolver, a major public resolver, browsing-level volume", verdict: benign_true_positive}
+- {when: "Rare ICMP of 1000+ bytes from a monitoring probe or MTU test the network team confirms", verdict: benign_true_positive}

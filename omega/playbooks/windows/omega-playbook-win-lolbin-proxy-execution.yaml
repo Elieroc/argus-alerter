@@ -1,106 +1,56 @@
 id: omega-playbook-win-lolbin-proxy-execution
-title: 'Signed Windows binary used to run attacker code'
-summary: >-
-  A signed Microsoft binary runs code it was handed: mshta with a URL or inline script, regsvr32 with a scriptlet (Squiblydoo), rundll32 on a script, a user-path or remote DLL or a run-anything export, cmstp with an INF, odbcconf or hh.exe, msdt (Follina), mmc or control.exe loading a file from a user or remote path, wscript or cscript on a script from a download folder, old launchers (pcalua, scriptrunner, infdefaultinstall...) and signed script proxies (pubprn.vbs, SyncAppvPublishingServer). Decide whether the payload is hostile, how it got there, and whether it ran.
+title: Signed Windows binary used to run attacker code
+summary: A signed Microsoft binary (mshta, regsvr32, rundll32, cmstp, wscript...) runs a payload it was handed. Decide if it is hostile, how it arrived, and whether it ran.
 mitre_attack: [T1218, T1218.001, T1218.003, T1218.005, T1218.008, T1218.010, T1218.011, T1218.014, T1216, T1059.005, T1059.007, T1203]
 inputs:
-  host.name: {description: 'host that ran the binary', required: true}
-  user.name: {description: 'account that ran it', required: true}
-  process.name: {description: 'signed binary used as a launcher (mshta.exe, regsvr32.exe, rundll32.exe...)', required: true}
-  process.command_line: {description: 'full command line with the URL, script, DLL, INF or file it was given', required: true}
-  process.executable: {description: 'path of the binary (a copy outside System32 or SysWOW64 is a staged copy)', required: true}
-  process.parent.name: {description: 'parent that started the binary (WINWORD.EXE, explorer.exe, cmd.exe...)', required: false}
-  file.path: {description: 'path of the payload file (script, DLL, INF, HTA) read from the command line or a file event', required: false}
-  process.hash.sha256: {description: 'SHA-256 of the binary if the sensor reports it', required: false}
+  host.name: {description: "host that ran the binary", required: true}
+  user.name: {description: "account that ran it", required: true}
+  process.name: {description: "signed binary used as launcher", required: true}
+  process.command_line: {description: "command line with the URL, script, DLL or INF given", required: true}
+  process.executable: {description: "path of the binary (outside System32 = staged copy)", required: true}
+  file.path: {description: "path of the payload file, from the command line", required: false}
+  process.hash.sha256: {description: "SHA-256 of the binary, if reported", required: false}
 steps:
 - id: read-command
   phase: qualify
-  title: 'Read the command line and find the payload'
-  manual: |
-    Identify what {{process.name}} is told to run and where it is: for mshta the URL or the `vbscript:`/`javascript:` string, or the .hta; for regsvr32 the `/i:<url>` or `.sct` with `scrobj.dll`, or the DLL;
-    for rundll32 the DLL, its export (`#1` ordinal, `RunHTMLApplication`, `ShellExec_RunDLL`, `InstallHinfSection`, `LaunchApplication`) and path; for cmstp the INF with `/s /ns`; for odbcconf the `-a {REGSVR dll}` or `.rsp`;
-    for hh.exe the `.chm` or `ms-its:` URL; for msdt `IT_BrowseForFile`, `ms-msdt:` or an XML after `-af`; for wscript/cscript the .js/.vbs/.wsf path; for the old launchers the program after `-a`, `-d`, `-u`.
-    Danger signs: a URL, a UNC or WebDAV path, a user-writable folder (Downloads, Temp, AppData, Public, ProgramData), a DLL named like a document, `javascript:` with `GetObject` or `ActiveXObject`.
-    If the binary runs from outside `C:\Windows\System32` or `SysWOW64` in {{process.executable}}, it is a renamed copy.
-  decide: 'A payload in a hostile location, a URL, or a renamed binary goes on to the tree; a known installer in its own path goes to the benign check.'
+  title: Read the command line and find the payload
+  manual: "Find what {{process.name}} runs in {{process.command_line}}: mshta URL or `vbscript:`; regsvr32 `/i:<url>` with scrobj.dll; rundll32 DLL and export; cmstp INF; wscript script. Danger: URL, UNC/WebDAV, Downloads, Temp, AppData, Public; binary outside System32."
+  decide: A payload in a hostile place, a URL or a renamed binary = go on. A known installer in its own path = benign check.
 - id: process-tree
   phase: qualify
-  title: 'Rebuild the process tree'
-  manual: |
-    From the EDR console or the search below follow the parent chain: parent of {{process.name}}, its parent, and the user session. Common hostile parents: `winword.exe`, `excel.exe`, `outlook.exe` (macro or Follina), `explorer.exe` after a
-    shortcut, an archive, an ISO or a downloaded file, `cmd.exe` or `powershell.exe` launched by a script host, `wmiprvse.exe`, `svchost.exe -k netsvcs -s Schedule` (a scheduled task), `mshta.exe` or `wscript.exe`. Benign parents: a setup program,
-    `msiexec.exe`, SCCM, a known admin script. Also read what {{process.name}} started: `cmd`, `powershell`, a new executable, a download.
+  title: Rebuild the process tree
+  manual: "Hostile parents: winword, excel, outlook (macro or Follina), explorer after a shortcut, archive or ISO, wmiprvse, a scheduled task, mshta, wscript. Benign: setup, msiexec, SCCM, a known admin script. Read what the binary started."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.command_line', 'process.pid', 'process.parent.pid']}
-  decide: 'An Office, script, browser or shortcut parent, or children such as cmd/powershell/new exe, is an infection chain; a setup program with no children goes to the benign check.'
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 40, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.command_line']}
+  decide: Office, script, browser or shortcut parent, or cmd/powershell child = infection. Setup with no child = benign.
 - id: fetch-payload
   phase: scope
-  title: 'Get the payload and read it without running it'
-  manual: |
-    If the payload is a local file, copy it from the host before anything else: `Get-FileHash`, `Get-AuthenticodeSignature`, `Get-Content <path> -Stream Zone.Identifier` (HostUrl shows the download source), and read the script as text
-    (.hta/.sct/.js/.vbs/.inf/.xml are text; look for `ActiveXObject`, `WScript.Shell`, `Run(`, `Exec`, base64, `DownloadFile`, a second URL). A remote URL cannot be opened on a workstation: look up the domain on VirusTotal and RDAP (registration date, registrar)
-    and read the proxy and DNS log for that host and for the bytes returned. Never browse to the URL from the analyst machine.
-  tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.category:network OR event.category:file) AND process.name:"{{process.name}}"', from: alert-5m, to: alert+30m, size: 50, fields: ['@timestamp', 'event.category', 'destination.ip', 'destination.port', 'dns.question.name', 'file.path']}
-  decide: 'Hostile script content or a payload fetched from the Internet confirms the attack; an INF or DLL of a known product from its own folder goes to the benign check.'
-- id: hash-reputation
-  phase: scope
-  title: 'Look up the binary and the payload hash'
-  manual: 'Look up the SHA-256 of the payload (not only of the signed binary, which is genuine) on VirusTotal; an unknown hash of a DLL or script in Temp is a custom payload. If the signed binary itself is a copy outside System32, look up that hash too.'
+  title: Read the payload without running it
+  manual: "Copy the local file first: `Get-FileHash`, `Get-AuthenticodeSignature`, Zone.Identifier (HostUrl); read the script as text (ActiveXObject, WScript.Shell, Exec, base64, a second URL). Never browse a remote URL from the analyst machine: use VirusTotal and RDAP."
   tool: virustotal
   args: {type: hash, value: '{{process.hash.sha256}}'}
 - id: what-ran
   phase: scope
-  title: 'See what the payload did'
-  manual: |
-    Look for the effects in the 30 minutes after: network connections of the launcher or its children to public addresses, files written in user folders, new run keys, scheduled tasks or services, credential access (an LSASS access alert) and further LOLBin chains
-    (encoded PowerShell, certutil, bitsadmin). A signed binary opening a connection to the Internet is itself the signal of the `signed-binary-connects-to-public-address` rule: if present, the payload is live.
+  title: See what the payload did
+  manual: "In the next 30 minutes: connections of the launcher or its children, files in user folders, Run keys, tasks, services, credential access, certutil or encoded PowerShell. A signed binary connecting to the Internet means the payload is live."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.category:network OR event.category:registry OR event.category:file) AND (process.name:"{{process.name}}" OR process.parent.name:"{{process.name}}")', from: alert-1m, to: alert+1h, size: 80, fields: ['@timestamp', 'event.category', 'process.name', 'destination.ip', 'registry.path', 'file.path']}
-- id: other-signals
-  phase: scope
-  title: 'Look at the other signals of the same host'
-  manual: |
-    Script-host and some run-anything rules are silent (T1): a `wscript.exe` on a .vbs from Downloads is a signal, not an alert. Read all rules that fired on this host in the last day (delivery: Office, mail, shortcut, download; and what followed:
-    persistence, credential access, discovery). A chain delivery, then proxy execution, then more is an intrusion.
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 1}
-  decide: 'A delivery or follow-up signal confirms it; an isolated run of a known installer goes to the closing conditions.'
-- id: kill-process
+  args: {query: 'host.name:"{{host.name}}" AND (event.category:network OR event.category:registry OR event.category:file) AND (process.name:"{{process.name}}" OR process.parent.name:"{{process.name}}")', from: alert-1m, to: alert+1h, size: 40, fields: ['@timestamp', 'event.category', 'process.name', 'destination.ip', 'registry.path', 'file.path']}
+- id: kill-and-isolate
   phase: contain
-  title: 'Kill the process and its children'
-  manual: 'When the payload is hostile and still running, kill the launcher and its child tree from the EDR (pid from the process tree). Do not delete the payload before it is copied.'
-  action: kill_process
-  args: {host: '{{host.name}}', executable: '{{process.executable}}'}
-- id: isolate-host
-  phase: contain
-  title: 'Isolate the host'
-  manual: 'When the payload ran (connections out, new persistence, child processes), isolate the host from the EDR console and collect a triage package first (autoruns, services, tasks, recent files). Servers and domain controllers: have a senior analyst decide.'
+  title: Kill the launcher and isolate the host
+  manual: "Kill the launcher tree from the EDR; if the payload ran (connections, persistence, children) isolate after a triage package. Servers and DCs: a senior analyst decides."
   action: isolate_host
   args: {host: '{{host.name}}'}
 - id: eradicate
   phase: eradicate
-  title: 'Remove the payload and its persistence'
-  manual: |
-    Quarantine the payload file (path read from the command line), remove the persistence found (Run and RunOnce keys, scheduled tasks `schtasks /query /fo LIST /v`, services, WMI subscriptions, startup folders, Autoruns `autorunsc64 -a * -c -h`), reset the password of
-    {{user.name}} if the payload could have read credentials, then reboot only after the evidence is copied.
+  title: Remove the payload and its persistence
+  manual: "Quarantine the payload, remove Run/RunOnce, tasks (`schtasks /query /fo LIST /v`), services, WMI subscriptions, startup folders (`autorunsc64 -a * -c -h`); reset {{user.name}} if credentials were reachable; reboot after copying the evidence."
   action: quarantine_file
   args: {host: '{{host.name}}', path: '{{file.path}}'}
-- id: record-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the binary, the payload and its location and hash, the launcher chain, whether it ran, and the actions taken. A confirmed installer becomes an exception on its INF/DLL path and parent, with an expiry date.'
-  action: create_ticket
-  args: {title: 'Proxy execution through {{process.name}} on {{host.name}}', severity: high, body: 'Command line, payload hash and source, parent chain, effects, actions taken.'}
 escalate_if:
-- 'The payload is a remote URL, a UNC or WebDAV path, or a script or DLL in a user-writable folder, and the launcher has an Office, browser, shortcut, mail or script-host parent.'
-- 'The signed binary is a renamed copy outside System32, or it connected to a public address.'
-- 'Children such as cmd, PowerShell or a new unknown executable, new persistence, or other signals of delivery or follow-up appeared on the same host.'
-- 'Several hosts show the same payload path or URL.'
+- Payload is a URL, UNC or WebDAV path, or a user-folder script or DLL, with an Office, browser or script-host parent.
+- The signed binary is a copy outside System32, or it connected to a public address.
+- Children (cmd, PowerShell, unknown exe), new persistence, other host signals, or the same payload on several hosts.
 close_if:
-- when: 'rundll32, cmstp or msiexec ran an INF or DLL that belongs to an installer or VPN profile in its own temporary folder, the parent is the setup program, the files are signed by the product vendor and nothing else is on the host'
-  verdict: benign_true_positive
-- when: 'wscript or cscript ran a logon or inventory script that is part of the company software or a known admin script from a managed path, the owner confirms, and no download or child process follows'
-  verdict: benign_true_positive
-- when: 'The command is a Windows troubleshooter or a legacy app-compatibility script run by an administrator for a documented application, with the payload in a protected folder and a recognised signer'
-  verdict: benign_true_positive
+- {when: "rundll32, cmstp or msiexec ran the INF or DLL of a vendor-signed installer or VPN profile, setup as parent, nothing else", verdict: benign_true_positive}
+- {when: "wscript or cscript ran a known admin or company script from a managed path, the owner confirms, no download or child", verdict: benign_true_positive}

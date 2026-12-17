@@ -1,102 +1,55 @@
 id: omega-playbook-win-input-and-screen-capture
-title: 'Keylogging, fake credential prompt, screen, camera and packet capture'
-summary: >-
-  A PowerShell script that logs keystrokes, grabs the screen or microphone, or pops a fake credential dialog; ffmpeg recording a camera or the screen; pktmon, nmcap or the Steps Recorder capturing network traffic or the screen. Most of these are silent signals (T1) that add risk. Decide whether the user or support staff ran a legitimate tool or whether a collection script or implant is spying on the user, and whether anything was collected and sent out.
+title: Keylogging, fake credential prompt, screen, packet capture
+summary: A script logs keys, grabs the screen or microphone or fakes a credential box; ffmpeg, pktmon, nmcap or psr captures. Decide if it is support or spying.
 mitre_attack: [T1056.001, T1056.002, T1113, T1123, T1125, T1040]
 inputs:
-  host.name: {description: 'host where the capture ran', required: true}
-  user.name: {description: 'account that ran the capture', required: true}
-  process.name: {description: 'process that ran it (powershell.exe, ffmpeg.exe, pktmon.exe, psr.exe...)', required: true}
-  process.command_line: {description: 'command line (ffmpeg, pktmon, nmcap, psr rules)', required: false}
-  process.parent.name: {description: 'parent that started it', required: false}
-  powershell.file.script_block_text: {description: 'text of the script block (PowerShell rules, Event 4104)', required: false}
-  event.code: {description: '4104 for the script block rules', required: false}
+  host.name: {description: "host where the capture ran", required: true}
+  user.name: {description: "account that ran the capture", required: true}
+  process.name: {description: "process that ran it (powershell, ffmpeg, pktmon, psr)", required: true}
+  powershell.file.script_block_text: {description: "script block text (Event 4104)", required: false}
 steps:
 - id: read-capture
   phase: qualify
-  title: 'Read what is captured and where it goes'
-  manual: |
-    For a script block ({{powershell.file.script_block_text}}) look for the API: GetAsyncKeyState or SetWindowsHookEx (keylogger), CopyFromScreen (screenshot),
-    `mciSendString ... record` (microphone), `PromptForCredential` or `Get-Credential -Message` with a spoofed text (fake login box), then what happens to the data: a file in Temp or
-    ProgramData, `Invoke-WebRequest`/`Invoke-RestMethod` POST, `Send-MailMessage`, a Telegram or Discord webhook. For a command line read the device or target (`ffmpeg -f dshow -i video=`,
-    `-f gdigrab`, `pktmon start --capture`, `nmcap /network * /capture`, `psr /start /output`) and the output path. A capture that writes to a local folder for a ticket is support;
-    a capture that sends out or hides (hidden window, no output shown) is spying.
-  decide: 'A fake credential box or a keylogger with an upload is an attack; a visible capture to a local file by a known user goes to the check of the user.'
-- id: process-tree
-  phase: qualify
-  title: 'Rebuild the process tree and the lifetime of the process'
-  manual: |
-    Find the parent and grandparent of {{process.name}} on {{host.name}}: a help-desk tool or the user's own terminal is normal; a script host, Office process, a service, `wmiprvse.exe`, a
-    scheduled task or an RMM agent that is not yours is not. For a script block, Event 4104 carries the script path; the process id in the event lets you match the powershell.exe process that ran it.
-    Note how long the capture ran: a keylogger or screen recorder that stays hours is persistent collection.
+  title: Read what is captured and where it goes
+  manual: "Script: GetAsyncKeyState/SetWindowsHookEx (keylogger), CopyFromScreen, `mciSendString record`, PromptForCredential; then a Temp file, POST or webhook. Command: `ffmpeg -f dshow|gdigrab`, `pktmon start`, `nmcap`, `psr /start`."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-20m, to: alert+20m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.command_line', 'process.pid', 'process.parent.pid']}
-- id: script-context
-  phase: qualify
-  title: 'Read the whole script, not one block'
-  manual: |
-    A long script is logged in several 4104 blocks sharing the same ScriptBlock ID. Retrieve every block of the same script near the alert
-    (`Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-PowerShell/Operational';Id=4104;StartTime=...}` or the search below) and read the comments, function names and
-    the destination. A leading comment saying "authorized test" or "IT support" is not evidence. Skip this step for the non-PowerShell rules.
-  tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.code:4104', from: alert-10m, to: alert+10m, size: 30, fields: ['@timestamp', 'user.name', 'powershell.file.script_block_text', 'powershell.file.script_block_id', 'file.path']}
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND (event.category:process OR event.code:4104)', from: alert-20m, to: alert+20m, size: 40, fields: ['@timestamp', 'process.command_line', 'process.parent.name', 'powershell.file.script_block_text']}
+  decide: A fake credential box or an uploading keylogger = attack. A visible local capture by a known user = check the user.
 - id: user-check
-  phase: scope
-  title: 'Check whether this user normally runs such tools'
-  manual: |
-    Ask the person (by phone, not mail) whether they started a screen recorder, a conference helper or a network trace. Help desk and network support run pktmon, nmcap or psr by design
-    (and ticket references exist); video conferencing and OBS-like recorders start ffmpeg in the background. Count how often {{process.name}} ran for this user in 30 days: a regular pattern is a tool they use.
+  phase: qualify
+  title: Check the user runs such tools
+  manual: "Phone the user: did they start a recorder or a trace? Help desk runs pktmon, nmcap, psr under a ticket; conferencing and OBS start ffmpeg. A regular 30-day pattern is routine; a hidden or first run is not."
   tool: aggregate_logs
   args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND process.name:"{{process.name}}"', from: now-30d, to: alert, interval: 1d}
-  decide: 'A regular pattern or a ticketed support session goes to the closing conditions; a first run, a hidden run or a user who does not know it continues.'
 - id: collection-outputs
   phase: scope
-  title: 'Look for the files produced and the data sent out'
-  manual: |
-    Find the files created by the process in the next hour (.png, .jpg, .wav, .mp4, .etl, .pcap, .zip, a log of keys) and the network connections that followed: a POST to a public address,
-    a webhook, a cloud storage upload. Open the folder with the EDR file view or `Get-ChildItem -Recurse` on the paths seen in the script. Do not open captured files on an analyst workstation.
+  title: Look for the files produced and data sent out
+  manual: "Files created in the next hour (.png, .wav, .mp4, .etl, .pcap, .zip, key log) and the network after: POST to a public address, webhook, cloud upload. Never open captured files on an analyst workstation."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND (event.category:file OR event.category:network)', from: alert-5m, to: alert+1h, size: 80, fields: ['@timestamp', 'event.category', 'process.name', 'file.path', 'destination.ip', 'destination.port', 'dns.question.name']}
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND (event.category:file OR event.category:network)', from: alert-5m, to: alert+1h, size: 40, fields: ['@timestamp', 'process.name', 'file.path', 'destination.ip', 'dns.question.name']}
 - id: other-signals
   phase: scope
-  title: 'Check whether this signal belongs to something bigger'
-  manual: |
-    These rules add risk and do not alert alone. Read the other signals of the same host and user in the last day (alert history): an encoded PowerShell, a download, a persistence key, a
-    credential-access alert, or a Run-dialog command before this capture means a compromise, and the capture is the collection phase.
+  title: Check if it belongs to something bigger
+  manual: "Encoded PowerShell, a download, a persistence key or credential access on the host the same day = compromise, and the capture is collection."
   tool: alert_history
   args: {entity: '{{host.name}}', all_rules: true, days: 1}
-  decide: 'Other execution, persistence or credential signals mean escalate; none and a legitimate tool go to the closing conditions.'
 - id: stop-capture
   phase: contain
-  title: 'Stop the capture'
-  manual: |
-    Kill the capture process from the EDR (a keylogger or recorder keeps running after the script ends) and note its pid; for pktmon run `pktmon stop` from an administrator console;
-    close any persistence that restarts it (Run key, scheduled task, startup folder, WMI subscription).
+  title: Stop the capture
+  manual: "Kill the capture process (`pktmon stop` for pktmon) and remove what restarts it: Run key, scheduled task, startup folder, WMI subscription."
   action: kill_process
   args: {host: '{{host.name}}', executable: '{{process.name}}'}
 - id: protect-user
   phase: eradicate
-  title: 'Protect the account whose input was exposed'
-  manual: |
-    When a fake credential box or a keylogger ran in the user's session, assume the typed passwords and the answer to the prompt are known: reset the user's password and
-    revoke its sessions, and change what the user typed during the capture (VPN, mail, banking, admin tools). Tell the user by phone.
+  title: Protect the account whose input was exposed
+  manual: "After a keylogger or fake prompt, assume typed passwords are known: reset {{user.name}}, revoke sessions, change what was typed (VPN, mail, admin tools). Tell the user by phone."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: record-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the tool, the data collected, where it went, the person who confirmed or denied it, and the actions taken. Use an exception scoped to the support user and tool for the confirmed benign tooling.'
-  action: create_ticket
-  args: {title: 'Input or screen capture on {{host.name}} by {{user.name}}', severity: medium, body: 'Tool, command line or script, output files, outbound transfer, user confirmation and actions taken.'}
 escalate_if:
-- 'A keylogger, fake credential prompt, microphone or camera capture ran from a script, a scheduled task or an unknown parent, not from a tool the user started.'
-- 'The captured data was written to a hidden folder or sent to a public address, webhook or cloud storage.'
-- 'The same host shows other execution, persistence or credential-access signals in the same day.'
-- 'The user is an administrator, an executive or a service desk account whose session may hold privileged credentials.'
+- A keylogger, fake prompt, microphone or camera capture ran from a script, task or unknown parent.
+- Captured data went to a hidden folder, a public address, a webhook or cloud storage.
+- Other execution, persistence or credential signals on the host that day, or the user is an admin.
 close_if:
-- when: 'pktmon, nmcap or psr was run by network support or the help desk under a ticket, visible to the user, with a local output file and no upload'
-  verdict: benign_true_positive
-- when: 'ffmpeg or a screen recorder was started by a known conferencing or recording application for the user, the user confirms it, and there is no upload or other signal'
-  verdict: benign_true_positive
-- when: 'The script block is an admin script that asks for credentials with its real name in the message and keeps nothing, run by an administrator on their own host'
-  verdict: benign_true_positive
+- {when: "pktmon, nmcap or psr run by support under a ticket, visible to the user, local output, no upload", verdict: benign_true_positive}
+- {when: "ffmpeg started by a known conferencing or recording app, the user confirms, no upload or other signal", verdict: benign_true_positive}
+- {when: "An admin script asks credentials under its real name, keeps nothing, on the admin's own host", verdict: benign_true_positive}

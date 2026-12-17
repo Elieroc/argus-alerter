@@ -1,86 +1,55 @@
 id: omega-playbook-win-scheduled-task-persistence
-title: 'Scheduled task persistence'
-summary: >-
-  A scheduled task created with an unusual action: event 4698 whose definition runs a command interpreter, a script host, encoded PowerShell or a user-writable path, schtasks creating a task as SYSTEM, every minute, or from a user-writable folder,
-  or a task file written directly into Windows\System32\Tasks by a process other than the Task Scheduler. All three are silent signals, installers and management agents create tasks too. Decide whether the task is a product's or an actor's, and what it runs.
+title: Scheduled task persistence
+summary: A scheduled task with an unusual action (shell, script, encoded PowerShell, user path, SYSTEM every minute). Decide if it is a product's or an actor's.
 mitre_attack: [T1053.005, T1053]
 inputs:
-  host.name: {description: 'host where the task was created', required: true}
-  user.name: {description: 'account that created the task (absent on the 4698 event rule; the creator is winlog.event_data.SubjectUserName)', required: false}
-  process.name: {description: 'process that ran schtasks or wrote the task file (command-line and file rules)', required: false}
-  process.command_line: {description: 'schtasks command line with /tn, /tr, /sc and /ru (command-line rule)', required: false}
-  file.path: {description: 'task file written under Windows\System32\Tasks (file rule)', required: false}
-  winlog.event_data.TaskContent: {description: 'XML definition of the task (event 4698), with the Exec command and arguments', required: false}
+  host.name: {description: "host where the task was created", required: true}
+  user.name: {description: "account that created the task (absent on the 4698 rule)", required: false}
+  file.path: {description: "task file written under Windows\\System32\\Tasks", required: false}
 steps:
 - id: read-task
   phase: qualify
-  title: 'Read the task definition'
-  manual: |
-    Read the definition as data. In the 4698 event the XML holds `<Exec><Command>` and `<Arguments>`, the trigger (logon, boot, a time repetition), `<UserId>` and `<RunLevel>` (HighestAvailable means elevated). schtasks command lines: `/create /tn <name> /tr "<command>" /sc minute /mo 1 /ru SYSTEM`.
-    On the host: `schtasks /query /fo LIST /v /tn "<name>"` (Task To Run, Run As User, Next Run Time, Schedule), the XML under `C:\Windows\System32\Tasks\<name>`, and the registry under `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Schedule\TaskCache\Tree\<name>`.
-    What is worrying: powershell with `-w hidden`, `-enc` or a download, cmd /c, mshta, wscript, rundll32, regsvr32 or a program in Users\Public, ProgramData, Temp or AppData; a task named like a Microsoft component (`\Microsoft\Windows\...`) that is not; a one-minute repetition; SYSTEM.
-    List what created the task on {{host.name}}.
+  title: Read the task definition
+  manual: "4698 XML: Exec Command and Arguments, trigger, UserId, RunLevel. Or schtasks /query /fo LIST /v /tn <name>. Worrying: powershell -w hidden or -enc, cmd /c, mshta, rundll32, a program in Public, Temp, a fake Microsoft name, one-minute repeat."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.code:(4698 OR 4699 OR 4702) OR (event.category:process AND process.name:schtasks.exe) OR (event.category:file AND file.path:*System32*Tasks*))', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'event.code', 'user.name', 'process.name', 'process.command_line', 'process.parent.name', 'file.path', 'winlog.event_data.TaskName']}
-  decide: 'A hidden, encoded or downloading action, or a task in a user-writable path made by a shell, goes on. A task named for a product that your deployment tool created goes to the closing conditions after the prevalence check.'
+  args: {query: 'host.name:"{{host.name}}" AND (event.code:(4698 OR 4699 OR 4702) OR (event.category:process AND process.name:schtasks.exe) OR (event.category:file AND file.path:*System32*Tasks*))', from: alert-30m, to: alert+30m, size: 30, fields: ['@timestamp', 'event.code', 'user.name', 'process.command_line', 'process.parent.name', 'winlog.event_data.TaskName']}
+  decide: "A hidden, encoded or downloading action, or a user-path task made by a shell, goes on; a product task goes to the check."
 - id: creator
   phase: qualify
-  title: 'Find who or what created it'
-  manual: |
-    For the 4698 event the creator is the SubjectUserName; for schtasks the account is user.name and the parent matters (an Office application, a browser, wmiprvse.exe, a remote service, a SYSTEM shell). A task created through a direct write of the file or through WMI is an attempt to avoid the schtasks audit:
-    a task present in the Tasks folder with no matching entry in the registry TaskCache (or the reverse) is itself suspicious. Read the logons of the creator before it.
+  title: Find who or what created it
+  manual: "4698: SubjectUserName. schtasks: the parent matters (Office, browser, wmiprvse, remote service, SYSTEM shell). A task with a file but no TaskCache registry entry (or the reverse) avoids the audit."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 100, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name']}
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 50, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name']}
 - id: fleet-prevalence
   phase: scope
-  title: 'Count the hosts that have the same task'
-  manual: 'A product''s task exists on a group of hosts with the same name and action; an actor''s task is on one host or a few. Search for the same task file or command line over 30 days.'
+  title: Count the hosts with the same task
+  manual: "A product's task is on a group of hosts with the same name and action; an actor's is on one or a few."
   tool: aggregate_logs
   args: {query: 'event.category:file AND file.path:*System32*Tasks* AND file.path:"{{file.path}}"', from: now-30d, to: now, group_by: host.name, group_size: 20}
 - id: task-target
   phase: scope
-  title: 'Check the program the task runs'
-  manual: 'Take the executable or script the task starts: `Get-AuthenticodeSignature`, `Get-FileHash -Algorithm SHA256`, its creation time and origin, and look up the hash on VirusTotal (the hash only). A signed vendor binary in Program Files is a product; an unsigned program or a script in a user-writable path made today is not.'
-- id: prior-alerts
-  phase: scope
-  title: 'Look at the other signals of the host'
-  manual: 'These are silent signals and only count with others. Open the alerts of {{host.name}} for 7 days (all rules): a download, a service creation, a WMI subscription, a remote execution or a credential access near the task says an actor set several persistence mechanisms.'
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 7}
+  title: Check the program the task runs
+  manual: "Get-AuthenticodeSignature and Get-FileHash of the target, creation time, hash on VirusTotal. Signed vendor in Program Files = product; unsigned or script in a user path made today is not."
 - id: collect-evidence
   phase: contain
-  title: 'Collect a triage package'
-  manual: 'Ask the EDR for a triage package. By hand: `schtasks /query /fo LIST /v > C:\IR\tasks.txt`, copy the task XML from `C:\Windows\System32\Tasks`, and the program it runs, before deleting anything. `autorunsc64 -a t -c -h -s` lists the scheduled tasks with signatures.'
+  title: Collect a triage package
+  manual: "EDR package, or schtasks /query /fo LIST /v > C:\\IR\\tasks.txt, copy the task XML and its target before deleting; autorunsc64 -a t lists tasks with signatures."
   action: collect_triage_package
   args: {host: '{{host.name}}'}
 - id: quarantine-payload
   phase: contain
-  title: 'Quarantine the program the task runs'
-  manual: 'Quarantine the payload (the executable or script from the Task To Run) through the EDR. Do not quarantine powershell.exe or cmd.exe, delete the task instead.'
+  title: Quarantine the program the task runs
+  manual: "Quarantine the payload from Task To Run. Never powershell.exe or cmd.exe: delete the task instead."
   action: quarantine_file
   args: {host: '{{host.name}}', path: '{{file.path}}'}
 - id: delete-task
   phase: eradicate
-  title: 'Delete the task and its registry entries (manual)'
-  manual: |
-    No catalogue action removes a task. `schtasks /delete /tn "<name>" /f`; if the task was created by a direct file write, also delete the file under `C:\Windows\System32\Tasks` and the matching keys under `...\Schedule\TaskCache\Tree\<name>` and `...\Schedule\TaskCache\Tasks\{GUID}` (the GUID is the `Id` value of the Tree key), then check with `schtasks /query` that it is gone.
-    Look for sibling tasks with similar names or the same program, in the root and under `\Microsoft\Windows\` subfolders, and for a second persistence (service, Run key, WMI). Delete the payload files after copying them.
-- id: reset-credentials
-  phase: eradicate
-  title: 'Reset the account that created the task when it was not its owner'
-  manual: 'If the creator was an account used from an address or a process that its owner does not use (remote logon, document child process), force a password reset and revoke its sessions. A task running as SYSTEM or with stored credentials means the creator had administrator rights.'
-  action: reset_password
-  args: {user: '{{user.name}}'}
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the task name, its action, the creator, the payload and the other persistence found.'
-  action: create_ticket
-  args: {title: 'Scheduled task persistence on {{host.name}}', severity: medium, body: 'Task, action, creator, payload, other persistence, actions taken.'}
+  title: Delete the task and its registry entries (manual)
+  manual: "schtasks /delete /tn <name> /f; if made by a file write also delete the Tasks file and the TaskCache Tree and Tasks{GUID} keys. Look for sibling tasks and a second persistence (service, Run key, WMI). Reset the creator if it was not its owner."
 escalate_if:
-- 'The task runs a hidden, encoded or downloading command, or a program from a user-writable path, and was created by a shell, a document child process or a remote service.'
-- 'The task runs as SYSTEM every minute, or imitates a Microsoft task name, or exists only as a file or only in the registry.'
-- 'Other persistence or intrusion signals exist on the host in 7 days, or the same task is on several hosts that share nothing.'
+- A hidden, encoded or downloading task, or a user-path program, made by a shell, document or remote service.
+- SYSTEM every minute, a fake Microsoft name, or the task exists only as a file or only in the registry.
+- Other persistence or intrusion signals on the host in 7 days, or one task on several unrelated hosts.
 close_if:
-- {when: 'An installer, an updater or a management agent of a named product created the task, the target is signed by the vendor, the same task exists on the deployment group, and the owner confirms', verdict: benign_true_positive}
-- {when: 'An administrator created a maintenance or backup task with a ticket, running a script in the company''s script folder, signed or hash-recorded, from their usual host', verdict: benign_true_positive}
+- {when: "Installer, updater or agent of a named product made it, vendor-signed target, same task on the deployment group, owner confirms", verdict: benign_true_positive}
+- {when: "Admin maintenance or backup task with a ticket, script in the company folder, signed or hash-recorded, usual host", verdict: benign_true_positive}

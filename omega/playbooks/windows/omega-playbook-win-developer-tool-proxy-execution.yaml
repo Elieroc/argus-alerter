@@ -1,106 +1,58 @@
 id: omega-playbook-win-developer-tool-proxy-execution
-title: 'Developer, debugger and WSL tooling running arbitrary code'
-summary: >-
-  A build, debug or SDK tool (MSBuild, InstallUtil, RegAsm, the .NET compilers, msdeploy, vshadow, cdb, WinDbg, tttracer, dotnet-trace) or WSL (wsl.exe, bash.exe) runs a program, script or network payload it was handed. These are signed Microsoft binaries, so the question is whether the user is a developer doing their job on a build or dev machine or whether somebody uses the tool to run code past application control and process monitoring.
+title: Developer, debugger and WSL tooling running arbitrary code
+summary: A signed build, debug or WSL tool (MSBuild, InstallUtil, cdb, wsl.exe) runs a payload it was handed. Decide if a developer works or code evades controls.
 mitre_attack: [T1127, T1127.001, T1218, T1218.004, T1218.009, T1027.004, T1202, T1059.004]
 inputs:
-  host.name: {description: 'host that ran the tool', required: true}
-  user.name: {description: 'account that ran the tool', required: true}
-  process.name: {description: 'the tool that was run (msbuild.exe, installutil.exe, cdb.exe, wsl.exe...)', required: true}
-  process.executable: {description: 'full path of the tool', required: true}
-  process.command_line: {description: 'full command line with the project, script, DLL or payload it was given', required: true}
-  process.parent.name: {description: 'parent that started the tool (devenv.exe, wscript.exe, WINWORD.EXE, cmd.exe...)', required: false}
-  process.hash.sha256: {description: 'SHA-256 of the tool as reported by the sensor (Elastic Defend)', required: false}
+  host.name: {description: "host that ran the tool", required: true}
+  user.name: {description: "account that ran the tool", required: true}
+  process.name: {description: "the tool that was run (msbuild.exe, cdb.exe, wsl.exe)", required: true}
+  process.hash.sha256: {description: "SHA-256 of the tool as reported by the sensor", required: false}
 steps:
 - id: read-command
   phase: qualify
-  title: 'Read what the tool was told to run'
-  manual: |
-    Take the command line of {{process.name}} and identify the thing it executes: the .csproj / .xml / .targets file for MSBuild, the DLL for InstallUtil, RegAsm and
-    RegSvcs, the program after -exec / -c / -sc / RunCommand for vshadow, msdeploy, cdb and adplus, the .csx / .fsx for csi and fsi, the command after `-e` /
-    `--exec` / `-c` for wsl.exe and bash.exe. Note the folder it lives in: Downloads, Temp, AppData, ProgramData, Public, a share, a ZIP extraction folder, `\\wsl$`.
-    A project or DLL in a source tree (`C:\src`, `D:\repos`, a build agent workspace) started by devenv.exe, an IDE or a CI agent is development. A payload in
-    Temp or Downloads, an inline `<Target>` with an `Exec` or `UsingTask` doing a download, or `wsl -e curl|python|bash -c "...|base64 -d"` is not.
+  title: Read what the tool was told to run
+  manual: "Identify the target of {{process.name}}: project, DLL, script or the wsl -e command. A source tree started by an IDE or CI agent is development. A payload in Temp or Downloads, an inline Exec or download task, or wsl with base64 is not."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.command_line', 'process.pid', 'process.parent.pid']}
-  decide: 'A development parent and a path in a source tree go to the developer check; a payload in a user-writable folder, a download or a network command goes on.'
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-15m, to: alert+15m, size: 50, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.parent.pid']}
 - id: process-tree
   phase: qualify
-  title: 'Rebuild the process tree'
-  manual: |
-    In the result above (or the EDR console) follow `process.parent.pid` up from {{process.name}}: parent, grandparent, and who started that. Developer tooling
-    comes from devenv.exe, Code.exe, rider64.exe, a build agent (Agent.Worker.exe, jenkins, teamcity) or an interactive cmd or PowerShell of a developer.
-    Tooling started by wscript.exe, cscript.exe, mshta.exe, an Office process, a browser, a ZIP extraction or a service on a server is code execution: a
-    payload used the signed tool as a launcher. Compare the parent with the `process.parent.name` of the alert when it exists.
-  decide: 'Parent is an IDE or a build agent and the user is a developer: go to the check of the user. Parent is a script host, an Office process or a browser: treat as hostile and go to the check of the file.'
+  title: Rebuild the process tree
+  manual: "IDE (devenv, Code, rider64) or build agent as parent is development. wscript, mshta, Office, a browser, a ZIP extraction or a server service as parent means a payload used the tool as a launcher."
+  decide: An IDE parent with a developer goes to the user check. A script host, Office or browser parent is hostile.
 - id: developer-check
   phase: scope
-  title: 'Check that this user and host really develop here'
-  manual: |
-    Count how often this tool ran on this host and by this user in the last 30 days. A developer machine shows the tool daily or weekly; a finance workstation, a
-    server or a host where it never ran before is the finding. Also ask the user (phone or chat, not mail) whether they ran it. A recurring build on a build host
-    is the benign case; a first run on an ordinary workstation is not.
+  title: Check this user and host really develop here
+  manual: "Runs of this tool per day over 30 days. Daily or weekly on a dev or build host is a developer. A first run on a finance workstation or a server is the finding. Ask the user by phone."
   tool: aggregate_logs
   args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND event.category:process AND event.type:start', from: now-30d, to: alert, interval: 1d}
-  decide: 'A steady daily or weekly pattern on this host with the same user is a developer; a first or isolated run is not.'
 - id: check-file
   phase: scope
-  title: 'Check the payload the tool loads'
-  manual: |
-    On the host take the file named in the command line (project, DLL, .csx, .bgi, .exe). `Get-FileHash <path> -Algorithm SHA256`, `Get-AuthenticodeSignature <path>`
-    (compiled-in-house DLLs are unsigned, so unsigned is not proof by itself), `Get-Content <path> -Stream Zone.Identifier` (ZoneId=3 and a HostUrl mean it came
-    from the Internet), creation time of the file against the alert time. For an MSBuild project open it as text: an inline task with `Exec`, `DownloadFile`,
-    `Convert.FromBase64String`, `Assembly.Load` or `VirtualAlloc` is a loader. If the sensor gave the hash of the tool itself, it must be the Microsoft-signed
-    binary from `C:\Windows\Microsoft.NET\Framework*` or the SDK folder; a copy of it in Temp or ProgramData is a staged copy.
+  title: Check the payload the tool loads
+  manual: "Get-FileHash and Zone.Identifier (ZoneId=3 = from the Internet) of the file in the command line. Open an MSBuild project as text: Exec, DownloadFile, FromBase64String or Assembly.Load is a loader. The tool outside Framework or SDK is a staged copy."
   tool: virustotal
   args: {type: hash, value: '{{process.hash.sha256}}'}
-  decide: 'A known Microsoft hash at its normal path only proves the tool is real; the verdict depends on the payload. If the payload file is gone, say so in the case and continue with the network check.'
 - id: network-after
   phase: scope
-  title: 'See what the tool and its children did next'
-  manual: |
-    Look at the minutes after the alert on the host for child processes of {{process.name}} (cmd, powershell, curl, certutil, a new unknown exe) and for network connections
-    by the tool or its children. A signed build tool opening connections to a public address that is not a package feed (nuget.org, github.com, Microsoft) is the sign of a loader.
+  title: See what the tool and its children did next
+  manual: "Children (cmd, powershell, curl, certutil) and connections after the alert. A public address that is not a package feed (nuget.org, github.com) is a loader."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.category:network OR event.category:file) AND process.name:"{{process.name}}"', from: alert-5m, to: alert+30m, size: 50, fields: ['@timestamp', 'event.category', 'process.name', 'destination.ip', 'destination.port', 'file.path']}
+  args: {query: 'host.name:"{{host.name}}" AND (event.category:network OR event.category:file) AND process.name:"{{process.name}}"', from: alert-5m, to: alert+30m, size: 30, fields: ['@timestamp', 'event.category', 'destination.ip', 'file.path']}
 - id: other-signals
   phase: scope
-  title: 'Look for the other signals of this host'
-  manual: |
-    Several of these rules are silent signals (T1): one MSBuild run alone says little. Read the alerts and silent signals of the same host over the last day: a download
-    (certutil, bitsadmin, curl), an encoded PowerShell, a log clearing or a security-control change before or after this run turn the signal into an intrusion step.
+  title: Look for other signals of this host
+  manual: "Alerts of {{host.name}} over 1 day: a download, encoded PowerShell, log clearing or security tampering around this run turns it into an intrusion step."
   tool: alert_history
   args: {entity: '{{host.name}}', all_rules: true, days: 1}
-  decide: 'No other signal and a developer pattern goes to the closing conditions; any signal of execution, download or defense evasion on the same host goes to escalation.'
 - id: contain-host
   phase: contain
-  title: 'Isolate the host when the payload is hostile'
-  manual: |
-    If the payload is unsigned code from a download or the parent is a script host or an Office process, isolate the host from the EDR console (network containment keeps the
-    management channel). Do not isolate a build server or a domain controller on this signal alone: call the owner and escalate first. Collect a triage package before any reboot.
+  title: Isolate the host when the payload is hostile
+  manual: "Unsigned downloaded code, or a script host or Office parent: isolate from the EDR and collect the triage package and payload first. Not a build server or DC on this signal alone: call the owner."
   action: isolate_host
   args: {host: '{{host.name}}'}
-- id: collect-evidence
-  phase: eradicate
-  title: 'Collect the payload and the process memory'
-  manual: |
-    Ask the EDR for a triage package (process list, connections, autoruns, recent files, process memory) and copy the payload file (project, DLL, script) to the evidence share
-    before anything is deleted. Then remove the persistence found there (Run keys, scheduled tasks, new services) and quarantine the payload.
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
-- id: record-case
-  phase: close
-  title: 'Record the verdict'
-  manual: 'Write the tool, the payload path and hash, the parent, whether the user is a developer, and what was done. A confirmed developer case becomes an exception with an expiry date, scoped to the build host or the user and the parent.'
-  action: create_ticket
-  args: {title: 'Proxy execution through {{process.name}} on {{host.name}}', severity: medium, body: 'Tool, command line, payload hash, parent chain, user, verdict and actions taken.'}
 escalate_if:
-- 'The tool was started by a script host, an Office process, a browser, a web server or an installer, not by an IDE, a build agent or an interactive developer session.'
-- 'The payload is an unsigned DLL, project or script in Temp, Downloads, AppData, ProgramData or a share that downloads, decodes or injects code, or the WSL command is a reverse shell or a base64 pipe.'
-- 'The same host shows a download, an encoded PowerShell, a security-tool tampering or a log clearing in the same hours.'
-- 'The account is an administrator or a service account, or the host is a server or a domain controller that has no developers.'
+- The tool was started by a script host, Office, a browser, a web server or an installer, not an IDE or build agent.
+- The payload is unsigned code in Temp, Downloads or a share that downloads or injects, or the WSL command is a reverse shell.
+- The same host shows a download, encoded PowerShell, tampering or log clearing, or is a server or DC with no developers.
 close_if:
-- when: 'The user is a developer, the host is their workstation or a build host with a daily or weekly pattern of this tool, the parent is an IDE or a build agent, the project is in a source tree and has no download or exec task, and the user confirms the run'
-  verdict: benign_true_positive
-- when: 'The tool was run by the debugging or support staff from the Windows SDK on a known support host to attach to a named application, the command line names that application and the host has no other signal'
-  verdict: benign_true_positive
+- {when: "A developer on a dev or build host, regular pattern, IDE or build-agent parent, source-tree project, no exec task", verdict: benign_true_positive}
+- {when: "Support staff attaching cdb or WinDbg to a named application on a known support host, no other signal", verdict: benign_true_positive}

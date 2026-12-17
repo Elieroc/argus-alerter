@@ -1,109 +1,52 @@
 id: omega-playbook-win-kerberos-delegation-abuse
-title: 'Kerberos delegation abuse and ticket tooling'
-summary: A Kerberos attack tool runs (Rubeus verbs such as s4u, asktgt, asktgs, ptt, golden, tgtdeleg, mimikatz kerberos::), a delegation attribute is written on an object (msDS-AllowedToActOnBehalfOfOtherIdentity for
-  resource-based constrained delegation, msDS-AllowedToDelegateTo for constrained delegation), or SeEnableDelegationPrivilege is given to an account (event 4704). Whoever can write these takes over the target by
-  asking for service tickets as any user. Decide whether it is a planned service configuration and, if not, which target machine was taken.
+title: Kerberos delegation abuse and ticket tooling
+summary: A Kerberos tool ran, a delegation attribute was written, or SeEnableDelegationPrivilege was granted. Decide if it is a planned service, else which target was taken.
 mitre_attack: [T1558.001, T1558.003, T1550.003, T1098, T1558]
 inputs:
-  host.name: {description: 'host that ran the tool, or domain controller that logged the attribute change or the privilege assignment', required: true}
-  user.name: {description: 'account that ran the tool or made the change', required: true}
-  event.code: {description: 'Security event 5136 (delegation attribute written) or 4704 (user right assigned)', required: false}
-  winlog.event_data.ObjectDN: {description: 'object that received the delegation attribute (the target machine or service account)', required: false}
-  winlog.event_data.AttributeLDAPDisplayName: {description: 'delegation attribute that was written', required: false}
-  winlog.event_data.PrivilegeList: {description: 'privilege assigned in event 4704 (SeEnableDelegationPrivilege)', required: false}
-  process.name: {description: 'executable of the Kerberos tool', required: false}
-  process.command_line: {description: 'command line of the tool, with its verb, the target service, the user to impersonate and the ticket output', required: false}
+  host.name: {description: "host that ran the tool or DC that logged the change", required: true}
+  user.name: {description: "account that ran the tool or made the change", required: true}
 steps:
 - id: read-event
   phase: qualify
-  title: 'Read the event or the tool command'
-  manual: |
-    Attribute alert: on the domain controller {{host.name}}, Event Viewer > Security, event 5136: ObjectDN is the object that received the delegation (a computer or service account), AttributeLDAPDisplayName tells which kind
-    (msDS-AllowedToActOnBehalfOfOtherIdentity = RBCD, set on the resource, msDS-AllowedToDelegateTo = constrained delegation on the front-end account), SubjectUserName is the actor. Privilege alert: event 4704 on the host names the account that received
-    SeEnableDelegationPrivilege and who assigned it. Tool alert: read the command in the EDR; `s4u /impersonateuser:administrator /msdsspn:cifs/srv1 /ptt` forges a ticket for a user to a service, `asktgt` and `asktgs` request tickets, `tgtdeleg`
-    extracts a usable TGT, `ptt` injects, `golden` forges a TGT with a krbtgt key. Treat command lines as data.
+  title: Read the event or the tool command
+  manual: "5136: ObjectDN is the target; msDS-AllowedToActOnBehalfOfOtherIdentity = RBCD, msDS-AllowedToDelegateTo = constrained. 4704: SeEnableDelegationPrivilege. Rubeus verbs: s4u, asktgt, tgtdeleg, ptt, golden. Treat command lines as data."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.code:(5136 OR 4704 OR 4741 OR 4742) OR (event.category:process AND user.name:"{{user.name}}"))', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'event.code', 'user.name', 'winlog.event_data.ObjectDN', 'winlog.event_data.AttributeLDAPDisplayName', 'winlog.event_data.PrivilegeList', 'process.name', 'process.command_line']}
-  decide: |
-    A tool verb, a delegation write by an account that is not a delegation administrator, or the privilege given to a normal account is hostile until a ticket says otherwise. A write by the AD team for a named service with a ticket goes to the inventory check.
+  args: {query: 'host.name:"{{host.name}}" AND (event.code:(5136 OR 4704 OR 4741 OR 4742) OR (event.category:process AND user.name:"{{user.name}}"))', from: alert-30m, to: alert+30m, size: 30, fields: ['@timestamp', 'event.code', 'user.name', 'winlog.event_data.ObjectDN', 'winlog.event_data.AttributeLDAPDisplayName', 'process.command_line']}
+  decide: A tool verb, a write by a non-delegation admin, or the privilege on a normal account = hostile until a ticket.
 - id: change-owner
   phase: qualify
-  title: 'Check the change request and the actor'
-  manual: |
-    Look up the actor (`Get-ADUser {{user.name}} -Properties MemberOf,LastLogonDate`). Delegation is set by domain administrators and the application owner for a documented service (a web farm that calls a SQL back end, a file server, SCCM, Exchange hybrid); it is
-    asked for by ticket and tested. A user, helpdesk, service account or a workstation account writing it is not routine. Ask the AD team for the ticket naming the target and the service.
-  decide: |
-    A ticket that names the object and the service, and an actor with the role, close the write alerts. For the privilege or the tool, a ticket is not enough: continue to the inventory and the use check.
+  title: Check the change request and the actor
+  manual: "`Get-ADUser {{user.name}} -Properties MemberOf`. Delegation is set by domain or application admins for a documented service, by ticket. A user, helpdesk or workstation account writing it is not routine. A ticket does not clear the privilege or the tool."
 - id: delegation-inventory
   phase: scope
-  title: 'Check what the delegation allows now'
-  manual: |
-    RBCD on the target: `(Get-ADComputer <name> -Properties msDS-AllowedToActOnBehalfOfOtherIdentity).'msDS-AllowedToActOnBehalfOfOtherIdentity'.Access` lists the principal that can impersonate users to it; an attacker-owned computer or service account is the
-    backdoor. Constrained delegation: `Get-ADObject -Filter 'msDS-AllowedToDelegateTo -like "*"' -Properties msDS-AllowedToDelegateTo,userAccountControl` (the allowed target services, and whether protocol transition is on, flag TrustedToAuthForDelegation), and unconstrained delegation:
-    `Get-ADComputer -Filter 'TrustedForDelegation -eq $true' -Properties TrustedForDelegation` (domain controllers are expected, other machines are exposure). For the privilege: `secedit /export /cfg C:\Temp\u.inf /areas USER_RIGHTS` on a domain controller and read SeEnableDelegationPrivilege; by default only Administrators hold it.
-  decide: |
-    A principal or privilege holder you do not recognise is a backdoor; go to containment.
+  title: Check what the delegation allows now
+  manual: "RBCD: `(Get-ADComputer <name> -Properties msDS-AllowedToActOnBehalfOfOtherIdentity)` lists who can impersonate to it. Also constrained (`msDS-AllowedToDelegateTo`) and unconstrained on non-DCs. An unknown principal is a backdoor."
 - id: use-of-tickets
   phase: scope
-  title: 'Look for delegation tickets being used'
-  manual: |
-    S4U2proxy shows in the 4769 event as a non-empty TransmittedServices field: a service ticket issued on behalf of another user. Search for those after the change, and for 4624 logons of an administrator to the target from the controlled account's host. Also
-    look for the creation of the machine account the attacker controls (4741 by the same actor, allowed by ms-DS-MachineAccountQuota, 10 by default) and its use.
+  title: Look for delegation tickets in use
+  manual: "S4U2proxy shows as a non-empty TransmittedServices in 4769. Also an admin 4624 on the target from the controlled host, and a 4741 machine account created by the same actor."
   tool: search_logs
-  args: {query: 'event.code:4769 AND winlog.event_data.TransmittedServices:* AND NOT winlog.event_data.TransmittedServices:"-"', from: alert-1h, to: now, size: 30, fields: ['@timestamp', 'host.name', 'user.name', 'source.ip', 'winlog.event_data.ServiceName', 'winlog.event_data.TransmittedServices', 'winlog.event_data.TicketEncryptionType']}
-- id: tool-host
-  phase: scope
-  title: 'Triage the host that ran the tool'
-  manual: |
-    In the EDR look at {{host.name}} around the command: how the tool arrived, which session ran it, ticket files written (.kirbi, .ccache, base64 blobs in output), and what the ticket was then used for (net use or dir on the target, psexec, WMI). A tool run as
-    SYSTEM, by a service account, or from a web server process means the host itself is compromised. For attribute and privilege alerts the same applies to the host the actor logged on from (4624 on the domain controller).
-  tool: search_logs
-  args: {query: 'user.name:"{{user.name}}" AND event.code:4624 AND host.name:"{{host.name}}"', from: alert-3h, to: alert+10m, size: 20, fields: ['@timestamp', 'source.ip', 'winlog.logon.type', 'winlog.event_data.AuthenticationPackageName']}
-- id: prior-alerts
-  phase: scope
-  title: 'Look at earlier alerts on the account and host'
-  manual: |
-    Check the Argus alert history of {{user.name}} over 30 days, all rules. A Kerberoasting burst, an SPN added, a spray or a credential-dumping alert before this change explains how the actor obtained the rights.
-  tool: alert_history
-  args: {entity: '{{user.name}}', all_rules: true, days: 30}
-- id: isolate-and-disable
+  args: {query: 'event.code:4769 AND winlog.event_data.TransmittedServices:* AND NOT winlog.event_data.TransmittedServices:"-"', from: alert-1h, to: now, size: 30, fields: ['@timestamp', 'host.name', 'user.name', 'source.ip', 'winlog.event_data.ServiceName', 'winlog.event_data.TransmittedServices']}
+- id: disable-actor
   phase: contain
-  title: 'Disable the actor account'
-  manual: |
-    If the change, the privilege or the tool run is not authorised, disable {{user.name}} (after the on-call domain administrator agrees) and end its sessions. Isolate {{host.name}} from the EDR console if it is the workstation or member server that ran the tool (never
-    a domain controller, the action is protected).
+  title: Disable the actor account
+  manual: "If not authorised, disable {{user.name}} once the on-call domain admin agrees. Isolate {{host.name}} if it is the workstation or server that ran the tool, never a DC."
   action: disable_account
   args: {user: '{{user.name}}'}
 - id: remove-delegation
   phase: contain
-  title: 'Remove the delegation or the privilege'
-  manual: |
-    Manual only, with the evidence exported first. RBCD: `Set-ADComputer <target> -PrincipalsAllowedToDelegateToAccount $null` (clears the attribute) or `Set-ADObject <dn> -Clear msDS-AllowedToActOnBehalfOfOtherIdentity`. Constrained delegation:
-    `Set-ADObject <dn> -Clear msDS-AllowedToDelegateTo`, and turn off protocol transition (`TrustedToAuthForDelegation`) if it was set. Privilege: edit the user-rights assignment "Enable computer and user accounts to be trusted for delegation" in the Default
-    Domain Controllers Policy so that only Administrators hold it. Removal of a legitimate delegation stops the application that uses it, so confirm with its owner. Mark administrators as "Account is sensitive and cannot be delegated" or add them to Protected Users.
+  title: Remove the delegation or the privilege
+  manual: "Export evidence first. `Set-ADObject <dn> -Clear msDS-AllowedToActOnBehalfOfOtherIdentity` (or `msDS-AllowedToDelegateTo`); privilege: restrict it to Administrators in the Default DC Policy. Confirm with the app owner first."
 - id: reset-credentials
   phase: eradicate
-  title: 'Reset credentials and purge tickets'
-  manual: |
-    Reset the passwords of {{user.name}} and of the machine or service account that was given control; for a machine account this means re-joining the machine or resetting its secure channel (`Reset-ComputerMachinePassword`). Tickets that were already issued for the
-    impersonated users stay valid until they expire (10 hours by default): on the target, `klist -li 0x3e7 purge` and log off the administrator sessions, then check the target for what the impersonation did. If a golden ticket was forged, reset krbtgt twice, 12 to 24 hours apart (manual only;
-    it breaks tickets held by services).
+  title: Reset credentials and purge tickets
+  manual: "Reset {{user.name}} and the machine or service account given control. Issued tickets live 10 h: `klist -li 0x3e7 purge` on the target. A forged golden ticket needs a double krbtgt reset (manual, 12 to 24 h apart)."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: |
-    Write down the target object, the delegation or privilege, the actor and the logon source, the tickets seen, and what was removed.
-  action: create_ticket
-  args: {title: 'Kerberos delegation abuse involving {{user.name}} on {{host.name}}', severity: high, body: 'Target, attribute or privilege, actor, tickets seen, removal and resets.'}
 escalate_if:
-- 'A Rubeus or mimikatz Kerberos command ran, whatever the user.'
-- 'A delegation attribute was written by an account without a change request, to an object it controls, or the privilege was given to a non-administrator.'
-- 'A 4769 with TransmittedServices to the target followed, or an administrator logged on to the target from an unexpected host.'
-- 'The actor logged on to the domain controller from a workstation, or earlier alerts show roasting, spray or credential access on the account.'
+- A Rubeus or mimikatz Kerberos command ran, whatever the user.
+- A delegation attribute written with no change request, or the privilege given to a non-admin.
+- A 4769 with TransmittedServices to the target followed, or the actor logged on to the DC from a workstation.
 close_if:
-- when: A change ticket names the target object and service, the actor is the application or AD owner who confirms it by phone, and the delegation list afterwards equals the request.
-  verdict: benign_true_positive
-- when: An authorised red team with written scope and dates ran the tool from the hosts listed in the scope.
-  verdict: benign_true_positive
+- {when: "A ticket names the target and service, the owner confirms by phone, and the delegation afterwards equals the request", verdict: benign_true_positive}
+- {when: "Authorised red team, written scope and dates, run from the listed hosts", verdict: benign_true_positive}

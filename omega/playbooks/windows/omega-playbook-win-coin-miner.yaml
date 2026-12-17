@@ -1,91 +1,60 @@
 id: omega-playbook-win-coin-miner
-title: 'Cryptocurrency miner on a Windows host'
-summary: >-
-  A known miner binary (xmrig, nbminer, t-rex, lolMiner, PhoenixMiner, nanominer, cpuminer, ethminer) or a command line with a stratum URL, --donate-level or an algorithm flag.
-  Mining is rarely the goal of the person who got in: the miner shows how a machine was reached (an exposed service, a brute-forced RDP, a trojanised download). Find the entry,
-  stop the miner, and look for what else was run by the same actor.
+title: Cryptocurrency miner on a Windows host
+summary: A known miner binary or a command line with a stratum URL. Find how the machine was reached, stop the miner and look for what else the same actor ran.
 mitre_attack: [T1496, T1059, T1053.005, T1543.003]
 inputs:
-  host.name: {description: 'host where the miner started', required: true}
-  user.name: {description: 'account the miner runs as (a service account on a server is a sign of an exposed service)', required: true}
-  process.name: {description: 'miner binary or the loader that carries the stratum command line', required: true}
-  process.executable: {description: 'path of the binary', required: true}
-  process.pid: {description: 'pid of the process if the sensor fills it, otherwise read it in the EDR or with tasklist', required: false}
-  process.command_line: {description: 'command line with pool, wallet and algorithm', required: true}
-  dns.question.name: {description: 'pool domain, read from the stratum URL of the command line', required: false}
+  host.name: {description: "host where the miner started", required: true}
+  user.name: {description: "account the miner runs as", required: true}
+  process.name: {description: "miner binary or the loader with the stratum command", required: true}
+  process.executable: {description: "path of the binary", required: true}
+  process.pid: {description: "pid of the process (else read it in the EDR)", required: false}
+  dns.question.name: {description: "pool domain, from the stratum URL", required: false}
 steps:
 - id: read-command
   phase: qualify
-  title: 'Read the command line and the parent'
-  manual: |
-    Read the command line as data: `-o stratum+tcp://<pool>:<port>`, `-u <wallet>`, `--donate-level`, `-a rx/0`, `--cpu-priority`, `-t <threads>`. Typical pool ports are 3333, 4444, 5555, 7777, 14444.
-    The path matters: a miner in `C:\Windows\Temp`, `C:\ProgramData`, `C:\Users\Public` or `%APPDATA%` has been dropped; a legitimate rig is in a folder an operator chose.
-    List what ran around it with the same account and see the parent: services.exe or a web or database server (w3wp.exe, sqlservr.exe, java.exe, tomcat) as parent means an exploited service.
+  title: Read the command line and the parent
+  manual: "Never run it. Read the pool (stratum+tcp://, ports 3333, 4444, 5555, 14444), wallet and path: Temp, ProgramData, Users\\Public or AppData means dropped. A w3wp, sqlservr, java or tomcat parent means an exploited service."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert+30m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.executable']}
-  decide: 'A miner in a temporary or public folder, a stratum pool you do not run, or a server-side parent means an intrusion; go on. An authorised mining rig on a known host goes to the closing conditions.'
-- id: pool-connection
-  phase: qualify
-  title: 'Find the pool connection'
-  manual: 'Read the network events of the miner: the pool address and port, how long it has been connected, how much it sent. A long-lived connection to a public address on 3333, 4444, 5555, 7777, 14444 or 443 with a steady low volume is mining. Note the domain for the block.'
-  tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND event.category:network', from: alert-1h, to: alert+1h, size: 50, fields: ['@timestamp', 'destination.ip', 'destination.port', 'dns.question.name', 'event.action']}
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.executable']}
+  decide: A miner in a temp folder, an unknown pool or a server parent is an intrusion. An authorised rig goes to close.
 - id: find-entry
   phase: scope
-  title: 'Find how the miner arrived'
-  manual: |
-    Look for the file creation of the binary and the process that wrote it (a downloader, a PowerShell cradle, a web shell, a database xp_cmdshell, an RDP session dropping files).
-    Then the logons of the account in the previous day: a type 10 or 3 logon from a public address, or a service account that never logs on, is the entry. On a server, check the exposed services (RDP on the Internet, an unpatched web application, MSSQL).
+  title: Find how the miner arrived
+  manual: "Find the process that wrote the binary (downloader, PowerShell cradle, web shell, xp_cmdshell, RDP). Then the logons of the account in the last day: type 10 or 3 from a public address is the entry."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND file.name:"{{process.name}}" AND event.category:file', from: alert-24h, to: alert+30m, size: 20, fields: ['@timestamp', 'file.path', 'process.name', 'user.name', 'event.type']}
+  args: {query: 'host.name:"{{host.name}}" AND file.name:"{{process.name}}" AND event.category:file', from: alert-24h, to: alert+30m, size: 20, fields: ['@timestamp', 'file.path', 'process.name', 'user.name']}
 - id: persistence-check
   phase: scope
-  title: 'Check what keeps the miner running'
-  manual: |
-    Miners are made to survive a reboot: a scheduled task (`schtasks /query /fo LIST /v` and look for a Task To Run with the miner or a PowerShell loader), a service (`sc query type= service state= all`, then `sc qc <name>` for unknown names),
-    a Run key, a WMI subscription (`Get-WmiObject -Namespace root\subscription -Class __EventConsumer`), and watchdog processes that restart it. List the tasks and services created on the host in the last day.
+  title: Check what keeps the miner running
+  manual: "Miners survive reboots: schtasks /query /fo LIST /v, sc query for unknown services, Run keys, WMI consumers, watchdog processes. List the tasks and services created in the last day."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND (process.name:schtasks.exe OR process.name:sc.exe OR process.name:reg.exe OR process.name:powershell.exe)', from: alert-24h, to: alert+30m, size: 50, fields: ['@timestamp', 'process.name', 'process.command_line', 'user.name', 'process.parent.name']}
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND process.name:(schtasks.exe OR sc.exe OR reg.exe OR powershell.exe)', from: alert-24h, to: alert+30m, size: 30, fields: ['@timestamp', 'process.name', 'process.command_line', 'user.name']}
 - id: other-hosts
   phase: scope
-  title: 'Count the other hosts running the same binary'
-  manual: 'A miner that spreads through a worm or a stolen credential is on several machines. Search the whole fleet for the same file name over 7 days.'
+  title: Count the other hosts running the same binary
+  manual: "A worm or a stolen credential puts it on several machines. Same file name across the fleet over 7 days."
   tool: aggregate_logs
   args: {query: 'event.category:process AND event.type:start AND process.name:"{{process.name}}"', from: now-7d, to: now, group_by: host.name, group_size: 20}
 - id: kill-miner
   phase: contain
-  title: 'Kill the miner and its watchdogs'
-  manual: 'Terminate the miner process tree. Also kill the watchdog or loader parent that you saw in the first step, or it starts the miner again.'
+  title: Kill the miner and its watchdogs
+  manual: "Terminate the miner tree and the watchdog or loader parent, or it restarts."
   action: kill_process
   args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.executable}}'}
-- id: quarantine-binary
-  phase: contain
-  title: 'Quarantine the binary'
-  manual: 'Quarantine the miner and its loader through the EDR; keep a copy for analysis. Do not delete the folder before you have listed it.'
-  action: quarantine_file
-  args: {host: '{{host.name}}', path: '{{process.executable}}'}
 - id: block-pool
   phase: contain
-  title: 'Block the pool domain'
-  manual: 'Block the pool domain at the resolver or proxy (take it from the stratum URL, for example the domain after stratum+tcp://), and the address outbound on the firewall. A miner that cannot reach its pool earns nothing and the connection attempts show which hosts are still running one.'
+  title: Block the pool domain
+  manual: "Block the pool domain (after stratum+tcp://) at the resolver or proxy, and the address outbound. Attempts then show which hosts still run one."
   action: block_domain
   args: {domain: '{{dns.question.name}}'}
 - id: clean-and-close
   phase: eradicate
-  title: 'Remove the persistence and close the way in (manual)'
-  manual: |
-    Delete what you found: `schtasks /delete /tn "<name>" /f`, `sc stop <name>` then `sc delete <name>`, the Run value (`reg delete`), the WMI consumer, binding and filter, then the files. Close the entry: patch the exposed application, remove RDP from the Internet,
-    reset the password of the account that was used. If a service account or an administrator was used to log on remotely, reset it and treat the host as compromised: a miner on a server is often the visible part of a hands-on intrusion; rebuild the server if the entry stays unknown.
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the binary and its path, the pool, the entry point, the hosts concerned, what was removed.'
-  action: create_ticket
-  args: {title: 'Cryptocurrency miner on {{host.name}}', severity: high, body: 'Binary, pool, entry point, persistence found, other hosts, actions taken.'}
+  title: Remove the persistence and close the way in
+  manual: "Manual: schtasks /delete, sc stop then sc delete, reg delete the Run value, the WMI consumer, then the files. Patch the exposed app, take RDP off the Internet, reset the account. On a server rebuild if the entry is unknown."
 escalate_if:
-- 'The miner runs on a server or a domain-joined production machine, or was launched by a web, database or application service, or a logon from a public address precedes it.'
-- 'Other hosts run the same binary, or other intrusion signals exist on the host (credential access, lateral movement, persistence, ransomware preparation).'
-- 'The persistence cannot be found, or the miner returns after a clean-up.'
+- It runs on a server, was launched by a web or database service, or a public-address logon precedes it.
+- Other hosts run the same binary, or other intrusion signals exist (credential access, lateral movement, persistence).
+- The persistence cannot be found, or the miner returns after clean-up.
 close_if:
-- {when: 'The host is an authorised mining or GPU benchmark machine, the owner confirms the binary and the pool, and it is on an exception list', verdict: benign_true_positive}
-- {when: 'A security or malware-analysis tool or a sandbox stored or detonated the binary on purpose and the owner confirms', verdict: benign_true_positive}
+- {when: "An authorised mining or GPU benchmark host, the owner confirms binary and pool, on an exception list", verdict: benign_true_positive}
+- {when: "A security or malware-analysis tool or sandbox stored the binary on purpose, owner confirms", verdict: benign_true_positive}

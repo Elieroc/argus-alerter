@@ -1,102 +1,65 @@
 id: omega-playbook-win-privilege-escalation
-title: 'Privilege escalation and UAC tampering'
-summary: >-
-  A user-level actor becoming SYSTEM or administrator: a per-user class key hijacked for a UAC bypass (ms-settings, mscfile, exefile, Folder), UAC turned off (EnableLUA = 0) or the remote token restriction removed
-  (LocalAccountTokenFilterPolicy = 1), a command interpreter running as SYSTEM under a parent that runs as an ordinary user (the shape of the 2026 local privilege escalation exploits), or Everyone given full control or
-  system files taken over. The first three are strong signals; the last is silent. Decide which privilege was gained and what it was used for.
+title: Privilege escalation and UAC tampering
+summary: "A user became SYSTEM or admin (UAC bypass, UAC off, SYSTEM shell under a user parent, Everyone granted). Decide what was gained and used."
 mitre_attack: [T1548.002, T1112, T1550.002, T1068, T1134, T1222.001]
 inputs:
-  host.name: {description: 'host where the escalation happened', required: true}
-  user.name: {description: 'account that wrote the key, or the account of the process (SYSTEM for the escalation rule)', required: true}
-  process.name: {description: 'process that wrote the key, ran icacls or takeown, or the shell that runs as SYSTEM', required: true}
-  process.command_line: {description: 'command line (process rules)', required: false}
-  process.parent.name: {description: 'parent of the SYSTEM shell or of the permission command', required: false}
-  process.pid: {description: 'pid of the shell, if the sensor fills it, otherwise read it in the EDR or with tasklist', required: false}
-  registry.path: {description: 'key that was written (registry rules)', required: false}
-  registry.data.strings: {description: 'value stored (the command of the bypass, or 0x0 for EnableLUA)', required: false}
+  host.name: {description: "host where the escalation happened", required: true}
+  user.name: {description: "account that wrote the key, or SYSTEM for the shell rule", required: true}
+  process.name: {description: "process that wrote the key, ran icacls or the SYSTEM shell", required: true}
+  process.pid: {description: "pid of the shell if the sensor fills it", required: false}
 steps:
 - id: read-event
   phase: qualify
-  title: 'Read what was done and with which rights'
-  manual: |
-    Read the alert as data. UAC bypass: the key is `HKCU\Software\Classes\ms-settings\shell\open\command` (also `mscfile`, `exefile`, `Folder`, `AppX82a6gwre4fdg3bt635tn5ctqjf8msdd2`) with a command and an empty `DelegateExecute`, then fodhelper.exe, eventvwr.exe or sdclt.exe runs and starts that command at high integrity without a prompt.
-    UAC settings: `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System` values `EnableLUA` (0 means off, needs a reboot to apply), `LocalAccountTokenFilterPolicy` (1 lets local administrator accounts log on over the network with a full token: pass-the-hash and PsExec with local accounts) and `FilterAdministratorToken`.
-    SYSTEM shell: the process runs as S-1-5-18 and its parent runs as a normal user; for example cmd.exe or powershell.exe under a program in Downloads or Temp.
-    Permissions: `icacls <file> /grant Everyone:F`, `takeown /f C:\Windows\System32\...` then icacls, a step before replacing a system binary or a ransomware preparation.
-    List what {{user.name}} and {{process.name}} did on {{host.name}} around the alert.
+  title: Read what was done and with which rights
+  manual: "UAC bypass: HKCU\\Software\\Classes\\ms-settings\\shell\\open\\command (or mscfile, exefile) then fodhelper or eventvwr. Policies\\System: EnableLUA 0, LocalAccountTokenFilterPolicy 1. SYSTEM shell: S-1-5-18 under a user-level parent. icacls /grant Everyone:F."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND (event.category:process OR event.category:registry)', from: alert-30m, to: alert+30m, size: 100, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name', 'registry.path', 'registry.data.strings']}
-  decide: 'A bypass key written by a shell or script, a SYSTEM shell under a user program in a user-writable path, or EnableLUA 0 on a workstation goes on at once. A lab image, a deployment tool setting LocalAccountTokenFilterPolicy, or a support tool starting a SYSTEM shell from a session goes to the closing conditions after the owner confirms.'
+  args: {query: 'host.name:"{{host.name}}" AND (event.category:process OR event.category:registry)', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'user.name', 'process.name', 'process.command_line', 'process.parent.name', 'registry.path']}
+  decide: "A key by a shell, a SYSTEM shell under a user-path program or EnableLUA 0 goes on; a lab or deployment tool closes."
 - id: parent-and-origin
   phase: qualify
-  title: 'Find the program that did it and where it came from'
-  manual: |
-    Take the parent of the SYSTEM shell (or the process that wrote the key) and read its path and signature (`Get-AuthenticodeSignature`, `Get-FileHash`), its creation time and what created it: a browser download, an Office document, a remote service, an archive. A parent named like exploit, poc or a random name in Downloads, Temp or Public is a local privilege escalation tool.
-    The 2026 local privilege escalation vulnerabilities named in the rule's description leave no version string: check the build and the patch level with `systeminfo` and `Get-HotFix | Sort InstalledOn -Desc | Select -First 5` and compare with the current cumulative update.
+  title: Find the program that did it and its origin
+  manual: "Read the parent's path, signature (Get-AuthenticodeSignature), hash and creator (download, Office, remote service). Exploit-like names in Downloads, Temp or Public are LPE tools. Check the patch level: Get-HotFix | Sort InstalledOn -Desc."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND user.name:"{{user.name}}"', from: alert-1h, to: alert+15m, size: 100, fields: ['@timestamp', 'process.name', 'process.executable', 'process.command_line', 'process.parent.name', 'user.name']}
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND user.name:"{{user.name}}"', from: alert-1h, to: alert+15m, size: 50, fields: ['@timestamp', 'process.name', 'process.executable', 'process.command_line', 'process.parent.name']}
 - id: how-did-they-arrive
   phase: scope
-  title: 'See how the unprivileged account got on the host'
-  manual: 'A privilege escalation is the second step. Read the logons (4624) before the alert: an RDP or network logon of a standard account from an address it never uses, or a service account of a web or database service, is the first step. A standard user at the keyboard running a bypass is an insider or a stolen session.'
+  title: See how the account got on the host
+  manual: "Read the 4624 logons before the alert: a standard account over RDP from an unusual address, or a web or database service account, is the first step."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.code:4624', from: alert-3h, to: alert+15m, size: 50, fields: ['@timestamp', 'user.name', 'winlog.logon.type', 'source.ip']}
+  args: {query: 'host.name:"{{host.name}}" AND event.code:4624', from: alert-3h, to: alert+15m, size: 30, fields: ['@timestamp', 'user.name', 'winlog.logon.type', 'source.ip']}
 - id: what-was-done-as-system
   phase: scope
-  title: 'See what ran with the gained rights'
-  manual: |
-    List what ran as SYSTEM or at high integrity after the alert: credential dumping (rundll32 comsvcs MiniDump, procdump of lsass, reg save sam), new local administrators (`net localgroup administrators`), services and tasks created, Defender exclusions, tool downloads.
-    Anything after the escalation counts as done by the attacker with full control.
+  title: See what ran with the gained rights
+  manual: "Look for LSASS dumps (comsvcs MiniDump, procdump, reg save sam), new local admins, services, tasks, Defender exclusions and downloads. All of it counts as the attacker's."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND (user.id:"S-1-5-18" OR user.name:SYSTEM)', from: alert, to: alert+2h, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name']}
-- id: prior-alerts
-  phase: scope
-  title: 'Look at the other signals of the host'
-  manual: 'Open the alerts of {{host.name}} and of {{user.name}} for 7 days (all rules). A permission change, a UAC bypass or a SYSTEM shell on a host that also has persistence, credential access or lateral movement is a full intrusion.'
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 7}
-- id: collect-evidence
-  phase: contain
-  title: 'Collect a triage package before the shell is killed'
-  manual: 'Ask the EDR for a triage package: process list with integrity and user, the exploit binary, connections, services and scheduled tasks. By hand, `whoami /all`, `tasklist /v`, `reg export` of the key, and a copy of the parent program. Memory of the SYSTEM shell is valuable, take it before killing.'
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
+  args: {query: 'host.name:"{{host.name}}" AND event.category:process AND event.type:start AND (user.id:"S-1-5-18" OR user.name:SYSTEM)', from: alert, to: alert+2h, size: 50, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name']}
 - id: isolate-host
   phase: contain
-  title: 'Isolate the host when a SYSTEM shell or the bypass is real'
-  manual: 'A host where a standard user became SYSTEM or administrator is in the attacker''s hands: isolate it through the EDR (management channel stays up). Servers and domain controllers: call the owner and the incident lead, but do not wait for the end of the investigation.'
+  title: Collect a triage package, then isolate
+  manual: "A host where a standard user became SYSTEM is in the attacker's hands. Take whoami /all, tasklist /v, a memory capture and the parent binary, then isolate via the EDR. Servers: call the owner but do not wait."
   action: isolate_host
   args: {host: '{{host.name}}'}
 - id: kill-shell
   phase: contain
-  title: 'Kill the SYSTEM shell and its parent'
-  manual: 'Terminate the high-integrity shell and the escalation program that spawned it. Keep the command lines and the files you copied.'
+  title: Kill the SYSTEM shell and its parent
+  manual: "Terminate the high-integrity shell and the escalation program that spawned it; keep command lines and copied files."
   action: kill_process
   args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.name}}'}
 - id: restore-settings
   phase: eradicate
-  title: 'Put UAC, tokens and permissions back (manual)'
-  manual: |
-    No catalogue action edits registry or ACLs. UAC: `reg add "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System" /v EnableLUA /t REG_DWORD /d 1 /f`, remove `LocalAccountTokenFilterPolicy` (`reg delete ... /v LocalAccountTokenFilterPolicy /f`) unless a documented management tool needs it, set `FilterAdministratorToken` to 1 if it was 0; reboot for EnableLUA.
-    Hijacked class key: `reg delete "HKCU\Software\Classes\ms-settings" /f` (same for mscfile, exefile, Folder). Permissions: `icacls <path> /reset /t` for a folder, or restore the TrustedInstaller owner with `icacls <file> /setowner "NT SERVICE\TrustedInstaller"`; verify system files with `sfc /scannow` and `DISM /Online /Cleanup-Image /RestoreHealth`.
-    Install the missing cumulative update that fixes the exploited vulnerability, then rebuild the host if the escalation ran SYSTEM tools you could not account for.
+  title: Restore UAC, tokens and permissions (manual)
+  manual: "reg add ...Policies\\System /v EnableLUA /d 1 (reboot); reg delete LocalAccountTokenFilterPolicy; reg delete HKCU\\Software\\Classes\\ms-settings /f; icacls <path> /reset /t. Install the missing cumulative update, rebuild if unexplained SYSTEM tools ran."
 - id: reset-credentials
   phase: eradicate
-  title: 'Reset the credentials exposed to SYSTEM on the host'
-  manual: 'SYSTEM or administrator on a host can read LSASS and the SAM. Reset the password of {{user.name}} and of every account that logged on to the host (and the local administrator, ideally managed by LAPS), and revoke their sessions. A domain admin logged on there means a domain-level incident.'
+  title: Reset the credentials exposed on the host
+  manual: "SYSTEM can read LSASS and SAM: reset {{user.name}}, every account logged on to the host and the local admin (LAPS). A domain admin logged on there is a domain incident."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the escalation method, the program and its origin, the account, what ran with the rights, the patch status and the resets.'
-  action: create_ticket
-  args: {title: 'Privilege escalation on {{host.name}}', severity: critical, body: 'Method, program and origin, account, what ran as SYSTEM, patch level, actions taken.'}
 escalate_if:
-- 'A command interpreter ran as SYSTEM under a user-level parent, or a UAC bypass key was written by a shell or script, on a host that is not a documented lab or support machine.'
-- 'UAC was turned off or LocalAccountTokenFilterPolicy was set outside a documented deployment, or Everyone was given full control on system files.'
-- 'What ran with the gained rights includes credential dumping, new administrators, services, tasks or tool downloads, or the host is a server, a jump host or has a domain administrator logged on.'
+- A shell ran as SYSTEM under a user-level parent, or a shell wrote a UAC bypass key, outside a lab or support host.
+- UAC turned off, LocalAccountTokenFilterPolicy set or Everyone granted on system files outside a deployment.
+- Credential dumping, new admins, services or downloads followed, or a server or domain admin is on the host.
 close_if:
-- {when: 'A support or deployment tool started a SYSTEM shell from a user session on a support host (parent is the tool, signed, with a ticket), and the owner confirms', verdict: benign_true_positive}
-- {when: 'A lab or imaging image set LocalAccountTokenFilterPolicy or EnableLUA by design on a host outside production, and the owner confirms', verdict: benign_true_positive}
-- {when: 'An installer or administrator opened permissions on an application folder (not system files) and the path and account are documented', verdict: benign_true_positive}
+- {when: "Signed support or deployment tool started the SYSTEM shell from a session on a support host, ticket, owner confirms", verdict: benign_true_positive}
+- {when: "Lab or imaging host outside production sets LocalAccountTokenFilterPolicy or EnableLUA by design, owner confirms", verdict: benign_true_positive}
+- {when: "Installer or admin opened permissions on an application folder (not system files), path and account documented", verdict: benign_true_positive}

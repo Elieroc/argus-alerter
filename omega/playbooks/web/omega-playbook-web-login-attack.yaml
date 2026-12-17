@@ -1,102 +1,60 @@
 id: omega-playbook-web-login-attack
 title: Web login attack
-summary: Failed logins in volume against a web login (password guessing, WordPress wp-login and xmlrpc floods, one address trying many
-  accounts, a rotating or rare user agent on login requests) or a flood of password reset requests. Decide whether a login succeeded,
-  which accounts are at risk, and whether the attack is one address or a distributed botnet.
+summary: Failed web logins in volume or a password reset flood. Decide whether a login succeeded, which accounts are at risk, and whether it is one address or a botnet.
 mitre_attack: [T1110.001, T1110.003, T1110.004, T1087, T1498, T1036]
 inputs:
-  source.ip: {description: "address that sent the login attempts (the client address, not the load balancer)", required: true}
-  host.name: {description: "web server or application that logged the attempts", required: true}
-  user.name: {description: "account named in the attempts, only when the access log carries it (HTTP authentication, API gateways)", required: false}
-  user_agent.original: {description: "user agent string of the client (untrusted text)", required: false}
+  source.ip: {description: "address that sent the attempts (not the load balancer)", required: true}
+  host.name: {description: "web server or application that logged them", required: true}
+  user.name: {description: "account in the attempts, if the log carries it", required: false}
 steps:
 - id: read-attempts
   phase: qualify
   title: Read the login attempts of this address
-  manual: |
-    In the access log of {{host.name}}, list the requests of {{source.ip}} to login, wp-login.php, xmlrpc.php, oauth/token, session,
-    password reset and forgot-password paths in the last hour: method, status, size, user agent, and the order. Statuses depend on the
-    application: for most web forms a failed login answers 200 (the form again) or 401 or 403, and a success answers 302 or 303 (a redirect
-    to the account page); an API may answer 200 with a JSON body for both, which only the application log can separate. A repeated POST
-    with the same response size is a failure repeated; one answer of a different size or status among them is the one to read.
+  manual: "Typical form: failure = 200 (form again), 401 or 403; success = 302 or 303. Same response size repeated = failures; the one answer that differs is the one to read. APIs may answer 200 to both: use the app log."
   tool: search_logs
-  args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND http.request.method:POST AND (url.original:*login* OR url.original:*signin* OR url.original:*wp-login.php* OR url.original:*xmlrpc.php* OR url.original:*oauth/token* OR url.original:*session* OR url.original:*reset* OR url.original:*forgot* OR url.original:*j_security_check*)', from: alert-1h, to: alert+30m, size: 60, fields: ['@timestamp', 'http.request.method', 'url.original', 'http.response.status_code', 'http.response.body.bytes', 'user.name', 'user_agent.original']}
-  decide: A 302 or 303 (or the success status of your application) from this address after failures means a login may have succeeded, go to the check of the success. Only failures means no account is yet compromised.
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND http.request.method:POST AND (url.original:*login* OR url.original:*signin* OR url.original:*wp-login.php* OR url.original:*xmlrpc.php* OR url.original:*oauth/token* OR url.original:*reset*)', from: alert-1h, to: alert+30m, size: 50, fields: ['@timestamp', 'url.original', 'http.response.status_code', 'http.response.body.bytes', 'user.name', 'user_agent.original']}
+  decide: A 302 or 303 after failures = a login may have succeeded, check it. Only failures = no account compromised yet.
 - id: check-success
   phase: qualify
-  title: Look for a successful login from this address
-  manual: |
-    Search for successful logins from the address in the last two hours (POST to a login path answered 302 or 303 for most
-    applications; for WordPress a 200 is a failure and a 302 is a success). A success after many failures is the password that
-    was guessed: take the account from the application's authentication log (the access log usually has no user name), and
-    go to the account steps. A success on an unrelated account from the same address is also a hit (stuffing).
+  title: Look for a successful login
+  manual: "A success after many failures is a guessed password: get the account from the application authentication log (the access log rarely has it). A success on an unrelated account from the same address is stuffing. WordPress: 200 = failure, 302 = success."
   tool: search_logs
   args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND http.request.method:POST AND http.response.status_code:(302 OR 303)', from: alert-2h, to: alert+2h, size: 20, fields: ['@timestamp', 'url.original', 'http.response.status_code', 'user.name']}
 - id: accounts-tried
   phase: scope
-  title: Count the accounts and the user agents
-  manual: |
-    Count the accounts this address tried when the log has user.name (HTTP authentication, API gateways, some SSO), or take them
-    from the application's authentication log. More than 5 accounts from one address with a few tries each is credential
-    stuffing or spraying, whatever the success. One account tried many times is guessing against a person. Also count the
-    user agents: ten or more different ones on login requests is a tool that rotates its identity.
+  title: Count accounts and user agents
+  manual: "More than 5 accounts with a few tries each = stuffing or spraying; one account many times = guessing a person. Ten or more user agents on login requests = a tool rotating identity."
   tool: aggregate_logs
   args: {query: 'event.category:web AND source.ip:"{{source.ip}}" AND http.request.method:POST', from: alert-1h, to: alert+30m, group_by: user_agent.original, group_size: 15, distinct: user.name}
 - id: distributed-check
   phase: scope
-  title: Check whether many addresses attack the same login
-  manual: |
-    List the addresses that sent POST requests to login paths on {{host.name}} in the last hour. One address is a single attacker. Dozens
-    of addresses with a few attempts each, in rhythm, is a botnet: blocking one address does nothing, and the controls
-    are at the application (a rate limit per account, a CAPTCHA, a lockout with a notification, a WAF bot rule).
+  title: Are many addresses on the same login?
+  manual: "Dozens of addresses with a few tries each = botnet: a block does nothing; use per-account rate limit, CAPTCHA, lockout or a WAF bot rule."
   tool: aggregate_logs
-  args: {query: 'event.category:web AND host.name:"{{host.name}}" AND http.request.method:POST AND (url.original:*login* OR url.original:*signin* OR url.original:*wp-login.php* OR url.original:*xmlrpc.php* OR url.original:*oauth/token*)', from: alert-1h, to: alert+30m, group_by: source.ip, group_size: 20}
-- id: source-reputation
-  phase: scope
-  title: Check the reputation of the address
-  manual: Look the address up on AbuseIPDB. Reports of brute force and a hosting or proxy address fit an attack; a shared address (an office, a university, a mobile carrier NAT) fits many users who mistype passwords, which the account list tells apart.
-  tool: abuseipdb
-  args: {ip: '{{source.ip}}'}
-- id: prior-alerts
-  phase: scope
-  title: Look at the earlier alerts of this address
-  manual: Read the earlier alerts of the address in Argus (30 days). A scan or an exposed secret from the same address earlier is the lead-in to a targeted attack on this login.
-  tool: alert_history
-  args: {entity: '{{source.ip}}', all_rules: true, days: 30}
+  args: {query: 'event.category:web AND host.name:"{{host.name}}" AND http.request.method:POST AND (url.original:*login* OR url.original:*signin* OR url.original:*wp-login.php* OR url.original:*xmlrpc.php*)', from: alert-1h, to: alert+30m, group_by: source.ip, group_size: 20}
 - id: block-source
   phase: contain
   title: Block the address
-  manual: |
-    Block {{source.ip}} for 24 hours on the WAF or reverse proxy in front of {{host.name}} unless it is a shared address with real
-    users behind it (an office, a school, a mobile carrier): in that case rate-limit the login path for it, and look at the
-    accounts instead. On WordPress, disable xmlrpc.php when no plugin or app needs it: system.multicall sends hundreds of password
-    guesses in one request, so the request count understates the attack.
+  manual: "Block {{source.ip}} 24 h on the WAF, unless a shared address with real users: rate-limit the login path instead. WordPress: disable xmlrpc.php if unused (system.multicall sends hundreds of guesses per request)."
   action: block_ip_waf
   args: {ip: '{{source.ip}}', duration: 24h}
 - id: protect-account
   phase: contain
-  title: Revoke the sessions of an account that a login succeeded on
-  manual: If a login succeeded after failures, or an account tried by the attack was then used from this address, revoke its sessions and tokens now. If the access log does not carry the account, find it in the application authentication log at the time of the success. Tell the user by phone.
+  title: Revoke sessions of a compromised account
+  manual: "If a login succeeded after failures, or a targeted account was then used from this address, revoke its sessions and tokens and phone the user."
   action: revoke_sessions
   args: {user: '{{user.name}}'}
 - id: reset-account
   phase: eradicate
   title: Reset the compromised account
-  manual: Force a password reset for the account that was guessed, check that multi-factor authentication is on and the recovery e-mail and phone were not changed, and look at what the session did (changes, downloads, new API keys, mail rules). For a reset flood, check the mail queue of the victim and add a rate limit per account and per address on the reset form.
+  manual: "Force a password reset, check MFA and that recovery e-mail and phone are unchanged, review what the session did. For a reset flood, rate-limit the form per account and address."
   action: reset_password
   args: {user: '{{user.name}}'}
-- id: record
-  phase: close
-  title: Record the case
-  manual: Write down the address, the number of attempts and accounts, whether any login succeeded, and the controls applied.
-  action: create_ticket
-  args: {title: 'Login attack from {{source.ip}} on {{host.name}}', severity: medium, body: 'Address, attempts and accounts, success or not, actions taken.'}
 escalate_if:
-- "A login succeeded after the failures, or on any account tried by the attack."
-- "The accounts include administrators, service accounts or accounts of customers whose data matters."
-- "Many addresses attack the same login at once (a botnet): the application needs controls beyond a block."
-- "A reset flood targets one user, or several resets reached accounts that then logged in."
+- A login succeeded after the failures, or on any account tried by the attack.
+- The accounts include administrators, service accounts or customers whose data matters.
+- Many addresses attack the same login (botnet), or a reset flood hit a user who then logged in.
 close_if:
-- {when: "A shared address (office, school, mobile NAT) with many real users, all failures, accounts confirmed by their users as forgotten passwords, no success", verdict: benign_true_positive}
-- {when: "All attempts failed, the address is Internet noise with no success and no later activity, and it is blocked or rate-limited", verdict: benign_true_positive}
-- {when: "The traffic is a broken client of a customer or a plugin (a mobile app with an old password, xmlrpc polling) confirmed by its owner", verdict: false_positive}
+- {when: "Shared address, all failures, users confirm forgotten passwords, no success", verdict: benign_true_positive}
+- {when: "All attempts failed, Internet noise with no later activity, blocked or rate-limited", verdict: benign_true_positive}
+- {when: "A broken client (mobile app with an old password, xmlrpc polling) confirmed by its owner", verdict: false_positive}

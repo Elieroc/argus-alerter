@@ -1,104 +1,58 @@
 id: omega-playbook-win-ransomware-impact
-title: 'Ransomware, encryption and recovery destruction'
-summary: >-
-  Encryption or its preparation on a Windows host: a known ransom note created, the same note in 20 or more folders, 30 or more files with a ransomware extension in a minute, six or more service or process stops in a minute, shadow copies or backups deleted,
-  or bcdedit forcing safe mode. Each is near-certain on its own. Containment is the first action: isolate the host before anything else, keep it powered on, protect the backups, then find how it started and what else is hit.
+title: Ransomware, encryption and recovery destruction
+summary: Encryption or its preparation on a host (ransom notes, mass renames, shadow copy deletion). Isolate first, then find the entry point and what else is hit.
 mitre_attack: [T1486, T1489, T1490, T1685, T1491]
 inputs:
-  host.name: {description: 'host where the encryption or its preparation runs', required: true}
-  user.name: {description: 'account the encrypting process runs as', required: true}
-  process.name: {description: 'process creating the notes, the encrypted files or running the command', required: true}
-  process.executable: {description: 'path of the encrypting or deleting program (process rules)', required: false}
-  process.command_line: {description: 'command that deleted shadow copies, stopped services or set safe mode', required: false}
-  process.pid: {description: 'pid of the encrypting process if the sensor fills it, otherwise read it in the EDR', required: false}
-  file.path: {description: 'ransom note or encrypted file (file rules)', required: false}
-  file.name: {description: 'name of the note', required: false}
-  file.extension: {description: 'extension of the encrypted files', required: false}
+  host.name: {description: "host where the encryption or its preparation runs", required: true}
+  user.name: {description: "account the encrypting process runs as", required: true}
+  process.name: {description: "process creating the notes or files or running the command", required: true}
+  process.executable: {description: "path of the encrypting or deleting program", required: false}
+  process.pid: {description: "pid of the encrypting process if the sensor fills it", required: false}
+  file.name: {description: "name of the ransom note", required: false}
 steps:
 - id: confirm-encryption
   phase: qualify
-  title: 'Confirm in two minutes whether files are being encrypted now'
-  manual: |
-    Do not wait for this step if the alert is a known ransom note, a burst of encrypted extensions or a deletion of shadow copies: go straight to the isolate step, which is one click, and come back here; every minute is thousands of files. Isolation does not stop the encryption of local files, the kill step does.
-    Look at the host without logging on if you can (EDR console): new extensions on files (`.lockbit`, `.akira`, `.basta`, `.royal`, `.hive`, `.ryk`, `.encrypted`, the family-specific one), a ransom note in several folders, the process that writes them. Do not open the note's links, the text is untrusted and the actor watches who visits.
-    Check the recovery state: `vssadmin list shadows` and `vssadmin list shadowstorage` (empty or no storage after being full is deletion), `wbadmin get versions`, `bcdedit /enum {current}` (a `safeboot` value means a reboot into safe mode is coming, ransomware does this to run without the EDR).
+  title: Confirm in two minutes that files are being encrypted
+  manual: "A known note, extension burst or shadow deletion: isolate first, come back after. Read new extensions (.lockbit, .akira, .royal), the note in several folders and the writer. vssadmin list shadows; bcdedit /enum for safeboot. Never open note links."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:file AND (file.extension:(lockbit OR akira OR basta OR royal OR hive OR ryk OR encrypted OR locked) OR file.name:"{{file.name}}")', from: alert-30m, to: now, size: 30, fields: ['@timestamp', 'file.path', 'file.extension', 'process.name', 'user.name']}
-  decide: 'Files with a new extension or the same note in several folders means encryption is under way or done; the isolate step is already due. A single note or extension with no volume still needs the next steps, but check that it is not a malware-analysis share before escalating.'
+  args: {query: 'host.name:"{{host.name}}" AND event.category:file AND (file.extension:(lockbit OR akira OR basta OR royal OR hive OR ryk OR encrypted OR locked) OR file.name:"{{file.name}}")', from: alert-30m, to: now, size: 20, fields: ['@timestamp', 'file.path', 'process.name', 'user.name']}
+  decide: "New extensions or the note in several folders: encryption under way. One note, no volume: check for an analysis share."
 - id: isolate-host
   phase: contain
-  title: 'Isolate the host and keep it powered on'
-  manual: |
-    Network containment through the EDR first, before triage, before anything else. Keep the host powered on and logged on: the encryption keys can still be in memory, and a power-off or reboot loses them and can trigger worse (safe-mode boot, wiped logs).
-    If the EDR cannot isolate it: unplug the network cable, disable Wi-Fi, or disconnect the virtual NIC at the hypervisor; do not shut the virtual machine down, suspend it only to keep the memory if you cannot contain it any other way. A domain controller or a hypervisor needs the incident lead, but the delay is minutes, not hours.
+  title: Isolate the host and keep it powered on
+  manual: "Isolate through the EDR before anything else and phone the incident lead (not e-mail). Keep it powered on: keys may be in memory. No EDR: unplug the cable or virtual NIC."
   action: isolate_host
   args: {host: '{{host.name}}'}
-- id: alert-incident-team
-  phase: contain
-  title: 'Page the incident lead'
-  manual: 'Page the on-call incident lead now by phone, not by e-mail (e-mail may be read by the attacker). Say which host, which alert, the time, and that the host is isolated. Open the crisis channel outside the potentially compromised environment.'
-  action: notify_oncall
-  args: {who: incident lead, message: 'Ransomware activity on {{host.name}}, host isolated, backups to be protected'}
 - id: stop-encryptor
   phase: contain
-  title: 'Stop the encrypting process'
-  manual: 'Terminate the process that writes the encrypted files and its parent (EDR, or `taskkill /pid <pid> /f /t` from a live shell). It keeps encrypting local and mapped drives even when the network is cut. Capture its path and hash first (`Get-FileHash`), then quarantine the binary.'
+  title: Stop the encrypting process
+  manual: "Kill the writer and its parent (taskkill /pid <pid> /f /t): it still encrypts local and mapped drives. Take Get-FileHash, a triage package and the note first; ID Ransomware / No More Ransom gives the family."
   action: kill_process
   args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.executable}}'}
-- id: preserve-evidence
-  phase: contain
-  title: 'Collect a triage package and memory'
-  manual: |
-    Ask the EDR for a triage package, with a memory dump if it can take one: process list, connections, autoruns, recent files, the ransom note and a handful of encrypted files and their originals if a copy exists. By hand: copy the ransom note, the encryptor binary,
-    the Security, System and PowerShell logs (`wevtutil epl Security C:\IR\sec.evtx`), and `vssadmin list shadows` output. Submit a sample file and the note to ID Ransomware and No More Ransom (Crypto Sheriff) to identify the family and check for a free decryptor.
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
 - id: protect-backups
   phase: contain
-  title: 'Protect the backups (manual)'
-  manual: |
-    Before anything is restored, make sure the attacker cannot reach the backups. Check that they are not reachable from this host with the credentials in use (a mapped share, a backup repository on the same domain, a backup server joined to the domain): disconnect the backup repository from the network if it is,
-    change the backup server's admin credentials from a clean machine, and make sure at least one copy is offline, immutable or on separate credentials. Find the last restore point that is before the first sign (not before the alert): the actor is often in the network days before encryption.
-    No catalogue action covers the backup systems, do it with the backup team now.
+  title: Protect the backups (manual)
+  manual: "Disconnect any backup repository reachable with the credentials in use, change the backup admin password from a clean machine, keep one offline or immutable copy. The actor is often in the network days before: restore from before the first sign."
 - id: other-hosts
   phase: contain
-  title: 'Find the other hosts that are being hit'
-  manual: |
-    Count the hosts that show a ransom note, encrypted extensions or shadow copy deletion in the last 6 hours, and isolate each one the same way. Writes by the `System` process (pid 4) to shares usually mean the encryption is coming from another machine over SMB: the source is in the share events (5140, 5145) and the logons (4624 type 3) of the file server.
-    Remote encryption from a domain controller or an administrator workstation means the domain admin is compromised.
+  title: Find the other hosts being hit
+  manual: "Isolate each host with a note, extension burst or shadow copy deletion in 6 hours. Writes by System (pid 4) to shares mean remote encryption over SMB: find the source in 5140/5145 and 4624 type 3."
   tool: aggregate_logs
   args: {query: 'event.category:file AND (file.extension:(lockbit OR akira OR basta OR royal OR hive OR ryk OR encrypted OR locked) OR file.name:"{{file.name}}")', from: alert-6h, to: now, group_by: host.name, group_size: 50}
 - id: disable-account
   phase: contain
-  title: 'Disable the account the encryptor used'
-  manual: 'Disable the account the encrypting process runs as ({{user.name}}) and every administrator account that logged on to the host in the last day; revoke the VPN and Entra ID sessions. A domain admin or a service account with wide share access is what makes ransomware spread; the incident lead decides for the privileged ones.'
+  title: Disable the account the encryptor used
+  manual: "Disable {{user.name}} and every admin logged on to the host in the last day; revoke VPN and Entra ID sessions. The incident lead decides for privileged accounts."
   action: disable_account
   args: {user: '{{user.name}}'}
 - id: find-entry-and-clean
   phase: eradicate
-  title: 'Find the entry point and rebuild (manual)'
-  manual: |
-    Rebuild the story back from the first alert: the first logon (4624 type 10 or 3 from a public or unusual address, or a phishing attachment), credential theft (LSASS access, DCSync, Kerberoasting), remote execution (PsExec, WMI, WinRM, scheduled tasks), a group policy or SYSVOL script pushing the encryptor, and data theft first (rclone, MEGAcmd, archives, large uploads: double extortion).
-    Check privileged group changes (4728, 4732, 4756) and new accounts (4720). Do not decrypt in place and do not clean: rebuild affected hosts from a known-good image and restore data from the clean backup; keep the original disks (or snapshots) for forensics and a later decryptor.
-    If domain admin or a domain controller was touched, reset every privileged password and the krbtgt password twice (with the replication delay between), and rotate service account secrets. Do not pay or contact the actor from production; legal and the incident lead decide on any contact.
-- id: restore-and-release
-  phase: recover
-  title: 'Restore from the clean backup and release the host'
-  manual: |
-    Restore the data to rebuilt hosts, never over the infected ones; scan the restored data and the backup before connecting it. Lift the isolation only when the host was rebuilt or cleaned and verified by the EDR with a full scan, the entry point is closed, and the credentials were reset.
-    Re-enable the backups and watch the host and the account with a watchlist for 30 days.
-  action: release_host
-  args: {host: '{{host.name}}'}
-- id: open-case
-  phase: close
-  title: 'Record the incident and the notifications'
-  manual: 'Write the timeline, the family, the entry point, the hosts and data affected, what was exfiltrated, the backups used and the time to recover. If personal data was encrypted or taken, the data-protection officer decides on the notification to the supervisory authority within 72 hours (GDPR Art. 33) and on informing insurers and the national CSIRT; the incident lead owns this.'
-  action: create_ticket
-  args: {title: 'Ransomware incident on {{host.name}}', severity: critical, body: 'Timeline, family, entry point, hosts and data affected, backups, notifications, actions taken.'}
+  title: Find the entry point and rebuild (manual)
+  manual: "Trace back: first 4624 type 10 or 3 from a public address, credential theft, PsExec/WMI/GPO pushing the encryptor, rclone or MEGA exfiltration. Rebuild from a clean image, keep disks. DC touched: reset privileged passwords and krbtgt twice."
 escalate_if:
-- 'Any of these alerts is real: ransom notes, an extension burst, shadow copy or backup deletion, safe-mode boot set, or a burst of service stops on a host with no maintenance window. It is already an incident, hand it to the incident lead at once.'
-- 'More than one host is affected, or the encryption comes from another machine over SMB, or a domain controller, a file server, a hypervisor or the backup system is involved.'
-- 'Data theft (rclone, MEGA, large uploads) preceded it, or a domain administrator account was used.'
+- "Any real sign (notes, extension burst, shadow or backup deletion, safe-mode boot, mass service stops): it is an incident."
+- More than one host, remote encryption over SMB, or a DC, file server, hypervisor or backup system involved.
+- Data theft (rclone, MEGA, large uploads) came first, or a domain admin account was used.
 close_if:
-- {when: 'The note names belong to a malware-analysis sandbox, a security-training share or a restore from backup of a tree that contains such files, the process is the sandbox or the restore tool, no extension burst and no shadow copy deletion exist, and the owner confirms', verdict: false_positive}
-- {when: 'A documented backup, patch or maintenance job stopped services and resized or recreated shadow storage in its maintenance window, run by its service account from its usual parent, and the job owner confirms', verdict: benign_true_positive}
+- {when: "Notes belong to a malware sandbox, training share or backup restore, no extension burst or shadow deletion, owner confirms", verdict: false_positive}
+- {when: "A documented backup, patch or maintenance job in its window stopped services or resized shadow storage, owner confirms", verdict: benign_true_positive}

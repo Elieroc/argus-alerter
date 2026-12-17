@@ -1,110 +1,61 @@
 id: omega-playbook-win-c2-tunnelling-beaconing
-title: 'Tunnelling, proxying and command-and-control channel'
-summary: >-
-  A host builds a path out or in: netsh portproxy or plink/ssh forwards, ngrok, chisel, frp, ligolo or cloudflared, a process resolving hundreds of subdomains of one domain,
-  a script host looking up Telegram, Discord, pastebin or transfer.sh, or a process calling the same public address at a fixed interval. Four of the five rules are silent signals and
-  the beacon rule is an anomaly: none is an attack by itself. Decide whether this is a developer or a monitoring agent, or a channel an operator uses, and whether the host has other signals.
+title: Tunnelling, proxying and command-and-control channel
+summary: A host builds a tunnel, resolves many subdomains of one domain, or calls one address at a fixed rhythm. Decide if it is a developer or agent, or a C2 channel.
 mitre_attack: [T1090, T1572, T1071.004, T1071.001, T1102, T1095, T1021.001]
 inputs:
-  host.name: {description: 'host that built the tunnel, resolved the domain or made the connections', required: true}
-  user.name: {description: 'account the process ran as', required: true}
-  process.name: {description: 'tunnelling tool, script host or process that made the connections or lookups', required: true}
-  process.pid: {description: 'pid of the process if the sensor fills it, otherwise read it in the EDR or with tasklist', required: false}
-  process.command_line: {description: 'command line (process rules only)', required: false}
-  destination.ip: {description: 'public address contacted (beacon rule)', required: false}
-  destination.port: {description: 'port contacted (beacon rule)', required: false}
-  dns.question.name: {description: 'name resolved (script-process DNS rule)', required: false}
-  dns.question.registered_domain: {description: 'registered domain with many subdomains (DNS tunnelling rule)', required: false}
+  host.name: {description: "host that built the tunnel or made the connections", required: true}
+  user.name: {description: "account the process ran as", required: true}
+  process.name: {description: "tunnelling tool, script host or process making the connections", required: true}
+  process.pid: {description: "pid of the process (else read it in the EDR)", required: false}
+  destination.ip: {description: "public address contacted (beacon rule)", required: false}
+  dns.question.registered_domain: {description: "registered domain with many subdomains (DNS rule)", required: false}
 steps:
 - id: read-signal
   phase: qualify
-  title: 'Read what the process did and who started it'
-  manual: |
-    Read the command or the lookups as data. Process rules: `netsh interface portproxy add v4tov4 listenport=... connectaddress=...` (a forward on the host, often 3389, 445 or 5985 towards an inside machine),
-    `plink.exe -R/-L` or `ssh -R/-L/-D` (reverse or local forward), a firewall rule opening 3389 or 445 from any address, `ngrok tcp 3389`, `chisel client`, `frpc`, `ligolo-agent`, `cloudflared tunnel`, `gost`, `iodine`, `dnscat2`.
-    Lookup rules: powershell, wscript, mshta, rundll32 or certutil resolving api.telegram.org, discord.com webhooks, pastebin.com, transfer.sh, webhook.site, gofile or raw.githubusercontent.com is a C2 or exfil channel candidate.
-    List what {{process.name}} and its parent did on {{host.name}} around the alert.
+  title: Read what the process did and who started it
+  manual: "Never run the command. Suspect: netsh portproxy (3389, 445, 5985), plink/ssh -R -L -D, ngrok, chisel, frpc, ligolo, cloudflared; script hosts resolving Telegram, Discord, pastebin or transfer.sh."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert+30m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.executable']}
-  decide: >-
-    A tunnelling tool or script started by an Office document, a browser, a remote execution service or a download from the same day is an operator; go on. A developer running ngrok or cloudflared from a
-    dev workstation with a named project, or a monitoring agent, goes to the closing conditions after the owner confirms.
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name']}
+  decide: A tool started by a document, download or remote service is an operator. A dev with a named project goes to close.
 - id: network-view
   phase: qualify
-  title: 'List the connections and lookups of the process'
-  manual: |
-    Read the network and DNS events of {{process.name}} on {{host.name}} in the last two hours: remote addresses and ports, names resolved, how many connections, how large the interval between them.
-    A public address on 443 from a process that is not a browser or a known agent, a name only this host asks, or a port 53 stream to an address that is not your resolver are the markers.
+  title: List the connections and lookups of the process
+  manual: "Read the network and DNS events of {{process.name}} over 2 h. Markers: a public 443 address from a non-browser, a name only this host asks, port 53 to a non-resolver."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND event.category:network', from: alert-2h, to: alert+30m, size: 100, fields: ['@timestamp', 'destination.ip', 'destination.port', 'dns.question.name', 'event.action', 'process.executable']}
-- id: beacon-interval
-  phase: qualify
-  title: 'Measure the rhythm of the connections'
-  manual: |
-    Count the connections of the process to the destination per 5 minutes over 6 hours. A near-constant count (one connection every 30, 60 or 300 seconds with a few percent of jitter) for hours, day and night, is a beacon, as the beacon rule says.
-    Real agents also do it: an EDR, an RMM, an updater or NTP-like heartbeat to the vendor address. What separates them: signed vendor binary under Program Files, an address of the vendor, and the same behaviour on many hosts.
-    Skip the step when the alert has no destination address (lookup or process rules).
-  tool: aggregate_logs
-  args: {query: 'host.name:"{{host.name}}" AND destination.ip:"{{destination.ip}}" AND event.category:network', from: alert-6h, to: alert+30m, interval: 5m}
-  decide: 'A steady rhythm from an unsigned or user-path process to an address no other host contacts is a C2 beacon; go on. A vendor process on a vendor address seen on many hosts is an agent; go to the fleet check to confirm.'
+  args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND event.category:network', from: alert-2h, to: alert+30m, size: 50, fields: ['@timestamp', 'destination.ip', 'destination.port', 'dns.question.name']}
 - id: destination-reputation
   phase: qualify
-  title: 'Check the address'
-  manual: 'Look the address up (AbuseIPDB, your threat-intelligence platform) and its registration with RDAP: a hosting or VPS range, an address registered days ago, or one with abuse reports supports C2. A well-known CDN address does not clear it, operators hide behind CDNs. Skip it when there is no address, use the domain with the DNS tools of the next step.'
+  title: Check the address
+  manual: "Hosting or VPS range, an address registered days ago or abuse reports support C2. A CDN address does not clear it. No address: use the domain."
   tool: abuseipdb
   args: {ip: '{{destination.ip}}'}
 - id: fleet-prevalence
   phase: scope
-  title: 'See whether other hosts talk to the same destination'
-  manual: |
-    Count the hosts that contacted the address or resolved the domain in the last 7 days. Dozens of hosts with the same process name is software (find which); one or two hosts is a foothold. For DNS tunnelling, also look at the
-    length of the labels and the query types on the resolver: long random labels, TXT or NULL records, hundreds of unique names to one registered domain in minutes.
+  title: See if other hosts talk to the same destination
+  manual: "Hosts per destination over 7 days. Dozens with the same process is software. One or two is a foothold. For DNS tunnelling: long random labels, TXT/NULL, hundreds of names to one domain."
   tool: aggregate_logs
   args: {query: 'event.category:network AND (destination.ip:"{{destination.ip}}" OR dns.question.registered_domain:"{{dns.question.registered_domain}}")', from: now-7d, to: now, group_by: host.name, group_size: 20}
-- id: prior-alerts
-  phase: scope
-  title: 'Look at the other signals of the host'
-  manual: 'A tunnel or beacon is how an intruder keeps access; there is almost always something before it (download, execution from a user path, credential access) or after it (lateral movement). Open the alerts of {{host.name}} for 7 days, all rules.'
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 7}
-- id: collect-evidence
-  phase: contain
-  title: 'Collect a triage package'
-  manual: |
-    Ask the EDR for a triage package, with the memory of the process if it can be taken. By hand: `netstat -ano | findstr ESTABLISHED`, `netsh interface portproxy show all`, `netsh advfirewall firewall show rule name=all dir=in | findstr /i "3389 445"`,
-    `Get-NetTCPConnection -State Established | Select RemoteAddress,RemotePort,OwningProcess`, and the registry key `HKLM\SYSTEM\CurrentControlSet\Services\PortProxy\v4tov4\tcp` where the forwards live.
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
 - id: block-channel
   phase: contain
-  title: 'Block the destination'
-  manual: 'Block the address for 7 days outbound on the perimeter firewall (and inbound for a listener). For a named C2 or tunnelling service block the domain at the resolver or proxy. Skip it for an address that belongs to a vendor or partner you identified.'
+  title: Block the destination
+  manual: "Block the address 7 days on the perimeter firewall, or the domain at the resolver or proxy. Not a vendor or partner address."
   action: block_ip
   args: {ip: '{{destination.ip}}', duration: 7d, direction: both}
 - id: kill-tunnel
   phase: contain
-  title: 'Kill the tunnelling or beacon process'
-  manual: 'Terminate the process and its children after the triage package is taken; keep the binary and its command line. If the forward is a netsh portproxy rule, the process is netsh and already gone: remove the rule in the next step.'
+  title: Kill the tunnelling or beacon process
+  manual: "After the triage package (EDR), terminate the process and keep the binary. A netsh portproxy rule outlives netsh: remove it next."
   action: kill_process
   args: {host: '{{host.name}}', pid: '{{process.pid}}', executable: '{{process.name}}'}
 - id: remove-forward
   phase: eradicate
-  title: 'Remove the forward, the rule and the tool (manual)'
-  manual: |
-    No catalogue action covers these. Port forward: `netsh interface portproxy delete v4tov4 listenport=<port> listenaddress=<address>` (or `netsh interface portproxy reset` after you have listed them with `show all`).
-    Firewall rule: `netsh advfirewall firewall delete rule name="<name>"`. Tunnelling binary: delete it after the copy for the case, then remove what starts it (scheduled task, service, Run key; see the persistence playbooks).
-    If the tunnel reached an inside machine, treat that machine as touched: look for logons to it from this host.
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the tool, the destination, the rhythm, the hosts that share it, the account, and what was blocked and removed.'
-  action: create_ticket
-  args: {title: 'Tunnel or C2 channel on {{host.name}}', severity: high, body: 'Process, destination, rhythm, hosts sharing it, other signals, actions taken.'}
+  title: Remove the forward, rule and tool
+  manual: "Manual: netsh interface portproxy show all, then delete v4tov4 listenport=<port>. netsh advfirewall firewall delete rule name=<name>. Delete the binary and its task, service or Run key. Check logons to the inside machine reached."
 escalate_if:
-- 'A tunnelling tool, a portproxy or a beacon exists on a host with an unsigned or user-path process, no named owner and an address only this host contacts.'
-- 'The channel was set up by a process started from a document, a browser download or a remote execution service, or other intrusion signals (persistence, credential access, lateral movement) exist on the host.'
-- 'The forward exposes RDP, SMB or WinRM of an inside machine, or the DNS volume carries data out (hundreds of unique names a minute to one domain).'
+- A tunnel, portproxy or beacon from an unsigned or user-path process with no owner, to an address only this host contacts.
+- Set up by a process started from a document, browser download or remote service, or other intrusion signals on the host.
+- The forward exposes RDP, SMB or WinRM, or DNS volume carries data out.
 close_if:
-- {when: 'A developer or an administrator runs ngrok, cloudflared, plink or a forward for a named project, the owner confirms, it is on a dev host and not on a server or a domain-joined production machine', verdict: benign_true_positive}
-- {when: 'The beacon is a monitoring, EDR, RMM or updater agent signed by its vendor under Program Files, contacting the vendor''s address and seen on many hosts with the same rhythm', verdict: false_positive}
-- {when: 'The DNS volume is a CDN, a reputation or anti-spam lookup of a known security product on the allow list', verdict: false_positive}
+- {when: "A developer or admin runs ngrok, cloudflared or plink for a named project on a dev host, owner confirms", verdict: benign_true_positive}
+- {when: "Vendor-signed monitoring, EDR or RMM agent under Program Files, on the vendor address, seen on many hosts", verdict: false_positive}
+- {when: "DNS volume of a known security product on the allow list", verdict: false_positive}

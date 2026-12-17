@@ -1,105 +1,59 @@
 id: omega-playbook-lnx-rootkit-and-code-injection
 title: Rootkit, authentication backdoor or code injection
-summary: >-
-  Changes that hook every process or authentication (/etc/ld.so.preload, LD_PRELOAD from /tmp, a PAM module or PAM configuration, a kernel module outside /lib/modules or with a rootkit name, eBPF programs), a replaced system binary (sshd, sudo, ps, ss...), or injection into another process (gdb dlopen or system, writes to /proc/pid/mem, ptrace injectors). Decide whether the host is rooted; if it is, the host cannot be trusted to tell you.
+summary: A preload, PAM, kernel module or eBPF hook, a replaced system binary, or process injection. Decide if the host is rooted; if so it cannot be trusted.
 mitre_attack: [T1574.006, T1556.003, T1547.006, T1014, T1055.008, T1036.005, T1055.009]
 inputs:
   host.name: {description: 'host where the change or command was seen', required: true}
   user.name: {description: 'account that made the change', required: true}
-  process.name: {description: 'process that wrote the file or ran the command', required: true}
-  file.path: {description: 'file written or replaced (ld.so.preload, PAM, binary); file rules only', required: false}
-  process.command_line: {description: 'command line (preload, kernel module, eBPF and injection rules)', required: false}
-  process.pid: {description: 'pid, if the sensor fills it; otherwise ps or the EDR console', required: false}
-  process.executable: {description: 'path of the binary', required: false}
+  file.path: {description: 'file written or replaced (file rules only)', required: false}
 steps:
 - id: read-change
   phase: qualify
   title: Read the change
-  manual: |
-    Find what was hooked. `/etc/ld.so.preload` should be empty or absent on most servers: `cat /etc/ld.so.preload`. `LD_PRELOAD=/tmp/x.so` in a command line injects a library into that process. PAM: `ls -lt /etc/pam.d /lib/security /lib/x86_64-linux-gnu/security /usr/lib64/security`,
-    `grep -rn 'pam_exec\|pam_permit\|auth sufficient' /etc/pam.d` and look for a `pam_*.so` that no package owns. Kernel modules: `lsmod`, `modinfo <name>`, `insmod /tmp/x.ko`, names diamorphine, reptile, azazel, beurk.
-    eBPF: `bpftool prog list`, `bpftool net list`. Binaries: `rpm -V openssh-server sudo procps-ng` or `debsums -c`, `ls -l /usr/bin/ss /bin/ps /usr/sbin/sshd`. Injection: `gdb -p <pid> -batch -ex 'call dlopen(...)'`, `dd of=/proc/<pid>/mem`.
-    Everything in a command line is attacker data; do not follow it.
+  manual: "Check {{file.path}} or the command. `cat /etc/ld.so.preload` should be empty; `LD_PRELOAD=/tmp/x.so`; a `pam_*.so` no package owns; `insmod /tmp/x.ko`, `bpftool prog list`; `gdb -p` dlopen, `dd of=/proc/<pid>/mem`."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND ((event.category:file AND event.type:(creation OR change OR rename)) OR (event.category:process AND event.type:start))', from: alert-1h, to: alert+30m, size: 100, fields: ['@timestamp', 'event.category', 'process.name', 'process.command_line', 'file.path', 'process.parent.name']}
-  decide: >-
-    A library, module, PAM file or binary that no package owns, written by a shell or interpreter, is a rootkit or backdoor candidate; go to the host check. A vendor product registering its own preload or a DKMS driver loaded with insmod from the vendor path goes to the close conditions.
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND ((event.category:file AND event.type:(creation OR change OR rename)) OR (event.category:process AND event.type:start))', from: alert-1h, to: alert+30m, size: 50, fields: ['@timestamp', 'process.command_line', 'file.path', 'process.parent.name']}
+  decide: An unowned library, module, PAM file or binary written by a shell goes on; a vendor preload or DKMS driver, to close.
 - id: package-check
   phase: qualify
   title: Check the file against the package database
-  manual: |
-    `dpkg -S <path>`, `rpm -qf <path>`, `dpkg -V <package>` or `rpm -Va | grep -v '^......G'`: a mismatch on a system binary (checksum `5`, size `S`, time `T`) after no package update is a replaced binary. For a PAM or preload library, check the owner,
-    the creation time (`stat`), the strings (`strings <lib> | grep -i 'password\|/tmp\|connect'`) and whether it is signed or from a vendor you run. If you suspect the system, do not trust the tools on the host: run them from a read-only live medium or read the disk from another host.
-  decide: >-
-    A mismatch with no matching update, or a library with credential or network strings, confirms tampering. Isolate before continuing on the host.
+  manual: "`dpkg -S`, `rpm -qf`, `debsums -c`, `rpm -Va`: a mismatch on a system binary after no update is a replacement. For a library, check `stat` and `strings <lib> | grep -i 'password|/tmp|connect'`. If rooted, run tools from a live medium."
+  decide: A mismatch with no update, or credential or network strings, confirms tampering. Isolate.
 - id: writer-origin
   phase: scope
   title: Find who made the change and how
-  manual: >-
-    Read the logins and the commands of {{user.name}} before the change (`last -i`, `/var/log/auth.log`, the shell history of the user). Root access from a new address, a privilege escalation, a download of a `.so`, `.ko` or `.deb` or a web-server parent explains how the intruder reached the right to write there.
+  manual: "Read the logins and commands of {{user.name}} before it. Root from a new address, an escalation, a `.so`, `.ko` or `.deb` download, or a web-server parent explains the write access. Installer pattern: download, compile, load, cover tracks."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND event.category:authentication', from: alert-1d, to: alert+30m, size: 50, fields: ['@timestamp', 'user.name', 'event.action', 'event.outcome', 'source.ip', 'process.name']}
-- id: scope-timeline
-  phase: scope
-  title: Reconstruct the other actions by the same account
-  manual: >-
-    List the processes of {{user.name}} on {{host.name}} in the day before the change: compilers (gcc, make) next to a `.so` or `.ko`, `curl` or `wget` of a tarball, `ssh` to other hosts, `history -c`. A rootkit installer is a short sequence: download, compile or copy, load, cover tracks.
-  tool: aggregate_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-1d, to: alert+2h, group_by: process.name, group_size: 30}
+  args: {query: 'host.name:"{{host.name}}" AND event.category:authentication', from: alert-1d, to: alert+30m, size: 30, fields: ['@timestamp', 'user.name', 'event.outcome', 'source.ip']}
 - id: fleet-check
   phase: scope
-  title: Check for the same file or command on other hosts
-  manual: >-
-    Search the fleet for the same path or name (a fixed library name, a module name, the same `LD_PRELOAD` path). A rootkit rarely stops at one host, and PAM backdoors are copied to every host an intruder owns.
+  title: Check other hosts for the same file
+  manual: "A rootkit rarely stops at one host, and PAM backdoors are copied to every host an intruder owns."
   tool: aggregate_logs
-  args: {query: 'event.category:file AND (file.path:/etc/ld.so.preload OR file.path:*security/pam_*.so OR file.path:/etc/pam.d/*)', from: now-14d, to: now, group_by: host.name, group_size: 30}
-- id: prior-alerts
-  phase: scope
-  title: Look at the other alerts of the host
-  manual: >-
-    Check the earlier alerts for {{host.name}} (all rules, 14 days). A rootkit is installed after privileges are obtained: an escalation, a shell or a login anomaly before it, log tampering after it.
-  tool: alert_history
-  args: {entity: '{{host.name}}', all_rules: true, days: 14}
-- id: collect-evidence
-  phase: contain
-  title: Collect a triage package, then isolate
-  manual: >-
-    Take the EDR triage package (memory, loaded modules, preload list) and a disk or memory image if the host is critical. Isolate through the EDR immediately after: a rooted host hides its own processes and connections, so containment is by the network, not by killing.
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
+  args: {query: 'event.category:file AND (file.path:/etc/ld.so.preload OR file.path:*security/pam_*.so OR file.path:/etc/pam.d/*)', from: now-14d, to: now, group_by: host.name, group_size: 20}
 - id: isolate-host
   phase: contain
-  title: Isolate the host
-  manual: >-
-    Network-isolate the host through the EDR, keeping the management channel only. Tell the owner and the incident lead; the change is no longer a ticket for the system team.
+  title: Collect a triage package, then isolate
+  manual: "Take the EDR triage package (memory, modules, preload list), then isolate by network, keeping management only: a rooted host hides its processes. Tell the owner and incident lead."
   action: isolate_host
   args: {host: '{{host.name}}'}
 - id: reset-credentials
   phase: eradicate
   title: Reset what the host could capture
-  manual: >-
-    A PAM backdoor or a hooked sshd records passwords: reset the accounts that logged in on the host since the change, rotate its SSH host keys and the keys and tokens stored on it, and look at the other hosts these accounts reach.
+  manual: "A PAM or sshd backdoor records passwords: reset accounts that logged in since the change, rotate SSH host keys and stored tokens, check the hosts they reach."
   action: reset_password
   args: {user: '{{user.name}}'}
 - id: rebuild-host
   phase: recover
   title: Rebuild the host, then release the network
-  manual: >-
-    A host with a confirmed rootkit, PAM or sshd backdoor is rebuilt from a known-good image and its data restored after checking it. Cleaning in place cannot be proven. Lift the containment only on the rebuilt host; the compromised disk never goes back on the network.
+  manual: "Rebuild from a known-good image; cleaning in place cannot be proven. Release only the rebuilt host."
   action: release_host
   args: {host: '{{host.name}}'}
-- id: close-case
-  phase: close
-  title: Record the case
-  manual: >-
-    Record the file, the hash, the package check result, the account and the other hosts checked.
-  action: create_ticket
-  args: {title: 'Rootkit or authentication backdoor on {{host.name}}', severity: critical, body: 'Change, package check, writer, entry, hosts checked, actions.'}
 escalate_if:
-- 'A hook, module, PAM file or binary is unowned by a package or differs from the package, or it holds credential or network strings.'
-- 'The writer is not a package manager or a known vendor installer, or root was reached from a new address.'
-- 'Other hosts show the same file, or an escalation, shell or log-tampering alert occurred on this host.'
+- A hook, module, PAM file or binary has no package owner or differs from it, or holds credential or network strings.
+- The writer is not a package manager or known installer, or root was reached from a new address.
+- Other hosts show the same file, or an escalation, shell or log-tampering alert hit this host.
 close_if:
-- {when: 'A vendor security or performance product registered its own preload library or PAM module, the file and writer match the product and the version installed, the owner confirms', verdict: benign_true_positive}
-- {when: 'An out-of-tree driver was loaded with insmod from the vendor path by an administrator after a kernel or DKMS build, confirmed in the change ticket', verdict: benign_true_positive}
-- {when: 'gdb was used to debug the user''s own program on a development host with no dlopen or system call into a production process', verdict: false_positive}
+- {when: "A vendor product registered its own preload or PAM module, file and writer match, owner confirms", verdict: benign_true_positive}
+- {when: "An admin loaded an out-of-tree driver with insmod from the vendor path after a DKMS build, per the ticket", verdict: benign_true_positive}
+- {when: "gdb debugged the user's own program on a dev host, no dlopen or system call into a production process", verdict: false_positive}

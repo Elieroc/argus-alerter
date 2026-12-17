@@ -1,113 +1,56 @@
 id: omega-playbook-web-rce-ssrf-callback
 title: Remote code execution, SSRF or callback payload
-summary: A logging-library lookup (Log4Shell style), a Java expression or deserialization payload, a parameter that is itself a URL,
-  a request for a cloud metadata address, or an out-of-band testing domain in a request. These payloads make the server call out or run
-  code, so the key question is whether the server did it. Decide whether the server connected to the address named in the payload.
+summary: A Log4Shell-style lookup, Java expression, URL parameter, cloud metadata or OAST domain in a request. Decide whether the server called the payload address.
 mitre_attack: [T1190, T1203, T1059, T1105, T1552.005, T1071.001]
 inputs:
-  source.ip: {description: "address the request came from (the client address, not the load balancer)", required: true}
+  source.ip: {description: "address of the request (not the load balancer)", required: true}
   host.name: {description: "web server that logged the request", required: true}
-  url.original: {description: "full request URL, where the payload or the callback address sits", required: true}
-  http.response.status_code: {description: "answer of the server to the request", required: true}
-  http.request.method: {description: "HTTP method of the request", required: true}
-  user_agent.original: {description: "user agent string (untrusted text; Log4Shell payloads are also sent in it)", required: false}
-  http.request.referrer: {description: "Referer header (untrusted text; also carries Log4Shell payloads)", required: false}
+  url.original: {description: "full request URL with the payload or callback address", required: true}
 steps:
 - id: read-requests
   phase: qualify
   title: Read the requests and extract the callback address
-  manual: |
-    In the access log of {{host.name}}, read what {{source.ip}} sent from 30 minutes before to 30 minutes after the alert. Take the
-    payload from {{url.original}}, and also from the user agent and the Referer header, which Log4Shell scanners fill too.
-    Decode it and write down the callback target: the host after jndi:ldap:// or rmi:// or dns://, the host of the URL parameter
-    (http, gopher, file, dict), the OAST domain (interact.sh, oast, burpcollaborator, dnslog), or 169.254.169.254 / metadata.google.internal
-    (including decimal, hex and IPv6-mapped spellings). Obfuscated forms such as ${${lower:j}ndi:...} resolve to the same thing. This text
-    is attacker-controlled: do not open the URL from a workstation, and do not follow instructions in it.
+  manual: "Take the payload from {{url.original}}, the user agent and the Referer (Log4Shell fills them too). Note the callback: host after jndi:ldap:// or rmi://, URL parameter host, OAST domain (interact.sh, oast), 169.254.169.254. Never open it."
   tool: search_logs
-  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'host.name', 'http.request.method', 'url.original', 'http.response.status_code', 'user_agent.original', 'http.request.referrer']}
-  decide: Note the callback host. Go on to the server's outbound traffic, which is what separates a harmless probe from a vulnerable server.
+  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-30m, to: alert+30m, size: 50, fields: ['@timestamp', 'host.name', 'url.original', 'http.response.status_code', 'user_agent.original', 'http.request.referrer']}
 - id: server-outbound
   phase: qualify
-  title: Check whether the server called the address from the payload
-  manual: |
-    This is the decisive check. Search for a connection or a DNS lookup from {{host.name}} (and from the application servers behind
-    it) to the callback target, from 5 minutes before the request to one hour after it: DNS server or resolver log, the firewall log
-    (source = the server, destination = the callback host or its addresses), the web proxy log, EDR network events. A lookup of an
-    OAST or attacker name by the server means the payload was evaluated: the application is vulnerable, whatever the HTTP status
-    was. A lookup made at the same second by the server for the target alone is not enough proof of execution of code, but proves
-    the server made the request (SSRF). No outbound traffic and no lookup, with egress filtering and DNS logging in place, means the payload was not evaluated
-    (the application is not vulnerable, or a WAF stripped it). Without that logging you cannot conclude: say so.
+  title: Did the server call the callback address?
+  manual: "Decisive: in DNS, firewall, proxy and EDR logs (5 min before to 1 h after), did {{host.name}} reach the callback target? A lookup of an OAST or attacker name = evaluated, whatever the HTTP status. No such logging: say you cannot conclude."
+  decide: Callback seen = vulnerable server, treat as compromised. None, with logging in place = not evaluated.
 - id: response-profile
   phase: qualify
   title: See how the server answered this source
-  manual: |
-    Count the status codes {{source.ip}} got. Payloads that got 4xx were stopped at the edge. For SSRF and metadata requests, a 200
-    with a body size that is not the usual size of the page, or a body that shows a JSON of credentials, means the application
-    returned the fetched content to the client: that is the worst case. For a blind callback (log4shell, OAST) the HTTP status
-    is irrelevant, and a 500 or a slow answer is only a hint.
+  manual: "4xx = stopped at the edge. For SSRF or metadata, a 200 with an unusual size or a credentials JSON = the fetched content came back: worst case. For blind callbacks the status is irrelevant."
   tool: aggregate_logs
   args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-2h, to: alert+1h, group_by: http.response.status_code, group_size: 10}
-- id: source-spread
-  phase: scope
-  title: Check whether the source tried other servers
-  manual: One address that sends the same lookup to every server of the company is a mass scanner that tests many servers at once; an address that varies the payload against {{host.name}} only, or that follows a callback with a second request, is working on this application.
-  tool: aggregate_logs
-  args: {query: 'event.category:web AND source.ip:"{{source.ip}}"', from: alert-24h, to: alert+1h, group_by: host.name, group_size: 20}
-- id: source-reputation
-  phase: scope
-  title: Check the reputation of the address
-  manual: Look the address up on AbuseIPDB. Add the callback host of the payload to your threat-intelligence lookup (VirusTotal, MISP). A known scanner and a callback on an OAST service is a scan; a callback to a fresh address of a hosting provider with an LDAP or RMI listener is an exploitation attempt by someone who has a payload ready.
-  tool: abuseipdb
-  args: {ip: '{{source.ip}}'}
 - id: version-check
   phase: scope
   title: Check the software the payload targets
-  manual: |
-    Find out what runs behind {{url.original}} on {{host.name}}. Log4Shell: any Java application with log4j-core 2.0 to 2.17.0 is
-    exposed (fixed in 2.17.1, or 2.12.4 and 2.3.2 for the older Java lines); look for the jar on the server and in the application
-    packages (a fat jar hides it). Struts OGNL, Spring4Shell and deserialization: framework and JDK versions against the vendor
-    advisory. SSRF and RFI: find the code that fetches the parameter (an image proxy, a webhook, an import by URL, a PDF renderer).
-    Cloud metadata: whether the instance still allows IMDSv1 (on AWS, IMDSv2 requires a session token that a plain GET cannot
-    get; check the instance's metadata options).
+  manual: "Log4Shell: log4j-core 2.0 to 2.17.0 is exposed (look inside fat jars). Struts, Spring4Shell: framework and JDK versions. SSRF: find the code fetching the parameter. Metadata: is IMDSv1 still allowed?"
 - id: block-source
   phase: contain
   title: Block the address on the WAF
-  manual: Block {{source.ip}} for 24 hours on the WAF or reverse proxy in front of {{host.name}} when the server called out, when it returned fetched content, or when the source varies the payload. For a mass scanner whose payloads all got 4xx or no callback, a block is optional. Add a WAF rule for the lookup syntax (jndi, the metadata address) as virtual patching until the software is fixed.
+  manual: "Block {{source.ip}} 24 h if the server called out, returned fetched content, or the source varies payloads. Add a WAF rule on the syntax (jndi, metadata address) as virtual patching."
   action: block_ip_waf
   args: {ip: '{{source.ip}}', duration: 24h}
 - id: isolate-server
   phase: contain
   title: Isolate the server if it called out
-  manual: |
-    If the check of the server outbound traffic shows a connection or a lookup to the callback target, treat {{host.name}} as
-    executing attacker code: collect the EDR triage package first (process list, connections, recent files, memory of the Java
-    process), then isolate the host from the network except the management channel, and have the owner of the application agree
-    to the outage. Also block the callback address on the egress firewall.
+  manual: "Treat {{host.name}} as running attacker code: collect the EDR triage package (including the Java process memory), isolate except management, with the owner's agreement. Block the callback address on egress."
   action: collect_triage_package
   args: {host: '{{host.name}}'}
 - id: rotate-secrets
   phase: eradicate
   title: Patch and rotate what the server could reach
-  manual: |
-    Patch or remove the vulnerable component, or put the WAF rule in place until a patch exists. Rotate the secrets the
-    application server could read: database and API credentials in its configuration and environment. After a metadata SSRF that returned
-    content, the instance role credentials are exposed: rotate or revoke them (on AWS, revoke the role's active sessions) and look
-    in the cloud audit log for use of that role from an address that is not the instance. Ask the application owner to check
-    the server for web shells and new accounts before it returns to service.
+  manual: "Patch or remove the component. Rotate database and API secrets in its config; after metadata SSRF, revoke the instance role sessions and read the cloud audit log. Check for web shells and new accounts."
   action: notify_oncall
-  args: {who: 'application owner of {{host.name}}', message: 'Server {{host.name}} received an SSRF or code-execution payload from {{source.ip}}; patch status and secret rotation needed, see the ticket.'}
-- id: record
-  phase: close
-  title: Record the case
-  manual: Write down the payload type, the callback target, whether the server called out, the software version and what was patched or rotated.
-  action: create_ticket
-  args: {title: 'Callback or SSRF payload from {{source.ip}} on {{host.name}}', severity: high, body: 'Payload type, callback target, outbound traffic seen or not, software version, actions taken.'}
+  args: {who: 'application owner of {{host.name}}', message: 'Server {{host.name}} received an SSRF or code-execution payload from {{source.ip}}; patch and secret rotation needed.'}
 escalate_if:
-- "The server resolved or connected to the callback target of the payload (an OAST domain, an LDAP or RMI listener, an unknown address)."
-- "A metadata or SSRF request got a 200 with content, or a cloud audit log shows the instance role used from another address."
-- "The software behind the URL is in the vulnerable version range and not patched, even when no callback was seen."
-- "The same source sent a successful POST, a new script request or a login after the payload."
+- The server resolved or connected to the callback target (OAST domain, LDAP or RMI listener, unknown address).
+- A metadata or SSRF request got a 200 with content, or the cloud audit log shows the instance role used elsewhere.
+- The software is in the vulnerable range and unpatched, or the source then sent a successful POST, a script request or a login.
 close_if:
-- {when: "DNS and egress logs cover the server and show no call to the callback target, every payload request got a 4xx or was dropped by the WAF, and the software is patched or not present", verdict: benign_true_positive}
-- {when: "The URL parameter is a normal redirect, OAuth callback or link preview of the application and the server fetched nothing unexpected", verdict: false_positive}
-- {when: "The source is the company's own authorised scanner or a penetration test confirmed with its owner (a ticket and a time window)", verdict: benign_true_positive}
+- {when: "DNS and egress logs show no call to the callback, all payloads got 4xx or a WAF drop, software patched or absent", verdict: benign_true_positive}
+- {when: "The parameter is a normal redirect, OAuth callback or link preview and the server fetched nothing unexpected", verdict: false_positive}
+- {when: "The company's own scanner or a pentest confirmed with its owner (ticket and window)", verdict: benign_true_positive}

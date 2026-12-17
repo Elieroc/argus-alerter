@@ -1,97 +1,64 @@
 id: omega-playbook-win-data-staging-exfiltration
-title: 'Data staging and exfiltration'
-summary: >-
-  Data being collected and sent out: rclone or MEGAcmd copying to a cloud remote, azcopy, aws s3, gsutil or az storage uploads, a PowerShell script block that POSTs files, a password-protected
-  archive of user documents, or one account reading 300 or more files on network shares within five minutes. Ransomware crews steal before they encrypt, so this family is often the first
-  alert of a larger case. Decide whether the data left the company, to whom, and whether encryption or extortion follows.
+title: Data staging and exfiltration
+summary: Data is collected and sent out (rclone, azcopy, aws s3, a POST script, encrypted archive, mass share reads). Decide if data left, to whom, and if ransomware follows.
 mitre_attack: [T1567.002, T1048, T1537, T1041, T1560.001, T1039, T1119]
 inputs:
-  host.name: {description: 'host that archived, read or uploaded the data', required: true}
-  user.name: {description: 'account that ran the tool or read the files', required: true}
-  process.name: {description: 'tool that ran (rclone.exe, azcopy.exe, 7z.exe, powershell.exe)', required: false}
-  process.command_line: {description: 'command line with the source folder and the destination remote or URL (process rules)', required: false}
-  source.ip: {description: 'address of the client that read the shares (share mass-read rule)', required: false}
-  winlog.event_data.ShareName: {description: 'network share that was read (share mass-read rule)', required: false}
-  powershell.file.script_block_text: {description: 'script block that uploaded the data (PowerShell rule)', required: false}
+  host.name: {description: "host that archived, read or uploaded the data", required: true}
+  user.name: {description: "account that ran the tool or read the files", required: true}
+  process.name: {description: "tool that ran (rclone.exe, azcopy.exe, 7z.exe)", required: false}
 steps:
 - id: read-command
   phase: qualify
-  title: 'Read the command, the source and the destination'
-  manual: |
-    Read the command or script block as data. rclone: `rclone copy C:\Data mega:backup --transfers 8` (the remote name `mega:`, `s3:`, `b2:`, `sftp:` and the config in `%APPDATA%\rclone\rclone.conf` give the destination, read that file as evidence, it holds credentials).
-    azcopy `copy <source> https://<account>.blob.core.windows.net/<container>?<SAS>`; `aws s3 cp|sync <source> s3://<bucket>`; `gsutil cp`; `az storage blob upload`; PowerShell `Invoke-RestMethod -Method Post -InFile`, `WebClient.UploadFile`. Archives: `7z a -p<password> -mhe=on C:\Temp\d.7z C:\Users\<name>\Documents\*`.
-    Note the source folder, the size if shown, and the destination account or bucket: data sent to a cloud account the company does not own is the finding. List what {{user.name}} ran on {{host.name}} before and after.
+  title: Read the command, the source and the destination
+  manual: "Read the command as data: rclone copy <dir> mega:, azcopy to a blob SAS URL, aws s3 sync, Invoke-RestMethod -InFile, 7z a -p. Note the source folder and the destination account: a cloud account the company does not own is the finding."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-1h, to: alert+30m, size: 100, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name', 'process.executable']}
-  decide: 'A transfer tool or archive started by a shell, a remote execution parent or from a user-writable path, with a personal cloud remote, is exfiltration; go on. A known backup job under its service account, to the company''s own bucket, goes to the closing conditions.'
+  args: {query: 'host.name:"{{host.name}}" AND user.name:"{{user.name}}" AND event.category:process AND event.type:start', from: alert-1h, to: alert+30m, size: 50, fields: ['@timestamp', 'process.name', 'process.command_line', 'process.parent.name']}
+  decide: A tool from a shell or remote parent to a personal cloud is exfiltration. A known backup job goes to close.
 - id: volume-and-reach
   phase: qualify
-  title: 'Measure how much was read and from where'
-  manual: |
-    For the shares signal, event 5145 shows the account reading files on a share; more than 300 in five minutes from a client that is not a backup, antivirus or sync agent is collection. Group the reads by share and by server: the Finance, HR or R&D share is not the same as a profile folder.
-    For the other signals, count the upload connections of the tool and their volume.
+  title: Measure how much was read and from where
+  manual: "Event 5145: more than 300 reads in 5 min from a client that is not backup, antivirus or sync is collection. Group by share: Finance, HR or R&D is worse than a profile folder."
   tool: aggregate_logs
   args: {query: 'event.code:5145 AND user.name:"{{user.name}}"', from: alert-2h, to: alert+30m, group_by: winlog.event_data.ShareName, group_size: 20}
 - id: destination-view
   phase: qualify
-  title: 'Read the connections of the tool'
-  manual: |
-    List the network connections of {{process.name}} on {{host.name}} around the alert: remote addresses, how long the connection stayed and how often. Cloud storage hosts (mega.nz, *.blob.core.windows.net, s3.amazonaws.com, storage.googleapis.com, dropbox, anonfiles-like drop sites) taken with the process name give the destination.
-    For a host with a firewall or proxy, read the bytes sent to that destination there: tens of megabytes is a file or two, gigabytes is the dataset.
+  title: Read the connections of the tool
+  manual: "Remote addresses, duration and frequency of {{process.name}} (mega.nz, blob.core.windows.net, s3, storage.googleapis.com, dropbox). Bytes sent in the proxy or firewall: megabytes is a file, gigabytes is the dataset."
   tool: search_logs
-  args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND event.category:network', from: alert-1h, to: alert+2h, size: 50, fields: ['@timestamp', 'destination.ip', 'destination.port', 'dns.question.name', 'event.action']}
+  args: {query: 'host.name:"{{host.name}}" AND process.name:"{{process.name}}" AND event.category:network', from: alert-1h, to: alert+2h, size: 30, fields: ['@timestamp', 'destination.ip', 'destination.port', 'dns.question.name']}
 - id: history-of-tool
   phase: scope
-  title: 'Check whether the account or host ever ran this tool before'
-  manual: 'A backup operator runs rclone or azcopy every night from the same host. A tool that appears for the first time on the host or account is the anomaly; a monthly sync that always went to the same bucket is not. Look at 30 days by host.'
+  title: Check if this tool ran here before
+  manual: "A backup operator runs rclone nightly from the same host. A first appearance on the host or account is the anomaly. 30 days per host."
   tool: aggregate_logs
   args: {query: 'event.category:process AND event.type:start AND process.name:"{{process.name}}"', from: now-30d, to: now, group_by: host.name, group_size: 20}
 - id: prior-alerts
   phase: scope
-  title: 'Look for the earlier signals of the host and the account'
-  manual: |
-    Exfiltration comes after access and collection: credential theft, remote execution, discovery of shares, a remote access tool, a service or task persistence. Open the alerts of {{host.name}} and of {{user.name}} for 7 days (all rules).
-    In particular look for shadow copy deletion, ransom notes or service stops: data theft followed by them is a ransomware case and needs the ransomware playbook now.
+  title: Look for earlier signals of the account
+  manual: "Exfiltration follows access: credential theft, remote execution, share discovery, a remote tool. Shadow copy deletion or a ransom note means ransomware: switch playbooks now."
   tool: alert_history
   args: {entity: '{{user.name}}', all_rules: true, days: 7}
-- id: collect-evidence
-  phase: contain
-  title: 'Collect a triage package and keep the staging area'
-  manual: |
-    Ask the EDR for a triage package before the archive or staging folder is deleted. By hand, keep a copy of the archive list (`7z l <archive>` shows names without the password for most header-unencrypted archives, `-mhe` hides them),
-    the rclone config, the PowerShell script block, and the connection list (`netstat -ano`, `Get-NetTCPConnection`). Do not open the archive on a production machine.
-  action: collect_triage_package
-  args: {host: '{{host.name}}'}
 - id: cut-transfer
   phase: contain
-  title: 'Stop the transfer'
-  manual: 'Isolate the host when the upload is running or the account is not the usual one, so no more data leaves; the management channel stays up. For a share mass-read, the source address is the client, find its host name in DHCP or DNS and isolate that one.'
+  title: Stop the transfer
+  manual: "Isolate the host if the upload is running or the account is unusual (EDR keeps the management channel). Share mass-read: find the client's host from the source IP in DHCP or DNS and isolate that one. Triage package first."
   action: isolate_host
   args: {host: '{{host.name}}'}
 - id: disable-account
   phase: contain
-  title: 'Disable the account that read or sent the data'
-  manual: 'Disable the account when the transfer or reads were not its owner''s work (the owner does not recognise the command, the hours or the host), and revoke its cloud and VPN sessions. Cut the key or SAS token in the destination service if you control it (the SAS token is in the azcopy URL).'
+  title: Disable the account that read or sent the data
+  manual: "If the owner does not recognise the command, hours or host: disable it, revoke cloud and VPN sessions, cancel the SAS token or key at the destination if you control it."
   action: disable_account
   args: {user: '{{user.name}}'}
 - id: assess-loss
   phase: eradicate
-  title: 'Decide what left and who must be told (manual)'
-  manual: |
-    Rebuild the list of what was in the source folders and on the shares that were read; ask the data owners what sensitive data they hold (personal data, contracts, source code, credentials). Check the destination for what remained: for your own bucket, the provider's access log;
-    for a personal cloud account, the company cannot see it, assume the whole staged volume. Record the earliest time of the staging and of the first upload to date the incident.
-    If personal data may have left, the data-protection officer decides on the notification to the supervisory authority (72 hours under GDPR) and to the people concerned; contact legal early. Do not contact the attacker from a production host.
-- id: open-case
-  phase: close
-  title: 'Record the case'
-  manual: 'Write the tool, the source, the destination, the volume, the account, the time span, and the decision on notification.'
-  action: create_ticket
-  args: {title: 'Data staging or exfiltration from {{host.name}}', severity: critical, body: 'Tool, source folders, destination, volume, account, other signals, notification decision, actions taken.'}
+  title: Decide what left and who must be told
+  manual: "Manual: list the source folders and shares with their data owners (personal data, contracts, code, credentials). Date the staging and first upload. Personal data: the DPO decides on notification (72 h under GDPR); involve legal early."
 escalate_if:
-- 'An upload tool, an upload script or a password-protected archive ran from an account or host with no history of it, towards a cloud account the company does not own.'
-- 'The staged data holds personal data, contracts, source code or credentials, or the volume is more than a few hundred megabytes.'
-- 'Other signals on the same host or account in 7 days (credential theft, remote execution, remote access tool, shadow copy deletion, ransom note), or several hosts show the same destination.'
+- An upload tool or encrypted archive ran with no history on the account or host, to a cloud account the company does not own.
+- The data holds personal data, contracts, code or credentials, or the volume is above a few hundred megabytes.
+- Other signals in 7 days (credential theft, remote execution, shadow copy deletion), or several hosts share the destination.
 close_if:
-- {when: 'A documented backup, migration or sync job under its service account, from its usual host and parent, to the company''s own bucket or remote, confirmed by the job owner and matching 30 days of history', verdict: benign_true_positive}
-- {when: 'A user protected an archive of their own files with a password for a legitimate recipient and the archive stayed on the host, no upload followed, and the user confirms', verdict: benign_true_positive}
-- {when: 'The share mass-read is a backup, antivirus, indexing or file-sync service account seen at the same volume every day', verdict: false_positive}
+- {when: "A documented backup or sync job under its service account, usual host, to the company bucket, matching 30 days of history", verdict: benign_true_positive}
+- {when: "A user password-protected their own files for a legitimate recipient, archive stayed on the host, user confirms", verdict: benign_true_positive}
+- {when: "Share mass-read by a backup, antivirus or sync account at the same volume every day", verdict: false_positive}
