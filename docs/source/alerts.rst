@@ -79,14 +79,14 @@ versus
          from_addr: "no-reply@example.com"
          email: "customer@example.com"
      - email:
-         from_addr: "elastalert@example.com""
+         from_addr: "argus@example.com""
          email: "devs@example.com"
 
 If multiple of the same alerter type are used, top level settings will be used as the default and inline settings will override those
 for each alerter.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    - A rule naming an alerter that does not exist, or an alerter option that is invalid, is rejected at load:
      ``argus validate`` finds it before the daemon starts.
@@ -121,7 +121,7 @@ It is mandatory to enclose the ``@timestamp`` field in quotes since in YAML form
 In case the rule matches multiple objects in the index, only the first match is used to populate the arguments for the formatter.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    A subset of Python ``str.format`` is implemented: ``{}``, ``{0}`` and ``{name}``. Format specifications such as
    ``{:>5}`` or ``{0:.2f}`` are ignored (the value is printed as is).
@@ -158,7 +158,7 @@ Top fields are accessible via `{{field_name}}` or `{{_data['field_name']}}`, `_d
 If `_data` conflicts with your top level data, use  ``jinja_root_name`` to change its name.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Templates are rendered with `minijinja <https://docs.rs/minijinja>`_, which is close to but not identical to
    Python Jinja2: the common syntax, tests and filters work, Python methods called on values (``"x".upper()``) may
@@ -218,7 +218,7 @@ With ``alert_text_type: aggregation_summary_only``::
 ruletype_text is the sentence written by the rule type (for example ``At least 50 events occurred between ...``).
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Timestamps in the field values are printed in UTC with a ``Z`` suffix; ElastAlert 2 keeps the original offset of
    the document. With the ``TimeEnhancement`` match enhancement, the time range sentence of ``frequency``, ``spike``,
@@ -286,7 +286,7 @@ Optional:
 ``alert_missing_value``: Text to replace any match field not found when formating strings. Defaults to ``<MISSING_TEXT>``.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ``alert_field_fallbacks``: what to show for a field a match does not have, before ``alert_missing_value``. It applies
    to ``alert_subject_args``, ``alert_text_args`` and ``alert_text_kw``, and like any option it can be set once in
@@ -349,7 +349,7 @@ Example usage using new-style format::
     alerta_text:  "Probe {hostname} is UP at {logdate} GMT"
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ``alerta_use_match_timestamp`` and ``alerta_use_qk_as_resource`` are applied per alert (ElastAlert 2 overwrites its
    stored resource the first time). ``createTime`` is in UTC (ElastAlert 2 uses the local clock labelled ``Z``).
@@ -429,7 +429,7 @@ Alternatively you can use the ``alertmanager_fields`` option to define a diction
       someLabel: "someElasticFieldName"
       someOtherLabel: "someOtherElasticFieldName"
 
-Annotations are similar to labels where it can either be a static value or formatted using jinja2 templates. The only difference is that ``alert_text`` and ``alert_subject`` are merged back into the dictionary defined by ``alertmanager_annotations`` and are subjected to [different formatting rules](https://elastalert3.neopipe.fr/ruletypes.html#alert-subject).
+Annotations are similar to labels where it can either be a static value or formatted using jinja2 templates. The only difference is that ``alert_text`` and ``alert_subject`` are merged back into the dictionary defined by ``alertmanager_annotations`` and are subjected to [different formatting rules](ruletypes.html#alert-subject).
 
 For example::
 
@@ -547,7 +547,7 @@ Example When to use aws_profile usage::
     ses_email: "xxxx1@xxx.com"
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Mail is sent with the SES API, not SMTP. See the note under SNS about credentials.
 
@@ -603,7 +603,7 @@ Example When to use aws_profile usage::
     sns_aws_profile: 'default'
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Credentials: the key pair in the rule (``<alerter>_aws_access_key_id`` / ``_secret_access_key``), a profile
    (``<alerter>_aws_profile``, keys read from ``~/.aws/credentials`` or ``~/.aws/config``, honouring
@@ -657,7 +657,7 @@ Example when using aws_profile::
     sqs_aws_profile: 'default'
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The region is taken from the queue URL. See the note under SNS about credentials.
 
@@ -687,7 +687,7 @@ Example usage::
     chatwork_room_id: "xxxxxxxxx"
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The message is cut at 2047 characters.
 
@@ -842,7 +842,7 @@ Optional:
 ``dingtalk_sign``: DingTalk HMAC secret, used for message authentication. See https://open.dingtalk.com/document/robots/customize-robot-security-settings for more information. Note that the algorithm provides authentication that *some* message was recently sent (within an hour) but does not authenticate the integrity of the current message itself. 
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    A ``dingtalk_msgtype`` other than ``text``, ``markdown``, ``single_action_card`` and ``action_card`` is rejected at
    load (ElastAlert 2 fails at send time). The ``dingtalk_sign`` signature is computed for each alert; ElastAlert 2
@@ -885,7 +885,7 @@ Example usage::
     discord_embed_icon_url: "https://humancoders-formations.s3.amazonaws.com/uploads/course/logo/38/thumb_bigger_formation-elasticsearch.png"
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Only one webhook URL: a list is rejected at load. The embed is cut at 2047 characters.
 
@@ -991,7 +991,7 @@ Example assets_dir, email_image_keys, email_image_values::
 	email_image_values: ["my_logo.png"]
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    **Not supported**: ``email_image_keys`` / ``assets_dir`` (inline images), and ``smtp_cert_file`` / ``smtp_key_file``
    (a warning is logged). Everything else works, including STARTTLS, ``smtp_ssl``, ``smtp_auth_file`` and
@@ -1030,7 +1030,7 @@ Example usage::
     exotel_from_number: "Exotel from number"
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The alert succeeds when Exotel answers HTTP 200. ElastAlert 2 always reports a failure after sending (it compares the
    response object to 200), so it retries and the SMS is sent again.
@@ -1124,7 +1124,7 @@ Optional:
 ``gelf_timeout``: Custom timeout.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ``gelf_ca_cert`` with ``gelf_type: tcp`` is rejected at load (ElastAlert 2's TLS path for TCP cannot work), and so is
    a ``gelf_type`` other than ``http`` and ``tcp``. With HTTP, the status is not checked, as in ElastAlert 2. The ``host``
@@ -1263,7 +1263,7 @@ Example usage with json string formatting::
       }
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Invalid templates make the alert fail when it is sent, as in ElastAlert 2.
 
@@ -1433,7 +1433,7 @@ A few words about ``ioc_tlp_id`` and ``ioc_type_id``. ``ioc_tlp_id`` can be of t
 You can find complete examples of rules in the repository under the 'examples' folder.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    An ``iris_type`` other than ``alert`` and ``case`` is rejected at load (ElastAlert 2 silently sends nothing).
 
@@ -1583,7 +1583,7 @@ Example usage::
       - My Custom Value 2
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Jira is contacted on the first alert, not at load, so ``argus validate`` works offline.
    Searching for an existing ticket (``jira_bump_tickets``) uses ``/rest/api/3/search/jql`` on Jira Cloud and
@@ -1631,7 +1631,7 @@ Example usage::
     line_to: "Your user id"
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ``line_channel_access_token`` and ``line_to`` are both required and checked at load (ElastAlert 2 declares them
    but never checks them). The message is cut at 4800 characters.
@@ -1797,7 +1797,7 @@ Optional:
 
 ``ms_power_automate_body_text_size``: By default, this field is not set, and has the default behavior in MS Power Automate. This field supports the values, default, small, medium, large and extraLarge.
 
-``ms_power_automate_alert_summary``: Microsoft Power Automate use this value for notification title, defaults to `alert_subject <https://elastalert3.neopipe.fr/alerts.html#alert-subject>`_. You can set this value with arbitrary text if you don't want to use the default.
+``ms_power_automate_alert_summary``: Microsoft Power Automate use this value for notification title, defaults to `alert_subject <alerts.html#alert-subject>`_. You can set this value with arbitrary text if you don't want to use the default.
 
 ``ms_power_automate_proxy``: By default Argus Alerter will not use a network proxy to send notifications to MS Teams. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
@@ -1969,7 +1969,7 @@ Example opsgenie_details with kibana_discover_url::
       Testing: 'yes'
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Options formatted with ``.format(**match)`` fail like in ElastAlert 2 when a field is missing. Only ``{name}`` and
    ``{name[key]}`` references are understood.
@@ -2036,7 +2036,7 @@ See https://developer.pagerduty.com/api-reference/b3A6Mjc0ODI2Nw-send-an-event-t
 ``pagerduty_v2_payload_include_all_info``: If True, this will include the entire Elasticsearch document as a custom detail field called "information" in the PagerDuty alert.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    NTLM proxy authentication is not supported: ``pagerduty_proxy_login`` / ``pagerduty_proxy_pass`` are rejected at load.
 
@@ -2198,7 +2198,7 @@ The alerter requires the following options:
 
 ``cmdb_ci``: The configuration item to attach the incident to.
 
-``caller_id``: The caller id (email address) of the user that created the incident (elastalert@somewhere.com).
+``caller_id``: The caller id (email address) of the user that created the incident (argus@somewhere.com).
 
 
 Optional:
@@ -2237,7 +2237,7 @@ Example usage::
         u_affected_site: 'Sample Location'
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The description holds only the last match, as in ElastAlert 2.
 
@@ -2381,7 +2381,7 @@ Example slack_attach_opensearch_discover_url, slack_opensearch_discover_color, s
 ``slack_jira_ticket_title``: The title of the Jira Ticket url attachment. Defaults to ``Jira Ticket``.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ``slack_attach_jira_ticket_url`` (with ``slack_jira_ticket_color`` and ``slack_jira_ticket_title``) links the
    ticket opened by the ``jira`` alerter of the same rule. With several ``slack_channel_override`` channels, one
@@ -2459,7 +2459,7 @@ Example usage::
     victorops_message_type: "INFO"
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The entity display name is computed for each alert (ElastAlert 2 keeps the first one for the life of the alerter).
 
@@ -2497,7 +2497,7 @@ Example usage::
     stomp_destination: "/queue/ALERT"
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    STOMP 1.0 to 1.2 over plain TCP, without TLS, as in ElastAlert 2.
 
@@ -2534,7 +2534,7 @@ Example usage::
     telegram_room_id: "chat_id"
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The message is cut at 4095 characters.
 
@@ -2601,7 +2601,7 @@ this value format by `rfc6901 <https://datatracker.ietf.org/doc/html/rfc6901>`_
       - "/kubernetes/pod_name"
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The TC3-HMAC-SHA256 signature is computed by Argus Alerter (checked against the Tencent Cloud SDK). ``tencent_sms_template_parm`` entries are JSON Pointers.
 
@@ -2703,7 +2703,7 @@ Example usage::
       - ip: client.ip
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ``type`` and ``source`` are required in ``hive_alert_config`` (ElastAlert 2 fails with a ``KeyError`` without them). Of
    each observable mapping, the first key that is not ``tlp``, ``message`` or ``tags`` is the observable type.
@@ -2757,7 +2757,7 @@ Example with SMS usage::
     twilio_account_sid: "ABCDEFGHIJKLMNOPQRSTUVWXYZ01234567"
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The message body is the rule name, as in ElastAlert 2.
 
@@ -2804,7 +2804,7 @@ Example usage::
     work_wechat_msgtype: "text"
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    A ``work_wechat_msgtype`` other than ``text`` and ``markdown`` is rejected at load.
 
@@ -2850,7 +2850,7 @@ Example usage::
 where ``hostname`` is the available elasticsearch field.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Native trapper protocol without TLS (no PSK or certificate). An item that the server rejects only logs a warning, as in
    ElastAlert 2.

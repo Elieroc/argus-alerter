@@ -1,12 +1,12 @@
 [package]
-name = "ea3-mobile"
+name = "argus-mobile"
 description = "Argus Alerter Android app: a notification for every alert, and the web UI"
 version = "0.7.0"
 edition = "2024"
 license = "Apache-2.0"
 
 [lib]
-name = "ea3_mobile_lib"
+name = "argus_mobile_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]

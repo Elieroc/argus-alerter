@@ -156,9 +156,9 @@ pub struct RuleState {
 }
 
 /// Name of the query clause of a correlation leaf; `matched_queries` of a hit lists the leaves it matched.
-const LEAF_PREFIX: &str = "ea3_leaf_";
+const LEAF_PREFIX: &str = "argus_leaf_";
 /// Temporary key on a hit's document: the leaves it matched.
-const LEAVES_KEY: &str = "_ea3_leaves";
+const LEAVES_KEY: &str = "_argus_leaves";
 
 /// Old-style `- query: {...}` filter entries are unwrapped.
 pub fn unwrap_query(f: &Value) -> Value {
@@ -1837,8 +1837,8 @@ mod tests {
         assert_eq!(
             leaves_filter(&leaves, &[0, 2]),
             json!({"bool": {"minimum_should_match": 1, "should": [
-                {"bool": {"filter": [{"term": {"x": 1}}], "_name": "ea3_leaf_0"}},
-                {"bool": {"filter": [{"term": {"z": 3}}], "_name": "ea3_leaf_2"}},
+                {"bool": {"filter": [{"term": {"x": 1}}], "_name": "argus_leaf_0"}},
+                {"bool": {"filter": [{"term": {"z": 3}}], "_name": "argus_leaf_2"}},
             ]}})
         );
         // Old-style `query:` entries are unwrapped like the rule's own filter.
@@ -1847,9 +1847,9 @@ mod tests {
 
     #[test]
     fn hit_says_which_leaves_it_matched() {
-        let hit = json!({"matched_queries": ["other", "ea3_leaf_2", "ea3_leaf_0", "ea3_leaf_x"]});
+        let hit = json!({"matched_queries": ["other", "argus_leaf_2", "argus_leaf_0", "argus_leaf_x"]});
         assert_eq!(matched_leaves(&hit), vec![0, 2]);
-        assert_eq!(matched_leaves(&json!({"matched_queries": {"ea3_leaf_1": 0.0}})), vec![1]);
+        assert_eq!(matched_leaves(&json!({"matched_queries": {"argus_leaf_1": 0.0}})), vec![1]);
         assert!(matched_leaves(&json!({})).is_empty());
     }
 

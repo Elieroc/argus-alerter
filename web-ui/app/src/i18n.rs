@@ -13,7 +13,7 @@ pub enum Lang {
 pub fn lang() -> RwSignal<Lang> {
     static S: OnceLock<RwSignal<Lang>> = OnceLock::new();
     *S.get_or_init(|| {
-        let saved = crate::storage_get("ea3-lang");
+        let saved = crate::storage_get("argus-lang");
         let browser = window().navigator().language().unwrap_or_default();
         let fr = match saved.as_deref() {
             Some("fr") => true,
@@ -27,7 +27,7 @@ pub fn lang() -> RwSignal<Lang> {
 pub fn toggle() {
     let next = if lang().get_untracked() == Lang::Fr { Lang::En } else { Lang::Fr };
     lang().set(next);
-    crate::storage_set("ea3-lang", if next == Lang::Fr { "fr" } else { "en" });
+    crate::storage_set("argus-lang", if next == Lang::Fr { "fr" } else { "en" });
 }
 
 pub fn days() -> [&'static str; 7] {

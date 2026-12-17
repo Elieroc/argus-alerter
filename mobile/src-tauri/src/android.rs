@@ -1,4 +1,4 @@
-//! JNI entry points for the Kotlin side (`fr.neopipe.ea3.AlertService`, `MainActivity`) and the notification sink.
+//! JNI entry points for the Kotlin side (`fr.neopipe.argus.AlertService`, `MainActivity`) and the notification sink.
 
 use crate::notifier::{self, Alert, Files, Sink, Status};
 use jni::objects::{GlobalRef, JClass, JString, JValue};
@@ -93,7 +93,7 @@ impl notifier::Vault for Keystore {
 /// Sets the vault, from a Java thread (native threads do not see the app's classes).
 fn install_vault(env: &mut JNIEnv) {
     let Ok(vm) = env.get_java_vm() else { return };
-    let Ok(class) = env.find_class("fr/neopipe/ea3/Secrets") else {
+    let Ok(class) = env.find_class("fr/neopipe/argus/Secrets") else {
         let _ = env.exception_clear();
         return;
     };
@@ -108,7 +108,7 @@ fn string(env: &mut JNIEnv, s: &JString) -> String {
 
 /// `MainActivity.nativeInit(filesDir)`, before the web view starts.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_fr_neopipe_ea3_MainActivity_nativeInit(mut env: JNIEnv, class: JClass, dir: JString) {
+pub extern "system" fn Java_fr_neopipe_argus_MainActivity_nativeInit(mut env: JNIEnv, class: JClass, dir: JString) {
     crate::set_data_dir(string(&mut env, &dir).into());
     install_vault(&mut env);
     if let (Ok(vm), Ok(class)) = (env.get_java_vm(), env.new_global_ref(class)) {
@@ -139,7 +139,7 @@ pub fn set_cookie(url: &str, cookie: &str) -> Result<(), String> {
 
 /// `MainActivity.nativeBaseUrl()`: the web UI's address of the account, empty without one.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_fr_neopipe_ea3_MainActivity_nativeBaseUrl<'a>(env: JNIEnv<'a>, _class: JClass<'a>) -> JString<'a> {
+pub extern "system" fn Java_fr_neopipe_argus_MainActivity_nativeBaseUrl<'a>(env: JNIEnv<'a>, _class: JClass<'a>) -> JString<'a> {
     let s = Files::new(crate::data_dir()).settings();
     let base = if s.is_complete() { s.base() } else { String::new() };
     env.new_string(base).unwrap_or_default()
@@ -147,19 +147,19 @@ pub extern "system" fn Java_fr_neopipe_ea3_MainActivity_nativeBaseUrl<'a>(env: J
 
 /// `MainActivity.nativeSetPending(url)`: a tapped notification's page, opened by the home screen.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_fr_neopipe_ea3_MainActivity_nativeSetPending(mut env: JNIEnv, _class: JClass, url: JString) {
+pub extern "system" fn Java_fr_neopipe_argus_MainActivity_nativeSetPending(mut env: JNIEnv, _class: JClass, url: JString) {
     let url = string(&mut env, &url);
     crate::set_pending(Some(url).filter(|u| !u.is_empty()));
 }
 
 /// `AlertService.nativeRun(filesDir, language)`: runs the notifier on the calling (dedicated) thread, forever.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_fr_neopipe_ea3_AlertService_nativeRun(mut env: JNIEnv, class: JClass, dir: JString, lang: JString) {
+pub extern "system" fn Java_fr_neopipe_argus_AlertService_nativeRun(mut env: JNIEnv, class: JClass, dir: JString, lang: JString) {
     if RUNNING.swap(true, Ordering::SeqCst) {
         return;
     }
     let _ = android_logger::init_once(
-        android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("ea3"),
+        android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("argus"),
     );
     let dir = string(&mut env, &dir);
     notifier::set_language(&string(&mut env, &lang));
@@ -184,13 +184,13 @@ pub extern "system" fn Java_fr_neopipe_ea3_AlertService_nativeRun(mut env: JNIEn
 
 /// `AlertService.nativeNetworkChanged()`: the network came back or changed.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_fr_neopipe_ea3_AlertService_nativeNetworkChanged(_env: JNIEnv, _class: JClass) {
+pub extern "system" fn Java_fr_neopipe_argus_AlertService_nativeNetworkChanged(_env: JNIEnv, _class: JClass) {
     notifier::network_changed();
 }
 
 /// `AlertService.nativeTriage(id, status)`: a notification action. Empty when done, else the error.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_fr_neopipe_ea3_AlertService_nativeTriage<'a>(
+pub extern "system" fn Java_fr_neopipe_argus_AlertService_nativeTriage<'a>(
     mut env: JNIEnv<'a>,
     _class: JClass<'a>,
     dir: JString<'a>,

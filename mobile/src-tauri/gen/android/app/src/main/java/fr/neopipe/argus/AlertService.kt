@@ -1,4 +1,4 @@
-package fr.neopipe.ea3
+package fr.neopipe.argus
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -24,15 +24,15 @@ import androidx.core.content.ContextCompat
  */
 class AlertService : Service() {
     companion object {
-        private const val TAG = "ea3"
+        private const val TAG = "argus"
         const val CHANNEL_ALERTS = "alerts"
         const val CHANNEL_FAILED = "alerts_failed"
         /** The notification Android requires for a foreground service, on a channel created blocked: not shown. */
         const val CHANNEL_SERVICE = "service_hidden"
         private const val CHANNEL_SERVICE_OLD = "service"
-        const val EXTRA_URL = "fr.neopipe.ea3.URL"
+        const val EXTRA_URL = "fr.neopipe.argus.URL"
         private const val ONGOING_ID = 1
-        private const val GROUP = "fr.neopipe.ea3.ALERTS"
+        private const val GROUP = "fr.neopipe.argus.ALERTS"
 
         @Volatile internal var instance: AlertService? = null
         @Volatile private var started = false
@@ -45,10 +45,10 @@ class AlertService : Service() {
         /** Triages an alert on the server; empty when done, else the error. */
         @JvmStatic external fun nativeTriage(dir: String, id: String, status: String): String
 
-        const val ACTION_TRIAGE = "fr.neopipe.ea3.TRIAGE"
-        const val EXTRA_ID = "fr.neopipe.ea3.ID"
-        const val EXTRA_STATUS = "fr.neopipe.ea3.STATUS"
-        const val EXTRA_TITLE = "fr.neopipe.ea3.TITLE"
+        const val ACTION_TRIAGE = "fr.neopipe.argus.TRIAGE"
+        const val EXTRA_ID = "fr.neopipe.argus.ID"
+        const val EXTRA_STATUS = "fr.neopipe.argus.STATUS"
+        const val EXTRA_TITLE = "fr.neopipe.argus.TITLE"
 
         fun notificationId(id: String): Int = id.hashCode().let { if (it == ONGOING_ID) it + 1 else it }
 
@@ -114,10 +114,10 @@ class AlertService : Service() {
             val dir = filesDir.absolutePath
             val language = java.util.Locale.getDefault().language
             Thread({
-                System.loadLibrary("ea3_mobile_lib")
+                System.loadLibrary("argus_mobile_lib")
                 nativeRun(dir, language)
                 started = false
-            }, "ea3-notifier").start()
+            }, "argus-notifier").start()
         }
         getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(network)
         if (lastState == "muted") halt()

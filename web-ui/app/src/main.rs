@@ -33,7 +33,7 @@ fn main() {
 /// Display mode: `system`, `light` or `dark`, kept in localStorage.
 pub fn mode() -> RwSignal<String> {
     static S: OnceLock<RwSignal<String>> = OnceLock::new();
-    *S.get_or_init(|| RwSignal::new(storage_get("ea3-mode").unwrap_or_else(|| "system".into())))
+    *S.get_or_init(|| RwSignal::new(storage_get("argus-mode").unwrap_or_else(|| "system".into())))
 }
 
 pub fn storage_get(k: &str) -> Option<String> {
@@ -202,7 +202,7 @@ fn page_title(path: &str) -> (&'static str, &'static str) {
 
 #[component]
 fn Shell() -> impl IntoView {
-    let collapsed = RwSignal::new(storage_get("ea3-nav") == Some("collapsed".into()));
+    let collapsed = RwSignal::new(storage_get("argus-nav") == Some("collapsed".into()));
     let palette = RwSignal::new(false);
     let location = use_location();
     let path = move || location.pathname.get();
@@ -241,7 +241,7 @@ fn Shell() -> impl IntoView {
                 <div class="brand">
                     <img class="brand-logo" src="/logo.svg" alt=""/>
                     <div class="brand-text vstack">
-                        <span class="brand-name">"elastalert"<span class="brand-3">"3"</span></span>
+                        <span class="brand-name">"Argus"</span>
                         <span class="brand-sub">{move || t("brand.sub")}</span>
                     </div>
                 </div>
@@ -273,7 +273,7 @@ fn Shell() -> impl IntoView {
                 <div class="nav-spacer"></div>
                 <button class="nav-item btn ghost nav-collapse" style="justify-content: flex-start" on:click=move |_| {
                     collapsed.update(|c| *c = !*c);
-                    storage_set("ea3-nav", if collapsed.get_untracked() { "collapsed" } else { "open" });
+                    storage_set("argus-nav", if collapsed.get_untracked() { "collapsed" } else { "open" });
                 }>
                     <Icon name=if collapsed.get_untracked() { "chevron-right" } else { "chevron-left" }/>
                     <span class="nav-label">{move || t("nav.collapse")}</span>
@@ -305,7 +305,7 @@ fn Shell() -> impl IntoView {
                         <button class="btn ghost icon" title=move || t("mode.switch") on:click=move |_| {
                             let next = match mode().get_untracked().as_str() { "system" => "dark", "dark" => "light", _ => "system" };
                             mode().set(next.into());
-                            storage_set("ea3-mode", next);
+                            storage_set("argus-mode", next);
                         }>
                             {move || match mode().get().as_str() {
                                 "dark" => view! { <Icon name="moon"/> }.into_any(),
@@ -425,7 +425,7 @@ fn Palette(open: RwSignal<bool>) -> impl IntoView {
             "!mode" => {
                 let next = if mode().get_untracked() == "dark" { "light" } else { "dark" };
                 mode().set(next.into());
-                storage_set("ea3-mode", next);
+                storage_set("argus-mode", next);
             }
             "!lang" => i18n::toggle(),
             p => navigate(p, Default::default()),

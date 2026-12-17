@@ -1,7 +1,7 @@
 """ATT&CK coverage of a pack: techniques of its rules (mitre_attack) against the techniques the sources detect.
 Usage: python3 coverage.py {linux|windows|web|firewall} [--triage FILE] [--layer FILE]
 --triage: TSV from triage.py; lists the techniques the sources cover and the pack does not, most-covered first.
---layer: also writes an ATT&CK Navigator layer (elastalert mitre-layer)."""
+--layer: also writes an ATT&CK Navigator layer (argus mitre-layer)."""
 import argparse, collections, os, subprocess, sys, tempfile
 import lib
 

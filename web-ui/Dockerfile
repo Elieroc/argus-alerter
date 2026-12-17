@@ -22,21 +22,21 @@ COPY web-ui/server server
 COPY web-ui/app app
 COPY --from=docs /out app/docs-data
 RUN cd app && trunk build --release \
- && cd .. && cargo build --release --locked -p ea3-web
+ && cd .. && cargo build --release --locked -p argus-web
 
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
  && rm -rf /var/lib/apt/lists/* \
- && useradd --system --uid 10001 --no-create-home ea3 \
- && mkdir -p /var/lib/ea3 && chown ea3 /var/lib/ea3
-COPY --from=build /src/target/release/ea3-web /usr/local/bin/ea3-web
-COPY --from=build /src/app/dist /srv/ea3/dist
+ && useradd --system --uid 10001 --no-create-home argus \
+ && mkdir -p /var/lib/argus && chown argus /var/lib/argus
+COPY --from=build /src/target/release/argus-web /usr/local/bin/argus-web
+COPY --from=build /src/app/dist /srv/argus/dist
 # users.json (accounts) lives in ARGUS_DATA: keep it on a volume.
 ENV ARGUS_LISTEN=0.0.0.0:8080 \
-    ARGUS_STATIC=/srv/ea3/dist \
-    ARGUS_DATA=/var/lib/ea3 \
-    ARGUS_API_URL=http://elastalert:3030
-VOLUME /var/lib/ea3
-USER ea3
+    ARGUS_STATIC=/srv/argus/dist \
+    ARGUS_DATA=/var/lib/argus \
+    ARGUS_API_URL=http://argus:3030
+VOLUME /var/lib/argus
+USER argus
 EXPOSE 8080
-ENTRYPOINT ["/usr/local/bin/ea3-web"]
+ENTRYPOINT ["/usr/local/bin/argus-web"]

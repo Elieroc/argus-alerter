@@ -9,7 +9,7 @@ import json, os, re, subprocess, sys, tempfile, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 es = sys.argv[1].rstrip('/')
-binary = os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '..', '..', 'target', 'debug', 'elastalert'))
+binary = os.path.abspath(sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '..', '..', 'target', 'debug', 'argus'))
 INDEX = 'sigma-e2e'
 
 # rule name -> keys that must alert

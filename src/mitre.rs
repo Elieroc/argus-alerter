@@ -1,5 +1,5 @@
 //! MITRE ATT&CK: the `mitre_attack` rule option, checked against Enterprise ATT&CK, and the ATT&CK Navigator
-//! layer of every rule's techniques (`elastalert mitre-layer`).
+//! layer of every rule's techniques (`argus mitre-layer`).
 
 use crate::config::Config;
 use crate::rule::{self, Rule};
@@ -318,7 +318,7 @@ pub fn layer(rules: &[Rule], name: &str, attack: &Attack) -> Value {
     })
 }
 
-/// `elastalert mitre-layer`: loads every rule (no Elasticsearch) and writes their Navigator layer.
+/// `argus mitre-layer`: loads every rule (no Elasticsearch) and writes their Navigator layer.
 pub fn layer_cmd(args: &LayerArgs, conf: &Config) -> Result<()> {
     let mut rules: Vec<Rule> = Vec::new();
     for file in rule::discover(conf, None)? {

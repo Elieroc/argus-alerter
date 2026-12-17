@@ -19,4 +19,4 @@ omega:
   source: [risk]
   false_positives: 'Internet-facing servers are always under noise: the ratio to its own history keeps them quiet. A newly deployed
     server has no history; the ratio then judges it against zero, so wait a week before trusting it.'
-  references: ['https://elastalert3.neopipe.fr/ruletypes.html#risk']
+  references: ['docs/source/ruletypes.rst']

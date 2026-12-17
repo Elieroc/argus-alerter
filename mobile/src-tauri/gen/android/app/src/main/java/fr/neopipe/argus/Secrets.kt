@@ -1,4 +1,4 @@
-package fr.neopipe.ea3
+package fr.neopipe.argus
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -15,7 +15,7 @@ import javax.crypto.spec.GCMParameterSpec
  * leaves it. Called by Rust (`src/android.rs`, the notifier's `Vault`).
  */
 object Secrets {
-    private const val ALIAS = "ea3-settings"
+    private const val ALIAS = "argus-settings"
     private const val IV = 12
 
     @Synchronized
@@ -39,7 +39,7 @@ object Secrets {
         c.init(Cipher.ENCRYPT_MODE, key())
         Base64.encodeToString(c.iv + c.doFinal(secret.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
     } catch (e: Exception) {
-        Log.w("ea3", "cannot seal: $e")
+        Log.w("argus", "cannot seal: $e")
         null
     }
 
@@ -50,7 +50,7 @@ object Secrets {
         c.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, b, 0, IV))
         String(c.doFinal(b, IV, b.size - IV), Charsets.UTF_8)
     } catch (e: Exception) {
-        Log.w("ea3", "cannot open: $e")
+        Log.w("argus", "cannot open: $e")
         null
     }
 }

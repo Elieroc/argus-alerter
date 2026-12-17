@@ -23,4 +23,4 @@ omega:
   source: [risk]
   false_positives: 'Travelling staff and people who work at night. The off-hours bonus follows the risk_malus_hours windows below:
     set them to your site, and the time zone.'
-  references: ['https://elastalert3.neopipe.fr/ruletypes.html#risk']
+  references: ['docs/source/ruletypes.rst']

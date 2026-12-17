@@ -1,5 +1,5 @@
 [package]
-name = "ea3-web"
+name = "argus-web"
 description = "Argus Alerter web UI: serves the front end and proxies its calls to the daemon's web API"
 version.workspace = true
 edition.workspace = true

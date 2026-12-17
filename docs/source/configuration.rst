@@ -23,7 +23,7 @@ within each rule. This value can be specified as ``host:port`` if overriding the
 The environment variable ``ES_HOSTS`` will override this field, and can be specified as a comma-separated value to denote multiple hosts.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Failover: on a connection error the next host of the list is tried. ``es_hosts`` cannot be overridden by a rule
    with a different value.
@@ -33,7 +33,7 @@ The environment variable ``ES_HOSTS`` will override this field, and can be speci
 The environment variable ``ES_USE_SSL`` will override this field.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    TLS, ``verify_certs``, ``ca_certs``, ``client_cert`` and ``client_key`` are implemented but have **never been
    tested against a real TLS endpoint**.
@@ -44,7 +44,7 @@ The environment variable ``ES_USE_SSL`` will override this field.
 ``ssl_show_warn``: Optional; suppress TLS and certificate related warnings; set to ``True`` or ``False``. The default is ``True``.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Accepted and ignored.
 
@@ -68,7 +68,7 @@ The environment variable ``ES_USE_SSL`` will override this field.
 ``es_send_get_body_as``: Optional; Method for querying Elasticsearch - ``GET``, ``POST`` or ``source``. The default is ``GET``
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Accepted and ignored: searches are always sent as ``POST`` with a JSON body.
 
@@ -79,7 +79,7 @@ The environment variable ``ES_USE_SSL`` will override this field.
 Defaults to ``FileRulesLoader`` if not set.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Only the built-in file loader exists. Custom Python loaders cannot be loaded.
 
@@ -89,7 +89,7 @@ files in this folder, and all subdirectories, that end in .yaml. If the contents
 or remove rules based on their respective config files. (only required when using ``FileRulesLoader``).
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Rule files are checked every ``run_every`` (hash of the rule file and of its ``import`` files). A changed rule
    keeps its state: position, already seen documents and pending alerts. A new or changed file that fails to load is
@@ -108,7 +108,7 @@ configuration.
 ``run_every_by_type``: A default ``run_every`` per rule type, as a map of rule type to time, such as ``baseline: {hours: 1}``.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter. The ``run_every`` of a rule is, by priority: its own ``run_every``, the one of its type in
    ``run_every_by_type``, then the global ``run_every``. An unknown rule type or a time of 0 or less is rejected at load.
@@ -116,7 +116,7 @@ configuration.
 ``misfire_grace_time``: If the rule scheduler is running behind, due to large numbers of rules or long-running rules, this grace time settings allows a rule to still be executed, provided its next scheduled runt time is no more than this grace period, in seconds, overdue. The default is 5 seconds.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Accepted and ignored: each rule runs in its own task, there is no shared scheduler to fall behind.
 
@@ -131,7 +131,7 @@ using the size of ``max_query_size`` through the set amount of pages, when ``max
 ``max_scrolling_count``: The maximum amount of pages to scroll through. The default is ``990``, to avoid a stack overflow error due to Python's stack limit of 1000. For example, if this value is set to ``5`` and the ``max_query_size`` is set to ``10000`` then ``50000`` documents will be downloaded at most.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Paging uses point in time + ``search_after`` on Elasticsearch 7.12 and newer, scroll otherwise. It is iterative, so
    there is no stack limit and no 990 pages default; the option is honoured when set.
@@ -140,7 +140,7 @@ using the size of ``max_query_size`` through the set amount of pages, when ``max
 ``max_threads``: The maximum number of concurrent threads available to process scheduled rules. Large numbers of long-running rules may require this value be increased, though this could overload the Elasticsearch cluster if too many complex queries are running concurrently. Default is 10.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Bounds the number of rules that run at the same time. Each rule is a task of its own.
 
@@ -151,7 +151,7 @@ using the size of ``max_query_size`` through the set amount of pages, when ``max
 alerts occuring within a timeframe will be sent together. The default is 10,000.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Accepted and ignored.
 
@@ -165,7 +165,7 @@ will upload a traceback message to ``elastalert_metadata`` and if ``notify_email
 rule will no longer be run until either Argus Alerter restarts or the rule file has been modified. This defaults to True.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    An "uncaught exception" is a panic in the Rust code. Ordinary errors (Elasticsearch unreachable, bad query,
    missing timestamp field, alerter failure) never disable a rule; the next run retries.
@@ -174,7 +174,7 @@ rule will no longer be run until either Argus Alerter restarts or the rule file 
 ``show_disabled_rules``: If true, Argus Alerter show the disable rules' list when finishes the execution. This defaults to True.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The list is logged every ``run_every``, only when some rules are disabled.
 
@@ -182,7 +182,7 @@ rule will no longer be run until either Argus Alerter restarts or the rule file 
 ``notify_alert``: List of alerters to execute upon encountering a system error. System errors occur when an unexpected exception is thrown during rule processing. For additional notifications, such as when Argus Alerter background tests encounter problems, or when connectivity to the data storage system is lost, enable ``notify_all_errors``. 
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    **Not supported**: the option is accepted and ignored. Use ``notify_email``.
 
@@ -218,7 +218,7 @@ The following example shows how all Argus Alerter system errors can be delivered
 using ``from_addr``, ``smtp_host``, and ``email_reply_to`` options, respectively. By default, no emails will be sent. NOTE: This is a legacy method with limited email delivery support. Use the newer ``notify_alert`` setting to gain the full flexibility of Argus Alerter's alerter library for system notifications.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ``notify_email`` is the way to get error notifications in Argus Alerter. Operators are mailed when
 
@@ -260,7 +260,7 @@ unless overwritten in the rule config. The default is "localhost".
 The environment variable ``AWS_DEFAULT_REGION`` will override this field.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    **Not supported**: AWS SigV4 signing of Elasticsearch requests. (The SNS, SQS and SES alerters sign their own requests.)
 
@@ -269,7 +269,7 @@ The environment variable ``AWS_DEFAULT_REGION`` will override this field.
 The environment variable ``AWS_DEFAULT_PROFILE`` will override this field.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    **Not supported.**
 
@@ -278,7 +278,7 @@ The environment variable ``AWS_DEFAULT_PROFILE`` will override this field.
 The default value is ``False``. Elasticsearch 2.0 - 2.3 does not support dots in field names.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    **Not supported.**
 
@@ -303,7 +303,7 @@ Example usage and resulting formatted timestamps::
     custom_pretty_ts_format: '%Y-%m-%d %H:%M %z'     -> '2021-08-16 21:38 +0900'
     custom_pretty_ts_format: '%Y-%m-%d %H:%M'        -> '2021-08-16 21:38'
 
-.. _ea3_config:
+.. _argus_config:
 
 Options specific to Argus Alerter
 =================================

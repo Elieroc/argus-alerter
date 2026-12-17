@@ -44,8 +44,8 @@ pub fn Card(#[prop(into)] title: Signal<String>, #[prop(optional, into)] sub: Si
 
 #[component]
 pub fn Dashboard() -> impl IntoView {
-    let range = RwSignal::new(crate::storage_get("ea3-range").unwrap_or_else(|| "24h".into()));
-    Effect::new(move |_| crate::storage_set("ea3-range", &range.get()));
+    let range = RwSignal::new(crate::storage_get("argus-range").unwrap_or_else(|| "24h".into()));
+    Effect::new(move |_| crate::storage_set("argus-range", &range.get()));
     let tz = browser_tz();
     let stats = load(move || Some(format!("/stats?range={}&tz={}", range.get(), enc(&tz))));
     let rules = load(|| Some("/rules".into()));

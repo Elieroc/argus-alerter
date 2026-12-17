@@ -354,7 +354,7 @@ fn convert(a: &ConvertArgs, attack: &Attack) -> Result<Map<String, Value>> {
 /// Web API: what a Sigma rule given as text compiles to (the options of `sigma-convert`), plus its search body when
 /// it is one search. Correlations that refer to other rules are looked up in the `sigma_folders` corpus.
 pub fn convert_text(text: &str, pipelines: &[String], attack: &Attack, global: &Corpus) -> Result<Map<String, Value>> {
-    let dir = std::env::temp_dir().join(format!("ea3-sigma-api-{}", uuid::Uuid::now_v7()));
+    let dir = std::env::temp_dir().join(format!("argus-sigma-api-{}", uuid::Uuid::now_v7()));
     std::fs::create_dir_all(&dir)?;
     let file = dir.join("rule.yml");
     std::fs::write(&file, text)?;
@@ -402,7 +402,7 @@ mod tests {
     }
 
     fn tmp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("ea3-sigma-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("argus-sigma-{name}-{}", std::process::id()));
         std::fs::create_dir_all(&d).unwrap();
         d
     }

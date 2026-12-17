@@ -91,7 +91,7 @@ pub struct ConfigText {
 /// Loads `content` as the config file would be loaded, from a file next to it.
 fn check(s: &Shared, content: &str) -> anyhow::Result<Config> {
     let name = s.conf_path.file_name().and_then(|n| n.to_str()).unwrap_or("config.yaml");
-    let tmp = s.conf_path.with_file_name(format!(".{name}.{}.ea3tmp", uuid::Uuid::now_v7().simple()));
+    let tmp = s.conf_path.with_file_name(format!(".{name}.{}.argustmp", uuid::Uuid::now_v7().simple()));
     std::fs::write(&tmp, content)?;
     let c = Config::load(&tmp);
     let _ = std::fs::remove_file(&tmp);
@@ -131,7 +131,7 @@ pub async fn save_config(State(s): S, Json(b): Json<ConfigText>) -> ApiResult {
     let by = super::user().map(|u| format!("~{u}")).unwrap_or_default();
     std::fs::write(dir.join(format!("{}-before{by}.yaml", now())), &old).map_err(anyhow::Error::from)?;
     let name = s.conf_path.file_name().and_then(|n| n.to_str()).unwrap_or("config.yaml");
-    let tmp = s.conf_path.with_file_name(format!(".{name}.ea3tmp"));
+    let tmp = s.conf_path.with_file_name(format!(".{name}.argustmp"));
     std::fs::write(&tmp, &b.content).and_then(|_| std::fs::rename(&tmp, &s.conf_path)).map_err(anyhow::Error::from)?;
     // llm.enabled applies at once; the rest after a restart (rules inherit config keys, read once).
     crate::llm::set_enabled(crate::llm::enabled_in(&c.raw));

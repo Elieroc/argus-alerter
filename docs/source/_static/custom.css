@@ -1,11 +1,11 @@
 /* "Argus Alerter" notes: behaviour that differs from ElastAlert 2 or is new. */
-.rst-content .admonition.ea3 {
+.rst-content .admonition.argus {
     background: #fdf2f2;
 }
-.rst-content .admonition.ea3 .admonition-title {
+.rst-content .admonition.argus .admonition-title {
     background: #e5484d;
 }
-.rst-content .admonition.ea3 .admonition-title::before {
+.rst-content .admonition.argus .admonition-title::before {
     content: "\f05a";
 }
 

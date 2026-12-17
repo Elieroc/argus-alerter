@@ -23,4 +23,4 @@ omega:
   source: [risk]
   false_positives: Administrators and service accounts that run many noisy tools (exclude them with an exception on the
     rule that feeds them).
-  references: ['https://elastalert3.neopipe.fr/ruletypes.html#risk']
+  references: ['docs/source/ruletypes.rst']

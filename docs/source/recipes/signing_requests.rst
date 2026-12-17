@@ -6,7 +6,7 @@ OpenSearch and make adjustments internally to handle the differences between
 OpenSearch and Elasticsearch.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    OpenSearch 2.x is supported (tested with 2.17): results are paged with scroll, and EQL / ES|QL filters are not
    available. Signing requests with AWS SigV4 (below) is **not supported**: ``aws_region`` and ``profile`` have no

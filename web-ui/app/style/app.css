@@ -47,7 +47,6 @@
   .brand { display: flex; align-items: center; gap: var(--spacing-2); padding: var(--spacing-2) var(--spacing-2) var(--spacing-4); }
   .brand-logo { flex: none; width: var(--size-element-md); height: var(--size-element-md); border-radius: var(--radius-element); }
   .brand-logo.lg { width: var(--size-element-lg); height: var(--size-element-lg); }
-  .brand-3 { color: var(--color-text-error); }
   /* A viewer account sees no control that would change something (the server refuses them anyway). */
   html[data-role="viewer"] .admin-only { display: none !important; }
   .account { gap: var(--spacing-1-5); }

@@ -37,10 +37,10 @@ fn alert_text() {
         "alert_sent": true,
         "match_body": {"@timestamp": "2026-12-13T10:00:00Z", "num_hits": 42, "zz": "last", "source": {"ip": "10.0.0.1"}, "message": "Failed   password\nfor root"},
     });
-    let a = alert_of("https://ea3.example.org", "abc", &doc).unwrap();
+    let a = alert_of("https://argus.example.org", "abc", &doc).unwrap();
     assert_eq!(a.rule, "SSH brute force");
     assert_eq!(a.title, "SSH brute force");
-    assert_eq!(a.url, "https://ea3.example.org/alerts?id=abc");
+    assert_eq!(a.url, "https://argus.example.org/alerts?id=abc");
     assert_eq!(a.text, "message: Failed password for root\nsource.ip: 10.0.0.1\nzz: last\n42 hits");
     assert!(!a.failed);
 
@@ -130,14 +130,14 @@ async fn serve(server: Arc<Mutex<Server>>) -> String {
                 }
                 let t = String::from_utf8_lossy(&req).to_string();
                 let line = t.lines().next().unwrap().to_string();
-                let authed = t.to_ascii_lowercase().contains("cookie: ea3_session=good");
+                let authed = t.to_ascii_lowercase().contains("cookie: argus_session=good");
                 let reply = |status: &str, extra: &str, body: &str| {
                     format!("HTTP/1.1 {status}\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n{extra}\r\n{body}", body.len())
                 };
                 if line.starts_with("POST /ui/login") {
                     server.lock().unwrap().logins += 1;
                     let r = if t.contains("\"password\":\"pw\"") {
-                        reply("200 OK", "set-cookie: ea3_session=good; Path=/; HttpOnly\r\n", r#"{"authenticated":true,"user":"u","role":"viewer"}"#)
+                        reply("200 OK", "set-cookie: argus_session=good; Path=/; HttpOnly\r\n", r#"{"authenticated":true,"user":"u","role":"viewer"}"#)
                     } else {
                         reply("401 Unauthorized", "", r#"{"error":"wrong user name or password"}"#)
                     };
@@ -193,7 +193,7 @@ async fn until(what: &str, mut f: impl FnMut() -> bool) {
 async fn follows_the_feed_catches_up_and_deduplicates() {
     let server = Arc::new(Mutex::new(Server::default()));
     let base = serve(server.clone()).await;
-    let dir = std::env::temp_dir().join(format!("ea3-mobile-test-{}-{}", std::process::id(), now()));
+    let dir = std::env::temp_dir().join(format!("argus-mobile-test-{}-{}", std::process::id(), now()));
     let files = Files::new(&dir);
     files.save_settings(&Settings { url: format!("{base}/"), username: "u".into(), password: "pw".into(), ..Default::default() });
     // The feed was up a minute ago: A1 (written meanwhile) is caught up, the risk-only doc is not an alert.
@@ -237,7 +237,7 @@ async fn follows_the_feed_catches_up_and_deduplicates() {
 async fn first_run_and_wrong_password() {
     let server = Arc::new(Mutex::new(Server::default()));
     let base = serve(server.clone()).await;
-    let dir = std::env::temp_dir().join(format!("ea3-mobile-test2-{}-{}", std::process::id(), now()));
+    let dir = std::env::temp_dir().join(format!("argus-mobile-test2-{}-{}", std::process::id(), now()));
     let files = Files::new(&dir);
     files.save_settings(&Settings { url: base.clone(), username: "u".into(), password: "nope".into(), ..Default::default() });
     server.lock().unwrap().alerts = vec![alert_doc("OLD", json!({}))];
@@ -264,7 +264,7 @@ async fn first_run_and_wrong_password() {
 async fn muted_does_not_sign_in() {
     let server = Arc::new(Mutex::new(Server::default()));
     let base = serve(server.clone()).await;
-    let dir = std::env::temp_dir().join(format!("ea3-mobile-test3-{}-{}", std::process::id(), now()));
+    let dir = std::env::temp_dir().join(format!("argus-mobile-test3-{}-{}", std::process::id(), now()));
     let files = Files::new(&dir);
     files.save_settings(&Settings { url: base, username: "u".into(), password: "pw".into(), muted: true });
     let sink = Arc::new(Collect(Mutex::default(), Mutex::default()));
@@ -290,7 +290,7 @@ impl Vault for Reverse {
 fn password_sealed_at_rest() {
     // The vault is process-wide: the other tests go through it too, transparently.
     set_vault(Box::new(Reverse));
-    let dir = std::env::temp_dir().join(format!("ea3-mobile-vault-{}-{}", std::process::id(), now()));
+    let dir = std::env::temp_dir().join(format!("argus-mobile-vault-{}-{}", std::process::id(), now()));
     let files = Files::new(&dir);
     let raw = |files: &Files| std::fs::read_to_string(files.dir().join("settings.json")).unwrap();
 

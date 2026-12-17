@@ -22,7 +22,7 @@ The ``--prometheus_addr`` configuration flag can also be used to bind the Promet
 Rule Metrics
 ------------
 
-The metrics being exposed are related to the `Argus Alerter metadata indices <https://elastalert3.neopipe.fr/elastalert_status.html>`_. The exposed metrics are in the `Prometheus text-based format <https://prometheus.io/docs/instrumenting/exposition_formats/#text-based-format>`_. Metrics are of the metric type `counter <https://prometheus.io/docs/concepts/metric_types/#counter>`_ or `gauge <https://prometheus.io/docs/concepts/metric_types/#gauge>`_ and follow the `Prometheus metric naming <https://prometheus.io/docs/practices/naming/>`_. 
+The metrics being exposed are related to the `Argus Alerter metadata indices <../elastalert_status.html>`_. The exposed metrics are in the `Prometheus text-based format <https://prometheus.io/docs/instrumenting/exposition_formats/#text-based-format>`_. Metrics are of the metric type `counter <https://prometheus.io/docs/concepts/metric_types/#counter>`_ or `gauge <https://prometheus.io/docs/concepts/metric_types/#gauge>`_ and follow the `Prometheus metric naming <https://prometheus.io/docs/practices/naming/>`_. 
 
 In the standard metric definition, the metric names are structured as follows:
 
@@ -60,7 +60,7 @@ Find below all available metrics:
 +---------------------------------------+-----------------+---------------------------+---------------+
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Only the counters are exposed: ``elastalert_{metric}_total``. The ``_created`` gauges that the Python Prometheus
    client adds are not. The metric names and the ``rule_name`` label are the same, so existing dashboards and alerts

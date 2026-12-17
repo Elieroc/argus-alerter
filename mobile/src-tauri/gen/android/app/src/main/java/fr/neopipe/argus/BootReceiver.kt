@@ -1,4 +1,4 @@
-package fr.neopipe.ea3
+package fr.neopipe.argus
 
 import android.content.BroadcastReceiver
 import android.content.Context

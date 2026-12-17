@@ -154,7 +154,7 @@ fn same(a: &[u8], b: &[u8]) -> bool {
 }
 
 tokio::task_local! {
-    /// The web UI account behind the call (`X-EA3-User`, set by the web UI server), for the history and the log.
+    /// The web UI account behind the call (`X-ARGUS-User`, set by the web UI server), for the history and the log.
     static USER: Option<String>;
 }
 
@@ -193,7 +193,7 @@ async fn auth(State(s): State<Arc<Shared>>, mut req: Request, next: Next) -> Res
         return ApiError(StatusCode::FORBIDDEN, "the read token cannot change anything".into()).into_response();
     }
     req.extensions_mut().insert(ReadOnly(read));
-    let user = req.headers().get("x-ea3-user").and_then(|v| v.to_str().ok()).and_then(clean_user);
+    let user = req.headers().get("x-argus-user").and_then(|v| v.to_str().ok()).and_then(clean_user);
     if req.method() != Method::GET {
         log::info!("Web API: {} {} by {}", req.method(), req.uri().path(), user.as_deref().unwrap_or("API token"));
     }

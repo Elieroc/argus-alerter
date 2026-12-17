@@ -11,7 +11,7 @@ import json, os, shutil, subprocess, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 es = sys.argv[1].rstrip('/')
-binary = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '..', '..', 'target', 'debug', 'elastalert')
+binary = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, '..', '..', 'target', 'debug', 'argus')
 
 W = 'C:\\Windows\\System32\\'
 PS = W + 'WindowsPowerShell\\v1.0\\powershell.exe'

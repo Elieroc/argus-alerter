@@ -29,7 +29,7 @@ Elasticsearch and the writeback index to be reachable, e.g. ``--patience minutes
 ``--pin_rules`` will stop Argus Alerter from loading, reloading or removing rules
 based on changes to their config files.
 
-``--prometheus_port`` exposes Argus Alerter `Prometheus metrics <https://elastalert3.neopipe.fr/recipes/exposing_rule_metrics.html>`_ on the specified
+``--prometheus_port`` exposes Argus Alerter `Prometheus metrics <recipes/exposing_rule_metrics.html>`_ on the specified
 port. Prometheus metrics disabled by default.
 
 ``--prometheus_addr`` allows you to specify the host address that the Prometheus metrics server will bind to.
@@ -82,7 +82,7 @@ document may map it later.
 :ref:`Testing your rule <testing>`.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ``test-rule`` applies ``realert`` (and ``exponential_realert``) on the time of each match, not on the wall clock, so
    a replayed range shows the alerts the rule would have sent. The output ends with a line

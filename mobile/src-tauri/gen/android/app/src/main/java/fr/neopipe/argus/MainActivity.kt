@@ -1,4 +1,4 @@
-package fr.neopipe.ea3
+package fr.neopipe.argus
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -33,7 +33,7 @@ class MainActivity : TauriActivity() {
         private const val ASK_NOTIFICATIONS = 1
 
         init {
-            System.loadLibrary("ea3_mobile_lib")
+            System.loadLibrary("argus_mobile_lib")
         }
 
         @JvmStatic external fun nativeInit(dir: String)

@@ -17,4 +17,4 @@ omega:
   source: [risk]
   false_positives: Shared NAT, CDN or proxy addresses that many users go through (exclude them on the rules that feed the score).
     The X-Forwarded-For header must be the client address, not the load balancer.
-  references: ['https://elastalert3.neopipe.fr/ruletypes.html#risk']
+  references: ['docs/source/ruletypes.rst']

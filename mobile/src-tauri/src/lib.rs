@@ -161,12 +161,12 @@ async fn open_console(window: WebviewWindow, url: Option<String>, session: State
     {
         // wry does not set cookies on Android (a no-op): Android's CookieManager does.
         let attrs = if secure { "; Secure" } else { "" };
-        android::set_cookie(&format!("{base}/"), &format!("ea3_session={cookie}; Path=/; HttpOnly; SameSite=Strict{attrs}"))?;
+        android::set_cookie(&format!("{base}/"), &format!("argus_session={cookie}; Path=/; HttpOnly; SameSite=Strict{attrs}"))?;
     }
     #[cfg(not(target_os = "android"))]
     {
         let host = base_url.host_str().unwrap_or_default().to_string();
-        let ck = tauri::webview::Cookie::build(("ea3_session", cookie)).domain(host).path("/").http_only(true).secure(secure);
+        let ck = tauri::webview::Cookie::build(("argus_session", cookie)).domain(host).path("/").http_only(true).secure(secure);
         window.set_cookie(ck.build()).map_err(|e| e.to_string())?;
     }
     window.navigate(Url::parse(&target).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
@@ -175,7 +175,7 @@ async fn open_console(window: WebviewWindow, url: Option<String>, session: State
 async fn session_valid(base: &str, cookie: &str) -> bool {
     let Ok(http) = reqwest::Client::builder().timeout(Duration::from_secs(10)).build() else { return false };
     // `{"authenticated": false}` without a session, `{"authenticated": true, "user", "role", ...}` with one.
-    let Ok(r) = http.get(format!("{base}/ui/session")).header("cookie", format!("ea3_session={cookie}")).send().await else {
+    let Ok(r) = http.get(format!("{base}/ui/session")).header("cookie", format!("argus_session={cookie}")).send().await else {
         return false;
     };
     r.status().is_success() && r.json::<Value>().await.is_ok_and(|v| v["authenticated"] == true)
@@ -190,7 +190,7 @@ async fn session_cookie(s: &Settings) -> Result<String, String> {
         .map_err(|e| e.to_string())?;
     let r = http
         .post(format!("{}/ui/login", s.base()))
-        .header("x-ea3", "1")
+        .header("x-argus", "1")
         .json(&json!({"username": s.username, "password": s.password}))
         .send()
         .await
@@ -205,14 +205,14 @@ async fn session_cookie(s: &Settings) -> Result<String, String> {
         .to_str()
         .unwrap_or_default()
         .split(';')
-        .find_map(|c| c.trim().strip_prefix("ea3_session=").map(String::from))
+        .find_map(|c| c.trim().strip_prefix("argus_session=").map(String::from))
         .ok_or_else(|| "no session cookie".into())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(target_os = "android")]
-    android_logger::init_once(android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("ea3"));
+    android_logger::init_once(android_logger::Config::default().with_max_level(log::LevelFilter::Info).with_tag("argus"));
     tauri::Builder::default()
         .manage(Session::default())
         .setup(|app| {

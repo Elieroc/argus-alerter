@@ -25,7 +25,7 @@ email:
 cc: audit@example.com
 smtp_host: 127.0.0.1
 smtp_port: 19325
-from_addr: elastalert@example.com
+from_addr: argus@example.com
 slack_webhook_url: http://127.0.0.1:19300/slack
 slack_channel_override: ["#soc", "#alerts"]
 slack_username_override: ea-test

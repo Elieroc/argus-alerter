@@ -46,7 +46,7 @@ New in Argus Alerter
 - :ref:`read_doc_values <read_doc_values>`: read the timestamp and the ``query_key`` from doc values instead of ``_source``.
 - :ref:`split_on_limit <split_on_limit>`: read every result of an EQL / ES|QL range that fills ``max_query_size``.
 - :ref:`search_timeout, terminate_after, preference and routing <search_options>`.
-- :ref:`fetch_full_source <fetch_full_source>` and ``use_pit`` (see :ref:`ea3_config`).
+- :ref:`fetch_full_source <fetch_full_source>` and ``use_pit`` (see :ref:`argus_config`).
 - Prometheus: :doc:`rule lag, last success time, CPU and memory per rule, and Elasticsearch request durations <recipes/exposing_rule_metrics>`.
 - ``alert_field_fallbacks``: other fields to show when a match lacks one named in ``alert_subject_args`` or ``alert_text_args``.
 - The ``rust.add_field``, ``rust.drop_if`` and ``rust.lookup`` :doc:`match enhancements <enhancements>`, and ``rust.llm_triage``: an LLM (Anthropic, OpenAI, DeepSeek or a compatible server) qualifies the match, writes a short summary and an indicator table to ``llm.analysis`` and can drop false positives, with tools to search your logs and query VirusTotal, AbuseIPDB, MISP, Shodan and RDAP.

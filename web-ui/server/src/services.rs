@@ -13,7 +13,7 @@ use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// A key starts with this, so it is recognised (and never mistaken for a session) in a header or a secret scanner.
-pub const PREFIX: &str = "ea3_";
+pub const PREFIX: &str = "argus_";
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Service {
@@ -167,14 +167,14 @@ mod tests {
 
     #[test]
     fn keys_are_checked_rotated_revoked_and_stored_hashed() {
-        let dir = std::env::temp_dir().join(format!("ea3-svc-{}", uuid::Uuid::new_v4().simple()));
+        let dir = std::env::temp_dir().join(format!("argus-svc-{}", uuid::Uuid::new_v4().simple()));
         let path = dir.join("services.json");
         let s = Store::open(&path).unwrap();
         let key = s.add("grafana", "admin").unwrap();
-        assert!(key.starts_with("ea3_") && key.len() > 40);
+        assert!(key.starts_with("argus_") && key.len() > 40);
         assert!(s.add("grafana", "admin").is_err() && s.add("bad name", "admin").is_err());
         assert_eq!(s.verify(&key).as_deref(), Some("grafana"));
-        assert_eq!(s.verify("ea3_nope"), None);
+        assert_eq!(s.verify("argus_nope"), None);
         assert_eq!(s.verify(&key[4..]), None);
         assert!(s.list()[0].1.is_some());
         // Only the hash and the first characters reach the disk, and the file is private.

@@ -17,4 +17,4 @@ omega:
   source: [risk]
   false_positives: Shared NAT or proxy addresses that many users go through (exclude them with an exception on the rule
     that feeds them).
-  references: ['https://elastalert3.neopipe.fr/ruletypes.html#risk']
+  references: ['docs/source/ruletypes.rst']

@@ -6,7 +6,6 @@
 </p>
 
 <p align="center">
-  <a href="https://elastalert3.neopipe.fr"><img src="https://img.shields.io/badge/docs-elastalert3.neopipe.fr-2980b9" alt="Documentation"></a>
   <img src="https://img.shields.io/badge/version-0.7.0-e5484d" alt="Version 0.7.0">
   <img src="https://img.shields.io/badge/status-beta-orange" alt="Status: beta">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
@@ -24,8 +23,8 @@ writes the same writeback documents, and adds features of its own. Custom Python
 It was called elastalert-rs, then elastalert3: the old versions 3.y.z are now 0.y.z.
 It is an independent project, not affiliated with or endorsed by Yelp or the ElastAlert 2 maintainers.
 
-**Documentation: https://elastalert3.neopipe.fr**: the ElastAlert 2 documentation, with every difference marked.
-Read [Differences from ElastAlert 2](https://elastalert3.neopipe.fr/differences.html) before replacing a production ElastAlert 2.
+**Documentation**: `docs/source/`, the ElastAlert 2 documentation with every difference marked.
+Read [Differences from ElastAlert 2](docs/source/differences.rst) before replacing a production ElastAlert 2.
 
 > **Status: beta.** Alerts are checked against Python ElastAlert 2.31.0 by replaying the same data through both
 > (931 + 203 alerts, identical). Nobody runs it in production yet, and TLS, client certificates and degraded clusters
@@ -51,27 +50,27 @@ docker run -d --name argus \
   argus
 ```
 
-See [Getting Started](https://elastalert3.neopipe.fr/running_elastalert.html).
+See [Getting Started](docs/source/running_elastalert.rst).
 
 ## What is new
 
-- [REST API](https://elastalert3.neopipe.fr/api.html) in the daemon (`web_api_listen`): rules, alerts, silences, statistics, dry runs, LLM triage.
-- [Web interface](https://elastalert3.neopipe.fr/web_ui.html) (`web-ui/`, its own container): dashboard, alerts, rule editing with dry run and history, silences, ATT&CK coverage, Sigma workbench, configuration.
-- [Android app](https://elastalert3.neopipe.fr/mobile.html) (`mobile/`): a notification for every alert, and the web interface.
-- [`correlation`](https://elastalert3.neopipe.fr/ruletypes.html#correlation) rule type: events of several searches on the same machine, IP or user within a window, including a missing step.
-- [`geo_velocity`](https://elastalert3.neopipe.fr/ruletypes.html#geo-velocity) rule type: impossible travel, an event too far from the previous one of the same user for the time between them.
-- [`beacon`](https://elastalert3.neopipe.fr/ruletypes.html#beacon) rule type: events of the same key at regular intervals, like malware calling home.
-- [`baseline`](https://elastalert3.neopipe.fr/ruletypes.html#baseline) rule type: an event count abnormal for this hour of the week, learned from the history.
-- [`log_loss`](https://elastalert3.neopipe.fr/ruletypes.html#log-loss) rule type: a source silent for longer than it usually is at this time of the week, with self-learned thresholds, and mass loss per group.
-- [`outlier`](https://elastalert3.neopipe.fr/ruletypes.html#outlier) rule type: an entity far above the median of its peers, like a user sending 50 times more data than the others, optionally compared only within its group (`peer_field`).
-- [`risk`](https://elastalert3.neopipe.fr/ruletypes.html#risk) rule type: behavioural alerts, when the `risk_score` of the alerts of a host or a user adds up to a limit.
-- [`new_term` with `max_occurrences`](https://elastalert3.neopipe.fr/ruletypes.html#new-term): alert on rare terms, not only never-seen ones.
-- [`active_hours`](https://elastalert3.neopipe.fr/ruletypes.html#active-hours): ignore matches outside time windows.
-- [`run_every_by_type`](https://elastalert3.neopipe.fr/configuration.html#run-every-by-type) in `config.yaml`: a default `run_every` per rule type (`baseline: {hours: 1}`); a rule's own `run_every` wins, then the global one.
-- [`exceptions`](https://elastalert3.neopipe.fr/ruletypes.html#exceptions): named documents a rule ignores (a Sigma selection or a Query DSL query, with an optional expiry), excluded in the query.
-- [`ingest_timestamp_field`](https://elastalert3.neopipe.fr/ruletypes.html#ingest-timestamp-field): late documents found exactly once.
-- [Sigma rules](https://elastalert3.neopipe.fr/sigma.html) compiled natively into the rule filter (`sigma`, `sigma_folders`, correlation rules, `sigma-convert`).
-- [Match enhancements in Rust](https://elastalert3.neopipe.fr/enhancements.html) (`rust.add_field`, `rust.drop_if`, `rust.lookup`).
+- [REST API](docs/source/api.rst) in the daemon (`web_api_listen`): rules, alerts, silences, statistics, dry runs, LLM triage.
+- [Web interface](docs/source/web_ui.rst) (`web-ui/`, its own container): dashboard, alerts, rule editing with dry run and history, silences, ATT&CK coverage, Sigma workbench, configuration.
+- [Android app](docs/source/mobile.rst) (`mobile/`): a notification for every alert, and the web interface.
+- [`correlation`](docs/source/ruletypes.rst) rule type: events of several searches on the same machine, IP or user within a window, including a missing step.
+- [`geo_velocity`](docs/source/ruletypes.rst) rule type: impossible travel, an event too far from the previous one of the same user for the time between them.
+- [`beacon`](docs/source/ruletypes.rst) rule type: events of the same key at regular intervals, like malware calling home.
+- [`baseline`](docs/source/ruletypes.rst) rule type: an event count abnormal for this hour of the week, learned from the history.
+- [`log_loss`](docs/source/ruletypes.rst) rule type: a source silent for longer than it usually is at this time of the week, with self-learned thresholds, and mass loss per group.
+- [`outlier`](docs/source/ruletypes.rst) rule type: an entity far above the median of its peers, like a user sending 50 times more data than the others, optionally compared only within its group (`peer_field`).
+- [`risk`](docs/source/ruletypes.rst) rule type: behavioural alerts, when the `risk_score` of the alerts of a host or a user adds up to a limit.
+- [`new_term` with `max_occurrences`](docs/source/ruletypes.rst): alert on rare terms, not only never-seen ones.
+- [`active_hours`](docs/source/ruletypes.rst): ignore matches outside time windows.
+- [`run_every_by_type`](docs/source/configuration.rst) in `config.yaml`: a default `run_every` per rule type (`baseline: {hours: 1}`); a rule's own `run_every` wins, then the global one.
+- [`exceptions`](docs/source/ruletypes.rst): named documents a rule ignores (a Sigma selection or a Query DSL query, with an optional expiry), excluded in the query.
+- [`ingest_timestamp_field`](docs/source/ruletypes.rst): late documents found exactly once.
+- [Sigma rules](docs/source/sigma.rst) compiled natively into the rule filter (`sigma`, `sigma_folders`, correlation rules, `sigma-convert`).
+- [Match enhancements in Rust](docs/source/enhancements.rst) (`rust.add_field`, `rust.drop_if`, `rust.lookup`).
 - [`omega/rules/`](omega/rules/README.md): a detection pack shipped with the project (Linux and Windows: 245 rules from blacklists and behaviours to thresholds, rarity, sequences, anomalies and risk), tested against positive and benign events.
 - About 11 times faster, with less than half the memory, on a 400,000-document frequency rule.
 

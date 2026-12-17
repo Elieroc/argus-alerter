@@ -5,7 +5,7 @@ Examples of several types of rule configuration can be found in the ``examples/r
 ElastAlert 2 repository; they run unchanged in Argus Alerter.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Existing rules work as they are. A rule that uses an option Argus Alerter cannot honour is **rejected at load**
    with a message (or skipped with ``skip_invalid: true``); it is never run with a different behaviour. Options not
@@ -328,7 +328,7 @@ The environment variable ``ES_HOST`` will override this field.
 For multiple host Elasticsearch clusters see ``es_hosts`` parameter.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ``es_host``, ``es_port``, ``es_hosts``, credentials and TLS options can be set in a rule only when they are
    identical to ``config.yaml``: every rule queries the cluster of the global configuration. A rule naming another
@@ -399,7 +399,7 @@ ssl_show_warn
 ``ssl_show_warn``: Whether or not to show SSL/TLS warnings when ``verify_certs`` is disabled. (Optional, boolean, default True)
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Accepted and ignored.
 
@@ -468,7 +468,7 @@ statsd_instance_tag
 ``statsd_instance_tag``: prefix for statsd metrics. (Optional, string, no default)
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    statsd is not supported: the option is ignored. Use the Prometheus endpoint (``--prometheus_port``).
 
@@ -480,7 +480,7 @@ statsd_host
 ``statsd_host``: statsd host. (Optional, string, no default)
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    statsd is not supported: the option is ignored.
 
@@ -491,7 +491,7 @@ es_send_get_body_as
 ``es_send_get_body_as``: Method for querying Elasticsearch. (Optional, string, default "GET")
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Accepted and ignored: searches are always sent as ``POST`` with a JSON body.
 
@@ -591,7 +591,7 @@ would render with ``User`` and ``Event`` as column headings while still looking 
    by setting ``aggregate_by_match_time``.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Aggregation groups are kept in memory and mirrored in the writeback index; a timer sends each group when its time
    comes, instead of polling the index every ``run_every``. Open groups survive a restart. With ``--end``, groups still open
@@ -608,7 +608,7 @@ For example, if you wish to activate the rule from monday to friday, between 10a
     limit_execution: "* 10-18 * * 1-5"
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Cron expressions are evaluated in UTC. Outside the cron window the rule sleeps until the next one
    (``Pausing <rule> until next run at ...``); a rule that has not run since it was loaded does not run at all until then.
@@ -636,7 +636,7 @@ When true, it allows the aggregation of events with old timestamps, as long as t
 (Optional, boolean, default false)
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Not implemented: the option is currently ignored.
 
@@ -652,7 +652,7 @@ that if Argus Alerter is run over a large time period which triggers many matche
 every alert, set realert to 0 minutes. (Optional, time, default 1 minute)
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The silence of ``realert`` (and of ``--silence``) is held in memory and refreshed from the writeback index every
    ``run_every``.
@@ -715,7 +715,7 @@ limit is reached, a warning will be logged but Argus Alerter will continue witho
 override a global ``max_query_size``. (Optional, int, default value of global ``max_query_size``)
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Results are paged with point in time + ``search_after`` on Elasticsearch 7.12 and newer (``use_pit: true``, the
    default, set in ``config.yaml``), and with scroll otherwise (OpenSearch). Paging is iterative: ``max_scrolling_count``
@@ -739,7 +739,7 @@ fields, along with '@timestamp', ``query_key``, ``compare_key``, and ``top_count
 (Optional, list of strings, default all fields)
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    By default Argus Alerter only fetches the fields the rule type needs (timestamp, ``query_key``, compared fields...)
    and fetches the full document with ``_mget`` for the few matches, so the alert text is the same. Setting ``include``
@@ -769,7 +769,7 @@ Example::
     - some_custom_param
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Not supported: a rule setting it is rejected at load.
 
@@ -780,7 +780,7 @@ include_rule_params_in_first_match_only
 ``include_rule_params_in_first_match_only``: When using the ``include_rule_params_in_matches`` setting mentioned above, optionally set to this setting to ``True`` to only copy the rule parameters into the first match record. This is primarily useful for aggregation rules that match hundreds or thousands of records during each run, and where only the first match is used in the alerter. The effectiveness of this setting is dependent upon which alerter(s) are being used. For example, using this setting with ``True`` in a rule that uses the http_post2 alerter will not be useful, since that alerter simply iterates across all matches and POSTs them to the HTTP URL. This would cause only the first POST to have the additional rule parameter values.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Has no effect, since ``include_rule_params_in_matches`` is rejected.
 
@@ -891,7 +891,7 @@ supported authentication methods are:
 (Optional, bool, false)
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    AWS SigV4 signing of the shortener request is not supported and is rejected at load.
 
@@ -1102,7 +1102,7 @@ Each entry is a module name, or a map with one module name and its options. See 
 information. (Optional, list, no default)
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Python enhancement classes cannot be loaded and are rejected at load. Enhancements are Rust modules compiled
    into the binary: ElastAlert 2's ``TimeEnhancement`` (also as ``elastalert.enhancements.TimeEnhancement``) and the
@@ -1116,7 +1116,7 @@ jinja_filters
 The filters are specified as ``module.file.ClassName``. (Optional, list of strings, no default)
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Custom Jinja filters are Python classes and cannot be loaded: a non-empty list is rejected at load. An empty list is accepted.
 
@@ -1187,7 +1187,7 @@ your own ``timestamp_format``. The default is ``iso``.
 (Optional, string enum, default iso).
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ``iso``, ``unix``, ``unix_ms`` and ``custom`` are supported (``unix`` and ``unix_ms`` are untested). ``custom`` uses
    ``timestamp_format``, ``timestamp_format_expr`` and ``timestamp_to_datetime_format_expr``, see below.
@@ -1201,7 +1201,7 @@ format to match the type used for Elastisearch date type field. This option is o
 (Optional, string, default '%Y-%m-%dT%H:%M:%SZ').
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Directives ``%Y %m %d %H %M %S %f %z`` and ``%%`` are supported, any other one is rejected at load. A timestamp
    without offset is UTC, ``%z`` is written as ``+0000``.
@@ -1221,7 +1221,7 @@ This option is only valid if ``timestamp_type`` set to ``custom``.
 (Optional, string, no default).
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Both ``*_expr`` options are Python expressions upstream. Only string literals and ``ts[a:b]`` slices joined by ``+``
    are accepted (``ts[:23]``, ``ts[:23] + ts[26:]``, ``ts[:-1] + 'x'``), with Python slice semantics; anything else
@@ -1247,7 +1247,7 @@ See https://www.elastic.co/guide/en/elasticsearch/reference/current/mapping-fiel
 see above for more details. (Optional, boolean, default True)
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ``_source_enabled: false`` is not supported: the rule is rejected at load.
 
@@ -1277,7 +1277,7 @@ active_hours
 ^^^^^^^^^^^^
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter. ElastAlert 2 ignores the key and alerts at all hours.
 
@@ -1313,7 +1313,7 @@ mitre_attack
 ^^^^^^^^^^^^
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter. ElastAlert 2 ignores the key, so the rule still runs there.
 
@@ -1336,7 +1336,7 @@ under every tactic it belongs to. Tactics are ATT&CK short names, such as ``init
 The rule is **rejected at load** if an ID is malformed, is not a technique of Enterprise ATT&CK, or the tactic is not
 one of the technique's. A deprecated or revoked technique loads with a warning that names its replacement, so a new
 ATT&CK release never stops a rule. Argus Alerter includes a copy of Enterprise ATT&CK (v20). To check against another
-release, set ``mitre_attack_data`` in ``config.yaml`` (see :ref:`ea3_config`).
+release, set ``mitre_attack_data`` in ``config.yaml`` (see :ref:`argus_config`).
 
 The techniques are used in these places:
 
@@ -1352,7 +1352,7 @@ ingest_timestamp_field
 ^^^^^^^^^^^^^^^^^^^^^^
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter. Without it the behaviour is ElastAlert 2's.
 
@@ -1371,7 +1371,7 @@ filter_terms_file
 ^^^^^^^^^^^^^^^^^
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter. ElastAlert 2 does not load a rule that has it.
 
@@ -1402,7 +1402,7 @@ exceptions
 ^^^^^^^^^^
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter. ElastAlert 2 ignores it, and would alert on the documents it excludes.
 
@@ -1444,7 +1444,7 @@ read_doc_values
 ^^^^^^^^^^^^^^^
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter. ElastAlert 2 ignores it.
 
@@ -1466,7 +1466,7 @@ split_on_limit
 ^^^^^^^^^^^^^^
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter. ElastAlert 2 ignores it.
 
@@ -1482,7 +1482,7 @@ search_timeout, terminate_after, preference, routing
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter. ElastAlert 2 ignores these options.
 
@@ -1503,7 +1503,7 @@ fetch_full_source
 ^^^^^^^^^^^^^^^^^
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter.
 
@@ -1584,7 +1584,7 @@ Note that Docker users can also run the test tool:
 .. code-block:: console
 
     $ docker run --rm -it --net es_default \
-        -v $(pwd)/elastalert.yaml:/opt/argus/config.yaml \
+        -v $(pwd)/config.yaml:/opt/argus/config.yaml \
         -v $(pwd)/rules:/opt/argus/rules \
         argus --config /opt/argus/config.yaml \
         test-rule /opt/argus/rules/example_frequency.yaml
@@ -1640,7 +1640,7 @@ guaranteed to have the exact same results as with Elasticsearch. For example, an
 Exit codes: ``2`` query error, ``3`` invalid rule, ``4`` missing timestamp.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The output is similar to ElastAlert 2's but not byte for byte identical: scripts that parse it need adjusting.
    ``--data`` and ``--use-downloaded`` cannot replay the aggregation rule types (``outlier`` included) and ``correlation`` rules, which need
@@ -1738,7 +1738,7 @@ There is also an optional field:
 of the ``compare_key`` field.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    State is kept per rule. In ElastAlert 2 all ``change`` rules share one state, which is a bug.
 
@@ -1970,7 +1970,7 @@ will trigger an alert. The default is 30 days.
 never have been seen, which is the ElastAlert 2 behaviour.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ``max_occurrences`` is new in Argus Alerter and a rule that sets it does not behave the same in ElastAlert 2. It is rejected
    at load on any other rule type, or if it is not a non-negative integer. The count is read from the history at startup, so after
@@ -2000,7 +2000,7 @@ initial query. These are non-analyzed fields added by Logstash. If the field use
 only the tokenized values, potentially causing false positives. Defaults to true.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The known terms are gathered at startup with one composite aggregation instead of one terms aggregation per
    day: ``window_step_size`` is ignored.
@@ -2148,7 +2148,7 @@ the reference window is less than a third of that value.
 this will only consider terms which in their last ``buffer_time`` had at least ``min_doc_count`` records.  Default 1.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    A bucket without documents (``avg``, ``min`` or ``max`` of nothing is ``null``) is skipped. ElastAlert 2 fails the
    run with a ``TypeError``. ``bucket_interval`` is rejected at load.
@@ -2190,7 +2190,7 @@ See: https://docs.python.org/3.4/library/string.html#format-specification-mini-l
 ``min_denominator``: Minimum number of documents on which percentage calculation will apply. Default is 0.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    A compound ``query_key`` is rejected at load (ElastAlert 2 fails on it at the first match).
 
@@ -2205,7 +2205,7 @@ Correlation
 ~~~~~~~~~~~
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter: a rule using this type does not load in ElastAlert 2.
 
@@ -2385,7 +2385,7 @@ Geo velocity
 ~~~~~~~~~~~~
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter: a rule using this type does not load in ElastAlert 2.
 
@@ -2439,7 +2439,7 @@ Beacon
 ~~~~~~
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter: a rule using this type does not load in ElastAlert 2.
 
@@ -2486,7 +2486,7 @@ Baseline
 ~~~~~~~~
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter: a rule using this type does not load in ElastAlert 2.
 
@@ -2558,7 +2558,7 @@ Log loss
 ~~~~~~~~
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter: a rule using this type does not load in ElastAlert 2.
 
@@ -2646,7 +2646,7 @@ Outlier
 ~~~~~~~
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter: a rule using this type does not load in ElastAlert 2.
 
@@ -2721,7 +2721,7 @@ Risk
 ~~~~
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter: a rule using this type, or ``risk_score`` / ``risk_objects``, does not load in ElastAlert 2.
 

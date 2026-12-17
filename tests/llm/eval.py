@@ -11,7 +11,7 @@ EXPECT = {'db-1': BENIGN, 'scan-tgt': BENIGN, 'ws-042': BENIGN, 'vpn-gw': {'true
 RULE = os.environ.get('EVAL_RULE', 'triage.yaml')
 KEEP = os.environ.get('EVAL_KEEP')  # keep the writeback indices of the previous run (alert_history then sees it)
 here = os.path.dirname(os.path.abspath(__file__))
-binary = os.path.join(here, '..', '..', 'target', 'debug', 'elastalert')
+binary = os.path.join(here, '..', '..', 'target', 'debug', 'argus')
 
 def call(method, path, body=None):
     req = urllib.request.Request(es + path, data=json.dumps(body).encode() if body else None, method=method, headers={'Content-Type': 'application/json'})

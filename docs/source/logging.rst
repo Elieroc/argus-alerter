@@ -13,7 +13,7 @@ By default only warnings and errors are printed. You can change the log level to
 sent to Elasticsearch, and ``--es_debug_trace FILE`` writes every request as a ``curl`` command with its response.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The ``logging:`` section of ``config.yaml`` (a Python ``dictConfig``) is not supported. To send the logs to a file,
    to Logstash or to a log collector, redirect standard error, or let your service manager (systemd journal, Docker

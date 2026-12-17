@@ -1,4 +1,4 @@
-"""Converts every rule of a SigmaHQ checkout with `elastalert sigma-convert` and tells how many load.
+"""Converts every rule of a SigmaHQ checkout with `argus sigma-convert` and tells how many load.
 A rule must either convert or be refused with a message: a panic or a crash fails the run.
 No Elasticsearch needed.
 
@@ -15,7 +15,7 @@ if '--es' in sys.argv:
     del sys.argv[i:i + 2]
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 root = args[0]
-binary = args[1] if len(args) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'target', 'release', 'elastalert')
+binary = args[1] if len(args) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'target', 'release', 'argus')
 
 PIPELINES = {'windows': 'ecs_windows', 'linux': 'ecs_linux'}
 

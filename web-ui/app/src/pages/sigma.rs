@@ -14,7 +14,7 @@ const SAMPLE: &str = "title: Suspicious PowerShell download cradle\nid: 3b6ab547
 
 #[component]
 pub fn Sigma() -> impl IntoView {
-    let text = RwSignal::new(crate::storage_get("ea3-sigma").unwrap_or_else(|| SAMPLE.to_string()));
+    let text = RwSignal::new(crate::storage_get("argus-sigma").unwrap_or_else(|| SAMPLE.to_string()));
     let pipelines = RwSignal::new(String::new());
     let index = RwSignal::new("logs-*".to_string());
     let out: RwSignal<Option<Value>> = RwSignal::new(None);
@@ -24,7 +24,7 @@ pub fn Sigma() -> impl IntoView {
     Effect::new(move |_| {
         let c = text.get();
         let p = pipelines.get();
-        crate::storage_set("ea3-sigma", &c);
+        crate::storage_set("argus-sigma", &c);
         set_timeout(move || {
             if text.get_untracked() != c || pipelines.get_untracked() != p { return; }
             busy.set(true);

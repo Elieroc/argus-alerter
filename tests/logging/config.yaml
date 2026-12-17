@@ -3,4 +3,4 @@ run_every: {minutes: 1}
 buffer_time: {minutes: 15}
 es_host: 127.0.0.1
 es_port: 19200
-writeback_index: elastalert_logging
+writeback_index: argus_logging

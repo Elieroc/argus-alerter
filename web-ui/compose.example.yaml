@@ -23,8 +23,8 @@ services:
       ARGUS_API_TOKEN: ${ARGUS_WEB_API_TOKEN}
       # ARGUS_COOKIE_SECURE: "1"         # behind HTTPS
     volumes:
-      - ea3-web-data:/var/lib/ea3        # users.json: the accounts
+      - argus-web-data:/var/lib/argus        # users.json: the accounts
     depends_on: [argus]
 
 volumes:
-  ea3-web-data:
+  argus-web-data:

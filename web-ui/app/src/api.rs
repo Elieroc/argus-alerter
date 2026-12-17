@@ -79,7 +79,7 @@ fn builder(method: &str, url: &str) -> RequestBuilder {
         "DELETE" => Request::delete(url),
         _ => Request::post(url),
     };
-    b.header("X-EA3", "1")
+    b.header("X-ARGUS", "1")
 }
 
 /// POST / PUT / DELETE with a JSON body.

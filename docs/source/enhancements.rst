@@ -4,7 +4,7 @@ Match Enhancements
 ******************
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    In ElastAlert 2 match enhancements are Python classes. Argus Alerter cannot run Python, so the modules are written
    in Rust and compiled into the binary. ElastAlert 2's ``TimeEnhancement`` is included; the ``rust.*`` modules are

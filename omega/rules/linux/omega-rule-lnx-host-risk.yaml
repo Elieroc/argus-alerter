@@ -23,4 +23,4 @@ omega:
   source: [risk]
   false_positives: A host being tested by a red team or installed by a noisy script. Lower the threshold only with min_distinct_rules
     kept at 2.
-  references: ['https://elastalert3.neopipe.fr/ruletypes.html#risk']
+  references: ['docs/source/ruletypes.rst']

@@ -140,8 +140,8 @@ fn Stat(#[prop(into)] label: Signal<String>, icon: &'static str, tone: &'static 
 
 #[component]
 pub fn LlmPage() -> impl IntoView {
-    let range = RwSignal::new(crate::storage_get("ea3-range").unwrap_or_else(|| "24h".into()));
-    Effect::new(move |_| crate::storage_set("ea3-range", &range.get()));
+    let range = RwSignal::new(crate::storage_get("argus-range").unwrap_or_else(|| "24h".into()));
+    Effect::new(move |_| crate::storage_set("argus-range", &range.get()));
     let tz = browser_tz();
     let info = load(|| Some("/llm".into()));
     let stats = load(move || Some(format!("/llm/stats?range={}&tz={}", range.get(), enc(&tz))));

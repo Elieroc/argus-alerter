@@ -9,7 +9,7 @@ Sources: mimikatz 50, psexec 40, whoami 25 (realert 10 min per host), lolbin 60 
   h3: mimikatz twice + psexec              -> 140, 2 rules, 3 alerts -> host-risk alert (the silenced match counts)
   h4: lolbin twice (one aggregated alert) + whoami -> 145, 2 rules, 3 alerts -> host-risk alert
   h5: whoami                               -> 25                -> none
-Check the alert docs: curl 127.0.0.1:19200/elastalert_risk/_search?q=risk_objects.value:h1 (risk_objects on the alert doc;
+Check the alert docs: curl 127.0.0.1:19200/argus_risk/_search?q=risk_objects.value:h1 (risk_objects on the alert doc;
 the silenced and aggregated matches are separate docs with risk_only: true, alert_sent: true)."""
 import json, sys, urllib.request
 from datetime import datetime, timedelta, timezone

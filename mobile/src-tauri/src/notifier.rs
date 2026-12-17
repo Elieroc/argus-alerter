@@ -28,7 +28,7 @@ const IDLE: Duration = Duration::from_secs(45);
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 pub struct Settings {
-    /// Base URL of the web UI server, e.g. `https://ea3.example.org`.
+    /// Base URL of the web UI server, e.g. `https://argus.example.org`.
     pub url: String,
     pub username: String,
     pub password: String,
@@ -419,7 +419,7 @@ impl Client {
         let r = self
             .http
             .post(format!("{}/ui/login", self.base))
-            .header("x-ea3", "1")
+            .header("x-argus", "1")
             .json(&json!({"username": s.username.trim(), "password": s.password}))
             .timeout(Duration::from_secs(30))
             .send()
@@ -445,7 +445,7 @@ impl Client {
     }
 
     async fn post(&self, path: &str, body: &Value) -> Result<Value, Error> {
-        let r = self.http.post(format!("{}/api/v1{path}", self.base)).header("x-ea3", "1").json(body).timeout(Duration::from_secs(30)).send().await?;
+        let r = self.http.post(format!("{}/api/v1{path}", self.base)).header("x-argus", "1").json(body).timeout(Duration::from_secs(30)).send().await?;
         let status = r.status().as_u16();
         let v: Value = r.json().await.unwrap_or(Value::Null);
         match status {

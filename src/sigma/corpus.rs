@@ -149,7 +149,7 @@ mod tests {
     use super::*;
 
     fn write(name: &str, text: &str) -> PathBuf {
-        let p = std::env::temp_dir().join(format!("ea3-corpus-{}", std::process::id())).join(name);
+        let p = std::env::temp_dir().join(format!("argus-corpus-{}", std::process::id())).join(name);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         std::fs::write(&p, text).unwrap();
         p

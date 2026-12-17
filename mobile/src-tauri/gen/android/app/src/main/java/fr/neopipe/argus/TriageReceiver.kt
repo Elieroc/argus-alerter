@@ -1,4 +1,4 @@
-package fr.neopipe.ea3
+package fr.neopipe.argus
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -42,7 +42,7 @@ class TriageReceiver : BroadcastReceiver() {
         val pending = goAsync()
         Thread({
             try {
-                System.loadLibrary("ea3_mobile_lib")
+                System.loadLibrary("argus_mobile_lib")
                 val error = AlertService.nativeTriage(context.filesDir.absolutePath, id, status)
                 val service = AlertService.instance
                 if (service != null) {
@@ -53,6 +53,6 @@ class TriageReceiver : BroadcastReceiver() {
             } finally {
                 pending.finish()
             }
-        }, "ea3-triage").start()
+        }, "argus-triage").start()
     }
 }

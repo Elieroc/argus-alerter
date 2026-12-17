@@ -13,7 +13,7 @@ fn entry(name: &str, mut e: Map<String, Value>) -> Value {
     let mut out = Map::from_iter([("type".to_string(), json!(name))]);
     out.extend(e);
     out.entry("one_of").or_insert(json!([]));
-    out.insert("doc".into(), json!(format!("https://elastalert3.neopipe.fr/ruletypes.html#{}", name.replace('_', "-"))));
+    out.insert("doc".into(), json!(format!("ruletypes.html#{}", name.replace('_', "-"))));
     Value::Object(out)
 }
 

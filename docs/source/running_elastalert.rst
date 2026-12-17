@@ -20,8 +20,8 @@ From source
 
 Clone the repository and build the release binary::
 
-    $ git clone https://github.com/Elieroc/elastalert3.git
-    $ cd elastalert3
+    $ git clone https://github.com/Elieroc/argus-alerter.git
+    $ cd argus-alerter
     $ cargo build --release          # binary: target/release/argus
 
 Copy ``target/release/argus`` anywhere in your ``PATH``. It has no runtime dependency besides the system CA
@@ -56,7 +56,7 @@ new one and ``--recreate`` deletes and recreates the indices. For information ab
 :ref:`Argus Alerter Metadata Index <metadata>`.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ElastAlert 2's separate ``elastalert-create-index`` and ``argus-test-rule`` commands are the ``create-index``
    and ``test-rule`` subcommands of the ``argus`` binary. ``argus-test-rule ARGS`` is also shipped, as a
@@ -86,7 +86,7 @@ ATT&CK Navigator layer
 ----------------------
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter.
 
@@ -107,7 +107,7 @@ Listing the options of a rule type: ``rule-types``
 --------------------------------------------------
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter.
 
@@ -138,15 +138,15 @@ The repository contains a ``Dockerfile`` (Debian slim, non-root user uid 10001, 
 The following example assumes an Elasticsearch container has already been started with Docker, on the default Docker
 network ``es_default``.
 
-Create a rule directory and rules file in addition to elastalert.yaml, and then mount both into the Argus Alerter container:
+Create a rule directory and rules file in addition to config.yaml, and then mount both into the Argus Alerter container:
 
 .. code-block::
 
-    elastalert.yaml
+    config.yaml
     rules/
       a.yaml
 
-elastalert.yaml
+config.yaml
 
 .. code-block:: yaml
 
@@ -201,18 +201,18 @@ a.yaml
     slack_emoji_override: ":kissing_cat:"
     slack_msg_color: "warning"
     slack_parse_override: "none"
-    slack_username_override: "elastalert"
+    slack_username_override: "argus"
 
 Create the indices, then start the container:
 
 .. code-block::
 
     docker run --rm --net=es_default \
-    -v $(pwd)/elastalert.yaml:/opt/argus/config.yaml:ro \
+    -v $(pwd)/config.yaml:/opt/argus/config.yaml:ro \
     argus --config /opt/argus/config.yaml create-index
 
     docker run --net=es_default -d --name argus --restart=always \
-    -v $(pwd)/elastalert.yaml:/opt/argus/config.yaml:ro \
+    -v $(pwd)/config.yaml:/opt/argus/config.yaml:ro \
     -v $(pwd)/rules:/opt/argus/rules:ro \
     argus --config /opt/argus/config.yaml --verbose
 
@@ -230,7 +230,7 @@ As a Kubernetes deployment
 The Docker image can be used directly as a Kubernetes deployment. There is no Helm chart.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Do not run two instances against the same writeback index: they would alert twice (same as two ElastAlert 2
    instances). Use one replica.
@@ -254,7 +254,7 @@ this frequency rule as a template::
     alert:
     - "email"
     email:
-    - "elastalert@example.com"
+    - "argus@example.com"
 
 ``name`` is the unique name for this rule. Argus Alerter will not start if two
 rules share the same name.
@@ -288,7 +288,7 @@ There are many other optional configuration options, see :ref:`Common
 configuration options <commonconfig>`.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    ``es_host`` and ``es_port`` inside a rule must be identical to ``config.yaml``: every rule queries the cluster of
    the global configuration. A rule pointing at another cluster is rejected at load.
@@ -298,7 +298,7 @@ All documents must have a timestamp field. Argus Alerter will try to use
 option. By default, Argus Alerter uses ISO8601 timestamps, though unix timestamps
 are supported by setting ``timestamp_type``.
 
-As is, this rule means "Send an email to elastalert@example.com when there are
+As is, this rule means "Send an email to argus@example.com when there are
 more than 50 documents with ``some_field == some_value`` within a 4 hour
 period."
 
@@ -337,7 +337,7 @@ The default ``run_every`` is 5 minutes, meaning the rule runs again 5 minutes la
 with its time range shifted forward 5 minutes.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Each rule runs in its own task on its own schedule (``max_threads`` limits how many run at the same time), so
    there is no global ``Sleeping for ... seconds`` line. Writeback documents are sent in one ``_bulk`` request per
@@ -348,7 +348,7 @@ Elasticsearch::
 
     INFO:elastalert:Queried rule Example rule from 2026-01-15 14:27 UTC to 2026-01-15 15:12 UTC: 51 hits
     ...
-    INFO:elastalert:Sent email to ["elastalert@example.com"]
+    INFO:elastalert:Sent email to ["argus@example.com"]
     ...
     INFO:elastalert:Ran Example rule from 2026-01-15 14:27 UTC to 2026-01-15 15:12 UTC: 51 query hits (5 already seen), 1 matches, 1 alerts sent
 
@@ -386,7 +386,7 @@ there is no intention of re-activating the rule. However, be aware that removing
 a rule file without first disabling it will _not_ disable the rule!
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Removing a rule file stops the rule at the next reload. A reloaded rule keeps its state (position, already seen
    documents, pending alerts). ``--pin_rules`` turns reloading off.

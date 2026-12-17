@@ -5,7 +5,7 @@ buffer_time:
   minutes: 15
 es_host: 127.0.0.1
 es_port: 19200
-writeback_index: elastalert_parity_ql
+writeback_index: argus_parity_ql
 use_local_time: false
 old_query_limit:
   weeks: 8

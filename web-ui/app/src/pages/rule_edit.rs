@@ -88,8 +88,8 @@ pub fn RuleEdit(#[prop(optional)] hunt: bool) -> impl IntoView {
     // The template the editor started from; empty for a draft (Sigma conversion, import).
     let template = RwSignal::new(String::new());
     // YAML text or form; both edit `content`.
-    let mode = RwSignal::new(crate::storage_get("ea3-rule-mode").unwrap_or_else(|| "yaml".into()));
-    Effect::new(move |_| crate::storage_set("ea3-rule-mode", &mode.get()));
+    let mode = RwSignal::new(crate::storage_get("argus-rule-mode").unwrap_or_else(|| "yaml".into()));
+    Effect::new(move |_| crate::storage_set("argus-rule-mode", &mode.get()));
     let doc = Memo::new(move |_| content.with(|c| crate::rule_form::parse(c)));
     let is_corr = Memo::new(move |_| doc.with(|d| d.as_ref().is_some_and(|d| d["type"].as_str() == Some("correlation"))));
     let is_risk = Memo::new(move |_| doc.with(|d| d.as_ref().is_some_and(|d| d["type"].as_str() == Some("risk"))));

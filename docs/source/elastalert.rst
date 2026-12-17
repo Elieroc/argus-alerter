@@ -91,7 +91,7 @@ Currently, we have support built in for these alert types:
 The Grafana IRM and Squadcast integrations use the HTTP POST alerter.
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    All 44 alerters of ElastAlert 2 are ported. Rule types, alerters, rule loaders and match enhancements are compiled
    into the binary: Python plugins cannot be loaded. See :doc:`extending`.

@@ -4,7 +4,7 @@ Sigma rules
 ===========
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    Sigma support is new in Argus Alerter 0.4. ElastAlert 2 ignores the ``sigma`` option.
 
@@ -67,7 +67,7 @@ file, list the folders in ``config.yaml``:
 
 .. code-block:: yaml
 
-   sigma_folders: [/etc/elastalert/sigma/rules/windows]
+   sigma_folders: [/etc/argus/sigma/rules/windows]
    sigma_defaults:
      alert: [slack]
      index: logs-windows-*

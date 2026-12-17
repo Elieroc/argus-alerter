@@ -163,7 +163,7 @@ pub async fn test(State(s): S, Json(b): Json<Test>) -> ApiResult {
     let llm = match &b.content {
         Some(text) => {
             let name = s.conf_path.file_name().and_then(|n| n.to_str()).unwrap_or("config.yaml");
-            let tmp = s.conf_path.with_file_name(format!(".{name}.{}.ea3tmp", uuid::Uuid::now_v7().simple()));
+            let tmp = s.conf_path.with_file_name(format!(".{name}.{}.argustmp", uuid::Uuid::now_v7().simple()));
             std::fs::write(&tmp, text).map_err(anyhow::Error::from)?;
             let c = Config::load(&tmp);
             let _ = std::fs::remove_file(&tmp);

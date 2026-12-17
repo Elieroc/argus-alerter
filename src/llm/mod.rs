@@ -5,7 +5,7 @@
 //! The model never decides alone: it answers by calling `submit_verdict`, the answer is validated, and the
 //! match is dropped only when the rule says `mode: enforce` and the verdict is a well-evidenced false positive
 //! above `drop_confidence`. Every failure (timeout, bad answer, provider down) keeps the match.
-//! See https://elastalert3.neopipe.fr/enhancements.html.
+//! See docs/source/enhancements.rst.
 
 mod cache;
 mod client;

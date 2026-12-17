@@ -20,7 +20,7 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 # Called from Rust through JNI (src/android.rs): keep the classes, the static callbacks and the native methods.
--keep class fr.neopipe.ea3.AlertService { *; }
--keep class fr.neopipe.ea3.MainActivity { *; }
--keep class fr.neopipe.ea3.Secrets { *; }
+-keep class fr.neopipe.argus.AlertService { *; }
+-keep class fr.neopipe.argus.MainActivity { *; }
+-keep class fr.neopipe.argus.Secrets { *; }
 -keepclasseswithmembernames class * { native <methods>; }

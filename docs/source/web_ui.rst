@@ -4,7 +4,7 @@ Web interface
 *************
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter. ElastAlert 2 has no web API and no web interface; it ignores the ``web_api_*`` options.
 
@@ -100,7 +100,7 @@ the side menu):
 .. code-block:: sh
 
    docker build -f web-ui/Dockerfile -t argus-web-ui .
-   docker run -d -p 127.0.0.1:8080:8080 -v ea3-web-data:/var/lib/ea3 \
+   docker run -d -p 127.0.0.1:8080:8080 -v argus-web-data:/var/lib/argus \
      -e ARGUS_API_URL=http://argus:3030 -e ARGUS_API_TOKEN=<web_api_token> argus-web-ui
    docker logs <container>     # the temporary password of the first account, admin
 
@@ -111,7 +111,7 @@ The interface server reads these variables:
 
 - ``ARGUS_API_URL``: the daemon API, default ``http://127.0.0.1:3030``.
 - ``ARGUS_API_TOKEN`` (or ``ARGUS_WEB_API_TOKEN``): the daemon's ``web_api_token``. Required.
-- ``ARGUS_DATA``: the folder of ``users.json``, the accounts, default ``data`` (``/var/lib/ea3`` in the image).
+- ``ARGUS_DATA``: the folder of ``users.json``, the accounts, default ``data`` (``/var/lib/argus`` in the image).
 - ``ARGUS_ADMIN_USER``, ``ARGUS_ADMIN_PASSWORD``: the first account, created when there is none. Without a password, a
   random one is printed once in the log and must be changed at first sign-in.
 - ``ARGUS_LISTEN``: the address it serves on, default ``0.0.0.0:8080``.
@@ -139,8 +139,8 @@ for example to recover a lost admin password (restart the server afterwards):
 
 .. code-block:: sh
 
-   docker exec -it <container> ea3-web user passwd admin
-   ea3-web user list | add NAME admin|viewer | passwd NAME | role NAME admin|viewer | del NAME
+   docker exec -it <container> argus-web user passwd admin
+   argus-web user list | add NAME admin|viewer | passwd NAME | role NAME admin|viewer | del NAME
 
 .. _web_ui_service_accounts:
 
@@ -148,27 +148,27 @@ Service accounts
 ----------------
 
 A script or another system (a dashboard, a SIEM, a report) reads the API with a **service account**: a permanent API key
-that an admin creates in *Users* ▸ *Service accounts* (*Add a service account*). The key (``ea3_...``) is shown once, so
+that an admin creates in *Users* ▸ *Service accounts* (*Add a service account*). The key (``argus_...``) is shown once, so
 keep it in a secrets vault; the server keeps only its SHA-256, in ``services.json`` (mode 0600). A service account is
 read-only, like a ``viewer``: it reads everything the API returns (alerts, rules, statistics, silences, ATT&CK
 coverage, health, the live feed) at any time, but cannot change anything and cannot read ``config.yaml``. It does not
 expire and does not sign in to the interface. *Regenerate* makes a new key and the old one stops working at once;
 *Delete* revokes it. The list shows when each key was last used (since the server started).
 
-Send the key to the API of the interface, in either header (no ``X-EA3`` header is needed):
+Send the key to the API of the interface, in either header (no ``X-ARGUS`` header is needed):
 
 .. code-block:: sh
 
-   curl -H "Authorization: Bearer ea3_..." https://ea3.example.com/api/v1/alerts?size=10
-   curl -H "X-API-Key: ea3_..." https://ea3.example.com/api/v1/rules
+   curl -H "Authorization: Bearer argus_..." https://argus.example.com/api/v1/alerts?size=10
+   curl -H "X-API-Key: argus_..." https://argus.example.com/api/v1/rules
 
 The calls are those of the :doc:`REST API <api>`; the daemon sees them as ``service:<name>``. The command line manages
-them too (restart the server afterwards): ``ea3-web service list | add NAME | rotate NAME | del NAME`` prints the key once.
+them too (restart the server afterwards): ``argus-web service list | add NAME | rotate NAME | del NAME`` prints the key once.
 
 The browser never sees the API token: the server keeps it and adds it to the calls it forwards to the daemon, with
-the name of the account (``X-EA3-User``). The daemon writes that name in the rule history (who created, edited,
+the name of the account (``X-ARGUS-User``). The daemon writes that name in the rule history (who created, edited,
 enabled, disabled, restored or deleted a rule) and in its log. Sessions live on the server behind an ``HttpOnly``,
-``SameSite=Strict`` cookie, and writes without the ``X-EA3`` header the interface sends are refused. Put a TLS
+``SameSite=Strict`` cookie, and writes without the ``X-ARGUS`` header the interface sends are refused. Put a TLS
 reverse proxy in front of the server before you expose it beyond the local machine.
 
 To build without Docker you need the ``wasm32-unknown-unknown`` target and `Trunk <https://trunkrs.dev>`_:
@@ -177,5 +177,5 @@ To build without Docker you need the ``wasm32-unknown-unknown`` target and `Trun
 
    python docs/export_webui.py                   # the documentation, into web-ui/app/docs-data
    cd web-ui/app && trunk build --release        # app/dist
-   cd .. && cargo build --release -p ea3-web
-   ARGUS_API_TOKEN=<web_api_token> target/release/ea3-web
+   cd .. && cargo build --release -p argus-web
+   ARGUS_API_TOKEN=<web_api_token> target/release/argus-web

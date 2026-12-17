@@ -3,7 +3,7 @@
 //! Serves the WebAssembly front end, signs users in, and forwards `/api/*` to the daemon's web API
 //! (`web_api_listen`) with the API token. The token never reaches the browser: users sign in with their own account
 //! (`users.json`, Argon2id hashes) and get a server-side session kept in an `HttpOnly`, `SameSite=Strict` cookie.
-//! Calls that change something must also carry `X-EA3: 1`, which a cross-site form cannot send.
+//! Calls that change something must also carry `X-ARGUS: 1`, which a cross-site form cannot send.
 //!
 //! Roles: `admin` does everything; `viewer` reads everything except the configuration file (it holds secrets) and
 //! may validate, test and convert rules, never change them.
@@ -19,7 +19,7 @@
 //! - `ARGUS_COOKIE_SECURE`: `1` to mark the session cookie `Secure` (behind HTTPS)
 //! - `ARGUS_SESSION_HOURS`: session lifetime, default 12
 //!
-//! `ea3-web user list | add NAME admin|viewer | passwd NAME | role NAME admin|viewer | del NAME` manages the accounts
+//! `argus-web user list | add NAME admin|viewer | passwd NAME | role NAME admin|viewer | del NAME` manages the accounts
 //! from the command line (the password is read from `ARGUS_PASSWORD` or the first line of standard input).
 
 mod services;
@@ -40,7 +40,7 @@ use tower_http::services::{ServeDir, ServeFile};
 use tower_http::set_header::SetResponseHeaderLayer;
 use users::{Role, Store, User};
 
-const COOKIE: &str = "ea3_session";
+const COOKIE: &str = "argus_session";
 /// Failed sign-ins of one name before it is locked for `LOCK`.
 const MAX_FAILS: u32 = 5;
 const LOCK: Duration = Duration::from_secs(15 * 60);
@@ -374,7 +374,7 @@ async fn delete_service(State(app): State<Arc<App>>, Path(name): Path<String>, h
 
 // ---- API proxy ----
 
-/// The API key of a request: `Authorization: Bearer ea3_...` or `X-API-Key: ea3_...`.
+/// The API key of a request: `Authorization: Bearer argus_...` or `X-API-Key: argus_...`.
 fn api_key(headers: &HeaderMap) -> Option<String> {
     let bearer = headers.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer "));
     let key = bearer.or_else(|| headers.get("x-api-key").and_then(|v| v.to_str().ok()))?.trim();
@@ -421,7 +421,7 @@ async fn proxy(State(app): State<Arc<App>>, req: Request) -> Response {
         Ok(b) => b,
         Err(_) => return error(StatusCode::PAYLOAD_TOO_LARGE, "request too large"),
     };
-    let mut out = app.client.request(method, format!("{}{path}", app.api)).bearer_auth(&app.token).header("x-ea3-user", &who).body(body);
+    let mut out = app.client.request(method, format!("{}{path}", app.api)).bearer_auth(&app.token).header("x-argus-user", &who).body(body);
     if let Some(ct) = content_type {
         out = out.header(header::CONTENT_TYPE, ct);
     }
@@ -443,15 +443,15 @@ async fn proxy(State(app): State<Arc<App>>, req: Request) -> Response {
     }
 }
 
-/// Every call that changes something carries `X-EA3: 1`: a cross-site form or image cannot add it.
+/// Every call that changes something carries `X-ARGUS: 1`: a cross-site form or image cannot add it.
 async fn csrf(req: Request, next: axum::middleware::Next) -> Response {
     let p = req.uri().path();
     // A call with an API key carries its credential itself: a cross-site page cannot send that header.
     if api_key(req.headers()).is_some() {
         return next.run(req).await;
     }
-    if req.method() != Method::GET && req.method() != Method::HEAD && (p.starts_with("/api/") || p.starts_with("/ui/")) && req.headers().get("x-ea3").and_then(|v| v.to_str().ok()) != Some("1") {
-        return error(StatusCode::FORBIDDEN, "missing X-EA3 header");
+    if req.method() != Method::GET && req.method() != Method::HEAD && (p.starts_with("/api/") || p.starts_with("/ui/")) && req.headers().get("x-argus").and_then(|v| v.to_str().ok()) != Some("1") {
+        return error(StatusCode::FORBIDDEN, "missing X-ARGUS header");
     }
     next.run(req).await
 }
@@ -517,7 +517,7 @@ fn env(name: &str, default: &str) -> String {
     std::env::var(name).ok().filter(|v| !v.is_empty()).unwrap_or_else(|| default.to_string())
 }
 
-/// The account commands: `ea3-web user ...`.
+/// The account commands: `argus-web user ...`.
 fn user_command(store: &Store, args: &[String]) -> anyhow::Result<()> {
     let password = || -> anyhow::Result<String> {
         if let Ok(p) = std::env::var("ARGUS_PASSWORD") {
@@ -538,12 +538,12 @@ fn user_command(store: &Store, args: &[String]) -> anyhow::Result<()> {
         ["passwd", name] => store.set_password(name, &password()?, false)?,
         ["role", name, role] => store.set_role(name, Role::parse(role)?)?,
         ["del", name] => store.delete(name)?,
-        _ => anyhow::bail!("usage: ea3-web user list | add NAME admin|viewer | passwd NAME | role NAME admin|viewer | del NAME"),
+        _ => anyhow::bail!("usage: argus-web user list | add NAME admin|viewer | passwd NAME | role NAME admin|viewer | del NAME"),
     }
     Ok(())
 }
 
-/// The service account commands: `ea3-web service ...`; a key is printed once.
+/// The service account commands: `argus-web service ...`; a key is printed once.
 fn service_command(store: &services::Store, args: &[String]) -> anyhow::Result<()> {
     match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["list"] => {
@@ -554,7 +554,7 @@ fn service_command(store: &services::Store, args: &[String]) -> anyhow::Result<(
         ["add", name] => println!("{}", store.add(name, "cli")?),
         ["rotate", name] => println!("{}", store.rotate(name)?),
         ["del", name] => store.delete(name)?,
-        _ => anyhow::bail!("usage: ea3-web service list | add NAME | rotate NAME | del NAME"),
+        _ => anyhow::bail!("usage: argus-web service list | add NAME | rotate NAME | del NAME"),
     }
     Ok(())
 }
@@ -644,7 +644,7 @@ mod tests {
     #[test]
     fn reads_cookie() {
         let mut h = HeaderMap::new();
-        h.insert(header::COOKIE, HeaderValue::from_static("a=1; ea3_session=xyz; b=2"));
+        h.insert(header::COOKIE, HeaderValue::from_static("a=1; argus_session=xyz; b=2"));
         assert_eq!(cookie(&h, COOKIE).as_deref(), Some("xyz"));
         assert_eq!(cookie(&h, "c"), None);
     }
@@ -668,11 +668,11 @@ mod tests {
     fn reads_api_keys_from_either_header() {
         let mut h = HeaderMap::new();
         assert_eq!(api_key(&h), None);
-        h.insert(header::AUTHORIZATION, HeaderValue::from_static("Bearer ea3_abc"));
-        assert_eq!(api_key(&h).as_deref(), Some("ea3_abc"));
+        h.insert(header::AUTHORIZATION, HeaderValue::from_static("Bearer argus_abc"));
+        assert_eq!(api_key(&h).as_deref(), Some("argus_abc"));
         h.clear();
-        h.insert("x-api-key", HeaderValue::from_static("ea3_def"));
-        assert_eq!(api_key(&h).as_deref(), Some("ea3_def"));
+        h.insert("x-api-key", HeaderValue::from_static("argus_def"));
+        assert_eq!(api_key(&h).as_deref(), Some("argus_def"));
         // Anything else (a session token, another scheme) is not an API key.
         h.clear();
         h.insert(header::AUTHORIZATION, HeaderValue::from_static("Bearer something"));

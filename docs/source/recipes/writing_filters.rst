@@ -181,7 +181,7 @@ ES|QL is only partially supported due to the following limitations:
 - Not supported with OpenSearch
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    EQL and ES|QL filters work with the rule types that read documents: ``any``, ``frequency``, ``spike``,
    ``flatline``, ``blacklist``, ``whitelist``, ``change`` and ``cardinality``. They are rejected at load with

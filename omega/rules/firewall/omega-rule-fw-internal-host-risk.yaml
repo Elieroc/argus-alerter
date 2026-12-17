@@ -21,4 +21,4 @@ omega:
   false_positives: 'Servers that are always noisy are kept quiet by the ratio to their own history. A new host has no history:
     wait a week before trusting it. The same address in the host rules of the linux and windows packs adds up when risk_object_type
     is the same.'
-  references: ['https://elastalert3.neopipe.fr/ruletypes.html#risk']
+  references: ['docs/source/ruletypes.rst']

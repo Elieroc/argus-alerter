@@ -4,7 +4,7 @@ Android app
 ***********
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    New in Argus Alerter. ElastAlert 2 has no mobile app.
 
@@ -48,7 +48,7 @@ Setting it up
 The app needs the :ref:`web interface <web_ui>` server, reachable from the phone over HTTPS (the app refuses plain
 HTTP, except ``localhost`` for tests), and an account on it: a ``viewer`` account is enough to receive the alerts.
 
-1. Install the APK, open the app, enter the server address (``https://ea3.example.org``), the user name and the
+1. Install the APK, open the app, enter the server address (``https://argus.example.org``), the user name and the
    password, and tap *Sign in*. The account is checked against the server before it is saved.
 2. Allow notifications, and allow the app to ignore battery optimisation: without it, Android cuts the network of
    apps in the background (Doze) and the alerts arrive only when the phone wakes up.
@@ -86,7 +86,7 @@ A release APK (about 9 MB, R8 and LTO) is signed when a ``keystore.properties`` 
 
 .. code-block:: sh
 
-    keytool -genkeypair -keystore ea3-release.jks -alias ea3 -keyalg RSA -keysize 4096 -validity 10000
+    keytool -genkeypair -keystore argus-release.jks -alias argus -keyalg RSA -keysize 4096 -validity 10000
     ARGUS_KEYSTORE_PROPERTIES=/path/to/keystore.properties cargo tauri android build --apk --target aarch64
 
 The ``android`` GitHub workflow runs the tests and builds the APK (an artifact of the run), signed when the repository

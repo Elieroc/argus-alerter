@@ -1,4 +1,4 @@
-"""Shared helpers of the omega tools: repo paths, rule loading with `import:` resolved (same merge as elastalert)."""
+"""Shared helpers of the omega tools: repo paths, rule loading with `import:` resolved (same merge as argus)."""
 import os, yaml
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -9,11 +9,11 @@ PREFIX = {'linux': 'lnx', 'windows': 'win', 'web': 'web', 'firewall': 'fw'}
 
 
 def binary(arg=None):
-    for c in (arg, os.environ.get('ELASTALERT'), os.path.join(ROOT, 'target', 'release', 'elastalert'),
-              os.path.join(ROOT, 'target', 'debug', 'elastalert')):
+    for c in (arg, os.environ.get('ARGUS'), os.path.join(ROOT, 'target', 'release', 'argus'),
+              os.path.join(ROOT, 'target', 'debug', 'argus')):
         if c and os.path.exists(c):
             return c
-    raise SystemExit('no elastalert binary: cargo build, or set ELASTALERT')
+    raise SystemExit('no argus binary: cargo build, or set ARGUS')
 
 
 def rule_files(pack_dir):
@@ -24,7 +24,7 @@ def rule_files(pack_dir):
 
 
 def load(path, _seen=()):
-    """Rule as elastalert reads it: imports merged (filters ANDed), the rule's own keys win. Returns (dict, [import files])."""
+    """Rule as argus reads it: imports merged (filters ANDed), the rule's own keys win. Returns (dict, [import files])."""
     raw = yaml.safe_load(open(path)) or {}
     imp = raw.pop('import', None)
     merged, files = {}, []

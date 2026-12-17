@@ -4,7 +4,7 @@ version = "0.7.0"
 edition = "2024"
 license = "Apache-2.0"
 description = "Argus Alerter: alerting daemon for Elasticsearch and OpenSearch, compatible with ElastAlert 2 rules"
-repository = "https://github.com/Elieroc/elastalert3"
+repository = "https://github.com/Elieroc/argus-alerter"
 
 [dependencies]
 anyhow = "1.0.104"

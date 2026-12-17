@@ -203,7 +203,7 @@ pub(super) fn check(s: &Shared, path: &Path, content: &str) -> anyhow::Result<Ru
     let dir = path.parent().filter(|d| !d.as_os_str().is_empty()).unwrap_or(Path::new("."));
     std::fs::create_dir_all(dir)?;
     let stem = path.file_name().and_then(|n| n.to_str()).unwrap_or("rule");
-    let tmp = dir.join(format!(".{stem}.{}.ea3tmp", uuid::Uuid::now_v7().simple()));
+    let tmp = dir.join(format!(".{stem}.{}.argustmp", uuid::Uuid::now_v7().simple()));
     std::fs::write(&tmp, content)?;
     let loaded = rule::load(&tmp, &s.conf).and_then(|mut r| {
         RuleState::new(r.clone())?;
@@ -247,7 +247,7 @@ fn write_atomic(path: &Path, content: &str) -> anyhow::Result<()> {
     if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
         std::fs::create_dir_all(dir)?;
     }
-    let tmp = path.with_file_name(format!(".{}.ea3tmp", path.file_name().and_then(|n| n.to_str()).unwrap_or("rule")));
+    let tmp = path.with_file_name(format!(".{}.argustmp", path.file_name().and_then(|n| n.to_str()).unwrap_or("rule")));
     std::fs::write(&tmp, content)?;
     std::fs::rename(&tmp, path)?;
     Ok(())

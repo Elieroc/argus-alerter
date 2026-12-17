@@ -4,7 +4,7 @@ REST API
 ========
 
 .. admonition:: Argus Alerter
-   :class: ea3
+   :class: argus
 
    The REST API is new in Argus Alerter. ElastAlert 2 has no equivalent.
 
@@ -45,12 +45,12 @@ Conventions
 
 Every request carries ``Authorization: Bearer <token>``; a missing or unknown token answers ``401``, a change with the
 read token ``403``. Errors are ``{"error": "<message>"}``. Every request that is not a ``GET`` is logged, with the
-account named by the ``X-EA3-User`` header when there is one. A rule is designated by the path of its file, as
+account named by the ``X-ARGUS-User`` header when there is one. A rule is designated by the path of its file, as
 ``GET /rules`` gives it, in the ``path`` query parameter or body field.
 
 To read the API from a script without the daemon token, use a :ref:`service account <web_ui_service_accounts>` of the web
-interface: a permanent read-only key sent to the interface's own ``/api/v1`` (``Authorization: Bearer ea3_...`` or
-``X-API-Key: ea3_...``), which forwards the call to the daemon.
+interface: a permanent read-only key sent to the interface's own ``/api/v1`` (``Authorization: Bearer argus_...`` or
+``X-API-Key: argus_...``), which forwards the call to the daemon.
 
 .. code-block:: sh
 

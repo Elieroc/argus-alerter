@@ -228,7 +228,7 @@ mod tests {
     use super::*;
 
     fn store() -> (Store, PathBuf) {
-        let dir = std::env::temp_dir().join(format!("ea3-users-{}", uuid::Uuid::new_v4().simple()));
+        let dir = std::env::temp_dir().join(format!("argus-users-{}", uuid::Uuid::new_v4().simple()));
         let path = dir.join("users.json");
         (Store::open(&path).unwrap(), dir)
     }

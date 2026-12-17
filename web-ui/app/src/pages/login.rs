@@ -35,7 +35,7 @@ pub fn Login() -> impl IntoView {
                 <div class="hstack gap-3">
                     <img class="brand-logo lg" src="/logo.svg" alt=""/>
                     <div class="vstack fill">
-                        <span class="brand-name">"elastalert"<span class="brand-3">"3"</span></span>
+                        <span class="brand-name">"Argus"</span>
                         <span class="supporting secondary">{move || t("login.subtitle")}</span>
                     </div>
                     <button type="button" class="btn ghost sm" on:click=move |_| i18n::toggle()>{move || if lang().get() == Lang::Fr { "EN" } else { "FR" }}</button>

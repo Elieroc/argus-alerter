@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    ea3_mobile_lib::run()
+    argus_mobile_lib::run()
 }

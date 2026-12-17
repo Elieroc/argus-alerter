@@ -1,5 +1,5 @@
 # Android app (mobile/): unit tests of the notifier and the APK. Signed when the repository has the secrets
-# ANDROID_KEYSTORE_BASE64 (the .jks, base64) and ANDROID_KEYSTORE_PASSWORD (store and key password, alias "ea3").
+# ANDROID_KEYSTORE_BASE64 (the .jks, base64) and ANDROID_KEYSTORE_PASSWORD (store and key password, alias "argus").
 name: android
 
 on:
@@ -48,8 +48,8 @@ jobs:
           PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         if: env.KEYSTORE != ''
         run: |
-          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/ea3-release.jks"
-          printf 'storeFile=%s\npassword=%s\nkeyAlias=ea3\n' "$RUNNER_TEMP/ea3-release.jks" "$PASSWORD" > "$RUNNER_TEMP/keystore.properties"
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/argus-release.jks"
+          printf 'storeFile=%s\npassword=%s\nkeyAlias=argus\n' "$RUNNER_TEMP/argus-release.jks" "$PASSWORD" > "$RUNNER_TEMP/keystore.properties"
           echo "ARGUS_KEYSTORE_PROPERTIES=$RUNNER_TEMP/keystore.properties" >> "$GITHUB_ENV"
 
       - name: APK
