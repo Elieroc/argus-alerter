@@ -134,6 +134,177 @@ fn date(secs: f64) -> String {
     if secs <= 0.0 { "—".into() } else { crate::ui::when(&js_sys::Date::new(&(secs * 1000.0).into()).to_iso_string().as_string().unwrap_or_default()) }
 }
 
+/// Admins: service accounts, a permanent read-only API key each for a script or another system.
+#[component]
+fn ServiceAccounts() -> impl IntoView {
+    let list = api::Loader::new();
+    let fetch = move || {
+        spawn_local(async move { list.data.set(Some(api::ui("services", None).await)) });
+    };
+    fetch();
+    let add_open = RwSignal::new(false);
+    let name = RwSignal::new(String::new());
+    let error = RwSignal::new(None::<String>);
+    let busy = RwSignal::new(false);
+    // (name, key) of the key just made, shown once.
+    let shown: RwSignal<Option<(String, String)>> = RwSignal::new(None);
+    let shown_open = RwSignal::new(false);
+    let rotate: RwSignal<Option<String>> = RwSignal::new(None);
+    let rotate_open = RwSignal::new(false);
+    let remove: RwSignal<Option<String>> = RwSignal::new(None);
+    let remove_open = RwSignal::new(false);
+    Effect::new(move |_| {
+        if add_open.get() {
+            name.set(String::new());
+            error.set(None);
+        }
+    });
+    let create = move || {
+        busy.set(true);
+        error.set(None);
+        spawn_local(async move {
+            let n = name.get_untracked().trim().to_string();
+            match api::ui("services", Some(&json!({"name": n}))).await {
+                Ok(v) => {
+                    shown.set(Some((n, s(&v, "key"))));
+                    add_open.set(false);
+                    shown_open.set(true);
+                    fetch();
+                }
+                Err(e) => error.set(Some(e)),
+            }
+            busy.set(false);
+        });
+    };
+    let do_rotate = move || {
+        let Some(n) = rotate.get_untracked() else { return };
+        spawn_local(async move {
+            match api::ui_send("PUT", &format!("services/{}", api::enc(&n)), &json!({})).await {
+                Ok(v) => {
+                    shown.set(Some((n, s(&v, "key"))));
+                    shown_open.set(true);
+                    fetch();
+                }
+                Err(e) => err_toast(e),
+            }
+            rotate_open.set(false);
+        });
+    };
+    let do_remove = move || {
+        let Some(n) = remove.get_untracked() else { return };
+        spawn_local(async move {
+            match api::ui_send("DELETE", &format!("services/{}", api::enc(&n)), &json!({})).await {
+                Ok(_) => ok_toast(t("svc.deleted")),
+                Err(e) => err_toast(e),
+            }
+            remove_open.set(false);
+            fetch();
+        });
+    };
+    view! {
+        <div class="card">
+            <div class="card-head">
+                <div class="vstack fill">
+                    <h2 class="h4">{move || t("svc.title")}</h2>
+                    <span class="supporting secondary">{move || t("svc.help")}</span>
+                </div>
+                <button class="btn primary" on:click=move |_| add_open.set(true)><Icon name="plus" size=16/>{move || t("svc.add")}</button>
+            </div>
+            {move || state_view(&list)}
+            {move || {
+                let items: Vec<Value> = list.ok().map(|v| crate::ui::arr(&v, "services")).unwrap_or_default();
+                if list.ok().is_some() && items.is_empty() {
+                    return view! { <Empty icon="shield" title=Signal::derive(|| t("svc.none").to_string())/> }.into_any();
+                }
+                view! {
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr>
+                                <th>{t("users.name")}</th>
+                                <th>{t("svc.key")}</th>
+                                <th>{t("users.created")}</th>
+                                <th>{t("svc.created_by")}</th>
+                                <th>{t("svc.last_used")}</th>
+                                <th></th>
+                            </tr></thead>
+                            <tbody>
+                                {items.into_iter().map(|x| {
+                                    let n = s(&x, "name");
+                                    let (n1, n2) = (n.clone(), n.clone());
+                                    view! {
+                                        <tr>
+                                            <td><span class="hstack gap-2"><Icon name="shield" size=16/><span class="label mono">{n}</span></span></td>
+                                            <td class="mono secondary">{format!("{}…", s(&x, "prefix"))}</td>
+                                            <td class="secondary">{date(x["created"].as_f64().unwrap_or(0.0))}</td>
+                                            <td class="secondary">{s(&x, "created_by")}</td>
+                                            <td class="secondary">{match x["last_used"].as_f64() { Some(u) => date(u), None => t("svc.never").to_string() }}</td>
+                                            <td style="text-align: end">
+                                                <span class="hstack gap-1" style="justify-content: flex-end">
+                                                    <button class="btn ghost sm" title=t("svc.rotate") on:click=move |_| { rotate.set(Some(n1.clone())); rotate_open.set(true); }><Icon name="refresh" size=14/>{t("svc.rotate")}</button>
+                                                    <button class="btn ghost icon sm" title=t("delete") aria-label=t("delete") on:click=move |_| { remove.set(Some(n2.clone())); remove_open.set(true); }><Icon name="trash" size=16/></button>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                }).collect_view()}
+                            </tbody>
+                        </table>
+                    </div>
+                }.into_any()
+            }}
+        </div>
+        <Dialog title=Signal::derive(|| t("svc.add").to_string()) open=add_open
+            footer=move || view! {
+                <button class="btn ghost" on:click=move |_| add_open.set(false)>{t("cancel")}</button>
+                <button class="btn primary" disabled=move || busy.get() || name.get().trim().is_empty() on:click=move |_| create()><Icon name="plus" size=16/>{t("svc.add")}</button>
+            }>
+            <div class="vstack gap-4">
+                <label class="field">
+                    <span class="label">{t("users.name")}</span>
+                    <input class="input" autocomplete="off" autocapitalize="none" spellcheck="false" prop:value=move || name.get() on:input=move |e| name.set(event_target_value(&e))/>
+                    <span class="hint">{t("users.name_hint")}</span>
+                </label>
+                {move || error.get().map(|e| view! { <Banner variant="error" text=e/> })}
+            </div>
+        </Dialog>
+        <Dialog title=Signal::derive(move || shown.with(|k| k.as_ref().map(|(n, _)| format!("{} · {n}", t("svc.key"))).unwrap_or_default())) open=shown_open
+            footer=move || view! { <button class="btn primary" on:click=move |_| shown_open.set(false)>{t("close")}</button> }>
+            {move || shown.get().map(|(_, key)| {
+                let k = key.clone();
+                let origin = window().location().origin().unwrap_or_default();
+                let example = format!("curl -H \"Authorization: Bearer {key}\" {origin}/api/v1/alerts?size=10");
+                let ex = example.clone();
+                view! {
+                    <div class="vstack gap-3">
+                        <p>{t("svc.key_text")}</p>
+                        <div class="hstack gap-2">
+                            <code class="mono fill temp-password" style="overflow-wrap: anywhere">{key}</code>
+                            <button class="btn outline sm" on:click=move |_| crate::ui::copy(&k)><Icon name="copy" size=16/>{t("copy")}</button>
+                        </div>
+                        <span class="label">{t("svc.example")}</span>
+                        <pre class="code-block">{example}</pre>
+                        <button class="btn outline sm" style="align-self: flex-start" on:click=move |_| crate::ui::copy(&ex)><Icon name="copy" size=16/>{t("copy")}</button>
+                    </div>
+                }
+            })}
+        </Dialog>
+        <Dialog title=Signal::derive(move || format!("{} {} ?", t("svc.rotate"), rotate.get().unwrap_or_default())) open=rotate_open
+            footer=move || view! {
+                <button class="btn ghost" on:click=move |_| rotate_open.set(false)>{t("cancel")}</button>
+                <button class="btn primary" on:click=move |_| do_rotate()><Icon name="refresh" size=16/>{t("svc.rotate")}</button>
+            }>
+            <p>{move || t("svc.rotate_text")}</p>
+        </Dialog>
+        <Dialog title=Signal::derive(move || format!("{} {} ?", t("users.delete_title"), remove.get().unwrap_or_default())) open=remove_open
+            footer=move || view! {
+                <button class="btn ghost" on:click=move |_| remove_open.set(false)>{t("cancel")}</button>
+                <button class="btn danger" on:click=move |_| do_remove()><Icon name="trash" size=16/>{t("delete")}</button>
+            }>
+            <p>{move || t("svc.delete_text")}</p>
+        </Dialog>
+    }
+}
+
 /// Admins: the accounts, their role and sessions; add, change the role, reset the password, delete.
 #[component]
 pub fn Users() -> impl IntoView {
@@ -252,6 +423,7 @@ pub fn Users() -> impl IntoView {
                     }.into_any()
                 }}
             </div>
+            <ServiceAccounts/>
             <div class="card pad-4">
                 <div class="vstack gap-2">
                     <h3 class="h4">{move || t("users.roles")}</h3>

@@ -31,4 +31,7 @@ cd app && trunk build --release && cd ..
 cargo run --release -p ea3-web            # EA3_API_URL defaults to http://127.0.0.1:3030
 ```
 
+Scripts read the API with a service account: a permanent read-only key (`ea3_...`) created in *Users* or with
+`ea3-web service list | add NAME | rotate NAME | del NAME`, sent as `Authorization: Bearer ea3_...` to `/api/v1`.
+
 `compose.example.yaml` runs the daemon and the interface together.

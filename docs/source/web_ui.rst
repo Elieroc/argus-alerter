@@ -76,7 +76,8 @@ What it does
   notifications, web API), or as YAML, validated before it is written. A change applies at the next restart of the
   daemon, except the LLM triage switch of the LLM tab (``llm.enabled``), which applies at once.
 
-- **Users**: personal accounts with an ``admin`` or read-only ``viewer`` role (see :ref:`below <web_ui_accounts>`).
+- **Users**: personal accounts with an ``admin`` or read-only ``viewer`` role (see :ref:`below <web_ui_accounts>`), and
+  :ref:`service accounts <web_ui_service_accounts>`: permanent read-only API keys for scripts and other systems.
 - **Documentation**: this documentation, read in the interface in its theme: page tree, full-text search (``/``, or
   ``Ctrl K`` from any page), an outline of the page that follows the scroll, copy buttons on the code blocks, previous
   and next page. Links to a heading (``/docs/ruletypes#frequency``) can be shared. The texts are English only.
@@ -140,6 +141,29 @@ for example to recover a lost admin password (restart the server afterwards):
 
    docker exec -it <container> ea3-web user passwd admin
    ea3-web user list | add NAME admin|viewer | passwd NAME | role NAME admin|viewer | del NAME
+
+.. _web_ui_service_accounts:
+
+Service accounts
+----------------
+
+A script or another system (a dashboard, a SIEM, a report) reads the API with a **service account**: a permanent API key
+that an admin creates in *Users* ▸ *Service accounts* (*Add a service account*). The key (``ea3_...``) is shown once, so
+keep it in a secrets vault; the server keeps only its SHA-256, in ``services.json`` (mode 0600). A service account is
+read-only, like a ``viewer``: it reads everything the API returns (alerts, rules, statistics, silences, ATT&CK
+coverage, health, the live feed) at any time, but cannot change anything and cannot read ``config.yaml``. It does not
+expire and does not sign in to the interface. *Regenerate* makes a new key and the old one stops working at once;
+*Delete* revokes it. The list shows when each key was last used (since the server started).
+
+Send the key to the API of the interface, in either header (no ``X-EA3`` header is needed):
+
+.. code-block:: sh
+
+   curl -H "Authorization: Bearer ea3_..." https://ea3.example.com/api/v1/alerts?size=10
+   curl -H "X-API-Key: ea3_..." https://ea3.example.com/api/v1/rules
+
+The calls are those of the :doc:`REST API <api>`; the daemon sees them as ``service:<name>``. The command line manages
+them too (restart the server afterwards): ``ea3-web service list | add NAME | rotate NAME | del NAME`` prints the key once.
 
 The browser never sees the API token: the server keeps it and adds it to the calls it forwards to the daemon, with
 the name of the account (``X-EA3-User``). The daemon writes that name in the rule history (who created, edited,

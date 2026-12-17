@@ -22,6 +22,7 @@
 //! `ea3-web user list | add NAME admin|viewer | passwd NAME | role NAME admin|viewer | del NAME` manages the accounts
 //! from the command line (the password is read from `EA3_PASSWORD` or the first line of standard input).
 
+mod services;
 mod users;
 
 use axum::body::Body;
@@ -54,6 +55,7 @@ struct App {
     token: String,
     client: reqwest::Client,
     users: Arc<Store>,
+    services: Arc<services::Store>,
     sessions: Mutex<HashMap<String, Session>>,
     /// Name -> (failed sign-ins, time of the first one).
     fails: Mutex<HashMap<String, (u32, Instant)>>,
@@ -311,7 +313,73 @@ async fn delete_user(State(app): State<Arc<App>>, Path(name): Path<String>, head
     }
 }
 
+// ---- service accounts (admin) ----
+
+async fn list_services(State(app): State<Arc<App>>, headers: HeaderMap) -> Response {
+    if let Err(r) = admin(&app, &headers) {
+        return r;
+    }
+    let list: Vec<_> = app.services.list().into_iter().map(|(s, used)| json!({"name": s.name, "prefix": s.prefix, "created": s.created, "created_by": s.created_by, "last_used": used})).collect();
+    Json(json!({"services": list})).into_response()
+}
+
+#[derive(Deserialize)]
+struct NewService {
+    name: String,
+}
+
+/// The key is in the answer once; the server keeps only its hash.
+async fn create_service(State(app): State<Arc<App>>, headers: HeaderMap, Json(b): Json<NewService>) -> Response {
+    let by = match admin(&app, &headers) {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    let name = b.name.trim().to_string();
+    match app.services.add(&name, &by.name) {
+        Ok(key) => {
+            eprintln!("service account {name} created by {}", by.name);
+            Json(json!({"ok": true, "key": key})).into_response()
+        }
+        Err(e) => error(StatusCode::BAD_REQUEST, &e.to_string()),
+    }
+}
+
+async fn rotate_service(State(app): State<Arc<App>>, Path(name): Path<String>, headers: HeaderMap) -> Response {
+    let by = match admin(&app, &headers) {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    match app.services.rotate(&name) {
+        Ok(key) => {
+            eprintln!("key of service account {name} rotated by {}", by.name);
+            Json(json!({"ok": true, "key": key})).into_response()
+        }
+        Err(e) => error(StatusCode::NOT_FOUND, &e.to_string()),
+    }
+}
+
+async fn delete_service(State(app): State<Arc<App>>, Path(name): Path<String>, headers: HeaderMap) -> Response {
+    let by = match admin(&app, &headers) {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    match app.services.delete(&name) {
+        Ok(()) => {
+            eprintln!("service account {name} deleted by {}", by.name);
+            Json(json!({"ok": true})).into_response()
+        }
+        Err(e) => error(StatusCode::NOT_FOUND, &e.to_string()),
+    }
+}
+
 // ---- API proxy ----
+
+/// The API key of a request: `Authorization: Bearer ea3_...` or `X-API-Key: ea3_...`.
+fn api_key(headers: &HeaderMap) -> Option<String> {
+    let bearer = headers.get(header::AUTHORIZATION).and_then(|v| v.to_str().ok()).and_then(|v| v.strip_prefix("Bearer "));
+    let key = bearer.or_else(|| headers.get("x-api-key").and_then(|v| v.to_str().ok()))?.trim();
+    key.starts_with(services::PREFIX).then(|| key.to_string())
+}
 
 /// What a `viewer` may call besides reading: checks and conversions that change nothing.
 const VIEWER_POSTS: &[&str] = &["/api/v1/rule/validate", "/api/v1/rule/test", "/api/v1/sigma/convert"];
@@ -330,13 +398,22 @@ fn allowed(role: Role, method: &Method, path: &str) -> bool {
 /// Forwards `/api/...` to the daemon with the API token and the user's name, streaming the answer (the live feed is
 /// a stream).
 async fn proxy(State(app): State<Arc<App>>, req: Request) -> Response {
-    let Some((_, user)) = app.user(req.headers()) else { return error(StatusCode::UNAUTHORIZED, "not signed in") };
-    if user.must_change {
-        return error(StatusCode::FORBIDDEN, "change your password first");
-    }
+    // An API key is used alone: the session cookie is not read when a key is sent.
+    let (who, role) = if let Some(key) = api_key(req.headers()) {
+        match app.services.verify(&key) {
+            Some(name) => (format!("service:{name}"), Role::Viewer),
+            None => return error(StatusCode::UNAUTHORIZED, "invalid API key"),
+        }
+    } else {
+        let Some((_, user)) = app.user(req.headers()) else { return error(StatusCode::UNAUTHORIZED, "not signed in") };
+        if user.must_change {
+            return error(StatusCode::FORBIDDEN, "change your password first");
+        }
+        (user.name, user.role)
+    };
     let method = req.method().clone();
     let path = req.uri().path_and_query().map(|p| p.as_str().to_string()).unwrap_or_default();
-    if !allowed(user.role, &method, &path) {
+    if !allowed(role, &method, &path) {
         return error(StatusCode::FORBIDDEN, "read-only account");
     }
     let content_type = req.headers().get(header::CONTENT_TYPE).cloned();
@@ -344,7 +421,7 @@ async fn proxy(State(app): State<Arc<App>>, req: Request) -> Response {
         Ok(b) => b,
         Err(_) => return error(StatusCode::PAYLOAD_TOO_LARGE, "request too large"),
     };
-    let mut out = app.client.request(method, format!("{}{path}", app.api)).bearer_auth(&app.token).header("x-ea3-user", &user.name).body(body);
+    let mut out = app.client.request(method, format!("{}{path}", app.api)).bearer_auth(&app.token).header("x-ea3-user", &who).body(body);
     if let Some(ct) = content_type {
         out = out.header(header::CONTENT_TYPE, ct);
     }
@@ -369,6 +446,10 @@ async fn proxy(State(app): State<Arc<App>>, req: Request) -> Response {
 /// Every call that changes something carries `X-EA3: 1`: a cross-site form or image cannot add it.
 async fn csrf(req: Request, next: axum::middleware::Next) -> Response {
     let p = req.uri().path();
+    // A call with an API key carries its credential itself: a cross-site page cannot send that header.
+    if api_key(req.headers()).is_some() {
+        return next.run(req).await;
+    }
     if req.method() != Method::GET && req.method() != Method::HEAD && (p.starts_with("/api/") || p.starts_with("/ui/")) && req.headers().get("x-ea3").and_then(|v| v.to_str().ok()) != Some("1") {
         return error(StatusCode::FORBIDDEN, "missing X-EA3 header");
     }
@@ -462,6 +543,22 @@ fn user_command(store: &Store, args: &[String]) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// The service account commands: `ea3-web service ...`; a key is printed once.
+fn service_command(store: &services::Store, args: &[String]) -> anyhow::Result<()> {
+    match args.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
+        ["list"] => {
+            for (s, _) in store.list() {
+                println!("{}\t{}…", s.name, s.prefix);
+            }
+        }
+        ["add", name] => println!("{}", store.add(name, "cli")?),
+        ["rotate", name] => println!("{}", store.rotate(name)?),
+        ["del", name] => store.delete(name)?,
+        _ => anyhow::bail!("usage: ea3-web service list | add NAME | rotate NAME | del NAME"),
+    }
+    Ok(())
+}
+
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let data = std::path::PathBuf::from(env("EA3_DATA", "data"));
@@ -470,6 +567,10 @@ async fn main() -> anyhow::Result<()> {
     if args.first().map(String::as_str) == Some("user") {
         // Running sessions read the file only at start: restart the server after a change made here.
         return user_command(&store, &args[1..]);
+    }
+    let services = Arc::new(services::Store::open(&data.join("services.json"))?);
+    if args.first().map(String::as_str) == Some("service") {
+        return service_command(&services, &args[1..]);
     }
     if store.is_empty() {
         let name = env("EA3_ADMIN_USER", "admin");
@@ -500,6 +601,7 @@ async fn main() -> anyhow::Result<()> {
         // No timeout on the whole request: the live feed stays open.
         client: reqwest::Client::builder().connect_timeout(Duration::from_secs(5)).build()?,
         users: store,
+        services,
         sessions: Mutex::default(),
         fails: Mutex::default(),
         secure: matches!(env("EA3_COOKIE_SECURE", "0").as_str(), "1" | "true" | "yes"),
@@ -515,6 +617,8 @@ async fn main() -> anyhow::Result<()> {
         .route("/ui/password", post(password))
         .route("/ui/users", get(list_users).post(create_user))
         .route("/ui/users/{name}", put(update_user).delete(delete_user))
+        .route("/ui/services", get(list_services).post(create_service))
+        .route("/ui/services/{name}", put(rotate_service).delete(delete_service))
         .route("/api/{*rest}", any(proxy))
         .fallback_service(static_files)
         .with_state(app)
@@ -558,6 +662,21 @@ mod tests {
         assert!(!allowed(Role::Viewer, &g, "/api/v1/config"));
         assert!(!allowed(Role::Viewer, &p, "/api/v1/config/validate"));
         assert!(allowed(Role::Admin, &p, "/api/v1/config"));
+    }
+
+    #[test]
+    fn reads_api_keys_from_either_header() {
+        let mut h = HeaderMap::new();
+        assert_eq!(api_key(&h), None);
+        h.insert(header::AUTHORIZATION, HeaderValue::from_static("Bearer ea3_abc"));
+        assert_eq!(api_key(&h).as_deref(), Some("ea3_abc"));
+        h.clear();
+        h.insert("x-api-key", HeaderValue::from_static("ea3_def"));
+        assert_eq!(api_key(&h).as_deref(), Some("ea3_def"));
+        // Anything else (a session token, another scheme) is not an API key.
+        h.clear();
+        h.insert(header::AUTHORIZATION, HeaderValue::from_static("Bearer something"));
+        assert_eq!(api_key(&h), None);
     }
 
     #[test]
