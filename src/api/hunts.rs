@@ -18,7 +18,7 @@ use std::sync::{Arc, Mutex};
 type S = State<Arc<Shared>>;
 
 /// Hunts of one campaign, at most.
-const MAX_HUNTS: usize = 500;
+pub(super) const MAX_HUNTS: usize = 500;
 /// Matches kept in the journal for one hunt.
 const KEPT_ALERTS: usize = 5;
 /// Hunts the LLM investigates in one campaign (the ones with most matches first), and how many at the same time.
@@ -96,7 +96,7 @@ fn dir(s: &Shared) -> PathBuf {
 }
 
 /// A campaign id is a UUID: nothing else reaches the file system.
-fn valid_id(id: &str) -> bool {
+pub(super) fn valid_id(id: &str) -> bool {
     !id.is_empty() && id.len() <= 40 && id.chars().all(|c| c.is_ascii_hexdigit() || c == '-')
 }
 
@@ -177,16 +177,16 @@ pub async fn campaign(State(s): S, Query(q): Query<IdQuery>) -> ApiResult {
 
 #[derive(Deserialize)]
 pub struct NewCampaign {
-    name: Option<String>,
-    paths: Vec<String>,
+    pub(super) name: Option<String>,
+    pub(super) paths: Vec<String>,
     /// Range shared by every hunt; without it each hunt runs over its own `omega.lookback`.
-    start: Option<String>,
-    end: Option<String>,
-    days: Option<f64>,
+    pub(super) start: Option<String>,
+    pub(super) end: Option<String>,
+    pub(super) days: Option<f64>,
     /// The LLM of `llm:` investigates the hunts that returned something and writes the report.
-    ai: Option<bool>,
+    pub(super) ai: Option<bool>,
     /// Language of the user (`fr`, `en`), for the texts of the LLM.
-    lang: Option<String>,
+    pub(super) lang: Option<String>,
 }
 
 fn ts(v: &Option<String>, what: &str) -> ApiResult<Option<Ts>> {
@@ -194,6 +194,13 @@ fn ts(v: &Option<String>, what: &str) -> ApiResult<Option<Ts>> {
 }
 
 pub async fn create(State(s): S, Json(b): Json<NewCampaign>) -> ApiResult {
+    let id = start_campaign(&s, b, super::user(), None)?;
+    Ok(Json(json!({"ok": true, "id": id})))
+}
+
+/// Writes the journal of a campaign and starts it in the background. `schedule` (`{id, name}`) says which planning
+/// launched it.
+pub(super) fn start_campaign(s: &Arc<Shared>, b: NewCampaign, by: Option<String>, schedule: Option<Value>) -> ApiResult<String> {
     if b.paths.is_empty() {
         return Err(bad("a campaign needs at least one hunt"));
     }
@@ -216,26 +223,29 @@ pub async fn create(State(s): S, Json(b): Json<NewCampaign>) -> ApiResult {
     }
     let mut runs = Vec::new();
     for p in &b.paths {
-        let path = existing(&s, p)?;
-        let sm = summary(&s, &path);
+        let path = existing(s, p)?;
+        let sm = summary(s, &path);
         let name = sm["name"].as_str().unwrap_or_default().to_string();
-        runs.push(json!({"path": p, "name": name, "pack": pack(&s, &path, &name), "lookback": lookback(&sm), "state": "pending"}));
+        runs.push(json!({"path": p, "name": name, "pack": pack(s, &path, &name), "lookback": lookback(&sm), "state": "pending"}));
     }
     let id = uuid::Uuid::now_v7().to_string();
     let name = b.name.map(|n| n.trim().to_string()).filter(|n| !n.is_empty()).unwrap_or_else(|| format!("Campaign of {}", to_iso(now())));
     let doc = json!({
-        "id": id, "name": name, "created": to_iso(now()), "by": super::user(), "status": "running",
+        "id": id, "name": name, "created": to_iso(now()), "by": by, "status": "running",
         "start": start.map(to_iso), "end": end.map(to_iso), "days": b.days, "runs": runs,
     });
     let mut doc = doc;
+    if let Some(sc) = schedule {
+        doc["schedule"] = sc;
+    }
     if ai {
         doc["ai"] = json!({"enabled": true, "lang": if b.lang.as_deref() == Some("fr") { "fr" } else { "en" }, "state": "pending"});
     }
-    write(&s, &id, &doc)?;
+    write(s, &id, &doc)?;
     let cancel = Arc::new(AtomicBool::new(false));
     s.campaigns.lock().unwrap().insert(id.clone(), cancel.clone());
     tokio::spawn(run_campaign(s.clone(), id.clone(), doc, cancel));
-    Ok(Json(json!({"ok": true, "id": id})))
+    Ok(id)
 }
 
 /// Runs the hunts of a campaign one after the other, writing the journal after each step.

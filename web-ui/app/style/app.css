@@ -717,6 +717,18 @@
   .token.tool-search_logs { background: var(--color-info-muted); color: var(--color-on-info-muted); }
   .token.tool-aggregate_logs { background: var(--color-background-teal); color: var(--color-text-teal); }
   .token.tool-list_fields { background: var(--color-background-muted); }
+
+  /* ---- planned campaigns ---- */
+  .badge.planned { display: inline-flex; align-items: center; gap: var(--spacing-1); padding: var(--spacing-0-5) var(--spacing-2); border-radius: var(--radius-full); border: var(--border-width) dashed var(--color-border-purple); background: transparent; color: var(--color-text-purple); font-size: var(--font-size-sm); font-weight: 500; }
+  .table tr.is-planned > td { background: repeating-linear-gradient(135deg, transparent 0 8px, var(--color-background-muted) 8px 16px); }
+  .table tr.is-planned > td:first-child { box-shadow: inset 3px 0 0 var(--color-border-purple); }
+  .table tr.group-row > td { padding-block: var(--spacing-2); background: var(--color-background-muted); color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .hunt-picker { max-height: 14rem; overflow: auto; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); background: var(--color-background-surface); }
+  .hunt-pick { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--spacing-2); align-items: center; padding: var(--spacing-1) var(--spacing-3); cursor: pointer; font-size: var(--font-size-sm); }
+  .hunt-pick:hover { background: var(--color-background-muted); }
+  .plan-kind { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-2); }
+  .plan-kind button { display: flex; align-items: center; justify-content: center; gap: var(--spacing-2); padding: var(--spacing-2) var(--spacing-3); border-radius: var(--radius-element); border: var(--border-width) solid var(--color-border); background: var(--color-background-surface); color: inherit; font: inherit; cursor: pointer; }
+  .plan-kind button.is-on { border-color: var(--color-border-purple); background: var(--color-background-purple); color: var(--color-text-purple); font-weight: 600; }
   @media (max-width: 900px) {
     .ai-cols, .run-panel { grid-template-columns: minmax(0, 1fr); }
   }

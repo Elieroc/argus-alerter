@@ -71,11 +71,15 @@ fn state_dot(state: &str) -> &'static str {
     }
 }
 
-fn tabs(campaigns: bool) -> impl IntoView {
+fn tabs(active: &'static str) -> impl IntoView {
+    let tab = |href: &'static str, key: &'static str, icon: &'static str, label: &'static str| {
+        view! { <a role="tab" class="tab-link" href=href aria-selected=(active == key).to_string()><Icon name=icon size=16/>{move || t(label)}</a> }
+    };
     view! {
         <div class="tabs" role="tablist">
-            <a role="tab" class="tab-link" href="/hunting" aria-selected=(!campaigns).to_string()><Icon name="target" size=16/>{move || t("hunt.tab_hunts")}</a>
-            <a role="tab" class="tab-link" href="/hunting/campaigns" aria-selected=campaigns.to_string()><Icon name="history" size=16/>{move || t("hunt.tab_campaigns")}</a>
+            {tab("/hunting", "hunts", "target", "hunt.tab_hunts")}
+            {tab("/hunting/campaigns", "campaigns", "history", "hunt.tab_campaigns")}
+            {tab("/hunting/planning", "planning", "calendar", "hunt.tab_planning")}
         </div>
     }
 }
@@ -96,6 +100,8 @@ pub fn Hunting() -> impl IntoView {
     let page = RwSignal::new(0usize);
     let size = RwSignal::new(20usize);
     let launch = RwSignal::new(false);
+    let schedule = RwSignal::new(false);
+    let preset: RwSignal<Vec<String>> = RwSignal::new(Vec::new());
     // The hunt run from the table, in a dialog.
     let run_open = RwSignal::new(false);
     let run_hunt = RwSignal::new(Value::Null);
@@ -153,6 +159,8 @@ pub fn Hunting() -> impl IntoView {
         let sel = selected.get_untracked();
         if sel.is_empty() { rows.get_untracked().iter().map(|r| s(r, "path")).collect() } else { sel.into_iter().collect() }
     };
+    let nav = use_navigate();
+    let navigate_planning = move || nav("/hunting/planning", Default::default());
     let campaign_count = move || {
         let n = selected.get().len();
         if n > 0 { n } else { rows.get().len() }
@@ -160,7 +168,7 @@ pub fn Hunting() -> impl IntoView {
 
     view! {
         <div class="page">
-            {tabs(false)}
+            {tabs("hunts")}
             <div class="grid grid-4">
                 {["windows", "linux", "web", "firewall"].into_iter().map(|p| view! {
                     <button class="card tile is-interactive" style="text-align: start" class:is-selected=move || pack.get() == p
@@ -190,6 +198,9 @@ pub fn Hunting() -> impl IntoView {
                     </select>
                     <button class="btn outline admin-only" disabled=move || rows.get().is_empty() on:click=move |_| launch.set(true)>
                         <Icon name="play" size=16/>{move || if selected.get().is_empty() { t("hunt.launch_filtered") } else { t("hunt.launch_selected") }}
+                    </button>
+                    <button class="btn outline admin-only" disabled=move || rows.get().is_empty() on:click=move |_| { preset.set(campaign_paths()); schedule.set(true); }>
+                        <Icon name="calendar" size=16/>{move || t("plan.schedule")}
                     </button>
                     <a class="btn primary admin-only" href="/hunting/new"><Icon name="plus" size=16/>{move || t("hunt.new")}</a>
                 </div>
@@ -270,6 +281,7 @@ pub fn Hunting() -> impl IntoView {
             </div>
         </div>
         <RunDialog open=run_open hunt=run_hunt/>
+        <ScheduleDialog open=schedule preset=preset done=Callback::new(move |_| navigate_planning())/>
         <LaunchDialog open=launch count=Signal::derive(campaign_count) paths=Callback::new(move |_| campaign_paths())/>
     }
 }
@@ -362,22 +374,30 @@ fn LaunchDialog(open: RwSignal<bool>, count: Signal<usize>, paths: Callback<(), 
             <label class="hstack gap-2"><input type="radio" name="camp-range" prop:checked=move || !own.get() on:change=move |_| own.set(false)/>{t("hunt.range_days")}
                 <input class="input" style="width: calc(var(--spacing-12) * 2)" type="number" min="1" aria-label=t("hunt.days") disabled=move || own.get() prop:value=move || days.get() on:input=move |e| days.set(event_target_value(&e))/>
             </label>
-            <button type="button" class="ai-pilot admin-only" class:is-on=move || ai.get() aria-pressed=move || ai.get().to_string() on:click=move |_| ai.update(|a| *a = !*a)>
-                <span class="ai-pilot-icon"><Icon name="sparkles" size=20/></span>
-                <span class="vstack gap-1">
-                    <span class="label">{move || t("camp.ai_pilot")}</span>
-                    <span class="supporting secondary">{move || t("camp.ai_pilot_text")}</span>
-                </span>
-                <span class="ai-pilot-check"><Icon name="check" size=14/></span>
-            </button>
-            <Show when=move || ai.get()>
-                <div class="ai-note"><Icon name="info" size=14/><span>{move || t("camp.ai_pilot_note")}</span></div>
-            </Show>
+            <AiToggle ai=ai/>
         </Dialog>
     }
 }
 
 // ---- AI pilot ----
+
+/// The "pilot the campaign by AI" card of the launch and schedule windows.
+#[component]
+fn AiToggle(ai: RwSignal<bool>) -> impl IntoView {
+    view! {
+        <button type="button" class="ai-pilot admin-only" class:is-on=move || ai.get() aria-pressed=move || ai.get().to_string() on:click=move |_| ai.update(|a| *a = !*a)>
+            <span class="ai-pilot-icon"><Icon name="sparkles" size=20/></span>
+            <span class="vstack gap-1">
+                <span class="label">{move || t("camp.ai_pilot")}</span>
+                <span class="supporting secondary">{move || t("camp.ai_pilot_text")}</span>
+            </span>
+            <span class="ai-pilot-check"><Icon name="check" size=14/></span>
+        </button>
+        <Show when=move || ai.get()>
+            <div class="ai-note"><Icon name="info" size=14/><span>{move || t("camp.ai_pilot_note")}</span></div>
+        </Show>
+    }
+}
 
 fn risk_variant(r: &str) -> &'static str {
     match r {
@@ -619,23 +639,26 @@ fn AiReport(doc: Value, open: RwSignal<BTreeSet<String>>, verdict: RwSignal<Stri
 #[component]
 pub fn Campaigns() -> impl IntoView {
     let list = load(|| Some("/campaigns".into()));
+    let plans = load(|| Some("/schedules".into()));
     // Refreshed while one runs, and now and then otherwise.
-    let h = set_interval_with_handle(move || list.refresh(), std::time::Duration::from_secs(3)).ok();
+    let h = set_interval_with_handle(move || { list.refresh(); plans.refresh(); }, std::time::Duration::from_secs(3)).ok();
     on_cleanup(move || {
         if let Some(h) = h {
             h.clear()
         }
     });
     let rows = move || list.ok().map(|v| arr(&v, "campaigns")).unwrap_or_default();
+    // The schedules that will start something: one row each, with the date of the next run.
+    let planned = move || plans.ok().map(|v| arr(&v, "schedules")).unwrap_or_default().into_iter().filter(|p| p["enabled"] == Value::Bool(true) && p["next_run"].is_string()).collect::<Vec<_>>();
     view! {
         <div class="page">
-            {tabs(true)}
+            {tabs("campaigns")}
             <div class="card">
                 {move || state_view(&list)}
-                {move || (list.ok().is_some() && rows().is_empty()).then(|| view! {
+                {move || (list.ok().is_some() && rows().is_empty() && planned().is_empty()).then(|| view! {
                     <Empty icon="history" title=Signal::derive(|| t("camp.none").to_string()) text=Signal::derive(|| t("camp.none_text").to_string())/>
                 })}
-                <Show when=move || !rows().is_empty()>
+                <Show when=move || !rows().is_empty() || !planned().is_empty()>
                     <div class="table-wrap">
                         <table class="table">
                             <thead><tr>
@@ -645,18 +668,47 @@ pub fn Campaigns() -> impl IntoView {
                                 <th>{move || t("camp.created")}</th><th>{move || t("camp.by")}</th>
                             </tr></thead>
                             <tbody>
+                                <Show when=move || !planned().is_empty()>
+                                    <tr class="group-row"><td colspan="9"><span class="hstack gap-2"><Icon name="calendar" size=14/>{move || t("plan.planned_group")}<span class="supporting secondary">{move || planned().len()}</span></span></td></tr>
+                                </Show>
+                                <For each=planned key=|p| format!("{}{}", s(p, "id"), s(p, "next_run")) let:p>
+                                    {
+                                        let every = p["every"].clone();
+                                        let repeat = every.is_object();
+                                        let ai = p["ai"] == Value::Bool(true);
+                                        let next = s(&p, "next_run");
+                                        view! {
+                                            <tr class="is-planned">
+                                                <td>
+                                                    <span class="hstack gap-2"><a class="label" href="/hunting/planning">{s(&p, "name")}</a>{ai.then(ai_badge)}</span>
+                                                    <span class="supporting secondary hstack gap-1"><Icon name=if repeat { "repeat" } else { "clock" } size=12/>{recurrence(&p)}</span>
+                                                </td>
+                                                <td><span class="badge planned"><Icon name="clock" size=12/>{move || t("plan.planned")}</span></td>
+                                                <td class="num">{format!("{} hunt{}", arr(&p, "paths").len(), if arr(&p, "paths").len() > 1 { "s" } else { "" })}</td>
+                                                <td class="num secondary">"—"</td><td class="num secondary">"—"</td><td class="num secondary">"—"</td>
+                                                <td class="secondary">"—"</td>
+                                                <td title=when(&next)><span class="label">{ago(&next)}</span><br/><span class="supporting secondary">{when(&next)}</span></td>
+                                                <td class="secondary">{s(&p, "by")}</td>
+                                            </tr>
+                                        }
+                                    }
+                                </For>
+                                <Show when=move || !planned().is_empty() && !rows().is_empty()>
+                                    <tr class="group-row"><td colspan="9"><span class="hstack gap-2"><Icon name="history" size=14/>{move || t("plan.history_group")}</span></td></tr>
+                                </Show>
                                 <For each=rows key=|c| format!("{}{}{}{}{}", s(c, "id"), s(c, "status"), c["totals"]["finished"], s(&c["ai"], "state"), c["totals"]["ai"]["finished"]) let:c>
                                     {
                                         let st = s(&c, "status");
                                         let tot = c["totals"].clone();
                                         let href = format!("/hunting/campaign?id={}", enc(&s(&c, "id")));
                                         let ai = is_ai(&c);
+                                        let sched = c["schedule"].is_object();
                                         let risk = s(&c["ai"]["report"], "risk");
                                         let ai_state = s(&c["ai"], "state");
                                         let threats = f(&tot["ai"], "true_positive");
                                         view! {
                                             <tr>
-                                                <td><span class="hstack gap-2"><a class="label" href=href>{s(&c, "name")}</a>{ai.then(ai_badge)}</span></td>
+                                                <td><span class="hstack gap-2"><a class="label" href=href>{s(&c, "name")}</a>{ai.then(ai_badge)}{sched.then(|| view! { <span title=t("plan.from")><Icon name="calendar" size=14/></span> })}</span></td>
                                                 <td><span class="hstack gap-2"><Dot variant=state_dot(&st).to_string() pulsing=st == "running"/>{state_text(&st)}</span></td>
                                                 <td class="num">{format!("{} / {}", num(f(&tot, "finished")), num(f(&tot, "total")))}</td>
                                                 <td class="num">{num(f(&tot, "matches"))}</td>
@@ -746,7 +798,7 @@ pub fn CampaignView() -> impl IntoView {
     };
     view! {
         <div class="page">
-            {tabs(true)}
+            {tabs("campaigns")}
             {move || state_view(&data)}
             {move || data.ok().map(|d| {
                 let st = s(&d, "status");
@@ -756,7 +808,7 @@ pub fn CampaignView() -> impl IntoView {
                 view! {
                     <div class="hstack gap-3 wrap">
                         <div class="vstack fill">
-                            <div class="hstack gap-2 wrap"><span class="h3 truncate">{s(&d, "name")}</span><Badge label=state_text(&st) variant=state_dot(&st).to_string()/>{ai.then(ai_badge)}</div>
+                            <div class="hstack gap-2 wrap"><span class="h3 truncate">{s(&d, "name")}</span><Badge label=state_text(&st) variant=state_dot(&st).to_string()/>{ai.then(ai_badge)}{d["schedule"].is_object().then(|| view! { <a class="badge info ai-badge" href="/hunting/planning"><Icon name="calendar" size=12/>{format!("{} · {}", t("plan.from"), s(&d["schedule"], "name"))}</a> })}</div>
                             <span class="supporting secondary">{format!("{} · {}", when(&s(&d, "created")), s(&d, "by"))}</span>
                         </div>
                         <a class="btn ghost" href="/hunting/campaigns"><Icon name="chevron-left" size=16/>{t("camp.back")}</a>
@@ -833,5 +885,274 @@ pub fn CampaignView() -> impl IntoView {
                 </div>
             </div>
         </div>
+    }
+}
+
+// ---- planning ----
+
+/// "Once" or "Every 1 week", from a schedule.
+fn recurrence(p: &Value) -> String {
+    let e = &p["every"];
+    if !e.is_object() {
+        return t("plan.once").to_string();
+    }
+    if f(e, "n") == 1.0 {
+        return t(&format!("plan.each_{}", s(e, "unit"))).to_string();
+    }
+    format!("{} {} {}", t("plan.every"), num(f(e, "n")), t(&format!("plan.{}", s(e, "unit"))))
+}
+
+/// A `datetime-local` value (the browser's time zone) as an ISO 8601 UTC timestamp.
+fn local_to_iso(v: &str) -> Option<String> {
+    let d = js_sys::Date::new(&wasm_bindgen::JsValue::from_str(v));
+    if d.get_time().is_nan() { None } else { d.to_iso_string().as_string() }
+}
+
+/// Tomorrow 09:00 local time, as a `datetime-local` value.
+fn default_when() -> String {
+    let d = js_sys::Date::new_0();
+    d.set_date(d.get_date() + 1);
+    format!("{:04}-{:02}-{:02}T09:00", d.get_full_year(), d.get_month() + 1, d.get_date())
+}
+
+fn plan_state(p: &Value) -> &'static str {
+    if p["enabled"] == Value::Bool(true) && p["next_run"].is_string() {
+        "planned"
+    } else if s(p, "last_error").starts_with("missed") {
+        "missed"
+    } else if !p["every"].is_object() && p["last_run"].is_string() {
+        "done"
+    } else {
+        "paused"
+    }
+}
+
+/// Which hunts, when and how often, with or without the AI, then `POST /schedules`.
+#[component]
+fn ScheduleDialog(open: RwSignal<bool>, preset: RwSignal<Vec<String>>, done: Callback<()>) -> impl IntoView {
+    let hunts = load(|| Some("/hunts".into()));
+    let name = RwSignal::new(String::new());
+    let picked: RwSignal<BTreeSet<String>> = RwSignal::new(BTreeSet::new());
+    let q = RwSignal::new(String::new());
+    let repeat = RwSignal::new(false);
+    let at = RwSignal::new(default_when());
+    let n = RwSignal::new("1".to_string());
+    let unit = RwSignal::new("weeks".to_string());
+    let own = RwSignal::new(true);
+    let days = RwSignal::new("30".to_string());
+    let ai = RwSignal::new(false);
+    let busy = RwSignal::new(false);
+    // Opened again: the hunts of the caller, a fresh date.
+    Effect::new(move |_| {
+        if open.get() {
+            picked.set(preset.get_untracked().into_iter().collect());
+            at.set(default_when());
+            q.set(String::new());
+            name.set(String::new());
+            repeat.set(false);
+            n.set("1".into());
+            unit.set("weeks".into());
+            own.set(true);
+            days.set("30".into());
+            ai.set(false);
+        }
+    });
+    let all = move || hunts.ok().map(|v| arr(&v, "hunts")).unwrap_or_default();
+    let shown = move || {
+        let ql = q.get().to_lowercase();
+        all().into_iter().filter(|h| ql.is_empty() || s(h, "name").to_lowercase().contains(&ql)).collect::<Vec<_>>()
+    };
+    let save = move || {
+        if picked.get_untracked().is_empty() {
+            return err_toast(t("plan.pick_one"));
+        }
+        let Some(iso) = local_to_iso(&at.get_untracked()) else { return err_toast(t("plan.bad_date")) };
+        let lang = if crate::i18n::lang().get_untracked() == crate::i18n::Lang::Fr { "fr" } else { "en" };
+        let mut body = json!({"paths": picked.get_untracked().into_iter().collect::<Vec<_>>(), "name": name.get_untracked(), "ai": ai.get_untracked(), "lang": lang,
+            "kind": if repeat.get_untracked() { "repeat" } else { "once" }, "at": iso});
+        if repeat.get_untracked() {
+            body["every"] = json!({"n": n.get_untracked().parse::<u32>().unwrap_or(1), "unit": unit.get_untracked()});
+        }
+        if !own.get_untracked() {
+            body["days"] = json!(days.get_untracked().parse::<f64>().unwrap_or(30.0));
+        }
+        busy.set(true);
+        spawn_local(async move {
+            match api::post("/schedules", &body).await {
+                Ok(_) => {
+                    ok_toast(t("plan.created"));
+                    open.set(false);
+                    done.run(());
+                }
+                Err(e) => err_toast(e),
+            }
+            busy.try_set(false);
+        });
+    };
+    view! {
+        <Dialog title=Signal::derive(|| t("plan.new").to_string()) open=open wide=true
+            footer=move || {
+                let save = save.clone();
+                view! {
+                    <button class="btn ghost" on:click=move |_| open.set(false)>{t("cancel")}</button>
+                    <button class="btn primary" disabled=move || busy.get() on:click=move |_| save()><Icon name="calendar" size=16/>{t("plan.save")}</button>
+                }
+            }>
+            <label class="field">
+                <span class="label">{t("plan.name")}</span>
+                <input class="input" prop:value=move || name.get() on:input=move |e| name.set(event_target_value(&e))/>
+            </label>
+            <div class="vstack gap-2">
+                <div class="hstack gap-2 wrap">
+                    <span class="label fill">{move || format!("{} · {} {}", t("plan.pick"), picked.get().len(), t("plan.picked"))}</span>
+                    {["windows", "linux", "web", "firewall"].into_iter().map(|p| view! {
+                        <button type="button" class="btn outline sm" title=pack_label(p)
+                            on:click=move |_| {
+                                let paths: Vec<String> = all().iter().filter(|h| h["pack"] == p).map(|h| s(h, "path")).collect();
+                                picked.update(|set| { if paths.iter().all(|x| set.contains(x)) { for x in &paths { set.remove(x); } } else { set.extend(paths); } });
+                            }>
+                            <Icon name=pack_icon(p) size=14/>{pack_label(p)}
+                        </button>
+                    }).collect_view()}
+                </div>
+                <div class="input-icon"><Icon name="search" size=16/><input class="input" type="search" placeholder=move || t("plan.search") prop:value=move || q.get() on:input=move |e| q.set(event_target_value(&e))/></div>
+                <div class="hunt-picker">
+                    <For each=shown key=|h| s(h, "path") let:h>
+                        {
+                            let path = s(&h, "path");
+                            let (p1, p2) = (path.clone(), path.clone());
+                            view! {
+                                <label class="hunt-pick">
+                                    <input type="checkbox" prop:checked=move || picked.get().contains(&p1)
+                                        on:change=move |e| { let c = event_target_checked(&e); picked.update(|set| { if c { set.insert(p2.clone()); } else { set.remove(&p2); } }); }/>
+                                    <span class="truncate mono">{s(&h, "name")}</span>
+                                    <span class="supporting secondary">{pack_label(&s(&h, "pack"))}</span>
+                                </label>
+                            }
+                        }
+                    </For>
+                </div>
+            </div>
+            <div class="plan-kind" role="radiogroup">
+                <button type="button" role="radio" aria-checked=move || (!repeat.get()).to_string() class:is-on=move || !repeat.get() on:click=move |_| repeat.set(false)><Icon name="clock" size=16/>{move || t("plan.once")}</button>
+                <button type="button" role="radio" aria-checked=move || repeat.get().to_string() class:is-on=move || repeat.get() on:click=move |_| repeat.set(true)><Icon name="repeat" size=16/>{move || t("plan.repeat")}</button>
+            </div>
+            <div class="hstack gap-3 wrap">
+                <label class="field">
+                    <span class="label">{move || if repeat.get() { t("plan.date_repeat") } else { t("plan.date_once") }}</span>
+                    <input class="input" type="datetime-local" prop:value=move || at.get() on:input=move |e| at.set(event_target_value(&e))/>
+                </label>
+                <Show when=move || repeat.get()>
+                    <label class="field">
+                        <span class="label">{move || t("plan.every")}</span>
+                        <span class="hstack gap-2">
+                            <input class="input" style="width: calc(var(--spacing-12) * 1.5)" type="number" min="1" prop:value=move || n.get() on:input=move |e| n.set(event_target_value(&e))/>
+                            <select class="select" prop:value=move || unit.get() on:change=move |e| unit.set(event_target_value(&e))>
+                                {["hours", "days", "weeks"].map(|u| view! { <option value=u>{move || t(&format!("plan.{u}"))}</option> })}
+                            </select>
+                        </span>
+                    </label>
+                </Show>
+            </div>
+            <span class="supporting secondary">{move || t("plan.date_hint")}</span>
+            <label class="hstack gap-2"><input type="radio" name="plan-range" prop:checked=move || own.get() on:change=move |_| own.set(true)/>{t("hunt.range_own")}</label>
+            <label class="hstack gap-2"><input type="radio" name="plan-range" prop:checked=move || !own.get() on:change=move |_| own.set(false)/>{t("hunt.range_days")}
+                <input class="input" style="width: calc(var(--spacing-12) * 2)" type="number" min="1" aria-label=t("hunt.days") disabled=move || own.get() prop:value=move || days.get() on:input=move |e| days.set(event_target_value(&e))/>
+            </label>
+            <AiToggle ai=ai/>
+        </Dialog>
+    }
+}
+
+#[component]
+pub fn Planning() -> impl IntoView {
+    let list = load(|| Some("/schedules".into()));
+    let h = set_interval_with_handle(move || list.refresh(), std::time::Duration::from_secs(5)).ok();
+    on_cleanup(move || {
+        if let Some(h) = h {
+            h.clear()
+        }
+    });
+    let open = RwSignal::new(false);
+    let preset: RwSignal<Vec<String>> = RwSignal::new(Vec::new());
+    let rows = move || list.ok().map(|v| arr(&v, "schedules")).unwrap_or_default();
+    let act = move |req: &'static str, path: &'static str, body: Value, ok: &'static str| {
+        spawn_local(async move {
+            let r = if req == "DELETE" { api::send("DELETE", &format!("{path}?id={}", enc(&s(&body, "id"))), &json!({})).await } else { api::post(path, &body).await };
+            match r {
+                Ok(_) => ok_toast(t(ok)),
+                Err(e) => err_toast(e),
+            }
+            list.refresh();
+        })
+    };
+    view! {
+        <div class="page">
+            {tabs("planning")}
+            <div class="card">
+                <div class="card-head wrap gap-2">
+                    <div class="vstack fill"><span class="h3">{move || t("plan.title")}</span></div>
+                    <button class="btn primary admin-only" on:click=move |_| { preset.set(Vec::new()); open.set(true); }><Icon name="plus" size=16/>{move || t("plan.new")}</button>
+                </div>
+                {move || state_view(&list)}
+                {move || (list.ok().is_some() && rows().is_empty()).then(|| view! {
+                    <Empty icon="calendar" title=Signal::derive(|| t("plan.none").to_string()) text=Signal::derive(|| t("plan.none_text").to_string())/>
+                })}
+                <Show when=move || !rows().is_empty()>
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr>
+                                <th>{move || t("plan.name")}</th><th>{move || t("camp.status")}</th><th>{move || t("plan.when")}</th><th class="num">{move || t("plan.hunts")}</th>
+                                <th>{move || t("plan.next")}</th><th>{move || t("plan.last")}</th><th></th>
+                            </tr></thead>
+                            <tbody>
+                                <For each=rows key=|p| format!("{}{}{}{}{}", s(p, "id"), s(p, "next_run"), s(p, "last_run"), p["enabled"], s(p, "last_error")) let:p>
+                                    {
+                                        let id = s(&p, "id");
+                                        let (i1, i2, i3) = (id.clone(), id.clone(), id.clone());
+                                        let st = plan_state(&p);
+                                        let repeat = p["every"].is_object();
+                                        let next = s(&p, "next_run");
+                                        let last = s(&p, "last_run");
+                                        let last_campaign = s(&p, "last_campaign");
+                                        let err = p["last_error"].as_str().map(String::from);
+                                        let enabled = p["enabled"] == Value::Bool(true);
+                                        let can_toggle = repeat || st == "planned";
+                                        view! {
+                                            <tr class:is-planned=st == "planned">
+                                                <td>
+                                                    <span class="hstack gap-2"><span class="label">{s(&p, "name")}</span>{(p["ai"] == Value::Bool(true)).then(ai_badge)}</span>
+                                                    {err.map(|e| view! { <span class="supporting" style="color: var(--color-error)">{e}</span> })}
+                                                </td>
+                                                <td>{match st {
+                                                    "planned" => view! { <span class="badge planned"><Icon name="clock" size=12/>{t("plan.state_planned")}</span> }.into_any(),
+                                                    "done" => view! { <Badge label=t("plan.state_done").to_string() variant="success".to_string()/> }.into_any(),
+                                                    "missed" => view! { <Badge label=t("plan.state_missed").to_string() variant="error".to_string()/> }.into_any(),
+                                                    _ => view! { <Badge label=t("plan.state_paused").to_string() variant="warning".to_string()/> }.into_any(),
+                                                }}</td>
+                                                <td><span class="hstack gap-1"><Icon name=if repeat { "repeat" } else { "clock" } size=14/>{recurrence(&p)}</span></td>
+                                                <td class="num">{arr(&p, "paths").len()}</td>
+                                                <td>{if next.is_empty() { view! { <span class="secondary">"—"</span> }.into_any() } else { view! { <span class="label">{ago(&next)}</span><br/><span class="supporting secondary">{when(&next)}</span> }.into_any() }}</td>
+                                                <td>{if last.is_empty() { view! { <span class="secondary">{t("plan.never")}</span> }.into_any() } else if last_campaign.is_empty() { view! { <span class="secondary">{ago(&last)}</span> }.into_any() } else { view! { <a href=format!("/hunting/campaign?id={}", enc(&last_campaign))>{ago(&last)}</a> }.into_any() }}</td>
+                                                <td style="text-align: end; white-space: nowrap">
+                                                    <button class="btn ghost icon sm admin-only" title=t("plan.run_now") on:click=move |_| act("POST", "/schedule/run", json!({"id": i1.clone()}), "plan.started")><Icon name="play" size=16/></button>
+                                                    {can_toggle.then(|| view! {
+                                                        <button class="btn ghost icon sm admin-only" title=if enabled { t("plan.pause") } else { t("plan.resume") } on:click=move |_| act("POST", "/schedule/enable", json!({"id": i2.clone(), "enabled": !enabled}), "ok")>
+                                                            <Icon name=if enabled { "pause" } else { "refresh" } size=16/>
+                                                        </button>
+                                                    })}
+                                                    <button class="btn ghost icon sm admin-only" title=t("delete") on:click=move |_| act("DELETE", "/schedule", json!({"id": i3.clone()}), "plan.deleted")><Icon name="trash" size=16/></button>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </For>
+                            </tbody>
+                        </table>
+                    </div>
+                </Show>
+            </div>
+        </div>
+        <ScheduleDialog open=open preset=preset done=Callback::new(move |_| list.refresh())/>
     }
 }

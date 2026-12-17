@@ -161,7 +161,7 @@ const NAV: [(&str, &[NavItem]); 3] = [
     ]),
     ("nav.detect", &[
         NavItem { href: "/rules", icon: "rules", label: "nav.rules", admin: false },
-        NavItem { href: "/hunting", icon: "search", label: "nav.hunting", admin: false },
+        NavItem { href: "/hunting", icon: "crosshair", label: "nav.hunting", admin: false },
         NavItem { href: "/attack", icon: "target", label: "nav.attack", admin: false },
         NavItem { href: "/sigma", icon: "code", label: "nav.sigma", admin: false },
     ]),
@@ -328,6 +328,7 @@ fn Shell() -> impl IntoView {
                         <Route path=path!("/rules/new") view=|| view! { <pages::rule_edit::RuleEdit/> }/>
                         <Route path=path!("/hunting") view=pages::hunting::Hunting/>
                         <Route path=path!("/hunting/campaigns") view=pages::hunting::Campaigns/>
+                        <Route path=path!("/hunting/planning") view=pages::hunting::Planning/>
                         <Route path=path!("/hunting/campaign") view=pages::hunting::CampaignView/>
                         <Route path=path!("/hunting/edit") view=|| view! { <pages::rule_edit::RuleEdit hunt=true/> }/>
                         <Route path=path!("/hunting/new") view=|| view! { <pages::rule_edit::RuleEdit hunt=true/> }/>

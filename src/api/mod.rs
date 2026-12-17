@@ -10,6 +10,7 @@ mod generate;
 mod hunts;
 mod llm;
 mod rules;
+mod schedules;
 mod settings;
 
 use crate::config::Config;
@@ -223,6 +224,10 @@ pub fn router(shared: Arc<Shared>) -> Router {
         .route("/campaigns", get(hunts::campaigns).post(hunts::create))
         .route("/campaign", get(hunts::campaign).delete(hunts::delete))
         .route("/campaign/cancel", post(hunts::cancel))
+        .route("/schedules", get(schedules::list).post(schedules::create))
+        .route("/schedule", axum::routing::delete(schedules::delete))
+        .route("/schedule/enable", post(schedules::enable))
+        .route("/schedule/run", post(schedules::run_now))
         .route("/alerts", get(data::alerts))
         .route("/alert", get(data::alert))
         .route("/alerts/triage", post(cases::triage))
@@ -275,6 +280,7 @@ pub async fn serve(opts: Options, init: Init) -> Result<()> {
     });
     let listener = tokio::net::TcpListener::bind(&opts.listen).await.with_context(|| format!("web_api_listen {}", opts.listen))?;
     log::info!("Web API on http://{}/api/v1", opts.listen);
+    schedules::spawn(shared.clone());
     let app = router(shared);
     tokio::spawn(async move {
         if let Err(e) = axum::serve(listener, app).await {

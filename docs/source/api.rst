@@ -125,6 +125,24 @@ Endpoint                              read
 ``DELETE /campaign?id=``              no   Delete the journal of a campaign that is not running
 ===================================== ==== ==========================================================================
 
+*Scheduled campaigns.* A schedule starts a campaign (the options of ``POST /campaigns``, with or without the AI) once, or
+every N hours, days or weeks, by itself: one JSON file per schedule in ``<web_api_history>/schedules``, looked at every
+20 seconds. The campaigns it starts carry ``schedule: {id, name}`` in their journal. A repeated schedule keeps the rhythm
+of its first run (it does not follow a daylight-saving change) and runs once, not once per run, after the daemon was down;
+a one-off schedule that is more than a day late when the daemon comes back is given up (``last_error: missed``).
+
+===================================== ==== ==========================================================================
+Endpoint                              read
+===================================== ==== ==========================================================================
+``GET /schedules``                    yes  Every schedule, the next to run first: ``enabled``, ``kind`` (``once``, ``repeat``), ``at``, ``every``,
+                                           ``next_run``, ``last_run``, ``last_campaign``, ``last_error``, ``runs``
+``POST /schedules``                   no   ``{"paths", "kind", "at", "every"?: {"n", "unit"}, "name"?, "days"?, "ai"?, "lang"?}``: ``at`` is
+                                           an ISO 8601 UTC time in the future, ``unit`` is ``hours``, ``days`` or ``weeks`` (1 hour at least)
+``POST /schedule/enable``             no   ``{"id", "enabled"}``: pause or resume
+``POST /schedule/run``                no   ``{"id"}``: start the campaign now, the planning does not change; answers ``{"id"}`` of the campaign
+``DELETE /schedule?id=``              no   Delete a schedule
+===================================== ==== ==========================================================================
+
 A campaign started with ``"ai": true`` (it needs the ``llm:`` block of ``config.yaml``) is *piloted by the LLM*. Once the
 hunts have run, the LLM investigates the ones that returned hits or matches (up to 40, the ones with most matches first,
 three at a time). For each it reads the hunt (its filter, its ``omega`` guide), the matches and a sample, then queries the
