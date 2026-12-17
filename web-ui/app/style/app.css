@@ -1,4 +1,4 @@
-/* elastalert3 web UI: the Astryx components it uses, rebuilt on the Astryx tokens (tokens.css) only.
+/* Argus Alerter web UI: the Astryx components it uses, rebuilt on the Astryx tokens (tokens.css) only.
    Sizes are tokens or multiples of them; no color is written here that a token names. */
 
 @layer reset, base, components, utilities;

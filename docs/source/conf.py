@@ -1,4 +1,4 @@
-# ElastAlert 3 documentation build configuration file.
+# Argus Alerter documentation build configuration file.
 # Based on the ElastAlert 2 documentation (Apache-2.0), see NOTICE.
 
 import re
@@ -14,7 +14,7 @@ templates_path = ['_templates']
 source_suffix = ['.rst']
 master_doc = 'index'
 
-project = 'ElastAlert 3'
+project = 'Argus Alerter'
 copyright = str(datetime.now().year)
 release = _m.group(1) if _m else 'dev'
 version = release
@@ -27,7 +27,7 @@ html_theme_options = {
     'logo_only': True,
     'style_nav_header_background': '#0d1322',
 }
-html_title = 'ElastAlert 3 documentation'
+html_title = 'Argus Alerter documentation'
 html_logo = '../assets/logo-horizontal-dark.png'
 html_favicon = '../assets/icon.svg'
 html_static_path = ['_static']

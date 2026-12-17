@@ -217,9 +217,9 @@ pub fn test_notification() -> Result<(), String> {
     let title = if notifier::french() { "Notification de test" } else { "Test notification" };
     sink.alert(&Alert {
         id: format!("test-{}", notifier::now()),
-        rule: "elastalert3".into(),
+        rule: "Argus Alerter".into(),
         title: title.into(),
-        text: if notifier::french() { "elastalert3 peut te notifier." } else { "elastalert3 can notify you." }.into(),
+        text: if notifier::french() { "Argus Alerter peut te notifier." } else { "Argus Alerter can notify you." }.into(),
         url: format!("{base}/alerts"),
         failed: false,
     });

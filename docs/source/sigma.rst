@@ -3,10 +3,10 @@
 Sigma rules
 ===========
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   Sigma support is new in ElastAlert 3.4. ElastAlert 2 ignores the ``sigma`` option.
+   Sigma support is new in Argus Alerter 0.4. ElastAlert 2 ignores the ``sigma`` option.
 
 A rule file with ``sigma:`` takes its detection from a `Sigma <https://sigmahq.io>`__ rule file. The Sigma
 ``detection`` is compiled at load into a Query DSL ``filter``; everything else (``index``, ``alert``, ``realert``,
@@ -85,7 +85,7 @@ Sigma file is hot-reloaded like any rule; new and removed files are picked up. W
 indices come from a pipeline (``set_index``, see below).
 
 A collection like SigmaHQ contains rules this version refuses (see the end of this page): set ``skip_invalid: true``, or the
-daemon stops at the first one. ``elastalert validate`` lists them. Every rule is one search per ``run_every``, so point
+daemon stops at the first one. ``argus validate`` lists them. Every rule is one search per ``run_every``, so point
 ``sigma_folders`` at the folders that match your data rather than at the whole repository.
 
 .. _sigma_correlation:
@@ -253,11 +253,11 @@ outside it makes the rule fail to load.
          Image: [process.executable, process.name]
      - type: field_name_suffix            # also: field_name_prefix
        suffix: .keyword
-       unmapped: true                     # ElastAlert 3: only fields no earlier mapping renamed
+       unmapped: true                     # Argus Alerter: only fields no earlier mapping renamed
      - type: add_condition                # ANDed with the detection
        rule_conditions: [{type: logsource, category: process_creation, product: windows}]
        conditions: {event.category: process}
-     - type: set_index                    # ElastAlert 3: the rule's index, if it sets none
+     - type: set_index                    # Argus Alerter: the rule's index, if it sets none
        index: logs-windows-*
 
 ``rule_conditions`` can only be ``logsource`` ones (``category``, ``product``, ``service``, compared without regard to
@@ -268,7 +268,7 @@ case); all of them must match. A rule's own ``index`` always wins over ``set_ind
 Checking a rule: ``sigma-convert``
 ----------------------------------
 
-``elastalert sigma-convert RULE.yml`` prints what a Sigma rule compiles to (the ``filter``, and the ``alert_subject``,
+``argus sigma-convert RULE.yml`` prints what a Sigma rule compiles to (the ``filter``, and the ``alert_subject``,
 ``priority``, ``mitre_attack``, ``include`` and ``index`` it would give), without Elasticsearch and without a
 ``config.yaml``. ``-p`` takes a pipeline (repeat it to stack them), ``--keyword-field`` and ``--keyword-suffix`` stand
 for ``sigma_keyword_fields`` and ``sigma_keyword_suffix``. ``--dsl`` prints only the search body, ready for Kibana Dev
@@ -276,7 +276,7 @@ Tools or ``curl``:
 
 .. code-block:: sh
 
-   elastalert sigma-convert -p ecs_windows rules/proc_creation_win_powershell_enc.yml --dsl
+   argus sigma-convert -p ecs_windows rules/proc_creation_win_powershell_enc.yml --dsl
 
 ``--rules`` takes the files and folders to look up the rules of a correlation in (``sigma_rules``). A correlation prints
 the options of its rule type, not a single query, so ``--dsl`` does not apply to it.

@@ -1,9 +1,9 @@
 [package]
-name = "elastalert"
-version = "3.7.0"
+name = "argus"
+version = "0.7.0"
 edition = "2024"
 license = "Apache-2.0"
-description = "elastalert3: alerting daemon for Elasticsearch and OpenSearch, compatible with ElastAlert 2 rules"
+description = "Argus Alerter: alerting daemon for Elasticsearch and OpenSearch, compatible with ElastAlert 2 rules"
 repository = "https://github.com/Elieroc/elastalert3"
 
 [dependencies]

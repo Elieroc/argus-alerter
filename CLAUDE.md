@@ -4,12 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-elastalert3 (formerly elastalert-rs): an alerting daemon in Rust that started as a rewrite of the core of ElastAlert 2 (Python) and now adds features of its own (e.g. the `correlation` rule type, `active_hours`). The crate and binary are still named `elastalert`; versions continue from 3.2.0 (1.x was elastalert-rs). Hard contract: existing ElastAlert 2 `config.yaml` and rule files run **unchanged**, and the writeback documents keep upstream's shapes (new fields additive only). Alert text, silence keys, realert timing, the `gt start / lte end` query range and rule-type math must match upstream: parity first, then speed. Any unsupported option must be **rejected at load** with a message (see the `unsupported` list in `src/rule.rs`), never silently run with different behaviour.
+Argus Alerter (formerly elastalert3 and elastalert-rs): an alerting daemon in Rust that started as a rewrite of the core of ElastAlert 2 (Python) and now adds features of its own (e.g. the `correlation` rule type, `active_hours`). The crate and binary are named `argus` (`argus-test-rule` is a launcher for `argus test-rule`); versions are 0.x, the old tags v3.y.z were renumbered v0.y.z. Unrelated to the product name, the ElastAlert 2 contract names stay as they are: writeback indices (`elastalert_status`...), `elastalert_*` metrics, the `elastalert` logger name, `elastalert.enhancements.*` module names, alerter default texts. The internal `ea3` names (`ea3_session` cookie, `ea3_` API key prefix, `fr.neopipe.ea3` Android package, `:class: ea3` notes) and the docs domain elastalert3.neopipe.fr are kept: they change only with the domain. Hard contract: existing ElastAlert 2 `config.yaml` and rule files run **unchanged**, and the writeback documents keep upstream's shapes (new fields additive only). Alert text, silence keys, realert timing, the `gt start / lte end` query range and rule-type math must match upstream: parity first, then speed. Any unsupported option must be **rejected at load** with a message (see the `unsupported` list in `src/rule.rs`), never silently run with different behaviour.
 
 ## Commands
 
 ```sh
-cargo build --release                 # target/release/elastalert (fat LTO, slow)
+cargo build --release                 # target/release/argus (fat LTO, slow)
 cargo test                            # unit tests, no Elasticsearch needed
 cargo test <name_substring>           # single test, e.g. cargo test import_chain
 cargo run -- --config tests/parity/config.yaml validate   # load config + all rules, no ES
@@ -52,5 +52,5 @@ Error model: ordinary errors (ES down, bad query, alerter failure) are logged an
 
 ## Project records
 
-- `docs/source/` (Sphinx, published at https://elastalert3.neopipe.fr) is the user-facing coverage contract: the ElastAlert 2 documentation with every difference in a red `.. admonition:: ElastAlert 3` / `:class: ea3` note, and `differences.rst` listing new, changed and unsupported features. Update it when behaviour or coverage changes. Build: `sphinx-build -W -b html docs/source /tmp/html` (requirements in `docs/requirements.txt`); deploy: `docs/compose.yaml`.
+- `docs/source/` (Sphinx, published at https://elastalert3.neopipe.fr) is the user-facing coverage contract: the ElastAlert 2 documentation with every difference in a red `.. admonition:: Argus Alerter` / `:class: ea3` note, and `differences.rst` listing new, changed and unsupported features. Update it when behaviour or coverage changes. Build: `sphinx-build -W -b html docs/source /tmp/html` (requirements in `docs/requirements.txt`); deploy: `docs/compose.yaml`.
 - `README.md` stays short: pitch, quick start, links to the docs.

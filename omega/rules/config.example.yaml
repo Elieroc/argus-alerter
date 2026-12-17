@@ -1,4 +1,4 @@
-# elastalert3 config using omega/rules. Copy it, set the Elasticsearch connection, and keep only the packs you have data for.
+# Argus Alerter config using omega/rules. Copy it, set the Elasticsearch connection, and keep only the packs you have data for.
 # Each pack is its own folder; every rule is self-contained.
 rules_folder:
 - omega/rules/linux

@@ -6,7 +6,7 @@ Alert docs of one rule (3 x 30 = 90 per host, under risk_threshold 100) in a thr
   weekend: Sat 2026-10-10 14:00, 14:10, 14:20 (weekend daytime window)
 Run, from tests/risk_malus_hours (throwaway ES: docker run -d --rm -p 19200:9200 -e discovery.type=single-node
 -e xpack.security.enabled=false docker.elastic.co/elasticsearch/elasticsearch:8.15.3):
-  elastalert --config config.yaml --debug --start 2026-10-10T00:00:00Z --end 2026-10-12T12:05:00Z
+  argus --config config.yaml --debug --start 2026-10-10T00:00:00Z --end 2026-10-12T12:05:00Z
 Expected matches: rules/malus.yaml: night and weekend at 120 (3 x 40), not day (90).
   rules/plain.yaml (no malus): nothing (90 everywhere).
 check.py runs the daemon and compares."""

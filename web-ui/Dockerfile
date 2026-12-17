@@ -1,6 +1,6 @@
-# elastalert3 web UI: the Leptos front end (WASM, built by Trunk) and the axum server that serves it and
+# Argus Alerter web UI: the Leptos front end (WASM, built by Trunk) and the axum server that serves it and
 # proxies /api to the daemon. It also carries the documentation (docs/, exported by docs/export_webui.py), so build
-# from the repository root: docker build -f web-ui/Dockerfile -t elastalert3-web-ui .
+# from the repository root: docker build -f web-ui/Dockerfile -t argus-web-ui .
 
 # ---- documentation: Sphinx JSON -> docs-data ----
 FROM python:3.13-slim AS docs
@@ -31,11 +31,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
  && mkdir -p /var/lib/ea3 && chown ea3 /var/lib/ea3
 COPY --from=build /src/target/release/ea3-web /usr/local/bin/ea3-web
 COPY --from=build /src/app/dist /srv/ea3/dist
-# users.json (accounts) lives in EA3_DATA: keep it on a volume.
-ENV EA3_LISTEN=0.0.0.0:8080 \
-    EA3_STATIC=/srv/ea3/dist \
-    EA3_DATA=/var/lib/ea3 \
-    EA3_API_URL=http://elastalert:3030
+# users.json (accounts) lives in ARGUS_DATA: keep it on a volume.
+ENV ARGUS_LISTEN=0.0.0.0:8080 \
+    ARGUS_STATIC=/srv/ea3/dist \
+    ARGUS_DATA=/var/lib/ea3 \
+    ARGUS_API_URL=http://elastalert:3030
 VOLUME /var/lib/ea3
 USER ea3
 EXPOSE 8080

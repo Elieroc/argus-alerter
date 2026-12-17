@@ -3,7 +3,7 @@ Alert docs of other rules (rule_name + risk_objects) in a throwaway writeback in
   noisy: 70 every 70 min from END-9h (never 100 within an hour), then 60 (rule a) + 50 (rule b) at END-30min = 110, then 90 at END-10min.
   quiet: 60 (rule a) + 50 (rule b) at END-20min = 110, nothing before.
 Run, from tests/risk_ratio (throwaway ES, see tests/rare/seed.py; the config reads ES_HOST / ES_PORT):
-  elastalert --config config.yaml --debug --start 2026-10-12T00:50:00Z --end 2026-10-12T12:05:00Z
+  argus --config config.yaml --debug --start 2026-10-12T00:50:00Z --end 2026-10-12T12:05:00Z
 Expected matches: rules/ratio.yaml: noisy at 200 (usual 49.0 per hour, ratio 3) and quiet at 110 (usual 0).
   rules/fixed.yaml (no ratio): noisy at 110 (END-30min) and quiet at 110."""
 import json, sys, urllib.request

@@ -613,7 +613,7 @@ const TEXTS: &[(&str, &str, &str)] = &[
     ("silence.none_text", "Les silences manuels et ceux de realert apparaissent ici.", "Manual and realert silences show up here."),
     // health
     ("health.daemon", "Daemon", "Daemon"),
-    ("health.daemon_sub", "Le processus elastalert3", "The elastalert3 process"),
+    ("health.daemon_sub", "Le processus Argus Alerter", "The Argus Alerter process"),
     ("health.uptime", "En marche depuis", "Up for"),
     ("health.started", "Démarré le", "Started"),
     ("health.mode", "Mode", "Mode"),

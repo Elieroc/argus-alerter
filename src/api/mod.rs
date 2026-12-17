@@ -78,15 +78,15 @@ impl Options {
             Value::Number(n) => format!("127.0.0.1:{n}"),
             _ => bail!("web_api_listen must be an address like 127.0.0.1:3030"),
         };
-        let token = std::env::var("ELASTALERT_WEB_API_TOKEN")
+        let token = std::env::var("ARGUS_WEB_API_TOKEN")
             .ok()
             .filter(|t| !t.is_empty())
             .or_else(|| conf.raw.get("web_api_token").and_then(Value::as_str).map(String::from))
-            .context("web_api_listen needs web_api_token (or the ELASTALERT_WEB_API_TOKEN variable)")?;
+            .context("web_api_listen needs web_api_token (or the ARGUS_WEB_API_TOKEN variable)")?;
         if token.len() < 16 {
             bail!("web_api_token must be at least 16 characters long");
         }
-        let read_token = std::env::var("ELASTALERT_WEB_API_READ_TOKEN")
+        let read_token = std::env::var("ARGUS_WEB_API_READ_TOKEN")
             .ok()
             .filter(|t| !t.is_empty())
             .or_else(|| conf.raw.get("web_api_read_token").and_then(Value::as_str).map(String::from));
@@ -97,7 +97,7 @@ impl Options {
         }
         let history = match conf.raw.get("web_api_history").and_then(Value::as_str) {
             Some(p) => PathBuf::from(p),
-            None => conf_path.parent().unwrap_or(Path::new(".")).join(".elastalert3-history"),
+            None => conf_path.parent().unwrap_or(Path::new(".")).join(".argus-history"),
         };
         Ok(Some(Options { listen, token, read_token, history }))
     }

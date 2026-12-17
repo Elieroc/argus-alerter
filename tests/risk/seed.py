@@ -1,8 +1,8 @@
 """Writes a risk scenario to Elasticsearch (stdlib only). Usage: python3 seed.py http://127.0.0.1:19200
 Events are dated a few minutes before now, so run the daemon live (throwaway ES: docker run -d --rm -p 19200:9200
 -e discovery.type=single-node -e xpack.security.enabled=false docker.elastic.co/elasticsearch/elasticsearch:8.15.3):
-  elastalert --config config.yaml create-index   (once)
-  elastalert --config config.yaml                (let it run about 3 minutes: the risk rule waits query_delay 10 s)
+  argus --config config.yaml create-index   (once)
+  argus --config config.yaml                (let it run about 3 minutes: the risk rule waits query_delay 10 s)
 Sources: mimikatz 50, psexec 40, whoami 25 (realert 10 min per host), lolbin 60 (aggregated for 1 minute).
   h1: mimikatz + psexec + whoami          -> 115, 3 rules      -> host-risk alert
   h2: mimikatz twice (the 2nd is silenced) -> 100, 1 rule       -> none (min_distinct_rules: 2)

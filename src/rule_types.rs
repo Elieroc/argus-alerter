@@ -1,4 +1,4 @@
-//! Catalogue of the options of each rule type: `rule_types.yaml`, printed by `elastalert rule-types [TYPE]`.
+//! Catalogue of the options of each rule type: `rule_types.yaml`, printed by `argus rule-types [TYPE]`.
 
 use anyhow::{Result, bail};
 use serde_json::{Map, Value, json};

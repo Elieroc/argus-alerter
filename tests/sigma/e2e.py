@@ -1,7 +1,7 @@
 """Runs the daemon over Sigma correlation rules and filters in `sigma_folders` against a throwaway Elasticsearch, and
 checks which keys alert. Replays 2026-10-01 09:00-10:00 UTC with --debug, so nothing is sent.
 
-Usage: python3 e2e.py http://127.0.0.1:19200 [path/to/elastalert]
+Usage: python3 e2e.py http://127.0.0.1:19200 [path/to/argus]
 
 Data: `alice` fails 11 times then succeeds, `bob` fails 3 times then succeeds, `svc_x` (named by the filter) fails 12
 times then succeeds, `carol` succeeds and then fails 12 times."""

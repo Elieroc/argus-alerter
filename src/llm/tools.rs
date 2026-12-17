@@ -363,7 +363,7 @@ impl Toolbox {
         }
         let (method, url, mut headers, body) = request;
         // Several services (rdap.org) answer 403 to a client that does not say who it is.
-        headers.push(("User-Agent".into(), concat!("elastalert3/", env!("CARGO_PKG_VERSION")).into()));
+        headers.push(("User-Agent".into(), concat!("argus/", env!("CARGO_PKG_VERSION")).into()));
         let http = if name == "misp" { self.misp_http.as_ref().unwrap_or(&self.http) } else { &self.http };
         let resp = http.request(method, name, &url, &headers, body.as_ref()).await?;
         let status = resp.status().as_u16();

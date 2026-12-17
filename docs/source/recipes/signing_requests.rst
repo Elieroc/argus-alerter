@@ -1,11 +1,11 @@
 OpenSearch
 **********
 
-ElastAlert 3 supports Amazon OpenSearch. In general ElastAlert 3 will auto-detect
+Argus Alerter supports Amazon OpenSearch. In general Argus Alerter will auto-detect
 OpenSearch and make adjustments internally to handle the differences between 
 OpenSearch and Elasticsearch.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    OpenSearch 2.x is supported (tested with 2.17): results are paged with scroll, and EQL / ES|QL filters are not
@@ -33,7 +33,7 @@ credentials.
 Using an Instance Profile
 -------------------------
 
-Typically, you'll deploy ElastAlert 3 on a running EC2 instance on AWS. You can
+Typically, you'll deploy Argus Alerter on a running EC2 instance on AWS. You can
 assign a role  to this instance that gives it permissions to read from and write
 to the Elasticsearch service. When using an Instance Profile, you will need to
 specify the ``aws_region`` in the configuration file or set the
@@ -43,8 +43,8 @@ Using AWS profiles
 ------------------
 
 You can also create a user with permissions on the OpenSearch service and
-tell ElastAlert 3 to authenticate itself using that user. First, create an AWS
-profile in the machine where you'd like to run ElastAlert 3 for the user with
+tell Argus Alerter to authenticate itself using that user. First, create an AWS
+profile in the machine where you'd like to run Argus Alerter for the user with
 permissions.
 
 You can use the environment variables ``AWS_DEFAULT_PROFILE`` and

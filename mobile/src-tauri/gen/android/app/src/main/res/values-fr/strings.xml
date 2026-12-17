@@ -1,6 +1,6 @@
 <resources>
     <string name="channel_alerts">Alertes</string>
-    <string name="channel_alerts_desc">Une notification pour chaque alerte d\'elastalert3</string>
+    <string name="channel_alerts_desc">Une notification pour chaque alerte d\'Argus Alerter</string>
     <string name="channel_failed">Alertes non livrées</string>
     <string name="channel_failed_desc">Les alertes que le daemon n\'a pas pu livrer à leurs alerters</string>
     <string name="channel_service">Connexion</string>

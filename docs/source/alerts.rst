@@ -4,7 +4,7 @@ Alerts
 ******
 
 Each rule may have any number of alerts attached to it. Alerts are passed
-a dictionary, or list of dictionaries, from ElastAlert 3 which contain relevant information. They are configured
+a dictionary, or list of dictionaries, from Argus Alerter which contain relevant information. They are configured
 in the rule configuration file similarly to rule types.
 
 To set the alerts for a rule, set the ``alert`` option to the name of the alert, or a list of the names of alerts:
@@ -85,11 +85,11 @@ versus
 If multiple of the same alerter type are used, top level settings will be used as the default and inline settings will override those
 for each alerter.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    - A rule naming an alerter that does not exist, or an alerter option that is invalid, is rejected at load:
-     ``elastalert validate`` finds it before the daemon starts.
+     ``argus validate`` finds it before the daemon starts.
    - Each alerter of a rule has its own delivery state. If Slack is down and email works, the alert is recorded as
      sent by ``email`` and only ``slack`` is retried (every 30 seconds, doubling up to one hour, until
      ``alert_time_limit``). ElastAlert 2 marks the whole alert unsent and sends it again through every alerter.
@@ -120,7 +120,7 @@ It is mandatory to enclose the ``@timestamp`` field in quotes since in YAML form
 
 In case the rule matches multiple objects in the index, only the first match is used to populate the arguments for the formatter.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    A subset of Python ``str.format`` is implemented: ``{}``, ``{0}`` and ``{name}``. Format specifications such as
@@ -157,12 +157,12 @@ By setting ``alert_text_type: alert_text_jinja`` you can use jinja2 templates in
 Top fields are accessible via `{{field_name}}` or `{{_data['field_name']}}`, `_data` is useful when accessing *fields with dots in their keys*, as Jinja treat dot as a nested field.
 If `_data` conflicts with your top level data, use  ``jinja_root_name`` to change its name.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Templates are rendered with `minijinja <https://docs.rs/minijinja>`_, which is close to but not identical to
    Python Jinja2: the common syntax, tests and filters work, Python methods called on values (``"x".upper()``) may
-   not. Custom ``jinja_filters`` are not supported. Check templates with ``elastalert test-rule``.
+   not. Custom ``jinja_filters`` are not supported. Check templates with ``argus test-rule``.
 
 2. Standard Python Formatting Syntax
 
@@ -217,7 +217,7 @@ With ``alert_text_type: aggregation_summary_only``::
 
 ruletype_text is the sentence written by the rule type (for example ``At least 50 events occurred between ...``).
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Timestamps in the field values are printed in UTC with a ``Z`` suffix; ElastAlert 2 keeps the original offset of
@@ -285,7 +285,7 @@ Optional:
 
 ``alert_missing_value``: Text to replace any match field not found when formating strings. Defaults to ``<MISSING_TEXT>``.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    ``alert_field_fallbacks``: what to show for a field a match does not have, before ``alert_missing_value``. It applies
@@ -348,7 +348,7 @@ Example usage using new-style format::
     alerta_attributes_values: ["{key}",    "{logdate}",     "{sender_ip}"  ]
     alerta_text:  "Probe {hostname} is UP at {logdate} GMT"
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    ``alerta_use_match_timestamp`` and ``alerta_use_qk_as_resource`` are applied per alert (ElastAlert 2 overwrites its
@@ -381,13 +381,13 @@ Optional:
 
 ``alertmanager_alert_text_labelname``: Rename the annotations' label name for ``alert_text``. Default is ``description``.
 
-``alertmanager_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to Alertmanager. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``alertmanager_proxy``: By default Argus Alerter will not use a network proxy to send notifications to Alertmanager. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 ``alertmanager_ca_certs``: Set this option to ``True`` or a path to a CA cert bundle or directory (eg: ``/etc/ssl/certs/ca-certificates.crt``) to validate the SSL certificate.
 
-``alertmanager_ignore_ssl_errors``: By default ElastAlert 3 will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
+``alertmanager_ignore_ssl_errors``: By default Argus Alerter will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
 
-``alertmanager_timeout``: You can specify a timeout value, in seconds, for making communicating with Alertmanager. The default is 10. If a timeout occurs, the alert will be retried next time ElastAlert 3 cycles.
+``alertmanager_timeout``: You can specify a timeout value, in seconds, for making communicating with Alertmanager. The default is 10. If a timeout occurs, the alert will be retried next time Argus Alerter cycles.
 ``
 ``alertmanager_resolve_time``: Optionally provide an automatic resolution timeframe. If no further alerts arrive within this time period alertmanager will automatically mark the alert as resolved. If not defined it will use Alertmanager's default behavior.
 ``
@@ -414,7 +414,7 @@ Example usage::
 
 Additional explanation:
 
-ElastAlert 3 can send two categories of data to Alertmanager: labels and annotations
+Argus Alerter can send two categories of data to Alertmanager: labels and annotations
 
 Labels are sent either as static values or can be formatted using jinja2 templates that reference any field values from the Elastic record that triggered the alert. For example::
 
@@ -546,7 +546,7 @@ Example When to use aws_profile usage::
     ses_from_addr: "xxxx1@xxx.com"
     ses_email: "xxxx1@xxx.com"
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Mail is sent with the SES API, not SMTP. See the note under SNS about credentials.
@@ -602,14 +602,14 @@ Example When to use aws_profile usage::
     sns_topic_arn: 'arn:aws:sns:us-east-1:123456789:somesnstopic'
     sns_aws_profile: 'default'
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Credentials: the key pair in the rule (``<alerter>_aws_access_key_id`` / ``_secret_access_key``), a profile
    (``<alerter>_aws_profile``, keys read from ``~/.aws/credentials`` or ``~/.aws/config``, honouring
    ``AWS_SHARED_CREDENTIALS_FILE`` and ``AWS_CONFIG_FILE``), and without any of these the usual chain: environment
    variables, EKS web identity (``AWS_WEB_IDENTITY_TOKEN_FILE`` + ``AWS_ROLE_ARN``), the default profile, ECS task role,
-   EC2 instance role. Requests are signed with SigV4 by ElastAlert 3 itself. ``AWS_ENDPOINT_URL`` and
+   EC2 instance role. Requests are signed with SigV4 by Argus Alerter itself. ``AWS_ENDPOINT_URL`` and
    ``AWS_ENDPOINT_URL_<SERVICE>`` override the endpoint (LocalStack).
 
    **Not supported**: profiles that assume a role, use SSO or ``credential_process``; the alert fails with a message.
@@ -656,7 +656,7 @@ Example when using aws_profile::
     sqs_queue_url: 'https://sqs.us-east-1.amazonaws.com/123456789012/my-queue'
     sqs_aws_profile: 'default'
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    The region is taken from the queue URL. See the note under SNS about credentials.
@@ -673,7 +673,7 @@ Required:
 
 ``chatwork_room_id``: The ID of the room you are talking to in Chatwork. How to find the room ID is the part of the number after "rid" at the end of the URL of the browser.
 
-``chatwork_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to Chatwork. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``chatwork_proxy``: By default Argus Alerter will not use a network proxy to send notifications to Chatwork. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 ``chatwork_proxy_login``: The Chatwork proxy auth username.
 
@@ -686,7 +686,7 @@ Example usage::
     chatwork_apikey: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
     chatwork_room_id: "xxxxxxxxx"
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    The message is cut at 2047 characters.
@@ -712,10 +712,10 @@ In an aggregated alert, these fields come from the first match.
 
 Optional:
 
-``pipe_match_json``: If true, the match will be converted to JSON and passed to stdin of the command. Note that this will cause ElastAlert 3 to block
+``pipe_match_json``: If true, the match will be converted to JSON and passed to stdin of the command. Note that this will cause Argus Alerter to block
 until the command exits or sends an EOF to stdout.
 
-``pipe_alert_text``: If true, the standard alert body text will be passed to stdin of the command. Note that this will cause ElastAlert 3 to block
+``pipe_alert_text``: If true, the standard alert body text will be passed to stdin of the command. Note that this will cause Argus Alerter to block
 until the command exits or sends an EOF to stdout. It cannot be used at the same time as ``pipe_match_json``.
 
 ``fail_on_non_zero_exit``: By default this is ``False``. Allows monitoring of when commands fail to run. When a command returns a non-zero exit status, the alert raises an exception.
@@ -833,7 +833,7 @@ Example msgtype : action_card::
 
 Optional:
 
-``dingtalk_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to Dingtalk. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``dingtalk_proxy``: By default Argus Alerter will not use a network proxy to send notifications to Dingtalk. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 ``dingtalk_proxy_login``: The DingTalk proxy auth username.
 
@@ -841,7 +841,7 @@ Optional:
 
 ``dingtalk_sign``: DingTalk HMAC secret, used for message authentication. See https://open.dingtalk.com/document/robots/customize-robot-security-settings for more information. Note that the algorithm provides authentication that *some* message was recently sent (within an hour) but does not authenticate the integrity of the current message itself. 
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    A ``dingtalk_msgtype`` other than ``text``, ``markdown``, ``single_action_card`` and ``action_card`` is rejected at
@@ -860,9 +860,9 @@ Required:
 
 Optional:
 
-``discord_emoji_title``: By default ElastAlert 3 will use the ``:warning:`` emoji when posting to the channel. You can use a different emoji per ElastAlert 3 rule. Any Apple emoji can be used, see http://emojipedia.org/apple/ . If discord_embed_icon_url parameter is provided, emoji is ignored.
+``discord_emoji_title``: By default Argus Alerter will use the ``:warning:`` emoji when posting to the channel. You can use a different emoji per Argus Alerter rule. Any Apple emoji can be used, see http://emojipedia.org/apple/ . If discord_embed_icon_url parameter is provided, emoji is ignored.
 
-``discord_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to Discord. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``discord_proxy``: By default Argus Alerter will not use a network proxy to send notifications to Discord. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 ``discord_proxy_login``: The Discord proxy auth username.
 
@@ -884,7 +884,7 @@ Example usage::
     discord_embed_footer: "Message sent by  from your computer"
     discord_embed_icon_url: "https://humancoders-formations.s3.amazonaws.com/uploads/course/logo/38/thumb_bigger_formation-elasticsearch.png"
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Only one webhook URL: a list is rejected at load. The embed is cut at 2047 characters.
@@ -930,7 +930,7 @@ an email would be sent to ``qlo@example.com``
 
 ``smtp_port``: The port to use. Defaults to port 25 when SSL is not used, or 465 when SSL is used.
 
-``smtp_ssl``: Connect the SMTP host using TLS, defaults to ``false``. If ``smtp_ssl`` is not used, ElastAlert 3 will still attempt
+``smtp_ssl``: Connect the SMTP host using TLS, defaults to ``false``. If ``smtp_ssl`` is not used, Argus Alerter will still attempt
 STARTTLS.
 
 ``smtp_auth_file``: The path to a file which contains SMTP authentication credentials. The path can be either absolute or relative
@@ -986,11 +986,11 @@ you need to put your own HTML into ``alert_text`` and use ``alert_text_type: ale
 
 Example assets_dir, email_image_keys, email_image_values::
 
-	assets_dir: "/opt/elastalert/email_images"
+	assets_dir: "/opt/argus/email_images"
 	email_image_keys: ["img1"]
 	email_image_values: ["my_logo.png"]
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    **Not supported**: ``email_image_keys`` / ``assets_dir`` (inline images), and ``smtp_cert_file`` / ``smtp_key_file``
@@ -1029,7 +1029,7 @@ Example usage::
     exotel_to_number: "Exotel to number"
     exotel_from_number: "Exotel from number"
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    The alert succeeds when Exotel answers HTTP 200. ElastAlert 2 always reports a failure after sending (it compares the
@@ -1050,7 +1050,7 @@ Optional:
 
 ``gitter_msg_level``: By default the alert will be posted with the 'error' level. You can use 'info' if you want the messages to be black instead of red.
 
-``gitter_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to Gitter. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``gitter_proxy``: By default Argus Alerter will not use a network proxy to send notifications to Gitter. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 Example usage::
 
@@ -1079,7 +1079,7 @@ Optional:
 
 ``googlechat_footer_kibanalink``: URL to Kibana to include in the card footer. (Only used if format=card)
 
-``googlechat_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to GoogleChat. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``googlechat_proxy``: By default Argus Alerter will not use a network proxy to send notifications to GoogleChat. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 Graylog GELF
 ~~~~~~~~~~~~
@@ -1123,7 +1123,7 @@ Optional:
 
 ``gelf_timeout``: Custom timeout.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    ``gelf_ca_cert`` with ``gelf_type: tcp`` is rejected at load (ElastAlert 2's TLS path for TCP cannot work), and so is
@@ -1161,7 +1161,7 @@ Optional:
 
 ``http_post_ca_certs``: Set this option to ``True`` or a path to a CA cert bundle or directory (eg: ``/etc/ssl/certs/ca-certificates.crt``) to validate the SSL certificate.
 
-``http_post_ignore_ssl_errors``: By default ElastAlert 3 will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
+``http_post_ignore_ssl_errors``: By default Argus Alerter will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
 
 Example usage::
 
@@ -1200,7 +1200,7 @@ Optional:
 
 ``http_post2_ca_certs``: Set this option to ``True`` or a path to a CA cert bundle or directory (eg: ``/etc/ssl/certs/ca-certificates.crt``) to validate the SSL certificate.
 
-``http_post2_ignore_ssl_errors``: By default ElastAlert 3 will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
+``http_post2_ignore_ssl_errors``: By default Argus Alerter will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
 
 .. note:: Due to how values are rendered to JSON, the http_post2_headers and http_post2_payload fields require single quotes where quotes are required for Jinja templating. This only applies when using the YAML key:value pairs. Any quotes can be used with the new JSON string format. See below for examples of how to properly use quotes as well as an example of the new JSON string formatting.
 
@@ -1262,7 +1262,7 @@ Example usage with json string formatting::
         "X-custom-{{key}}": "{{type}}"
       }
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Invalid templates make the alert fail when it is sent, as in ElastAlert 2.
@@ -1329,7 +1329,7 @@ Example 2 usage::
 
     alert: indexer
 
-    indexer_config: /opt/elastalert/config/config.yaml       # Uses the ElastAlert 3 global config, with an added ``indexer_alerts_name`` parameter
+    indexer_config: /opt/argus/config/config.yaml       # Uses the Argus Alerter global config, with an added ``indexer_alerts_name`` parameter
 
     indexer_alert_config:
       #Existing fields from match alert
@@ -1432,7 +1432,7 @@ A few words about ``ioc_tlp_id`` and ``ioc_type_id``. ``ioc_tlp_id`` can be of t
 
 You can find complete examples of rules in the repository under the 'examples' folder.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    An ``iris_type`` other than ``alert`` and ``case`` is rejected at load (ElastAlert 2 silently sends nothing).
@@ -1441,7 +1441,7 @@ You can find complete examples of rules in the repository under the 'examples' f
 Jira
 ~~~~
 
-The Jira alerter will open a ticket on Jira whenever an alert is triggered. You must have a service account for ElastAlert 3 to connect with.
+The Jira alerter will open a ticket on Jira whenever an alert is triggered. You must have a service account for Argus Alerter to connect with.
 The credentials of the service account are loaded from a separate file. Credentials can either be username and password or the Personal Access Token.
 The ticket number will be written to the alert pipeline, and if it is followed by an email alerter, a link will be included in the email.
 
@@ -1506,20 +1506,20 @@ Optional:
 
 ``jira_watchers``: A list of user names to add as watchers on a Jira ticket. This can be a single string or a list of strings.
 
-``jira_bump_tickets``: If true, ElastAlert 3 search for existing tickets newer than ``jira_max_age`` and comment on the ticket with
-information about the alert instead of opening another ticket. ElastAlert 3 finds the existing ticket by searching by summary. If the
+``jira_bump_tickets``: If true, Argus Alerter search for existing tickets newer than ``jira_max_age`` and comment on the ticket with
+information about the alert instead of opening another ticket. Argus Alerter finds the existing ticket by searching by summary. If the
 summary has changed or contains special characters, it may fail to find the ticket. If you are using a custom ``alert_subject``,
 the two summaries must be exact matches, except by setting ``jira_ignore_in_title``, you can ignore the value of a field when searching.
 For example, if the custom subject is "foo occured at bar", and "foo" is the value field X in the match, you can set ``jira_ignore_in_title``
 to "X" and it will only bump tickets with "bar" in the subject. Defaults to false.
 
-``jira_ignore_in_title``: ElastAlert 3 will attempt to remove the value for this field from the Jira subject when searching for tickets to bump.
+``jira_ignore_in_title``: Argus Alerter will attempt to remove the value for this field from the Jira subject when searching for tickets to bump.
 See ``jira_bump_tickets`` description above for an example.
 
-``jira_max_age``: If ``jira_bump_tickets`` is true, the maximum age of a ticket, in days, such that ElastAlert 3 will comment on the ticket
+``jira_max_age``: If ``jira_bump_tickets`` is true, the maximum age of a ticket, in days, such that Argus Alerter will comment on the ticket
 instead of opening a new one. Default is 30 days.
 
-``jira_bump_not_in_statuses``: If ``jira_bump_tickets`` is true, a list of statuses the ticket must **not** be in for ElastAlert 3 to comment on
+``jira_bump_not_in_statuses``: If ``jira_bump_tickets`` is true, a list of statuses the ticket must **not** be in for Argus Alerter to comment on
 the ticket instead of opening a new one. For example, to prevent comments being added to resolved or closed tickets, set this to 'Resolved'
 and 'Closed'. This option should not be set if the ``jira_bump_in_statuses`` option is set.
 
@@ -1529,7 +1529,7 @@ Example usage::
       - Resolved
       - Closed
 
-``jira_bump_in_statuses``: If ``jira_bump_tickets`` is true, a list of statuses the ticket *must be in* for ElastAlert 3 to comment on
+``jira_bump_in_statuses``: If ``jira_bump_tickets`` is true, a list of statuses the ticket *must be in* for Argus Alerter to comment on
 the ticket instead of opening a new one. For example, to only comment on 'Open' tickets  -- and thus not 'In Progress', 'Analyzing',
 'Resolved', etc. tickets -- set this to 'Open'. This option should not be set if the ``jira_bump_not_in_statuses`` option is set.
 
@@ -1552,18 +1552,18 @@ Example usage::
 
 
 
-``jira_bump_after_inactivity``: If this is set, ElastAlert 3 will only comment on tickets that have been inactive for at least this many days.
+``jira_bump_after_inactivity``: If this is set, Argus Alerter will only comment on tickets that have been inactive for at least this many days.
 It only applies if ``jira_bump_tickets`` is true. Default is 0 days.
 
 .. note:: 
-   **API Migration Notice**: Starting May 1, 2025, Atlassian deprecated the legacy JQL search endpoints. ElastAlert 3 
+   **API Migration Notice**: Starting May 1, 2025, Atlassian deprecated the legacy JQL search endpoints. Argus Alerter 
    now uses the Jira client's ``enhanced_search_issues`` method for bumping logic, which automatically uses the new 
    Jira API endpoints internally. This change is transparent for users with compatible Jira library versions (3.10.5+). 
    No configuration changes required.
 
 Arbitrary Jira fields:
 
-ElastAlert 3 supports setting any arbitrary Jira field that your Jira issue supports. For example, if you had a custom field, called "Affected User", you can set it by providing that field name in ``snake_case`` prefixed with ``jira_``.  These fields can contain primitive strings or arrays of strings. Note that when you create a custom field in your Jira server, internally, the field is represented as ``customfield_1111``. In ElastAlert 3, you may refer to either the public facing name OR the internal representation.
+Argus Alerter supports setting any arbitrary Jira field that your Jira issue supports. For example, if you had a custom field, called "Affected User", you can set it by providing that field name in ``snake_case`` prefixed with ``jira_``.  These fields can contain primitive strings or arrays of strings. Note that when you create a custom field in your Jira server, internally, the field is represented as ``customfield_1111``. In Argus Alerter, you may refer to either the public facing name OR the internal representation.
 
 In addition, if you would like to use a field in the alert as the value for a custom Jira field, use the field name plus a # symbol in front. For example, if you wanted to set a custom Jira field called "user" to the value of the field "username" from the match, you would use the following.
 
@@ -1582,10 +1582,10 @@ Example usage::
       - My Custom Value 1
       - My Custom Value 2
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   Jira is contacted on the first alert, not at load, so ``elastalert validate`` works offline.
+   Jira is contacted on the first alert, not at load, so ``argus validate`` works offline.
    Searching for an existing ticket (``jira_bump_tickets``) uses ``/rest/api/3/search/jql`` on Jira Cloud and
    ``/rest/api/2/search`` on Server / Data Center; ElastAlert 2 only knows the first, so bumping never finds a ticket on
    Data Center. In ``jira_account_file``, ``apikey`` is sent as a bearer token. When a recent ticket is left alone, no link
@@ -1630,7 +1630,7 @@ Example usage::
     line_channel_access_token: "Your channel access token"
     line_to: "Your user id"
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    ``line_channel_access_token`` and ``line_to`` are both required and checked at load (ElastAlert 2 declares them
@@ -1656,11 +1656,11 @@ Optional:
 
 ``matrixhookshot_html``: Specify HTML alert content to use instead of the default alert text.
 
-``matrixhookshot_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to Hookshot. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``matrixhookshot_proxy``: By default Argus Alerter will not use a network proxy to send notifications to Hookshot. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
-``matrixhookshot_ignore_ssl_errors``: By default ElastAlert 3 will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
+``matrixhookshot_ignore_ssl_errors``: By default Argus Alerter will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
 
-``matrixhookshot_timeout``: You can specify a timeout value, in seconds, for making communicating with Hookshot. The default is 10. If a timeout occurs, the alert will be retried next time ElastAlert 3 cycles.
+``matrixhookshot_timeout``: You can specify a timeout value, in seconds, for making communicating with Hookshot. The default is 10. If a timeout occurs, the alert will be retried next time Argus Alerter cycles.
 
 ``matrixhookshot_ca_certs``: Set this option to ``True`` or a path to a CA cert bundle or directory (eg: ``/etc/ssl/certs/ca-certificates.crt``) to validate the SSL certificate.
 
@@ -1675,25 +1675,25 @@ The alerter requires the following option:
 
 Optional:
 
-``mattermost_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to Mattermost. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``mattermost_proxy``: By default Argus Alerter will not use a network proxy to send notifications to Mattermost. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
-``mattermost_ignore_ssl_errors``: By default ElastAlert 3 will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
+``mattermost_ignore_ssl_errors``: By default Argus Alerter will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
 
 ``mattermost_username_override``: By default Mattermost will use your username when posting to the channel. Use this option to change it (free text).
 
 ``mattermost_channel_override``: Incoming webhooks have a default channel, but it can be overridden. A public channel can be specified "#other-channel", and a Direct Message with "@username".
 
-``mattermost_emoji_override``: By default ElastAlert 3 will use the ``:ghost:`` emoji when posting to the channel. You can use a different emoji per
-ElastAlert 3 rule. Any Apple emoji can be used, see http://emojipedia.org/apple/ . If mattermost_icon_url_override parameter is provided, emoji is ignored.
+``mattermost_emoji_override``: By default Argus Alerter will use the ``:ghost:`` emoji when posting to the channel. You can use a different emoji per
+Argus Alerter rule. Any Apple emoji can be used, see http://emojipedia.org/apple/ . If mattermost_icon_url_override parameter is provided, emoji is ignored.
 
-``mattermost_icon_url_override``: By default ElastAlert 3 will use the ``:ghost:`` emoji when posting to the channel. You can provide icon_url to use custom image.
+``mattermost_icon_url_override``: By default Argus Alerter will use the ``:ghost:`` emoji when posting to the channel. You can provide icon_url to use custom image.
 Provide absolute address of the pciture.
 
 ``mattermost_msg_pretext``: You can set the message attachment pretext using this option.
 
 ``mattermost_msg_color``: By default the alert will be posted with the 'danger' color. You can also use 'good', 'warning', or hex color code.
 
-``mattermost_msg_fields``: You can add fields to your Mattermost alerts using this option. You can specify the title using `title` and the text value using `value`. Additionally you can specify whether this field should be a `short` field using `short: true`. If you set `args` and `value` is a formattable string, ElastAlert 3 will format the incident key based on the provided array of fields from the rule or match.
+``mattermost_msg_fields``: You can add fields to your Mattermost alerts using this option. You can specify the title using `title` and the text value using `value`. Additionally you can specify whether this field should be a `short` field using `short: true`. If you set `args` and `value` is a formattable string, Argus Alerter will format the incident key based on the provided array of fields from the rule or match.
 See https://developers.mattermost.com/integrate/reference/message-attachments/#fields for more information.
 
 Example mattermost_msg_fields::
@@ -1799,7 +1799,7 @@ Optional:
 
 ``ms_power_automate_alert_summary``: Microsoft Power Automate use this value for notification title, defaults to `alert_subject <https://elastalert3.neopipe.fr/alerts.html#alert-subject>`_. You can set this value with arbitrary text if you don't want to use the default.
 
-``ms_power_automate_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to MS Teams. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``ms_power_automate_proxy``: By default Argus Alerter will not use a network proxy to send notifications to MS Teams. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 ``ms_power_automate_teams_card_width_full``: By default, this is ``False`` and the notification will be sent to MS Teams without rendering full width in Microsoft Teams. Setting this attribute to ``True`` will render the alert in full width. `doc feature <https://github.com/microsoft/AdaptiveCards/issues/8102>`_.
 
@@ -1867,7 +1867,7 @@ Example ms_power_automate_opensearch_discover_attach_url, ms_power_automate_open
 
 ``ms_power_automate_ca_certs``: Set this option to ``True`` or a path to a CA cert bundle or directory (eg: ``/etc/ssl/certs/ca-certificates.crt``) to validate the SSL certificate.
 
-``ms_power_automate_ignore_ssl_errors``: By default ElastAlert 3 will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
+``ms_power_automate_ignore_ssl_errors``: By default Argus Alerter will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
 
 Example usage::
 
@@ -1935,7 +1935,7 @@ Optional:
 
 ``opsgenie_details``: Map of custom key/value pairs to include in the alert's details. The value can sourced from either fields in the first match, environment variables, or a constant value.
 
-``opsgenie_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to OpsGenie. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``opsgenie_proxy``: By default Argus Alerter will not use a network proxy to send notifications to OpsGenie. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 ``opsgenie_source``: Set the OpsGenie source, default is `ElastAlert`. Can be formatted with fields from the first match e.g "{source} {region}"
 
@@ -1968,7 +1968,7 @@ Example opsgenie_details with kibana_discover_url::
       Message: { field: message }
       Testing: 'yes'
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Options formatted with ``.format(**match)`` fail like in ElastAlert 2 when a field is missing. Only ``{name}`` and
@@ -1990,20 +1990,20 @@ The alerter requires the following option:
 
 Optional:
 
-``alert_subject``: If set, this will be used as the Incident description within PagerDuty. If not set, ElastAlert 3 will default to using the rule name of the alert for the incident.
+``alert_subject``: If set, this will be used as the Incident description within PagerDuty. If not set, Argus Alerter will default to using the rule name of the alert for the incident.
 
-``alert_subject_args``: If set, and  ``alert_subject`` is a formattable string, ElastAlert 3 will format the incident key based on the provided array of fields from the rule or match.
+``alert_subject_args``: If set, and  ``alert_subject`` is a formattable string, Argus Alerter will format the incident key based on the provided array of fields from the rule or match.
 
 ``pagerduty_incident_key``: If not set PagerDuty will trigger a new incident for each alert sent. If set to a unique string per rule PagerDuty will identify the incident that this event should be applied.
 If there's no open (i.e. unresolved) incident with this key, a new one will be created. If there's already an open incident with a matching key, this event will be appended to that incident's log.
 
-``pagerduty_incident_key_args``: If set, and ``pagerduty_incident_key`` is a formattable string, ElastAlert 3 will format the incident key based on the provided array of fields from the rule or match.
+``pagerduty_incident_key_args``: If set, and ``pagerduty_incident_key`` is a formattable string, Argus Alerter will format the incident key based on the provided array of fields from the rule or match.
 
-``pagerduty_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to PagerDuty. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``pagerduty_proxy``: By default Argus Alerter will not use a network proxy to send notifications to PagerDuty. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 ``pagerduty_ca_certs``: Set this option to ``True`` or a path to a CA cert bundle or directory (eg: ``/etc/ssl/certs/ca-certificates.crt``) to validate the SSL certificate.
 
-``pagerduty_ignore_ssl_errors``: By default ElastAlert 3 will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
+``pagerduty_ignore_ssl_errors``: By default Argus Alerter will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
 
 V2 API Options (Optional):
 
@@ -2015,27 +2015,27 @@ See https://developer.pagerduty.com/api-reference/b3A6Mjc0ODI2Nw-send-an-event-t
 
 ``pagerduty_v2_payload_class``: Sets the class of the payload. (the event type in PagerDuty)
 
-``pagerduty_v2_payload_class_args``: If set, and ``pagerduty_v2_payload_class`` is a formattable string, ElastAlert 3 will format the class based on the provided array of fields from the rule or match.
+``pagerduty_v2_payload_class_args``: If set, and ``pagerduty_v2_payload_class`` is a formattable string, Argus Alerter will format the class based on the provided array of fields from the rule or match.
 
 ``pagerduty_v2_payload_component``: Sets the component of the payload. (what program/interface/etc the event came from)
 
-``pagerduty_v2_payload_component_args``: If set, and ``pagerduty_v2_payload_component`` is a formattable string, ElastAlert 3 will format the component based on the provided array of fields from the rule or match.
+``pagerduty_v2_payload_component_args``: If set, and ``pagerduty_v2_payload_component`` is a formattable string, Argus Alerter will format the component based on the provided array of fields from the rule or match.
 
 ``pagerduty_v2_payload_group``: Sets the logical grouping (e.g. app-stack)
 
-``pagerduty_v2_payload_group_args``: If set, and ``pagerduty_v2_payload_group`` is a formattable string, ElastAlert 3 will format the group based on the provided array of fields from the rule or match.
+``pagerduty_v2_payload_group_args``: If set, and ``pagerduty_v2_payload_group`` is a formattable string, Argus Alerter will format the group based on the provided array of fields from the rule or match.
 
 ``pagerduty_v2_payload_severity``: Sets the severity of the page. (defaults to `critical`, valid options: `critical`, `error`, `warning`, `info`)
 
 ``pagerduty_v2_payload_source``: Sets the source of the event, preferably the hostname or fqdn.
 
-``pagerduty_v2_payload_source_args``: If set, and ``pagerduty_v2_payload_source`` is a formattable string, ElastAlert 3 will format the source based on the provided array of fields from the rule or match.
+``pagerduty_v2_payload_source_args``: If set, and ``pagerduty_v2_payload_source`` is a formattable string, Argus Alerter will format the source based on the provided array of fields from the rule or match.
 
 ``pagerduty_v2_payload_custom_details``: List of keys:values to use as the content of the custom_details payload. For each key:value, it first attempts to map the provided value by checking if it exists as a key in an elastalert match. If a match is found, it assigns the corresponding value from the elastalert match. If no match is found, it then defaults to using the original provided value directly.
 
 ``pagerduty_v2_payload_include_all_info``: If True, this will include the entire Elasticsearch document as a custom detail field called "information" in the PagerDuty alert.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    NTLM proxy authentication is not supported: ``pagerduty_proxy_login`` / ``pagerduty_proxy_pass`` are rejected at load.
@@ -2050,7 +2050,7 @@ The alerter requires the following options:
 
 ``pagertree_integration_url``: URL generated by PagerTree for the integration.
 
-``pagertree_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to PagerTree. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``pagertree_proxy``: By default Argus Alerter will not use a network proxy to send notifications to PagerTree. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 Example usage::
 
@@ -2074,20 +2074,20 @@ Optional:
 
 ``rocket_chat_channel_override``: Incoming webhooks have a default channel, but it can be overridden. A public channel can be specified “#other-channel”, and a Direct Message with “@username”.
 
-``rocket_chat_emoji_override``: By default ElastAlert 3 will use the :ghost: emoji when posting to the channel. You can use a different emoji per
-ElastAlert 3 rule. Any Apple emoji can be used, see http://emojipedia.org/apple/ .
+``rocket_chat_emoji_override``: By default Argus Alerter will use the :ghost: emoji when posting to the channel. You can use a different emoji per
+Argus Alerter rule. Any Apple emoji can be used, see http://emojipedia.org/apple/ .
 
 ``rocket_chat_msg_color``: By default the alert will be posted with the ‘danger’ color. You can also use ‘good’ or ‘warning’ colors.
 
 ``rocket_chat_text_string``: Notification message you want to add.
 
-``rocket_chat_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to Rocket.Chat. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``rocket_chat_proxy``: By default Argus Alerter will not use a network proxy to send notifications to Rocket.Chat. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 ``rocket_chat_ca_certs``: Set this option to ``True`` or a path to a CA cert bundle or directory (eg: ``/etc/ssl/certs/ca-certificates.crt``) to validate the SSL certificate.
 
-``rocket_chat_ignore_ssl_errors``: By default ElastAlert 3 will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
+``rocket_chat_ignore_ssl_errors``: By default Argus Alerter will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
 
-``rocket_chat_timeout``: You can specify a timeout value, in seconds, for making communicating with Rocket.Chat. The default is 10. If a timeout occurs, the alert will be retried next time ElastAlert 3 cycles.
+``rocket_chat_timeout``: You can specify a timeout value, in seconds, for making communicating with Rocket.Chat. The default is 10. If a timeout occurs, the alert will be retried next time Argus Alerter cycles.
 
 ``rocket_chat_attach_kibana_discover_url``: Enables the attachment of the ``kibana_discover_url`` to the Rocket.Chat notification. The config ``generate_kibana_discover_url`` must also be ``True`` in order to generate the url. Defaults to ``False``.
 
@@ -2166,7 +2166,7 @@ Alerts can be sent to Squadcast using the `http post` method described above and
 Configuration variables in rules YAML file::
 
     alert: post
-    http_post_url: <ElastAlert 3 Webhook URL copied from Squadcast dashboard>
+    http_post_url: <Argus Alerter Webhook URL copied from Squadcast dashboard>
     http_post_static_payload:
       Title: <Incident Title>
     http_post_all_values: true
@@ -2203,7 +2203,7 @@ The alerter requires the following options:
 
 Optional:
 
-``servicenow_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to ServiceNow. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``servicenow_proxy``: By default Argus Alerter will not use a network proxy to send notifications to ServiceNow. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 ``servicenow_impact``: An integer 1, 2, or 3 representing high, medium, and low respectively. This measures the effect of an incident on business processes.
 
@@ -2228,7 +2228,7 @@ Example usage::
 
 Arbitrary ServiceNow fields:
 
-ElastAlert 3 supports setting any arbitrary ServiceNow field that your ServiceNow instance supports. Additional fields must be specified in a `service_now_additional_fields` stanza. For example, if you had a custom field, called "Affected User", you can set it by providing that field name and value. The field needs to be specified using the Column Name not the Display Name. Custom fields in ServiceNow usually have the prefix ``u_`` to distinguish them from out of the box fields. 
+Argus Alerter supports setting any arbitrary ServiceNow field that your ServiceNow instance supports. Additional fields must be specified in a `service_now_additional_fields` stanza. For example, if you had a custom field, called "Affected User", you can set it by providing that field name and value. The field needs to be specified using the Column Name not the Display Name. Custom fields in ServiceNow usually have the prefix ``u_`` to distinguish them from out of the box fields. 
 
 Example usage::
 
@@ -2236,7 +2236,7 @@ Example usage::
         u_affected_user: 'Sample User'
         u_affected_site: 'Sample Location'
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    The description holds only the last match, as in ElastAlert 2.
@@ -2265,10 +2265,10 @@ Optional:
 
 ``slack_channel_override``: Incoming webhooks have a default channel, but it can be overridden. A public channel can be specified "#other-channel", and a Direct Message with "@username".
 
-``slack_emoji_override``: By default ElastAlert 3 will use the ``:ghost:`` emoji when posting to the channel. You can use a different emoji per
-ElastAlert 3 rule. Any Apple emoji can be used, see http://emojipedia.org/apple/ . If slack_icon_url_override parameter is provided, emoji is ignored.
+``slack_emoji_override``: By default Argus Alerter will use the ``:ghost:`` emoji when posting to the channel. You can use a different emoji per
+Argus Alerter rule. Any Apple emoji can be used, see http://emojipedia.org/apple/ . If slack_icon_url_override parameter is provided, emoji is ignored.
 
-``slack_icon_url_override``: By default ElastAlert 3 will use the ``:ghost:`` emoji when posting to the channel. You can provide icon_url to use custom image.
+``slack_icon_url_override``: By default Argus Alerter will use the ``:ghost:`` emoji when posting to the channel. You can provide icon_url to use custom image.
 Provide absolute address of the pciture.
 
 ``slack_msg_color``: By default the alert will be posted with the 'danger' color. You can also use 'good' or 'warning' colors.
@@ -2277,7 +2277,7 @@ Provide absolute address of the pciture.
 
 ``slack_text_string``: Notification message you want to add.
 
-``slack_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to Slack. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``slack_proxy``: By default Argus Alerter will not use a network proxy to send notifications to Slack. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 ``slack_alert_fields``: You can add additional fields to your slack alerts using this field. Specify the title using `title` and a value for the field using `value`. Additionally you can specify whether or not this field should be a `short` field using `short: true`.
 
@@ -2294,13 +2294,13 @@ Example slack_alert_fields::
         value: beat.name
         short: true
 
-``slack_ignore_ssl_errors``: By default ElastAlert 3 will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
+``slack_ignore_ssl_errors``: By default Argus Alerter will verify SSL certificate. Set this option to ``True`` if you want to ignore SSL errors.
 
 ``slack_title``: Sets a title for the message, this shows up as a blue text at the start of the message
 
 ``slack_title_link``: You can add a link in your Slack notification by setting this to a valid URL. Requires slack_title to be set.
 
-``slack_timeout``: You can specify a timeout value, in seconds, for making communicating with Slack. The default is 10. If a timeout occurs, the alert will be retried next time ElastAlert 3 cycles.
+``slack_timeout``: You can specify a timeout value, in seconds, for making communicating with Slack. The default is 10. If a timeout occurs, the alert will be retried next time Argus Alerter cycles.
 
 ``slack_attach_kibana_discover_url``: Enables the attachment of the ``kibana_discover_url`` to the slack notification. The config ``generate_kibana_discover_url`` must also be ``True`` in order to generate the url. Defaults to ``False``.
 
@@ -2380,7 +2380,7 @@ Example slack_attach_opensearch_discover_url, slack_opensearch_discover_color, s
 
 ``slack_jira_ticket_title``: The title of the Jira Ticket url attachment. Defaults to ``Jira Ticket``.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    ``slack_attach_jira_ticket_url`` (with ``slack_jira_ticket_color`` and ``slack_jira_ticket_title``) links the
@@ -2448,7 +2448,7 @@ Optional:
 
 ``victorops_entity_display_name``: Human-readable name of alerting entity to summarize incidents without affecting the life-cycle workflow. Will use ``alert_subject`` if not set.
 
-``victorops_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to Splunk On-Call (Formerly VictorOps). Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``victorops_proxy``: By default Argus Alerter will not use a network proxy to send notifications to Splunk On-Call (Formerly VictorOps). Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 Example usage::
 
@@ -2458,7 +2458,7 @@ Example usage::
     victorops_routing_key: "VictorOps routing Key"
     victorops_message_type: "INFO"
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    The entity display name is computed for each alert (ElastAlert 2 keeps the first one for the life of the alerter).
@@ -2496,7 +2496,7 @@ Example usage::
     stomp_password: "admin"
     stomp_destination: "/queue/ALERT"
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    STOMP 1.0 to 1.2 over plain TCP, without TLS, as in ElastAlert 2.
@@ -2516,7 +2516,7 @@ Optional:
 
 ``telegram_api_url``: Custom domain to call Telegram Bot API. Default to api.telegram.org
 
-``telegram_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to Telegram. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``telegram_proxy``: By default Argus Alerter will not use a network proxy to send notifications to Telegram. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 ``telegram_proxy_login``: The Telegram proxy auth username.
 
@@ -2533,7 +2533,7 @@ Example usage::
     telegram_bot_token: "bot_token"
     telegram_room_id: "chat_id"
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    The message is cut at 4095 characters.
@@ -2600,10 +2600,10 @@ this value format by `rfc6901 <https://datatracker.ietf.org/doc/html/rfc6901>`_
     tencent_sms_template_parm:
       - "/kubernetes/pod_name"
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   The TC3-HMAC-SHA256 signature is computed by ElastAlert 3 (checked against the Tencent Cloud SDK). ``tencent_sms_template_parm`` entries are JSON Pointers.
+   The TC3-HMAC-SHA256 signature is computed by Argus Alerter (checked against the Tencent Cloud SDK). ``tencent_sms_template_parm`` entries are JSON Pointers.
 
 
 
@@ -2649,7 +2649,7 @@ The tlp, message, and tags fields are optional for each observable. If not speci
 
 ``hive_verify``: Whether or not to enable SSL certificate validation. Defaults to False.
 
-``description_args``: can be used to format the description field with additional rule and match field lookups. Note that the description will be initially populated from the ElastAlert 3 default ``alert_text`` fields, including any defined ``alert_text_args``. See the "Alert Content" section for more information on the default formatting.
+``description_args``: can be used to format the description field with additional rule and match field lookups. Note that the description will be initially populated from the Argus Alerter default ``alert_text`` fields, including any defined ``alert_text_args``. See the "Alert Content" section for more information on the default formatting.
 
 ``description_missing_value``: Text to replace any match field not found when formatting the ``description``. Defaults to ``<MISSING VALUE>``.
 
@@ -2702,7 +2702,7 @@ Example usage::
         tags: ['tag3']
       - ip: client.ip
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    ``type`` and ``source`` are required in ``hive_alert_config`` (ElastAlert 2 fails with a ``KeyError`` without them). Of
@@ -2756,7 +2756,7 @@ Example with SMS usage::
     twilio_auth_token: "abcdefghijklmnopqrstuvwxyz012345"
     twilio_account_sid: "ABCDEFGHIJKLMNOPQRSTUVWXYZ01234567"
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    The message body is the rule name, as in ElastAlert 2.
@@ -2803,7 +2803,7 @@ Example usage::
     work_wechat_bot_id: "your workwechat bot id"
     work_wechat_msgtype: "text"
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    A ``work_wechat_msgtype`` other than ``text`` and ``markdown`` is rejected at load.
@@ -2812,7 +2812,7 @@ Example usage::
 Zabbix
 ~~~~~~
 
-Zabbix will send notification to a Zabbix server. The item in the host specified receive a 1 value for each hit. For example, if the elastic query produce 3 hits in the last execution of ElastAlert 3, three '1' (integer) values will be send from elastalert to Zabbix Server. If the query have 0 hits, any value will be sent.
+Zabbix will send notification to a Zabbix server. The item in the host specified receive a 1 value for each hit. For example, if the elastic query produce 3 hits in the last execution of Argus Alerter, three '1' (integer) values will be send from elastalert to Zabbix Server. If the query have 0 hits, any value will be sent.
 
 Required:
 
@@ -2822,9 +2822,9 @@ Required:
 
 ``zbx_host_from_field``: This field allows to specify ``zbx_host`` value from the available terms. Defaults to ``False``.
 
-``zbx_host``: This field setup the host in zabbix that receives the value sent by ElastAlert 3.
+``zbx_host``: This field setup the host in zabbix that receives the value sent by Argus Alerter.
 
-``zbx_key``: This field setup the key in the host that receives the value sent by ElastAlert 3.
+``zbx_key``: This field setup the key in the host that receives the value sent by Argus Alerter.
 
 Example usage::
 
@@ -2849,7 +2849,7 @@ Example usage::
 
 where ``hostname`` is the available elasticsearch field.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Native trapper protocol without TLS (no PSK or certificate). An item that the server rejects only logs a warning, as in
@@ -2871,7 +2871,7 @@ Optional:
 
 ``yzj_type``: Default 0, send text message. https://www.yunzhijia.com/opendocs/docs.html#/server-api/im/index?id=%e7%be%a4%e7%bb%84%e6%9c%ba%e5%99%a8%e4%ba%ba
 
-``yzj_proxy``: By default ElastAlert 3 will not use a network proxy to send notifications to YZJ. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
+``yzj_proxy``: By default Argus Alerter will not use a network proxy to send notifications to YZJ. Set this option using ``hostname:port`` if you need to use a proxy. only supports https.
 
 ``yzj_custom_loc``: The YZJ custom net location, include domain name and port, like: www.xxxx.com:80.
 

@@ -6,12 +6,12 @@ Frequently Asked Questions
 My rule is not getting any hits?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-So you've managed to set up ElastAlert 3, write a rule, and run it, but nothing happens, or it says
-``0 query hits``. First of all, we recommend using the command ``elastalert test-rule rule.yaml`` to
+So you've managed to set up Argus Alerter, write a rule, and run it, but nothing happens, or it says
+``0 query hits``. First of all, we recommend using the command ``argus test-rule rule.yaml`` to
 debug. It will show you how many documents match your filters for the last 24 hours (or more, see
 ``--help``), and then shows you if any alerts would have fired. If you have a filter in your rule,
 remove it and try again. This will show you if the index is correct and that you have at least some
-documents. If you have a filter in Kibana and want to recreate it in ElastAlert 3, you probably want
+documents. If you have a filter in Kibana and want to recreate it in Argus Alerter, you probably want
 to use a query string. Your filter will look like
 
 .. code-block:: yaml
@@ -34,11 +34,11 @@ default if you are using Logstash. For example,
 
 will not match even if the original value for ``foo`` was exactly "Test Document". Instead, you want
 to use ``foo.raw``. If you are still having trouble troubleshooting why your documents do not match,
-try running ElastAlert 3 with ``--es_debug_trace /path/to/file.log``. This will log the queries made
+try running Argus Alerter with ``--es_debug_trace /path/to/file.log``. This will log the queries made
 to Elasticsearch in full, with their responses, so that you can see exactly what is happening.
 
 Finally, but very important, if you have enabled role-based access control in Elasticsearch: make 
-sure that the Elasticsearch user used by ElastAlert actually has the privileges to access the 
+sure that the Elasticsearch user used by Argus Alerter actually has the privileges to access the 
 index (at least ``read`` permission). See 
 [ES documentation page](https://www.elastic.co/guide/en/elasticsearch/reference/current/authorization.html) 
 on the topic of user authorization.
@@ -212,7 +212,7 @@ timestamp. Instead, you can use Python time format strings and set ``use_strftim
     index: logstash-%Y.%m
     use_strftime_index: true
 
-Another thing you could change is ``buffer_time``. By default, ElastAlert 3 will query large
+Another thing you could change is ``buffer_time``. By default, Argus Alerter will query large
 overlapping windows in order to ensure that it does not miss any events, even if they are indexed in
 real time. In config.yaml, you can adjust ``buffer_time`` to a smaller number to only query the most
 recent few minutes.
@@ -222,16 +222,16 @@ recent few minutes.
     buffer_time:
       minutes: 5
 
-ElastAlert 3 only downloads the fields the rule type needs (and the whole document of each match), which
+Argus Alerter only downloads the fields the rule type needs (and the whole document of each match), which
 is already much lighter than downloading every document in full. For ``frequency``, ``spike`` and
-``flatline`` you can also have ElastAlert 3 simply get a count of the number of documents that have occured in between each
+``flatline`` you can also have Argus Alerter simply get a count of the number of documents that have occured in between each
 query. To do this, set ``use_count_query: true``. This cannot be used if you use ``query_key``,
-because ElastAlert 3 will not know the contents of each documents, just the total number of them. This
+because Argus Alerter will not know the contents of each documents, just the total number of them. This
 also reduces the precision of alerts, because all events that occur between each query will be
 rounded to a single timestamp.
 
 If you are using ``query_key`` (a single key, not multiple keys) you can use ``use_terms_query``.
-This will make ElastAlert 3 perform a terms aggregation to get the counts for each value of a certain
+This will make Argus Alerter perform a terms aggregation to get the counts for each value of a certain
 field. May not be compatible with all rule types.
 
 If the same documents are read again and again because of a large ``buffer_time``, and your ingest
@@ -252,21 +252,21 @@ aggregation for ``frequency``, ``spike``, ``flatline`` and ``new_term``. See :re
 I'm not using @timestamp, what do I do?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-You can use ``timestamp_field`` to change which field ElastAlert 3 will use as the timestamp. You can
+You can use ``timestamp_field`` to change which field Argus Alerter will use as the timestamp. You can
 use ``timestamp_type`` to change it between ISO 8601 and unix timestamps. You must have some kind of
-timestamp for ElastAlert 3 to work. If your events are not in real time, you can use ``query_delay``
-and ``buffer_time`` to adjust when ElastAlert 3 will look for documents.
+timestamp for Argus Alerter to work. If your events are not in real time, you can use ``query_delay``
+and ``buffer_time`` to adjust when Argus Alerter will look for documents.
 
 I'm using flatline but I don't see any alerts
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-When using ``type: flatline``, ElastAlert 3 must see at least one document before it will alert you
+When using ``type: flatline``, Argus Alerter must see at least one document before it will alert you
 that it has stopped seeing them.
 
 How can I get a "resolve" event?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-ElastAlert 3 does not currently support stateful alerts or resolve events. However, if you have a rule
+Argus Alerter does not currently support stateful alerts or resolve events. However, if you have a rule
 alerting you that a condition has occurred, such as a service being down, then you can create a
 second rule that will monitor the first rule, and alert you when the first rule ceases to trigger.
 
@@ -303,7 +303,7 @@ Does it support Elastic Cloud's "Cloud ID"?
 While Elastic Cloud is supported via the traditional URL connection method,
 connecting via Cloud ID is not currently supported.
 
-I need to go through an http(s) proxy to connect to Elasticsearch. Does ElastAlert 3 support it?
+I need to go through an http(s) proxy to connect to Elasticsearch. Does Argus Alerter support it?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Not supported.
@@ -409,7 +409,7 @@ There are two options:
 Is there any plan to implement a REST API into this project?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-ElastAlert 3 has one, off by default: see :doc:`REST API <../api>`.
+Argus Alerter has one, off by default: see :doc:`REST API <../api>`.
 
 An error occurred when trying to create a blacklist rule that parses a file with more than 1024 lines.
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -422,20 +422,20 @@ See the following issues on the original yelp/elastalert for more information.
 
 `Failed to parse query for blacklist rule when file contains more than 1024 entries <https://github.com/Yelp/elastalert/issues/2704>`_.
 
-ElastAlert 3 doesn't have a listening port?
+Argus Alerter doesn't have a listening port?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-ElastAlert 3 has no listening port by default. The optional :doc:`REST API <../api>` (``web_api_listen``) and Prometheus metrics open one. You can monitor its activity by viewing the console output or Docker logs.
+Argus Alerter has no listening port by default. The optional :doc:`REST API <../api>` (``web_api_listen``) and Prometheus metrics open one. You can monitor its activity by viewing the console output or Docker logs.
 
 I've set `ssl_show_warn` but it doesn't seem to work.
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``ssl_show_warn`` is accepted and ignored by ElastAlert 3.
+``ssl_show_warn`` is accepted and ignored by Argus Alerter.
 
 How to write a query filter for phrases containing spaces?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-To search for values containing spaces, or other special characters you will need to use escape characters. This is briefly mentioned at the bottom of the [Lucene Query Parser Syntax documentation](https://lucene.apache.org/core/2_9_4/queryparsersyntax.html) but does not go into extensive detail. Below are some examples to use in ElastAlert 3 rule filters.
+To search for values containing spaces, or other special characters you will need to use escape characters. This is briefly mentioned at the bottom of the [Lucene Query Parser Syntax documentation](https://lucene.apache.org/core/2_9_4/queryparsersyntax.html) but does not go into extensive detail. Below are some examples to use in Argus Alerter rule filters.
 
 Example 1 - Escaping double quotes within double quotes. Useful for embedded single quotes and double quotes in your search phrase:
 
@@ -458,26 +458,26 @@ Example 2 - Avoiding escaping altogether by enclosing double quotes within singl
 How do I migrate from Elastic 7 to Elastic 8?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-ElastAlert 3 supports Elasticsearch 8 but requires new indices to be created.
+Argus Alerter supports Elasticsearch 8 but requires new indices to be created.
 
-To upgrade an existing ElastAlert 3 installation to Elasticsearch 8 the
+To upgrade an existing Argus Alerter installation to Elasticsearch 8 the
 following manual steps are required (note the important WARNING below):
 
-* Shutdown ElastAlert 3.
+* Shutdown Argus Alerter.
 * Delete the old ``elastalert*`` indices. See [Elasticsearch
   documentation](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-delete-index.html)
   for instructions on how to delete via the API, or use the Kibana Index Management interface.
 * Upgrade the Elastic cluster to Elasticsearch 8 following the [Elastic 8 upgrade instructions](https://elastic.co/guide/en/elastic-stack/8.0/upgrading-elastic-stack.html).
-* Run ``elastalert --config config.yaml create-index`` to create the new indices
+* Run ``argus --config config.yaml create-index`` to create the new indices
   (also with Docker: the container does not create them at startup).
-* Restart ElastAlert 3.
+* Restart Argus Alerter.
 
 WARNING: Failure to remove the old ElastAlert indices can result in a non-working Elasticsearch cluster. This is because the ElastAlert indices contain deprecated features and the Elasticsearch 8 upgrade logic is currently flawed and does not correctly handle this situation. The Elasticsearch GitHub repository contains [more information](https://github.com/elastic/elasticsearch/issues/84199) on this problem.
 
 How do I migrate from Elastic 8 to Elastic 9?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-ElastAlert 3 has not been tested with Elasticsearch 9 yet (tested: 7.17, 8.15 and OpenSearch 2.17). Run it with
+Argus Alerter has not been tested with Elasticsearch 9 yet (tested: 7.17, 8.15 and OpenSearch 2.17). Run it with
 ``--debug`` against your cluster before relying on it. Elastic requires that the Elasticsearch cluster first be
 upgraded to 8.18 before proceeding to 9.x.
 
@@ -519,7 +519,7 @@ example
 
     es_conn_timeout: 60
 
-Is it possible to stop disabling rules for ElastAlert 3?
+Is it possible to stop disabling rules for Argus Alerter?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 default is ``true``. 
@@ -543,13 +543,13 @@ Yelp, the developer of the original elastalert, has the following article on its
 Can I force a specific Elasticsearch version?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-No: ElastAlert 3 reads the version from the cluster and does not read ``ES_VERSION``. OpenSearch is detected as
+No: Argus Alerter reads the version from the cluster and does not read ``ES_VERSION``. OpenSearch is detected as
 such and queried with scroll.
 
 How do I replace an EQL sequence query?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-EQL ``sequence`` queries make the rule run fail in ElastAlert 3 (ElastAlert 2 silently returns no events). Use the
+EQL ``sequence`` queries make the rule run fail in Argus Alerter (ElastAlert 2 silently returns no events). Use the
 :ref:`correlation <correlation>` rule type: each leaf is a search of its own, on the same ``query_key`` within
 ``timeframe``, and ``correlation_query`` combines them (``a THEN b THEN c`` for a sequence). It also works on
 OpenSearch and can alert on something that did not happen (``a THEN NOT b``).

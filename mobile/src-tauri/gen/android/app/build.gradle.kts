@@ -14,10 +14,10 @@ val tauriProperties = Properties().apply {
     }
 }
 
-// Release signing: a keystore.properties (storeFile, password, keyAlias) named by EA3_KEYSTORE_PROPERTIES, or next to
+// Release signing: a keystore.properties (storeFile, password, keyAlias) named by ARGUS_KEYSTORE_PROPERTIES, or next to
 // this project (gitignored). Without one the release APK is left unsigned.
 val keystoreProperties = Properties().apply {
-    val f = System.getenv("EA3_KEYSTORE_PROPERTIES")?.let { file(it) } ?: rootProject.file("keystore.properties")
+    val f = System.getenv("ARGUS_KEYSTORE_PROPERTIES")?.let { file(it) } ?: rootProject.file("keystore.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
 

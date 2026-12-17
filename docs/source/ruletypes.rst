@@ -2,16 +2,16 @@ Rules
 *****
 
 Examples of several types of rule configuration can be found in the ``examples/rules`` folder of the
-ElastAlert 2 repository; they run unchanged in ElastAlert 3.
+ElastAlert 2 repository; they run unchanged in Argus Alerter.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   Existing rules work as they are. A rule that uses an option ElastAlert 3 cannot honour is **rejected at load**
+   Existing rules work as they are. A rule that uses an option Argus Alerter cannot honour is **rejected at load**
    with a message (or skipped with ``skip_invalid: true``); it is never run with a different behaviour. Options not
    listed anywhere are ignored, as in ElastAlert 2, so typos are not detected.
 
-   Options new in ElastAlert 3: :ref:`active_hours <active_hours>`, :ref:`mitre_attack <mitre_attack>`, :ref:`ingest_timestamp_field <ingest_timestamp_field>`,
+   Options new in Argus Alerter: :ref:`active_hours <active_hours>`, :ref:`mitre_attack <mitre_attack>`, :ref:`ingest_timestamp_field <ingest_timestamp_field>`,
    :ref:`exceptions <exceptions>`, :ref:`fetch_full_source <fetch_full_source>`, :ref:`Sigma rules <sigma>` (``sigma``), the :ref:`correlation <correlation>`, :ref:`geo_velocity <geo_velocity>`, :ref:`beacon <beacon>`, :ref:`baseline <baseline>`, :ref:`log_loss <log_loss>`, :ref:`outlier <outlier>` and :ref:`risk <risk>` rule types, ``risk_score`` and ``risk_objects`` on any rule, ``max_occurrences`` of the :ref:`new_term <new_term>` type and the ``rust.*``
    :doc:`match enhancements <enhancements>`. A rule using one of them does not run in ElastAlert 2 (it ignores
    ``active_hours``, ``mitre_attack``, ``ingest_timestamp_field``, ``exceptions``, ``fetch_full_source`` and ``sigma``).
@@ -327,7 +327,7 @@ es_host
 The environment variable ``ES_HOST`` will override this field.
 For multiple host Elasticsearch clusters see ``es_hosts`` parameter.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    ``es_host``, ``es_port``, ``es_hosts``, credentials and TLS options can be set in a rule only when they are
@@ -382,7 +382,7 @@ import
 ^^^^^^
 
 ``import``: If specified includes all the settings from this yaml file. This allows common config options to be shared. Note that imported files that aren't
-complete rules should not have a ``.yml`` or ``.yaml`` suffix so that ElastAlert 3 doesn't treat them as rules. Filters in imported files are merged (ANDed)
+complete rules should not have a ``.yml`` or ``.yaml`` suffix so that Argus Alerter doesn't treat them as rules. Filters in imported files are merged (ANDed)
 with any filters in the rule. You can have one import per rule (value is string) or several imports per rule (value is a list of strings).
 The imported file can import another file or multiple files, recursively.
 The filename can be an absolute path or relative to the rules directory. (Optional, string or array of strings, no default)
@@ -398,7 +398,7 @@ ssl_show_warn
 
 ``ssl_show_warn``: Whether or not to show SSL/TLS warnings when ``verify_certs`` is disabled. (Optional, boolean, default True)
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Accepted and ignored.
@@ -428,9 +428,9 @@ ca_certs
 disable_rules_on_error
 ^^^^^^^^^^^^^^^^^^^^^^
 
-``disable_rules_on_error``: If true, ElastAlert 3 will disable rules which throw uncaught (not EAException) exceptions. It
+``disable_rules_on_error``: If true, Argus Alerter will disable rules which throw uncaught (not EAException) exceptions. It
 will upload a traceback message to ``elastalert_metadata`` and if ``notify_email`` is set, send an email notification. The
-rule will no longer be run until either ElastAlert 3 restarts or the rule file has been modified. This defaults to ``True``.
+rule will no longer be run until either Argus Alerter restarts or the rule file has been modified. This defaults to ``True``.
 
 es_conn_timeout
 ^^^^^^^^^^^^^^^
@@ -467,7 +467,7 @@ statsd_instance_tag
 
 ``statsd_instance_tag``: prefix for statsd metrics. (Optional, string, no default)
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    statsd is not supported: the option is ignored. Use the Prometheus endpoint (``--prometheus_port``).
@@ -479,7 +479,7 @@ statsd_host
 
 ``statsd_host``: statsd host. (Optional, string, no default)
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    statsd is not supported: the option is ignored.
@@ -490,7 +490,7 @@ es_send_get_body_as
 
 ``es_send_get_body_as``: Method for querying Elasticsearch. (Optional, string, default "GET")
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Accepted and ignored: searches are always sent as ``POST`` with a JSON body.
@@ -499,7 +499,7 @@ es_send_get_body_as
 use_strftime_index
 ^^^^^^^^^^^^^^^^^^
 
-``use_strftime_index``: If this is true, ElastAlert 3 will format the index using datetime.strftime for each query.
+``use_strftime_index``: If this is true, Argus Alerter will format the index using datetime.strftime for each query.
 See https://docs.python.org/2/library/datetime.html#strftime-strptime-behavior for more details.
 If a query spans multiple days, the formatted indexes will be concatenated with commas. This is useful
 as narrowing the number of indexes searched, compared to using a wildcard, may be significantly faster. For example, if ``index`` is
@@ -509,7 +509,7 @@ as narrowing the number of indexes searched, compared to using a wildcard, may b
 search_extra_index
 ^^^^^^^^^^^^^^^^^^
 
-``search_extra_index``: If this is true, ElastAlert 3 will add an extra index on the early side onto each search. For example, if it's querying
+``search_extra_index``: If this is true, Argus Alerter will add an extra index on the early side onto each search. For example, if it's querying
 completely within 2018-06-28, it will actually use 2018-06-27,2018-06-28. This can be useful if your timestamp_field is not what's being used
 to generate the index names. If that's the case, sometimes a query would not have been using the right index.
 
@@ -517,7 +517,7 @@ aggregation
 ^^^^^^^^^^^
 
 ``aggregation``: This option allows you to aggregate multiple matches together into one alert. Every time a match is found,
-ElastAlert 3 will wait for the ``aggregation`` period, and send all of the matches that have occurred in that time for a particular
+Argus Alerter will wait for the ``aggregation`` period, and send all of the matches that have occurred in that time for a particular
 rule together.
 
 For example::
@@ -552,7 +552,7 @@ Then, assuming an aggregation window of 10 minutes, if you receive the following
 
 This should result in 2 alerts: One containing alice's two events, sent at ``2016-09-20T00:10:00`` and one containing bob's one event sent at ``2016-09-20T00:16:00``
 
-For aggregations, there can sometimes be a large number of documents present in the viewing medium (email, Jira ticket, etc..). If you set the ``summary_table_fields`` field, ElastAlert 3 will provide a summary of the specified fields from all the results.
+For aggregations, there can sometimes be a large number of documents present in the viewing medium (email, Jira ticket, etc..). If you set the ``summary_table_fields`` field, Argus Alerter will provide a summary of the specified fields from all the results.
 
 The formatting style of the summary table can be switched between ``ascii`` (default), ``markdown``, or ``html`` with parameter ``summary_table_type``.
 
@@ -564,7 +564,7 @@ For example, if you wish to summarize the usernames and event_types that appear 
         - my_data.username
         - my_data.event_type
 
-Then, for the same sample data shown above listing alice and bob's events, ElastAlert 3 will provide the following summary table in the alert medium::
+Then, for the same sample data shown above listing alice and bob's events, Argus Alerter will provide the following summary table in the alert medium::
 
     +------------------+--------------------+
     | my_data.username | my_data.event_type |
@@ -586,11 +586,11 @@ would render with ``User`` and ``Event`` as column headings while still looking 
 
 
 .. note::
-   By default, aggregation time is relative to the current system time, not the time of the match. This means that running ElastAlert 3 over
-   past events will result in different alerts than if ElastAlert 3 had been running while those events occured. This behavior can be changed
+   By default, aggregation time is relative to the current system time, not the time of the match. This means that running Argus Alerter over
+   past events will result in different alerts than if Argus Alerter had been running while those events occured. This behavior can be changed
    by setting ``aggregate_by_match_time``.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Aggregation groups are kept in memory and mirrored in the writeback index; a timer sends each group when its time
@@ -607,7 +607,7 @@ For example, if you wish to activate the rule from monday to friday, between 10a
 
     limit_execution: "* 10-18 * * 1-5"
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Cron expressions are evaluated in UTC. Outside the cron window the rule sleeps until the next one
@@ -635,7 +635,7 @@ leading to past events being notified one by one instead of being grouped togeth
 When true, it allows the aggregation of events with old timestamps, as long as they are within the aggregation window.
 (Optional, boolean, default false)
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Not implemented: the option is currently ignored.
@@ -648,10 +648,10 @@ realert
 will be applied on a per key basis. All matches for a given rule, or for matches with the same ``query_key``, will be ignored for
 the given time. All matches with a missing ``query_key`` will be grouped together using a value of ``_missing``.
 This is applied to the time the alert is sent, not to the time of the event. It defaults to one minute, which means
-that if ElastAlert 3 is run over a large time period which triggers many matches, only the first alert will be sent by default. If you want
+that if Argus Alerter is run over a large time period which triggers many matches, only the first alert will be sent by default. If you want
 every alert, set realert to 0 minutes. (Optional, time, default 1 minute)
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    The silence of ``realert`` (and of ``--silence``) is held in memory and refreshed from the writeback index every
@@ -683,7 +683,7 @@ buffer_time
 query_delay
 ^^^^^^^^^^^
 
-``query_delay``: This option will cause ElastAlert 3 to subtract a time delta from every query, causing the rule to run with a delay.
+``query_delay``: This option will cause Argus Alerter to subtract a time delta from every query, causing the rule to run with a delay.
 This is useful if the data is Elasticsearch doesn't get indexed immediately. (Optional, time)
 
 For example::
@@ -711,10 +711,10 @@ max_query_size
 
 ``max_query_size``: The maximum number of documents that will be downloaded from Elasticsearch in a single query. If you
 expect a large number of results, consider using ``use_count_query`` for the rule. If this
-limit is reached, a warning will be logged but ElastAlert 3 will continue without downloading more results. This setting will
+limit is reached, a warning will be logged but Argus Alerter will continue without downloading more results. This setting will
 override a global ``max_query_size``. (Optional, int, default value of global ``max_query_size``)
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Results are paged with point in time + ``search_after`` on Elasticsearch 7.12 and newer (``use_pit: true``, the
@@ -726,7 +726,7 @@ override a global ``max_query_size``. (Optional, int, default value of global ``
 filter
 ^^^^^^
 
-``filter``: A list of Elasticsearch query DSL filters that is used to query Elasticsearch. ElastAlert 3 will query Elasticsearch using the format
+``filter``: A list of Elasticsearch query DSL filters that is used to query Elasticsearch. Argus Alerter will query Elasticsearch using the format
 ``{'filter': {'bool': {'must': [config.filter]}}}`` with an additional timestamp range filter.
 All of the results of querying with these filters are passed to the ``RuleType`` for analysis.
 For more information writing filters, see :ref:`Writing Filters <writingfilters>`. (Required, Elasticsearch query DSL, no default)
@@ -738,10 +738,10 @@ include
 fields, along with '@timestamp', ``query_key``, ``compare_key``, and ``top_count_keys``  are included, if present.
 (Optional, list of strings, default all fields)
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   By default ElastAlert 3 only fetches the fields the rule type needs (timestamp, ``query_key``, compared fields...)
+   By default Argus Alerter only fetches the fields the rule type needs (timestamp, ``query_key``, compared fields...)
    and fetches the full document with ``_mget`` for the few matches, so the alert text is the same. Setting ``include``
    fetches exactly those fields, as in ElastAlert 2. See also :ref:`fetch_full_source <fetch_full_source>`.
 
@@ -768,7 +768,7 @@ Example::
     - name
     - some_custom_param
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Not supported: a rule setting it is rejected at load.
@@ -779,7 +779,7 @@ include_rule_params_in_first_match_only
 
 ``include_rule_params_in_first_match_only``: When using the ``include_rule_params_in_matches`` setting mentioned above, optionally set to this setting to ``True`` to only copy the rule parameters into the first match record. This is primarily useful for aggregation rules that match hundreds or thousands of records during each run, and where only the first match is used in the alerter. The effectiveness of this setting is dependent upon which alerter(s) are being used. For example, using this setting with ``True`` in a rule that uses the http_post2 alerter will not be useful, since that alerter simply iterates across all matches and POSTs them to the HTTP URL. This would cause only the first POST to have the additional rule parameter values.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Has no effect, since ``include_rule_params_in_matches`` is rejected.
@@ -788,11 +788,11 @@ include_rule_params_in_first_match_only
 top_count_keys
 ^^^^^^^^^^^^^^
 
-``top_count_keys``: A list of fields. ElastAlert 3 will perform a terms query for the top X most common values for each of the fields,
+``top_count_keys``: A list of fields. Argus Alerter will perform a terms query for the top X most common values for each of the fields,
 where X is 5 by default, or ``top_count_number`` if it exists.
 For example, if ``num_events`` is 100, and ``top_count_keys`` is ``- "username"``, the alert will say how many of the 100 events
 have each username, for the top 5 usernames. When this is computed, the time range used is from ``timeframe`` before the most recent event
-to 10 minutes past the most recent event. Because ElastAlert 3 uses an aggregation query to compute this, it will attempt to use the
+to 10 minutes past the most recent event. Because Argus Alerter uses an aggregation query to compute this, it will attempt to use the
 field name plus ".keyword" to count unanalyzed terms. To turn this off, set ``raw_count_keys`` to false.
 
 top_count_number
@@ -882,7 +882,7 @@ shorten_kibana_discover_url
 In order to use the Kibana Shorten URL REST API, the ``kibana_discover_app_url`` must be provided
 as a relative url (e.g. app/discover?#/).
 
-ElastAlert may need to authenticate with Kibana to invoke the Kibana Shorten URL REST API. The
+Argus Alerter may need to authenticate with Kibana to invoke the Kibana Shorten URL REST API. The
 supported authentication methods are:
 
 - Basic authentication by specifying ``kibana_username`` and ``kibana_password``
@@ -890,7 +890,7 @@ supported authentication methods are:
 
 (Optional, bool, false)
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    AWS SigV4 signing of the shortener request is not supported and is rejected at load.
@@ -920,7 +920,7 @@ kibana_discover_version
 
 ``kibana_discover_version``: Older version of Kibana use an obsolete URL shortener API. If using a version between 7.0 and 7.15 you must specify that major and minor version here.
 
-Note that ElastAlert 3 only supports Kibana version 7.0 or newer.
+Note that Argus Alerter only supports Kibana version 7.0 or newer.
 
 Example:
 
@@ -1033,7 +1033,7 @@ opensearch_discover_version
 
 ``opensearch_discover_version``: Specifies the version of the opensearch Discover application. Currently unused.
 
-Note that ElastAlert 3 only supports Discover version 2.11 or newer.
+Note that Argus Alerter only supports Discover version 2.11 or newer.
 
 Example:
 
@@ -1090,7 +1090,7 @@ use_local_time
 ^^^^^^^^^^^^^^
 
 ``use_local_time``: Whether to convert timestamps to the local time zone in alerts. If false, timestamps will
-be converted to UTC, which is what ElastAlert 3 uses internally. (Optional, boolean, default true)
+be converted to UTC, which is what Argus Alerter uses internally. (Optional, boolean, default true)
 
 match_enhancements
 ^^^^^^^^^^^^^^^^^^
@@ -1101,7 +1101,7 @@ is calculated and in the case of aggregated alerts, right before the alert is se
 Each entry is a module name, or a map with one module name and its options. See :doc:`enhancements` for more
 information. (Optional, list, no default)
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Python enhancement classes cannot be loaded and are rejected at load. Enhancements are Rust modules compiled
@@ -1115,7 +1115,7 @@ jinja_filters
 ``jinja_filters``: A list of custom `Jinja2 filters <https://jinja.palletsprojects.com/en/stable/api/#writing-filters>`_ to load.
 The filters are specified as ``module.file.ClassName``. (Optional, list of strings, no default)
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Custom Jinja filters are Python classes and cannot be loaded: a non-empty list is rejected at load. An empty list is accepted.
@@ -1186,7 +1186,7 @@ query using an integer unix (seconds since 1/1/1970) timestamp. ``unix_ms`` will
 your own ``timestamp_format``. The default is ``iso``.
 (Optional, string enum, default iso).
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    ``iso``, ``unix``, ``unix_ms`` and ``custom`` are supported (``unix`` and ``unix_ms`` are untested). ``custom`` uses
@@ -1200,7 +1200,7 @@ timestamp_format
 format to match the type used for Elastisearch date type field. This option is only valid if ``timestamp_type`` set to ``custom``.
 (Optional, string, default '%Y-%m-%dT%H:%M:%SZ').
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Directives ``%Y %m %d %H %M %S %f %z`` and ``%%`` are supported, any other one is rejected at load. A timestamp
@@ -1220,7 +1220,7 @@ Setting ``timestamp_format_expr: 'ts[:23] + ts[26:]'`` will truncate the value t
 This option is only valid if ``timestamp_type`` set to ``custom``.
 (Optional, string, no default).
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Both ``*_expr`` options are Python expressions upstream. Only string literals and ``ts[a:b]`` slices joined by ``+``
@@ -1241,12 +1241,12 @@ option is ``'%Y-%m-%dT%H:%M:%S.%f'`` (ns are not supported in python datetime.da
 _source_enabled
 ^^^^^^^^^^^^^^^
 
-``_source_enabled``: If true, ElastAlert 3 will use _source to retrieve fields from documents in Elasticsearch. If false,
-ElastAlert 3 will use ``fields`` to retrieve stored fields. Both of these are represented internally as if they came from ``_source``.
+``_source_enabled``: If true, Argus Alerter will use _source to retrieve fields from documents in Elasticsearch. If false,
+Argus Alerter will use ``fields`` to retrieve stored fields. Both of these are represented internally as if they came from ``_source``.
 See https://www.elastic.co/guide/en/elasticsearch/reference/current/mapping-fields.html for more details. The fields used come from ``include``,
 see above for more details. (Optional, boolean, default True)
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    ``_source_enabled: false`` is not supported: the rule is rejected at load.
@@ -1255,10 +1255,10 @@ see above for more details. (Optional, boolean, default True)
 scan_entire_timeframe
 ^^^^^^^^^^^^^^^^^^^^^
 
-``scan_entire_timeframe``: If true, when ElastAlert 3 starts, it will always start querying at the current time minus the timeframe.
+``scan_entire_timeframe``: If true, when Argus Alerter starts, it will always start querying at the current time minus the timeframe.
 ``timeframe`` must exist in the rule. This may be useful, for example, if you are using a flatline rule type with a large timeframe,
-and you want to be sure that if ElastAlert 3 restarts, you can still get alerts. This may cause duplicate alerts for some rule types,
-for example, Frequency can alert multiple times in a single timeframe, and if ElastAlert 3 were to restart with this setting, it may
+and you want to be sure that if Argus Alerter restarts, you can still get alerts. This may cause duplicate alerts for some rule types,
+for example, Frequency can alert multiple times in a single timeframe, and if Argus Alerter were to restart with this setting, it may
 scan the same range again, triggering duplicate alerts.
 
 Some rules and alerts require additional options, which also go in the top level of the rule configuration file.
@@ -1276,10 +1276,10 @@ Example value : query_timezone: "Europe/Istanbul"
 active_hours
 ^^^^^^^^^^^^
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3. ElastAlert 2 ignores the key and alerts at all hours.
+   New in Argus Alerter. ElastAlert 2 ignores the key and alerts at all hours.
 
 ``active_hours``: Only alert on matches whose timestamp falls inside one of these windows. A match outside every window
 is ignored (``Ignoring match for rule X outside active_hours``) before realert and silence bookkeeping, so it does not
@@ -1312,14 +1312,14 @@ to ``test-rule``. Compare with ``limit_execution``, which stops the rule itself.
 mitre_attack
 ^^^^^^^^^^^^
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3. ElastAlert 2 ignores the key, so the rule still runs there.
+   New in Argus Alerter. ElastAlert 2 ignores the key, so the rule still runs there.
 
 ``mitre_attack``: The MITRE ATT&CK techniques the rule detects. It does not change what the rule matches. It is
 written to the alert documents, passed to some alerters and exported as an ATT&CK Navigator layer by
-``elastalert mitre-layer`` (see :ref:`mitre_layer`). (Optional, a technique ID or a list, no default)
+``argus mitre-layer`` (see :ref:`mitre_layer`). (Optional, a technique ID or a list, no default)
 
 Each entry is a technique or sub-technique ID (``T1078``, ``T1059.001``), or a map ``{technique: ID, tactic: name}``
 to file a technique that belongs to several tactics under only one of them. Without ``tactic``, the technique counts
@@ -1335,7 +1335,7 @@ under every tactic it belongs to. Tactics are ATT&CK short names, such as ``init
 
 The rule is **rejected at load** if an ID is malformed, is not a technique of Enterprise ATT&CK, or the tactic is not
 one of the technique's. A deprecated or revoked technique loads with a warning that names its replacement, so a new
-ATT&CK release never stops a rule. ElastAlert 3 includes a copy of Enterprise ATT&CK (v20). To check against another
+ATT&CK release never stops a rule. Argus Alerter includes a copy of Enterprise ATT&CK (v20). To check against another
 release, set ``mitre_attack_data`` in ``config.yaml`` (see :ref:`ea3_config`).
 
 The techniques are used in these places:
@@ -1351,10 +1351,10 @@ The techniques are used in these places:
 ingest_timestamp_field
 ^^^^^^^^^^^^^^^^^^^^^^
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3. Without it the behaviour is ElastAlert 2's.
+   New in Argus Alerter. Without it the behaviour is ElastAlert 2's.
 
 ``ingest_timestamp_field``: Query on the ingest time instead of the event time, and continue exactly from the previous
 ``endtime``, so the ``buffer_time`` overlap is not read again on every run. Late documents (old event time, recent ingest
@@ -1370,10 +1370,10 @@ It is not supported by the aggregation rule types. (Optional, string, no default
 filter_terms_file
 ^^^^^^^^^^^^^^^^^
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3. ElastAlert 2 does not load a rule that has it.
+   New in Argus Alerter. ElastAlert 2 does not load a rule that has it.
 
 ``filter_terms_file``: adds a ``terms`` filter built from a text file, for lists of indicators (IP addresses, domains,
 hashes, users). It is a map, or a list of maps, with:
@@ -1401,10 +1401,10 @@ Elasticsearch for a ``terms`` query).
 exceptions
 ^^^^^^^^^^
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3. ElastAlert 2 ignores it, and would alert on the documents it excludes.
+   New in Argus Alerter. ElastAlert 2 ignores it, and would alert on the documents it excludes.
 
 ``exceptions``: documents the rule must not see, e.g. a scanner or service accounts. Each entry is a map with:
 
@@ -1443,10 +1443,10 @@ are merged, so a base rule can carry the exceptions shared by many rules.
 read_doc_values
 ^^^^^^^^^^^^^^^
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3. ElastAlert 2 ignores it.
+   New in Argus Alerter. ElastAlert 2 ignores it.
 
 ``read_doc_values``: read the few fields a rule needs (the timestamp and the ``query_key``) from doc values
 (``docvalue_fields``) instead of ``_source``. Elasticsearch then does not decompress the stored document of every hit:
@@ -1454,7 +1454,7 @@ a 400,000 document range reads in 0.6 s of search time instead of 1.6 s, and a `
 runs about 25 % faster. The whole documents of the matches are still fetched with ``_mget``, so the alerts are the same.
 
 It applies to ``frequency``, ``flatline``, ``spike`` and ``correlation`` rules with an ISO timestamp, without ``include``
-or ``fetch_full_source`` (the rule does not load otherwise). The first time a rule reads an index, ElastAlert 3 checks
+or ``fetch_full_source`` (the rule does not load otherwise). The first time a rule reads an index, Argus Alerter checks
 the mapping: every fetched field must be a keyword, number, boolean, ip or date with one type. If one is not (a
 ``text`` field, an object, a field mapped differently in two indices) a warning is logged once and ``_source`` is read.
 Two differences remain with ``_source``: a ``keyword`` value longer than its ``ignore_above`` is not in doc values, and a
@@ -1465,10 +1465,10 @@ field with several values comes back sorted and without duplicates. (Optional, b
 split_on_limit
 ^^^^^^^^^^^^^^
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3. ElastAlert 2 ignores it.
+   New in Argus Alerter. ElastAlert 2 ignores it.
 
 ``split_on_limit``: ``eql`` and ``esql`` filters cannot be paged: a query range that returns ``max_query_size``
 results loses the rest, and a warning says so (as in ElastAlert 2). With ``split_on_limit: true`` the range is cut in
@@ -1481,13 +1481,13 @@ filter, since other searches are paged already. (Optional, boolean, default fals
 search_timeout, terminate_after, preference, routing
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3. ElastAlert 2 ignores these options.
+   New in Argus Alerter. ElastAlert 2 ignores these options.
 
 ``search_timeout``: Elasticsearch stops a search of this rule after this time (a time map, at least one millisecond).
-Elasticsearch then answers with what it has found so far; ElastAlert 3 treats this as an error and reads the same range
+Elasticsearch then answers with what it has found so far; Argus Alerter treats this as an error and reads the same range
 again at the next run, so no event is skipped. With ``allow_queries_on_degraded_indices: true`` the partial result is used
 and a warning is logged. (Optional, time, no default)
 
@@ -1502,12 +1502,12 @@ enough (``any`` on a rare event, for instance): the documents past the limit are
 fetch_full_source
 ^^^^^^^^^^^^^^^^^
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3.
+   New in Argus Alerter.
 
-``fetch_full_source``: ElastAlert 3 normally asks Elasticsearch only for the fields the rule type needs, then fetches
+``fetch_full_source``: Argus Alerter normally asks Elasticsearch only for the fields the rule type needs, then fetches
 the whole document of each match. Set this to ``true`` to fetch the whole ``_source`` of every hit, as ElastAlert 2 does.
 This is slower, but useful while debugging. (Optional, boolean, default false)
 
@@ -1516,8 +1516,8 @@ This is slower, but useful while debugging. (Optional, boolean, default false)
 Testing Your Rule
 =================
 
-Once you've written a rule configuration, you will want to validate it. To do so, you can either run ElastAlert 3 in debug mode,
-or use ``elastalert test-rule``, a subcommand that makes various aspects of testing easier.
+Once you've written a rule configuration, you will want to validate it. To do so, you can either run Argus Alerter in debug mode,
+or use ``argus test-rule``, a subcommand that makes various aspects of testing easier.
 
 It can:
 
@@ -1531,7 +1531,7 @@ It can:
 
 - Save documents returned to a JSON file.
 
-- Run ElastAlert 3 using either a JSON file or actual results from Elasticsearch.
+- Run Argus Alerter using either a JSON file or actual results from Elasticsearch.
 
 - Print out debug alerts or trigger real alerts.
 
@@ -1539,12 +1539,12 @@ It can:
 
 - Show what metadata documents would be written to ``elastalert_status``.
 
-Without any optional arguments, it will run ElastAlert 3 over the last 24 hours and print out any alerts that would have occurred.
+Without any optional arguments, it will run Argus Alerter over the last 24 hours and print out any alerts that would have occurred.
 Here is an example test run which triggered an alert:
 
 .. code-block:: console
 
-    $ elastalert --config config.yaml test-rule my_rules/rule1.yaml
+    $ argus --config config.yaml test-rule my_rules/rule1.yaml
     Successfully Loaded Example rule1
 
     Got 105 hits from the last 1 day
@@ -1584,10 +1584,10 @@ Note that Docker users can also run the test tool:
 .. code-block:: console
 
     $ docker run --rm -it --net es_default \
-        -v $(pwd)/elastalert.yaml:/opt/elastalert/config.yaml \
-        -v $(pwd)/rules:/opt/elastalert/rules \
-        elastalert3 --config /opt/elastalert/config.yaml \
-        test-rule /opt/elastalert/rules/example_frequency.yaml
+        -v $(pwd)/elastalert.yaml:/opt/argus/config.yaml \
+        -v $(pwd)/rules:/opt/argus/rules \
+        argus --config /opt/argus/config.yaml \
+        test-rule /opt/argus/rules/example_frequency.yaml
 
 If you want to specify an alternate configuration file to use, you can add the config flag::
 
@@ -1607,7 +1607,7 @@ Other options include:
 ``--schema-only``: Only perform schema validation on the file. It will not load modules or query Elasticsearch. This may catch invalid YAML
 and missing or misconfigured fields.
 
-``--count-only``: Only find the number of matching documents and list available fields. ElastAlert 3 will not be run and documents will not be downloaded.
+``--count-only``: Only find the number of matching documents and list available fields. Argus Alerter will not be run and documents will not be downloaded.
 
 ``--days N``: Instead of the default 1 day, query N days. For selecting more specific time ranges, use ``--start``
 and ``--end``.
@@ -1639,16 +1639,16 @@ guaranteed to have the exact same results as with Elasticsearch. For example, an
 
 Exit codes: ``2`` query error, ``3`` invalid rule, ``4`` missing timestamp.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    The output is similar to ElastAlert 2's but not byte for byte identical: scripts that parse it need adjusting.
    ``--data`` and ``--use-downloaded`` cannot replay the aggregation rule types (``outlier`` included) and ``correlation`` rules, which need
    Elasticsearch to aggregate or one search per step. To check that every rule of a folder loads, without
-   Elasticsearch, use ``elastalert validate``.
+   Elasticsearch, use ``argus validate``.
 
 .. note::
-   Results from running this script may not always be the same as if an actual ElastAlert 3 instance was running. Some rule types, such as spike
+   Results from running this script may not always be the same as if an actual Argus Alerter instance was running. Some rule types, such as spike
    and flatline require a minimum elapsed time before they begin alerting, based on their timeframe. In addition, use_count_query and
    use_terms_query rely on run_every to determine their resolution. This script uses a fixed 5 minute window, which is the same as the default.
 
@@ -1660,7 +1660,7 @@ Exit codes: ``2`` query error, ``3`` invalid rule, ``4`` missing timestamp.
 Rule Types
 ==========
 
-The rule types, defined in ``src/types.rs``, form the main logic behind ElastAlert 3. An instance
+The rule types, defined in ``src/types.rs``, form the main logic behind Argus Alerter. An instance
 is held in memory for each rule, passed all of the data returned by querying Elasticsearch with a given filter, and generates
 matches based on that data.
 
@@ -1734,10 +1734,10 @@ the events that are checked.
 
 There is also an optional field:
 
-``timeframe``: The maximum time between changes. After this time period, ElastAlert 3 will forget the old value
+``timeframe``: The maximum time between changes. After this time period, Argus Alerter will forget the old value
 of the ``compare_key`` field.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    State is kept per rule. In ElastAlert 2 all ``change`` rules share one state, which is a bug.
@@ -1759,11 +1759,11 @@ This rule requires two additional options:
 
 Optional:
 
-``use_count_query``: If true, ElastAlert 3 will poll Elasticsearch using the count api, and not download all of the matching documents. This is
+``use_count_query``: If true, Argus Alerter will poll Elasticsearch using the count api, and not download all of the matching documents. This is
 useful is you care only about numbers and not the actual data. It should also be used if you expect a large number of query hits, in the order
 of tens of thousands or more.
 
-``use_terms_query``: If true, ElastAlert 3 will make an aggregation query against Elasticsearch to get counts of documents matching
+``use_terms_query``: If true, Argus Alerter will make an aggregation query against Elasticsearch to get counts of documents matching
 each unique value of ``query_key``. This must be used with ``query_key``. This will only return a maximum of ``terms_size``,
 default 50, unique terms.
 
@@ -1893,11 +1893,11 @@ consider the following examples::
 trigger an immediate alert. When set to false, baseline must be established for each new ``query_key`` value, and then subsequent spikes may
 cause alerts. Baseline is established after ``timeframe`` has elapsed twice since first occurrence.
 
-``use_count_query``: If true, ElastAlert 3 will poll Elasticsearch using the count api, and not download all of the matching documents. This is
+``use_count_query``: If true, Argus Alerter will poll Elasticsearch using the count api, and not download all of the matching documents. This is
 useful is you care only about numbers and not the actual data. It should also be used if you expect a large number of query hits, in the order
 of tens of thousands or more. 
 
-``use_terms_query``: If true, ElastAlert 3 will make an aggregation query against Elasticsearch to get counts of documents matching
+``use_terms_query``: If true, Argus Alerter will make an aggregation query against Elasticsearch to get counts of documents matching
 each unique value of ``query_key``. This must be used with ``query_key``. This will only return a maximum of ``terms_size``,
 default 50, unique terms.
 
@@ -1923,11 +1923,11 @@ This rule requires two additional options:
 
 Optional:
 
-``use_count_query``: If true, ElastAlert 3 will poll Elasticsearch using the count api, and not download all of the matching documents. This is
+``use_count_query``: If true, Argus Alerter will poll Elasticsearch using the count api, and not download all of the matching documents. This is
 useful is you care only about numbers and not the actual data. It should also be used if you expect a large number of query hits, in the order
 of tens of thousands or more.
 
-``use_terms_query``: If true, ElastAlert 3 will make an aggregation query against Elasticsearch to get counts of documents matching
+``use_terms_query``: If true, Argus Alerter will make an aggregation query against Elasticsearch to get counts of documents matching
 each unique value of ``query_key``. This must be used with ``query_key``. This will only return a maximum of ``terms_size``,
 default 50, unique terms.
 
@@ -1936,7 +1936,7 @@ default 50, unique terms.
 ``query_key``: With flatline rule, ``query_key`` means that an alert will be triggered if any value of ``query_key`` has been seen at least once
 and then falls below the threshold. To reference the query_key value within a flatline alert message, use ``key`` as the field name.
 
-``forget_keys``: Only valid when used with ``query_key``. If this is set to true, ElastAlert 3 will "forget" about the ``query_key`` value that
+``forget_keys``: Only valid when used with ``query_key``. If this is set to true, Argus Alerter will "forget" about the ``query_key`` value that
 triggers an alert, therefore preventing any more alerts for it until it's seen again.
 
 .. _new_term:
@@ -1944,7 +1944,7 @@ triggers an alert, therefore preventing any more alerts for it until it's seen a
 New Term
 ~~~~~~~~
 
-``new_term``: This rule matches when a new value appears in a field that has never been seen before. When ElastAlert 3 starts, it will
+``new_term``: This rule matches when a new value appears in a field that has never been seen before. When Argus Alerter starts, it will
 use an aggregation query to gather all known terms for a list of fields.
 
 This rule requires one additional option:
@@ -1956,7 +1956,7 @@ that compose a composite key used for the ElasticSearch query.
 .. note::
 
    The composite fields may only refer to primitive types, otherwise the initial ElasticSearch query will not properly return
-   the aggregation results, thus causing alerts to fire every time the ElastAlert 3 service initially launches with the rule.
+   the aggregation results, thus causing alerts to fire every time the Argus Alerter service initially launches with the rule.
    A warning will be logged to the console if this scenario is encountered. However, future alerts will actually work as
    expected after the initial flurry.
 
@@ -1969,10 +1969,10 @@ will trigger an alert. The default is 30 days.
 (once, the first time it shows up after startup), so "rare" terms are reported and not only never-seen ones. With 0, a term must
 never have been seen, which is the ElastAlert 2 behaviour.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   ``max_occurrences`` is new in ElastAlert 3 and a rule that sets it does not behave the same in ElastAlert 2. It is rejected
+   ``max_occurrences`` is new in Argus Alerter and a rule that sets it does not behave the same in ElastAlert 2. It is rejected
    at load on any other rule type, or if it is not a non-negative integer. The count is read from the history at startup, so after
    a restart a rare term that already alerted is counted again, with its new occurrences: it alerts again unless it now exceeds
    ``max_occurrences``. Rules without the option behave exactly as before.
@@ -1983,7 +1983,7 @@ expensive aggregation queries. The default is 1 day.
 
 ``alert_on_missing_field``: Whether or not to alert when a field is missing from a document. The default is false.
 
-``use_terms_query``: If true, ElastAlert 3 will use aggregation queries to get terms instead of regular search queries. This is faster
+``use_terms_query``: If true, Argus Alerter will use aggregation queries to get terms instead of regular search queries. This is faster
 than regular searching if there is a large number of documents. If this is used, you may only specify a single field, and must also set
 ``query_key`` to that field. Also, note that ``terms_size`` (the number of buckets returned per query) defaults to 50. This means
 that if a new term appears but there are at least 50 terms which appear more frequently, it will not be found.
@@ -1991,15 +1991,15 @@ that if a new term appears but there are at least 50 terms which appear more fre
 .. note::
 
   When using use_terms_query, make sure that the field you are using is not analyzed. If it is, the results of each terms
-  query may return tokens rather than full values. ElastAlert 3 will by default turn on use_keyword_postfix, which attempts
+  query may return tokens rather than full values. Argus Alerter will by default turn on use_keyword_postfix, which attempts
   to use the non-analyzed version (.keyword) to gather initial terms. These will not match the partial values and
   result in false positives.
 
-``use_keyword_postfix``: If true, ElastAlert 3 will automatically try to add .keyword to the fields when making an
+``use_keyword_postfix``: If true, Argus Alerter will automatically try to add .keyword to the fields when making an
 initial query. These are non-analyzed fields added by Logstash. If the field used is analyzed, the initial query will return
 only the tokenized values, potentially causing false positives. Defaults to true.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    The known terms are gathered at startup with one composite aggregation instead of one terms aggregation per
@@ -2090,7 +2090,7 @@ multiple of ``bucket_interval``. (Or ``run_every`` if ``use_run_every_query_size
 ``sync_bucket_interval``: This only has an effect if ``bucket_interval`` is present. If true it will sync the start and end times of the metric
 calculation window to the keys (timestamps) of the underlying date_histogram buckets. Because of the way elasticsearch calculates date_histogram
 bucket keys these usually round evenly to nearest minute, hour, day etc (depending on the bucket size). By default the bucket keys are offset to
-allign with the time ElastAlert 3 runs, (This both avoid calculations on partial data, and ensures the very latest documents are included).
+allign with the time Argus Alerter runs, (This both avoid calculations on partial data, and ensures the very latest documents are included).
 See: https://www.elastic.co/guide/en/elasticsearch/reference/current/search-aggregations-bucket-datehistogram-aggregation.html#_offset for a
 more comprehensive explaination.
 
@@ -2147,7 +2147,7 @@ the reference window is less than a third of that value.
 ``min_doc_count``: The minimum number of events in the current window needed for an alert to trigger.  Used in conjunction with ``query_key``,
 this will only consider terms which in their last ``buffer_time`` had at least ``min_doc_count`` records.  Default 1.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    A bucket without documents (``avg``, ``min`` or ``max`` of nothing is ``null``) is skipped. ElastAlert 2 fails the
@@ -2189,7 +2189,7 @@ See: https://docs.python.org/3.4/library/string.html#format-specification-mini-l
 
 ``min_denominator``: Minimum number of documents on which percentage calculation will apply. Default is 0.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    A compound ``query_key`` is rejected at load (ElastAlert 2 fails on it at the first match).
@@ -2204,17 +2204,17 @@ See: https://docs.python.org/3.4/library/string.html#format-specification-mini-l
 Correlation
 ~~~~~~~~~~~
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3: a rule using this type does not load in ElastAlert 2.
+   New in Argus Alerter: a rule using this type does not load in ElastAlert 2.
 
 ``correlation``: This rule matches when events of several searches, the leaves, happen on the same ``query_key`` value
 (a machine, an IP, a user) within ``timeframe`` of the first one, as ``correlation_query`` combines them with ``AND``,
 ``OR``, ``THEN`` and ``NOT``. The leaves reading the same index share one search (their filters are named
 alternatives, and each hit says which leaves it matched), so it also works on OpenSearch and across indices. A leaf
 may be an ``eql`` or ``esql`` query, which costs one more search. It replaces EQL ``sequence`` queries, which
-ElastAlert 3 does not run.
+Argus Alerter does not run.
 
 .. code-block:: yaml
 
@@ -2384,10 +2384,10 @@ single leaf, mixed operators without parentheses, ``NOT`` anywhere but at the to
 Geo velocity
 ~~~~~~~~~~~~
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3: a rule using this type does not load in ElastAlert 2.
+   New in Argus Alerter: a rule using this type does not load in ElastAlert 2.
 
 ``geo_velocity``: This rule matches when an event is far from the previous event of the same ``query_key`` value, and
 too far for the time between them: an "impossible travel". It also covers a device that should not move, or a card used
@@ -2438,10 +2438,10 @@ Rejected at load: a missing ``query_key``, ``geo_field`` or ``timeframe``, neith
 Beacon
 ~~~~~~
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3: a rule using this type does not load in ElastAlert 2.
+   New in Argus Alerter: a rule using this type does not load in ElastAlert 2.
 
 ``beacon``: This rule matches when the events of a ``query_key`` value come at regular intervals: malware calling home
 at a near-fixed period, where a person is irregular. It is the "C2 beaconing" detection.
@@ -2485,10 +2485,10 @@ outside ]0, 1], a negative ``min_interval``, ``use_count_query`` and ``use_terms
 Baseline
 ~~~~~~~~
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3: a rule using this type does not load in ElastAlert 2.
+   New in Argus Alerter: a rule using this type does not load in ElastAlert 2.
 
 ``baseline``: This rule compares the number of events of the last complete ``bucket`` with what is normal for the same
 ``bucket`` in the ``history``, and matches when the score is too far from it, up or down. Unlike ``spike``, which
@@ -2557,10 +2557,10 @@ negative ``min_baseline_count``, a compound ``query_key``, a ``timestamp_type`` 
 Log loss
 ~~~~~~~~
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3: a rule using this type does not load in ElastAlert 2.
+   New in Argus Alerter: a rule using this type does not load in ElastAlert 2.
 
 ``log_loss``: This rule matches a source (a ``query_key`` value, typically an organisation and an ``event_src``) that has
 stopped sending logs for longer than it ever does at this time of the week. There is no threshold to write per source:
@@ -2645,10 +2645,10 @@ seconds or does not divide ``history`` and the season, a ``history`` under 2 sea
 Outlier
 ~~~~~~~
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3: a rule using this type does not load in ElastAlert 2.
+   New in Argus Alerter: a rule using this type does not load in ElastAlert 2.
 
 ``outlier``: This rule compares an entity with its peers. A metric is computed per ``query_key`` value over the last
 ``timeframe``, and an entity matches when its value is at least ``outlier_factor`` times the median of all the entities.
@@ -2720,10 +2720,10 @@ a ``peer_field`` that is not a single field name or equals ``query_key``, ``perc
 Risk
 ~~~~
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3: a rule using this type, or ``risk_score`` / ``risk_objects``, does not load in ElastAlert 2.
+   New in Argus Alerter: a rule using this type, or ``risk_score`` / ``risk_objects``, does not load in ElastAlert 2.
 
 ``risk``: This rule alerts on behaviour rather than on one event: an entity (a host, a user) that triggers several
 alerts whose risk adds up to a limit. It works in two steps. The other rules say how much risk each of their alerts puts

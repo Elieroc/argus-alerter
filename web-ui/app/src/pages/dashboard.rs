@@ -117,7 +117,7 @@ pub fn Dashboard() -> impl IntoView {
             <div class="hstack between wrap gap-3">
                 <div class="vstack">
                     <h2 class="h3">{move || t("dash.overview")}</h2>
-                    <span class="supporting secondary">{move || health.ok().map(|h| format!("elastalert3 {} · ES {} · {}", s(&h, "version"), s(&h["es"], "version"), s(&h, "writeback_index"))).unwrap_or_default()}</span>
+                    <span class="supporting secondary">{move || health.ok().map(|h| format!("Argus Alerter {} · ES {} · {}", s(&h, "version"), s(&h["es"], "version"), s(&h, "writeback_index"))).unwrap_or_default()}</span>
                 </div>
                 <div class="hstack gap-2">
                     {move || stats.loading.get().then(|| view! { <crate::ui::Spinner/> })}

@@ -1,7 +1,7 @@
 //! Sigma processing pipelines: how the field names and the logsource of a Sigma rule map onto your index. A subset of
 //! pySigma's pipeline format; a transformation outside it makes the rule fail to load.
 //!
-//! Types: `field_name_mapping`, `field_name_prefix`, `field_name_suffix`, `add_condition`, and `set_index` (ElastAlert 3:
+//! Types: `field_name_mapping`, `field_name_prefix`, `field_name_suffix`, `add_condition`, and `set_index` (Argus Alerter:
 //! the `index` of the rule when it has none). `rule_conditions` can only be `logsource` ones.
 
 use anyhow::{Context, Result, bail};

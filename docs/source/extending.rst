@@ -1,8 +1,8 @@
-Extending ElastAlert 3
+Extending Argus Alerter
 ======================
 
 ElastAlert 2 loads custom rule types, alerters, rule loaders, match enhancements and Jinja filters from Python
-modules named in the rule (``type: mymodule.MyRule``). ElastAlert 3 is a compiled program and cannot load Python
+modules named in the rule (``type: mymodule.MyRule``). Argus Alerter is a compiled program and cannot load Python
 code: every component is part of the binary, and a rule naming a Python class is **rejected at load** with a message.
 
 To add a component, write it in Rust in your copy of the source and rebuild with ``cargo build --release``.
@@ -44,7 +44,7 @@ Alerters live in ``src/alerters/``, one module per alerter. ``src/alerters/mod.r
 mapping from the ``alert:`` name to the module (``Alerter::from_rule``), and shared helpers to read options. Webhook
 alerters use the shared HTTP client of ``http.rs`` (proxy, CA file, timeout, ignore SSL errors). Each module has:
 
-- a constructor that reads and checks its options when the rule loads, so that ``elastalert validate`` reports
+- a constructor that reads and checks its options when the rule loads, so that ``argus validate`` reports
   mistakes;
 - an ``alert`` function that receives the alert text (``View``) and the matches, and returns an error to have the
   delivery retried;

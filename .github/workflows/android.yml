@@ -50,7 +50,7 @@ jobs:
         run: |
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/ea3-release.jks"
           printf 'storeFile=%s\npassword=%s\nkeyAlias=ea3\n' "$RUNNER_TEMP/ea3-release.jks" "$PASSWORD" > "$RUNNER_TEMP/keystore.properties"
-          echo "EA3_KEYSTORE_PROPERTIES=$RUNNER_TEMP/keystore.properties" >> "$GITHUB_ENV"
+          echo "ARGUS_KEYSTORE_PROPERTIES=$RUNNER_TEMP/keystore.properties" >> "$GITHUB_ENV"
 
       - name: APK
         run: |
@@ -59,6 +59,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: elastalert3-android
+          name: argus-android
           path: mobile/src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
           if-no-files-found: error

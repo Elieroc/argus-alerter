@@ -1,4 +1,4 @@
-//! elastalert3 web UI front end: Leptos (client-side rendering), built to WebAssembly with Trunk.
+//! Argus Alerter web UI front end: Leptos (client-side rendering), built to WebAssembly with Trunk.
 
 mod api;
 mod charts;

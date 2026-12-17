@@ -180,7 +180,7 @@ ES|QL is only partially supported due to the following limitations:
 - Does not support scrolling, so large result sets may have unexpected results. Be sure to use the ``LIMIT`` command in your ES|QL query to control result size.
 - Not supported with OpenSearch
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    EQL and ES|QL filters work with the rule types that read documents: ``any``, ``frequency``, ``spike``,

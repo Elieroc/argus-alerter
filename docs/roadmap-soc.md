@@ -1,6 +1,6 @@
 # Feuille de route SOC
 
-Pistes pour augmenter la valeur d'elastalert3 dans un SOC : contenu de détection, contexte, réduction du bruit,
+Pistes pour augmenter la valeur d'Argus Alerter dans un SOC : contenu de détection, contexte, réduction du bruit,
 fiabilité 24/7. Toutes sont additives et ne cassent pas le contrat ElastAlert 2 (nouvelles clés, nouveaux types de
 règle, modules `rust.*`, champs writeback ajoutés uniquement).
 
@@ -55,7 +55,7 @@ Au-delà de la table statique de `rust.lookup` (point d'extension : `REGISTRY` d
 
 ### 7. Detection-as-code : tests hors ligne
 
-- `elastalert test-rule --events fixtures.ndjson --expect expected.yaml` : exécute le moteur (`src/types.rs`) sans
+- `argus test-rule --events fixtures.ndjson --expect expected.yaml` : exécute le moteur (`src/types.rs`) sans
   Elasticsearch et vérifie les matches attendus.
 - Cas positifs et négatifs par règle, intégrables en CI.
 

@@ -5,7 +5,7 @@ The 24 hours before END (2026-10-12T12:00Z), bytes_out per user.name, 4 document
   old       9999999 bytes, but 3 days before END -> out of the timeframe, must not count
 Run, from tests/outlier (throwaway ES: docker run -d --rm -p 19200:9200 -e discovery.type=single-node
 -e xpack.security.enabled=false docker.elastic.co/elasticsearch/elasticsearch:8.15.3):
-  elastalert --config config.yaml --debug --start 2026-10-12T11:00:00Z --end 2026-10-12T12:05:00Z
+  argus --config config.yaml --debug --start 2026-10-12T11:00:00Z --end 2026-10-12T12:05:00Z
 Expected matches: outlier.yaml: mallory (ratio 47.17); small_population.yaml: none (13 entities < 50);
 p99.yaml: mallory (0.9 x the p99 of the population).
 Second index outlier-peers, for peer_field (same 24 hours, 1 document per user):

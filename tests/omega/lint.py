@@ -1,4 +1,4 @@
-"""Conventions of omega/rules and omega/hunting, then `elastalert validate` on every pack. Usage: python3 lint.py [--strict] [pack ...]
+"""Conventions of omega/rules and omega/hunting, then `argus validate` on every pack. Usage: python3 lint.py [--strict] [pack ...]
 --strict: a rule without tests/omega/cases/<name>.yaml is an error (default: a warning)."""
 import os, re, subprocess, sys, tempfile
 import lib

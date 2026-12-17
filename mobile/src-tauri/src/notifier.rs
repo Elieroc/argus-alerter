@@ -1,4 +1,4 @@
-//! The alert notifier: signs in to the elastalert3 web UI server (`/ui/login`), follows the daemon's live feed
+//! The alert notifier: signs in to the Argus Alerter web UI server (`/ui/login`), follows the daemon's live feed
 //! (`/api/v1/events`, server-sent events) and hands every new alert to a [`Sink`] (on Android: a notification).
 //!
 //! Nothing is lost when the connection drops: after every (re)connection the alerts written since the last moment the
@@ -409,7 +409,7 @@ impl Client {
         let http = reqwest::Client::builder()
             .cookie_store(true)
             .connect_timeout(Duration::from_secs(15))
-            .user_agent(concat!("elastalert3-android/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("argus-android/", env!("CARGO_PKG_VERSION")))
             .build()?;
         Ok(Client { http, base: base.to_string() })
     }

@@ -2,7 +2,7 @@
 A rule must either convert or be refused with a message: a panic or a crash fails the run.
 No Elasticsearch needed.
 
-Usage: python3 corpus.py path/to/sigma/rules [path/to/elastalert] [--list] [--es http://127.0.0.1:19200]
+Usage: python3 corpus.py path/to/sigma/rules [path/to/argus] [--list] [--es http://127.0.0.1:19200]
   --list   also print every refused rule with its reason
   --es URL also ask Elasticsearch to parse the query of every converted rule (_validate/query with rewrite), which
            catches what only the server can: a regular expression Lucene rejects, a malformed wildcard"""

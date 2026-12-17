@@ -74,6 +74,35 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "330a5ed07fa54e4702c9d6c4174f74427fc0ef6e214bbd677ae50a5099946470"
 
 [[package]]
+name = "argus"
+version = "0.7.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "chrono-tz",
+ "clap",
+ "croner",
+ "futures-util",
+ "iana-time-zone",
+ "lettre",
+ "libc",
+ "libmimalloc-sys",
+ "log",
+ "mimalloc",
+ "minijinja",
+ "reqwest",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+ "sha2",
+ "tokio",
+ "url",
+ "uuid",
+]
+
+[[package]]
 name = "async-compression"
 version = "0.4.51"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -513,35 +542,6 @@ name = "dunce"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
-
-[[package]]
-name = "elastalert"
-version = "3.7.0"
-dependencies = [
- "anyhow",
- "axum",
- "chrono",
- "chrono-tz",
- "clap",
- "croner",
- "futures-util",
- "iana-time-zone",
- "lettre",
- "libc",
- "libmimalloc-sys",
- "log",
- "mimalloc",
- "minijinja",
- "reqwest",
- "rustc-hash",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2",
- "tokio",
- "url",
- "uuid",
-]
 
 [[package]]
 name = "email-encoding"

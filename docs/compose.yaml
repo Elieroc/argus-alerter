@@ -5,8 +5,8 @@ services:
     build:
       context: ..
       dockerfile: docs/Dockerfile
-    image: elastalert3-docs:local
-    container_name: elastalert3-docs
+    image: argus-docs:local
+    container_name: argus-docs
     ports:
       - "80:80"
     restart: unless-stopped

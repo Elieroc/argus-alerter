@@ -3,10 +3,10 @@
 Android app
 ***********
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3. ElastAlert 2 has no mobile app.
+   New in Argus Alerter. ElastAlert 2 has no mobile app.
 
 The ``mobile/`` folder of the repository holds an Android app: a notification on the phone for every alert, and the
 :ref:`web interface <web_ui>` in the app. It signs in to the web interface server with a personal account, like a
@@ -60,7 +60,7 @@ are not notified.
 
 The password is kept in the app's private files, encrypted with a key of the Android Keystore that never leaves it,
 and excluded from backups and device transfers: the server's sessions
-last 12 hours (``EA3_SESSION_HOURS``) and are lost when it restarts, so the app signs in again by itself. A refused
+last 12 hours (``ARGUS_SESSION_HOURS``) and are lost when it restarts, so the app signs in again by itself. A refused
 password is not tried again until the account is changed, since the server locks an account after failed sign-ins.
 
 Building
@@ -82,12 +82,12 @@ i686-linux-android``).
 ``cargo tauri dev`` runs the app on the desktop, the notifier printing the alerts it would notify.
 
 A release APK (about 9 MB, R8 and LTO) is signed when a ``keystore.properties`` file (``storeFile``, ``password``,
-``keyAlias``) is in ``gen/android/`` (gitignored) or named by ``EA3_KEYSTORE_PROPERTIES``:
+``keyAlias``) is in ``gen/android/`` (gitignored) or named by ``ARGUS_KEYSTORE_PROPERTIES``:
 
 .. code-block:: sh
 
     keytool -genkeypair -keystore ea3-release.jks -alias ea3 -keyalg RSA -keysize 4096 -validity 10000
-    EA3_KEYSTORE_PROPERTIES=/path/to/keystore.properties cargo tauri android build --apk --target aarch64
+    ARGUS_KEYSTORE_PROPERTIES=/path/to/keystore.properties cargo tauri android build --apk --target aarch64
 
 The ``android`` GitHub workflow runs the tests and builds the APK (an artifact of the run), signed when the repository
 has the secrets ``ANDROID_KEYSTORE_BASE64`` (the ``.jks`` in base64) and ``ANDROID_KEYSTORE_PASSWORD``. Keep the same

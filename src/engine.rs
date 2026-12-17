@@ -1408,7 +1408,7 @@ impl RuleState {
         }
     }
 
-    /// `alert_subject` rendered for the match (ElastAlert 3 field), only when the rule sets one.
+    /// `alert_subject` rendered for the match (Argus Alerter field), only when the rule sets one.
     fn add_subject(&self, doc: &mut Doc, m: &Doc) {
         if self.rule.raw.contains_key("alert_subject") {
             let title = alert::create_title(&self.rule, std::slice::from_ref(m), String::new);

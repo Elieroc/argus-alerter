@@ -6,7 +6,7 @@ Window 2026-10-01T08:00Z..10:00Z, key = source.ip + destination.ip:
   10.0.0.4 -> 8.8.8.8   every 60 s but only 5 events                -> no (min_events)
 Run (throwaway ES: docker run -d --rm -p 19200:9200 -e discovery.type=single-node -e xpack.security.enabled=false
 docker.elastic.co/elasticsearch/elasticsearch:8.15.3), from tests/beacon:
-  elastalert --config config.yaml --debug --start 2026-10-01T08:00:00Z --end 2026-10-01T10:05:00Z
+  argus --config config.yaml --debug --start 2026-10-01T08:00:00Z --end 2026-10-01T10:05:00Z
 Expected: only 10.0.0.1 -> 8.8.8.8 matches, 2 matches (40 events, min_events 20)."""
 import json, random, sys, urllib.request
 from datetime import datetime, timedelta, timezone

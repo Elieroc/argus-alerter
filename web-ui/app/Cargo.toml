@@ -1,6 +1,6 @@
 [package]
 name = "ea3-web-app"
-description = "elastalert3 web UI front end (Leptos, WebAssembly)"
+description = "Argus Alerter web UI front end (Leptos, WebAssembly)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -1,4 +1,4 @@
-//! `elastalert create-index`: creates the six writeback indices with their mappings.
+//! `argus create-index`: creates the six writeback indices with their mappings.
 
 use crate::es::Es;
 use anyhow::Result;

@@ -6,7 +6,7 @@ Window 2026-10-01T08:00Z.., key = host.name, index logs-corrlang (minutes after 
   h4  failure 0,1,2   success 4
 Run (throwaway ES: docker run -d --rm -p 19200:9200 -e discovery.type=single-node -e xpack.security.enabled=false
 docker.elastic.co/elasticsearch/elasticsearch:8.15.3), from tests/correlation_lang:
-  elastalert --config config.yaml --debug --start 2026-10-01T08:00:00Z --end 2026-10-01T10:05:00Z
+  argus --config config.yaml --debug --start 2026-10-01T08:00:00Z --end 2026-10-01T10:05:00Z
 Expected, per rule (the `dsl-*` twins use only Query DSL leaves and must give the same hosts):
   eql-then-ok    (fail x3 THEN eql success)           h1, h4
   esql-then-tool (fail x3 THEN esql tool)             h1

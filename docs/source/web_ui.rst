@@ -3,10 +3,10 @@
 Web interface
 *************
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3. ElastAlert 2 has no web API and no web interface; it ignores the ``web_api_*`` options.
+   New in Argus Alerter. ElastAlert 2 has no web API and no web interface; it ignores the ``web_api_*`` options.
 
 The daemon can serve a small HTTP API, and the ``web-ui/`` folder of the repository holds a web interface that uses it.
 Both are written in Rust. The interface is a separate program and a separate container: the daemon does not serve pages.
@@ -99,9 +99,9 @@ the side menu):
 
 .. code-block:: sh
 
-   docker build -f web-ui/Dockerfile -t elastalert3-web-ui .
+   docker build -f web-ui/Dockerfile -t argus-web-ui .
    docker run -d -p 127.0.0.1:8080:8080 -v ea3-web-data:/var/lib/ea3 \
-     -e EA3_API_URL=http://elastalert:3030 -e EA3_API_TOKEN=<web_api_token> elastalert3-web-ui
+     -e ARGUS_API_URL=http://argus:3030 -e ARGUS_API_TOKEN=<web_api_token> argus-web-ui
    docker logs <container>     # the temporary password of the first account, admin
 
 Then open ``http://127.0.0.1:8080`` and sign in as ``admin`` with that password; you choose your own at once.
@@ -109,15 +109,15 @@ Then open ``http://127.0.0.1:8080`` and sign in as ``admin`` with that password;
 
 The interface server reads these variables:
 
-- ``EA3_API_URL``: the daemon API, default ``http://127.0.0.1:3030``.
-- ``EA3_API_TOKEN`` (or ``ELASTALERT_WEB_API_TOKEN``): the daemon's ``web_api_token``. Required.
-- ``EA3_DATA``: the folder of ``users.json``, the accounts, default ``data`` (``/var/lib/ea3`` in the image).
-- ``EA3_ADMIN_USER``, ``EA3_ADMIN_PASSWORD``: the first account, created when there is none. Without a password, a
+- ``ARGUS_API_URL``: the daemon API, default ``http://127.0.0.1:3030``.
+- ``ARGUS_API_TOKEN`` (or ``ARGUS_WEB_API_TOKEN``): the daemon's ``web_api_token``. Required.
+- ``ARGUS_DATA``: the folder of ``users.json``, the accounts, default ``data`` (``/var/lib/ea3`` in the image).
+- ``ARGUS_ADMIN_USER``, ``ARGUS_ADMIN_PASSWORD``: the first account, created when there is none. Without a password, a
   random one is printed once in the log and must be changed at first sign-in.
-- ``EA3_LISTEN``: the address it serves on, default ``0.0.0.0:8080``.
-- ``EA3_STATIC``: the folder of the built front end, default ``app/dist``.
-- ``EA3_COOKIE_SECURE``: ``1`` behind HTTPS, to mark the session cookie ``Secure``.
-- ``EA3_SESSION_HOURS``: how long a sign-in lasts, default 12.
+- ``ARGUS_LISTEN``: the address it serves on, default ``0.0.0.0:8080``.
+- ``ARGUS_STATIC``: the folder of the built front end, default ``app/dist``.
+- ``ARGUS_COOKIE_SECURE``: ``1`` behind HTTPS, to mark the session cookie ``Secure``.
+- ``ARGUS_SESSION_HOURS``: how long a sign-in lasts, default 12.
 
 .. _web_ui_accounts:
 
@@ -178,4 +178,4 @@ To build without Docker you need the ``wasm32-unknown-unknown`` target and `Trun
    python docs/export_webui.py                   # the documentation, into web-ui/app/docs-data
    cd web-ui/app && trunk build --release        # app/dist
    cd .. && cargo build --release -p ea3-web
-   EA3_API_TOKEN=<web_api_token> target/release/ea3-web
+   ARGUS_API_TOKEN=<web_api_token> target/release/ea3-web

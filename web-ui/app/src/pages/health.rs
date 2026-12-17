@@ -37,7 +37,7 @@ pub fn Health() -> impl IntoView {
                 view! {
                     <div class="grid grid-3">
                         <Card title=Signal::derive(|| t("health.daemon").to_string()) sub=Signal::derive(|| t("health.daemon_sub").to_string())>
-                            <div class="hstack gap-2"><Dot variant="success".to_string() pulsing=true/><span class="h3">{format!("elastalert3 {}", s(&h, "version"))}</span></div>
+                            <div class="hstack gap-2"><Dot variant="success".to_string() pulsing=true/><span class="h3">{format!("Argus Alerter {}", s(&h, "version"))}</span></div>
                             <dl class="kv supporting">
                                 <dt>{t("health.uptime")}</dt><dd>{dur(f(&h, "uptime"))}</dd>
                                 <dt>{t("health.started")}</dt><dd>{when(&s(&h, "started"))}</dd>

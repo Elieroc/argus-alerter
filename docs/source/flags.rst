@@ -1,18 +1,18 @@
 Command Line Flags
 ******************
 
-ElastAlert 3 accepts several optional command line parameters:
+Argus Alerter accepts several optional command line parameters:
 
 ``--config`` will specify the configuration file to use. The default is
 ``config.yaml``. 
 
-``--debug`` will run ElastAlert 3 in debug mode. This will increase the logging
+``--debug`` will run Argus Alerter in debug mode. This will increase the logging
 verboseness, change all alerts to ``DebugAlerter``, which prints alerts and
 suppresses their normal action, and skips writing search and alert metadata back
 to Elasticsearch. Not compatible with `--verbose`.
 
-``--end <timestamp>`` will force ElastAlert 3 to stop querying after the given
-time, instead of the default, querying to the present time. ElastAlert 3 then runs
+``--end <timestamp>`` will force Argus Alerter to stop querying after the given
+time, instead of the default, querying to the present time. Argus Alerter then runs
 each rule once and exits; aggregated alerts still open at the end are sent. The timestamp is formatted as
 ``YYYY-MM-DDTHH:MM:SS`` (UTC) or with timezone ``YYYY-MM-DDTHH:MM:SS-XX:00``
 (UTC-XX).
@@ -26,10 +26,10 @@ The real ``es_host``:``es_port`` is written, credentials never are.
 ``--patience <unit>=<number>`` will wait up to this long at startup for
 Elasticsearch and the writeback index to be reachable, e.g. ``--patience minutes=5``.
 
-``--pin_rules`` will stop ElastAlert 3 from loading, reloading or removing rules
+``--pin_rules`` will stop Argus Alerter from loading, reloading or removing rules
 based on changes to their config files.
 
-``--prometheus_port`` exposes ElastAlert 3 `Prometheus metrics <https://elastalert3.neopipe.fr/recipes/exposing_rule_metrics.html>`_ on the specified
+``--prometheus_port`` exposes Argus Alerter `Prometheus metrics <https://elastalert3.neopipe.fr/recipes/exposing_rule_metrics.html>`_ on the specified
 port. Prometheus metrics disabled by default.
 
 ``--prometheus_addr`` allows you to specify the host address that the Prometheus metrics server will bind to.
@@ -48,7 +48,7 @@ generating any alerts for 4 hours.
 query key value. This parameter is intended to be used with the ``--rule`` 
 parameter.
 
-``--start <timestamp>`` will force ElastAlert 3 to begin querying from the given
+``--start <timestamp>`` will force Argus Alerter to begin querying from the given
 time, instead of the default, querying from the present. The timestamp should be
 ISO8601, e.g.  ``YYYY-MM-DDTHH:MM:SS`` (UTC) or with timezone
 ``YYYY-MM-DDTHH:MM:SS-08:00`` (PST). Note that if querying over a large date
@@ -61,7 +61,7 @@ information about the state of queries. Not compatible with `--debug`.
 Subcommands
 ===========
 
-ElastAlert 3 is a single binary. The tools that ElastAlert 2 ships as separate programs are subcommands; ``--config``
+Argus Alerter is a single binary. The tools that ElastAlert 2 ships as separate programs are subcommands; ``--config``
 applies to them too.
 
 ``create-index [--index NAME] [--old-index NAME] [--recreate]`` creates the six writeback indices with the
@@ -78,10 +78,10 @@ starting with ``*`` or ``?``, a field used for ``query_key`` / ``top_count_keys`
 aggregated, and a filter Elasticsearch cannot parse. A field that no document has yet is only a warning: a new
 document may map it later.
 
-``test-rule <rule.yaml> [...]`` runs one rule on past data (replaces ``elastalert-test-rule``). See
+``test-rule <rule.yaml> [...]`` runs one rule on past data (replaces ``argus-test-rule``). See
 :ref:`Testing your rule <testing>`.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    ``test-rule`` applies ``realert`` (and ``exponential_realert``) on the time of each match, not on the wall clock, so
@@ -91,6 +91,6 @@ document may map it later.
 
 Examples::
 
-    elastalert --config config.yaml create-index
-    elastalert --config config.yaml validate
-    elastalert --config config.yaml test-rule rules/my_rule.yaml --days 1
+    argus --config config.yaml create-index
+    argus --config config.yaml validate
+    argus --config config.yaml test-rule rules/my_rule.yaml --days 1

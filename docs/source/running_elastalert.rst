@@ -3,7 +3,7 @@
 Getting Started
 ***************
 
-ElastAlert 3 is a single binary, ``elastalert``. It can be run as :ref:`a Docker container <docker-instructions>`
+Argus Alerter is a single binary, ``argus``. It can be run as :ref:`a Docker container <docker-instructions>`
 or directly on your machine :ref:`from a release build <binary-instructions>`.
 
 Requirements
@@ -22,9 +22,9 @@ Clone the repository and build the release binary::
 
     $ git clone https://github.com/Elieroc/elastalert3.git
     $ cd elastalert3
-    $ cargo build --release          # binary: target/release/elastalert
+    $ cargo build --release          # binary: target/release/argus
 
-Copy ``target/release/elastalert`` anywhere in your ``PATH``. It has no runtime dependency besides the system CA
+Copy ``target/release/argus`` anywhere in your ``PATH``. It has no runtime dependency besides the system CA
 certificates.
 
 Write a ``config.yaml``. A minimal one is identical to ElastAlert 2's:
@@ -40,27 +40,27 @@ Write a ``config.yaml``. A minimal one is identical to ElastAlert 2's:
 
 See :doc:`configuration` for details on all the configuration options available.
 
-Creating the ElastAlert 3 Indices
+Creating the Argus Alerter Indices
 ---------------------------------
 
-ElastAlert 3 saves information and metadata about its queries and its alerts back
+Argus Alerter saves information and metadata about its queries and its alerts back
 to Elasticsearch. This is useful for auditing, debugging, and it allows
-ElastAlert 3 to restart and resume exactly where it left off.
+Argus Alerter to restart and resume exactly where it left off.
 
 Create the six writeback indices once, with the mappings of ElastAlert 2::
 
-    $ elastalert --config config.yaml create-index
+    $ argus --config config.yaml create-index
 
 ``--index NAME`` picks another name than ``writeback_index``, ``--old-index NAME`` copies an existing index into the
 new one and ``--recreate`` deletes and recreates the indices. For information about what data will go here, see
-:ref:`ElastAlert 3 Metadata Index <metadata>`.
+:ref:`Argus Alerter Metadata Index <metadata>`.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   ElastAlert 2's separate ``elastalert-create-index`` and ``elastalert-test-rule`` commands are the ``create-index``
-   and ``test-rule`` subcommands of the ``elastalert`` binary. ``elastalert-test-rule ARGS`` is also shipped, as a
-   small launcher for ``elastalert test-rule ARGS`` (it must sit next to ``elastalert``). ``create-index`` does not
+   ElastAlert 2's separate ``elastalert-create-index`` and ``argus-test-rule`` commands are the ``create-index``
+   and ``test-rule`` subcommands of the ``argus`` binary. ``argus-test-rule ARGS`` is also shipped, as a
+   small launcher for ``argus test-rule ARGS`` (it must sit next to ``argus``). ``create-index`` does not
    ask questions.
 
 An existing ElastAlert 2 writeback index can be reused as it is: the documents have the same shape.
@@ -70,9 +70,9 @@ Checking and running
 
 ::
 
-    $ elastalert --config config.yaml validate                              # load every rule, no Elasticsearch needed
-    $ elastalert --config config.yaml test-rule rules/my_rule.yaml --days 1  # try a rule on past data, nothing is sent
-    $ elastalert --config config.yaml --verbose                             # run the daemon
+    $ argus --config config.yaml validate                              # load every rule, no Elasticsearch needed
+    $ argus --config config.yaml test-rule rules/my_rule.yaml --days 1  # try a rule on past data, nothing is sent
+    $ argus --config config.yaml --verbose                             # run the daemon
 
 ``validate`` loads the config and every rule, builds the alerters, reports each error and exits with status 1 if
 there is any. The argument ``--verbose`` sets it to display INFO level messages; ``--rule example_frequency.yaml``
@@ -85,14 +85,14 @@ Stop the daemon with ``SIGTERM``: running rules finish and the writeback buffer 
 ATT&CK Navigator layer
 ----------------------
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3.
+   New in Argus Alerter.
 
 ::
 
-    $ elastalert --config config.yaml mitre-layer -o coverage.json
+    $ argus --config config.yaml mitre-layer -o coverage.json
 
 ``mitre-layer`` loads every rule, like ``validate``, and writes an `ATT&CK Navigator
 <https://mitre-attack.github.io/attack-navigator/>`_ layer (format 4.5) of their :ref:`mitre_attack <mitre_attack>`
@@ -106,14 +106,14 @@ comment and metadata name those rules and their files. Rules with ``is_enabled: 
 Listing the options of a rule type: ``rule-types``
 --------------------------------------------------
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3.
+   New in Argus Alerter.
 
 ::
 
-    $ elastalert rule-types spike_aggregation
+    $ argus rule-types spike_aggregation
 
 ``rule-types`` prints as JSON the options specific to a rule type: ``required``, ``one_of`` (groups of which at least one
 is needed) and ``optional``, each with its type, default and a description. Without a type it lists them all. Neither
@@ -127,18 +127,18 @@ As a Docker container
 
 The repository contains a ``Dockerfile`` (Debian slim, non-root user uid 10001, about 140 MB). Build the image::
 
-    $ docker build -t elastalert3 .
+    $ docker build -t argus .
 
-- The working directory is ``/opt/elastalert``, so ``rules_folder: rules`` means ``/opt/elastalert/rules``.
-- The default command is ``--config /opt/elastalert/config.yaml``. Any other argument replaces it, for example
-  ``docker run --rm elastalert3 validate`` or ``... test-rule rules/x.yaml --days 1``.
+- The working directory is ``/opt/argus``, so ``rules_folder: rules`` means ``/opt/argus/rules``.
+- The default command is ``--config /opt/argus/config.yaml``. Any other argument replaces it, for example
+  ``docker run --rm Argus Alerter validate`` or ``... test-rule rules/x.yaml --days 1``.
 - ``sh`` is present in the image for the ``command`` alerter.
 - The writeback indices are not created automatically: run ``create-index`` once.
 
 The following example assumes an Elasticsearch container has already been started with Docker, on the default Docker
 network ``es_default``.
 
-Create a rule directory and rules file in addition to elastalert.yaml, and then mount both into the ElastAlert 3 container:
+Create a rule directory and rules file in addition to elastalert.yaml, and then mount both into the Argus Alerter container:
 
 .. code-block::
 
@@ -150,7 +150,7 @@ elastalert.yaml
 
 .. code-block:: yaml
 
-    rules_folder: /opt/elastalert/rules
+    rules_folder: /opt/argus/rules
 
     run_every:
       seconds: 10
@@ -208,15 +208,15 @@ Create the indices, then start the container:
 .. code-block::
 
     docker run --rm --net=es_default \
-    -v $(pwd)/elastalert.yaml:/opt/elastalert/config.yaml:ro \
-    elastalert3 --config /opt/elastalert/config.yaml create-index
+    -v $(pwd)/elastalert.yaml:/opt/argus/config.yaml:ro \
+    argus --config /opt/argus/config.yaml create-index
 
-    docker run --net=es_default -d --name elastalert --restart=always \
-    -v $(pwd)/elastalert.yaml:/opt/elastalert/config.yaml:ro \
-    -v $(pwd)/rules:/opt/elastalert/rules:ro \
-    elastalert3 --config /opt/elastalert/config.yaml --verbose
+    docker run --net=es_default -d --name argus --restart=always \
+    -v $(pwd)/elastalert.yaml:/opt/argus/config.yaml:ro \
+    -v $(pwd)/rules:/opt/argus/rules:ro \
+    argus --config /opt/argus/config.yaml --verbose
 
-    docker logs -f elastalert
+    docker logs -f argus
 
 Environment variables override the connection settings, as in ElastAlert 2: ``ES_HOST``, ``ES_HOSTS``, ``ES_PORT``,
 ``ES_USERNAME``, ``ES_PASSWORD``, ``ES_API_KEY``, ``ES_BEARER``, ``ES_USE_SSL``, ``ES_URL_PREFIX``. Environment
@@ -229,7 +229,7 @@ As a Kubernetes deployment
 
 The Docker image can be used directly as a Kubernetes deployment. There is no Helm chart.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Do not run two instances against the same writeback index: they would alert twice (same as two ElastAlert 2
@@ -256,7 +256,7 @@ this frequency rule as a template::
     email:
     - "elastalert@example.com"
 
-``name`` is the unique name for this rule. ElastAlert 3 will not start if two
+``name`` is the unique name for this rule. Argus Alerter will not start if two
 rules share the same name.
 
 ``type``: Each rule has a different type which may take different parameters.
@@ -287,15 +287,15 @@ changed with the ``smtp_host`` option.
 There are many other optional configuration options, see :ref:`Common
 configuration options <commonconfig>`.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    ``es_host`` and ``es_port`` inside a rule must be identical to ``config.yaml``: every rule queries the cluster of
    the global configuration. A rule pointing at another cluster is rejected at load.
 
-All documents must have a timestamp field. ElastAlert 3 will try to use
+All documents must have a timestamp field. Argus Alerter will try to use
 ``@timestamp`` by default, but this can be changed with the ``timestamp_field``
-option. By default, ElastAlert 3 uses ISO8601 timestamps, though unix timestamps
+option. By default, Argus Alerter uses ISO8601 timestamps, though unix timestamps
 are supported by setting ``timestamp_type``.
 
 As is, this rule means "Send an email to elastalert@example.com when there are
@@ -307,7 +307,7 @@ See :ref:`the testing section for more details <testing>` on how to test a speci
 Operational Review
 ==================
 
-When ElastAlert 3 runs with ``--verbose``, the output on standard error will resemble the following::
+When Argus Alerter runs with ``--verbose``, the output on standard error will resemble the following::
 
     INFO:elastalert:Queried rule Example rule from 2026-01-15 14:22 UTC to 2026-01-15 15:07 UTC: 5 hits
     INFO:elastalert:Ran Example rule from 2026-01-15 14:22 UTC to 2026-01-15 15:07 UTC: 5 query hits (0 already seen), 0 matches, 0 alerts sent
@@ -316,12 +316,12 @@ Let's break down the response to see what's happening.
 
 ``Queried rule Example rule from 2026-01-15 14:22 UTC to 2026-01-15 15:07 UTC: 5 hits``
 
-ElastAlert 3 periodically queries the most recent ``buffer_time`` (default 45
+Argus Alerter periodically queries the most recent ``buffer_time`` (default 45
 minutes) for data matching the filters. Here we see that it matched 5 hits.
 
 ``Ran Example rule from 2026-01-15 14:22 UTC to 2026-01-15 15:07 UTC: 5 query hits (0 already seen), 0 matches, 0 alerts sent``
 
-The line means ElastAlert 3 has finished processing the rule. For large time
+The line means Argus Alerter has finished processing the rule. For large time
 periods, sometimes multiple queries may be run, but their data will be processed
 together. ``query hits`` is the number of documents that are downloaded from
 Elasticsearch, ``already seen`` refers to documents that were already counted in
@@ -336,7 +336,7 @@ index, so that a restart resumes from here.
 The default ``run_every`` is 5 minutes, meaning the rule runs again 5 minutes later,
 with its time range shifted forward 5 minutes.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Each rule runs in its own task on its own schedule (``max_threads`` limits how many run at the same time), so
@@ -364,9 +364,9 @@ If an error occurred, such as an unreachable SMTP server, you will see an
 ``ERROR:elastalert:Error while running alert email: ...`` line. Only the failed
 alerter is retried later.
 
-Note that if you stop ElastAlert 3 and then run it again later, it will look up
+Note that if you stop Argus Alerter and then run it again later, it will look up
 ``elastalert_status`` and begin querying at the end time of the last query. This
-is to prevent duplication or skipping of alerts if ElastAlert 3 is restarted.
+is to prevent duplication or skipping of alerts if Argus Alerter is restarted.
 
 By using the ``--debug`` flag instead of ``--verbose``, the body of email will
 instead be logged and the email will not be sent. In addition, the queries will
@@ -376,7 +376,7 @@ Disabling a Rule
 ================
 
 To stop a rule from executing, add or adjust the `is_enabled` option inside the
-rule's YAML file to `false`. When ElastAlert 3 reloads the rules it will detect
+rule's YAML file to `false`. When Argus Alerter reloads the rules it will detect
 that the rule has been disabled and prevent it from executing. The rule reload
 interval defaults to 5 minutes but can be adjusted via the `run_every`
 configuration option.
@@ -385,7 +385,7 @@ Optionally, once a rule has been disabled it is safe to remove the rule file, if
 there is no intention of re-activating the rule. However, be aware that removing
 a rule file without first disabling it will _not_ disable the rule!
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Removing a rule file stops the rule at the next reload. A reloaded rule keeps its state (position, already seen

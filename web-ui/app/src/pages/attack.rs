@@ -71,12 +71,12 @@ pub fn Attack() -> impl IntoView {
         }
         let max = techniques.iter().filter_map(|x| x["score"].as_u64()).max().unwrap_or(1);
         let l = json!({
-            "name": "elastalert3", "domain": "enterprise-attack",
+            "name": "Argus Alerter", "domain": "enterprise-attack",
             "versions": {"attack": data.ok().map(|v| s(&v, "version").split('.').next().unwrap_or("").to_string()).unwrap_or_default(), "navigator": "5.3.2", "layer": "4.5"},
             "techniques": techniques, "gradient": {"colors": ["#ffffff", "#3182bd"], "minValue": 0, "maxValue": max},
             "layout": {"layout": "side", "showID": true}, "sorting": 3,
         });
-        download("elastalert3-attack-layer.json", "application/json", &serde_json::to_string_pretty(&l).unwrap_or_default());
+        download("argus-attack-layer.json", "application/json", &serde_json::to_string_pretty(&l).unwrap_or_default());
     };
     view! {
         <div class="page" style="max-width: none">

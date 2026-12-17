@@ -69,7 +69,7 @@ pub struct Progress {
     pub tokens_out: u64,
 }
 
-const SYSTEM: &str = "You write alert rules for ElastAlert 3, an alerting daemon compatible with ElastAlert 2: one YAML \
+const SYSTEM: &str = "You write alert rules for Argus Alerter, an alerting daemon compatible with ElastAlert 2: one YAML \
 file per rule, run every minute over Elasticsearch / OpenSearch indices.
 
 Method:
@@ -97,7 +97,7 @@ a clear subject naming the entity, in the user's language. Placeholders are `{0}
 Rule types:
 ";
 
-const SYSTEM_HUNT: &str = "You write threat hunts for ElastAlert 3, an alerting daemon compatible with ElastAlert 2. A hunt is a rule file that \
+const SYSTEM_HUNT: &str = "You write threat hunts for Argus Alerter, an alerting daemon compatible with ElastAlert 2. A hunt is a rule file that \
 the daemon never runs: an analyst runs it on demand over a long range (days to weeks) and reads what it returns to look for an attacker \
 behaviour. It is a wide net tuned for reading, not for alerting.
 
@@ -136,7 +136,7 @@ combined with AND. Exclude the known benign producers with `must_not` when you s
 Rule types:
 ";
 
-const SYSTEM_EXCEPTION: &str = "You write exceptions for ElastAlert 3 rules. A rule keeps alerting on something harmless; an exception is an entry of the \
+const SYSTEM_EXCEPTION: &str = "You write exceptions for Argus Alerter rules. A rule keeps alerting on something harmless; an exception is an entry of the \
 rule's `exceptions` list that removes such documents from what the rule sees, so no rule type counts them. You get the rule file and the document of one \
 alert, and you write the entry that stops this alert and the same kind of activity, and nothing else.
 

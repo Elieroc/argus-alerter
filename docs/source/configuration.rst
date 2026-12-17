@@ -1,16 +1,16 @@
 Global Configuration
 ********************
 
-ElastAlert 3 has a global configuration file, ``config.yaml``, which defines several aspects of its operation:
+Argus Alerter has a global configuration file, ``config.yaml``, which defines several aspects of its operation:
 
-``buffer_time``: ElastAlert 3 will continuously query against a window from the present to ``buffer_time`` ago.
-This way, logs can be back filled up to a certain extent and ElastAlert 3 will still process the events. This
+``buffer_time``: Argus Alerter will continuously query against a window from the present to ``buffer_time`` ago.
+This way, logs can be back filled up to a certain extent and Argus Alerter will still process the events. This
 may be overridden by individual rules. This option is ignored for rules where ``use_count_query`` or ``use_terms_query``
 is set to true. Note that back filled data may not always trigger count based alerts as if it was queried in real time.
 
-``es_host``: The host name of the Elasticsearch cluster where ElastAlert 3 records metadata about its searches.
-When ElastAlert 3 is started, it will query for information about the time that it was last run. This way,
-even if ElastAlert 3 is stopped and restarted, it will never miss data or look at the same events twice. It will also specify the default cluster for each rule to run on.
+``es_host``: The host name of the Elasticsearch cluster where Argus Alerter records metadata about its searches.
+When Argus Alerter is started, it will query for information about the time that it was last run. This way,
+even if Argus Alerter is stopped and restarted, it will never miss data or look at the same events twice. It will also specify the default cluster for each rule to run on.
 The environment variable ``ES_HOST`` will override this field.
 For multiple host Elasticsearch clusters see ``es_hosts`` parameter.
 
@@ -22,7 +22,7 @@ be specified in the ``es_host`` parameter. The ``es_hosts`` parameter can be ove
 within each rule. This value can be specified as ``host:port`` if overriding the default port.
 The environment variable ``ES_HOSTS`` will override this field, and can be specified as a comma-separated value to denote multiple hosts.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Failover: on a connection error the next host of the list is tried. ``es_hosts`` cannot be overridden by a rule
@@ -32,7 +32,7 @@ The environment variable ``ES_HOSTS`` will override this field, and can be speci
 ``use_ssl``: Optional; whether or not to connect to ``es_host`` using TLS; set to ``True`` or ``False``.
 The environment variable ``ES_USE_SSL`` will override this field.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    TLS, ``verify_certs``, ``ca_certs``, ``client_cert`` and ``client_key`` are implemented but have **never been
@@ -43,7 +43,7 @@ The environment variable ``ES_USE_SSL`` will override this field.
 
 ``ssl_show_warn``: Optional; suppress TLS and certificate related warnings; set to ``True`` or ``False``. The default is ``True``.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Accepted and ignored.
@@ -67,7 +67,7 @@ The environment variable ``ES_USE_SSL`` will override this field.
 
 ``es_send_get_body_as``: Optional; Method for querying Elasticsearch - ``GET``, ``POST`` or ``source``. The default is ``GET``
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Accepted and ignored: searches are always sent as ``POST`` with a JSON body.
@@ -75,20 +75,20 @@ The environment variable ``ES_USE_SSL`` will override this field.
 
 ``es_conn_timeout``: Optional; sets timeout for connecting to and reading from ``es_host``; defaults to ``20``.
 
-``rules_loader``: Optional; sets the loader class to be used by ElastAlert 3 to retrieve rules and hashes.
+``rules_loader``: Optional; sets the loader class to be used by Argus Alerter to retrieve rules and hashes.
 Defaults to ``FileRulesLoader`` if not set.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Only the built-in file loader exists. Custom Python loaders cannot be loaded.
 
 
-``rules_folder``: The name of the folder or a list of folders which contains rule configuration files. ElastAlert 3 will load all
-files in this folder, and all subdirectories, that end in .yaml. If the contents of this folder change, ElastAlert 3 will load, reload
+``rules_folder``: The name of the folder or a list of folders which contains rule configuration files. Argus Alerter will load all
+files in this folder, and all subdirectories, that end in .yaml. If the contents of this folder change, Argus Alerter will load, reload
 or remove rules based on their respective config files. (only required when using ``FileRulesLoader``).
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Rule files are checked every ``run_every`` (hash of the rule file and of its ``import`` files). A changed rule
@@ -96,26 +96,26 @@ or remove rules based on their respective config files. (only required when usin
    reported and the previous version of the rule keeps running.
 
 
-``scan_subdirectories``: Optional; Sets whether or not ElastAlert 3 should recursively descend the rules directory - ``true`` or ``false``. The default is ``true``
+``scan_subdirectories``: Optional; Sets whether or not Argus Alerter should recursively descend the rules directory - ``true`` or ``false``. The default is ``true``
 
-``run_every``: How often ElastAlert 3 should query Elasticsearch. ElastAlert 3 will remember the last time
+``run_every``: How often Argus Alerter should query Elasticsearch. Argus Alerter will remember the last time
 it ran the query for a given rule, and periodically query from that time until the present. The format of
-this field is a nested unit of time, such as ``minutes: 5``. This is how time is defined in every ElastAlert 3
+this field is a nested unit of time, such as ``minutes: 5``. This is how time is defined in every Argus Alerter
 configuration.
 
 .. _run_every_by_type:
 
 ``run_every_by_type``: A default ``run_every`` per rule type, as a map of rule type to time, such as ``baseline: {hours: 1}``.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   New in ElastAlert 3. The ``run_every`` of a rule is, by priority: its own ``run_every``, the one of its type in
+   New in Argus Alerter. The ``run_every`` of a rule is, by priority: its own ``run_every``, the one of its type in
    ``run_every_by_type``, then the global ``run_every``. An unknown rule type or a time of 0 or less is rejected at load.
 
 ``misfire_grace_time``: If the rule scheduler is running behind, due to large numbers of rules or long-running rules, this grace time settings allows a rule to still be executed, provided its next scheduled runt time is no more than this grace period, in seconds, overdue. The default is 5 seconds.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Accepted and ignored: each rule runs in its own task, there is no shared scheduler to fall behind.
@@ -125,12 +125,12 @@ configuration.
 
 ``max_query_size``: The maximum number of documents that will be downloaded from Elasticsearch in a single query. The
 default is 10,000, and if you expect to get near this number, consider using ``use_count_query`` for the rule. If this
-limit is reached, ElastAlert 3 will `scroll <https://www.elastic.co/guide/en/elasticsearch/reference/current/search-request-scroll.html>`_
+limit is reached, Argus Alerter will `scroll <https://www.elastic.co/guide/en/elasticsearch/reference/current/search-request-scroll.html>`_
 using the size of ``max_query_size`` through the set amount of pages, when ``max_scrolling_count`` is set or until processing all results.
 
 ``max_scrolling_count``: The maximum amount of pages to scroll through. The default is ``990``, to avoid a stack overflow error due to Python's stack limit of 1000. For example, if this value is set to ``5`` and the ``max_query_size`` is set to ``10000`` then ``50000`` documents will be downloaded at most.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Paging uses point in time + ``search_after`` on Elasticsearch 7.12 and newer, scroll otherwise. It is iterative, so
@@ -139,7 +139,7 @@ using the size of ``max_query_size`` through the set amount of pages, when ``max
 
 ``max_threads``: The maximum number of concurrent threads available to process scheduled rules. Large numbers of long-running rules may require this value be increased, though this could overload the Elasticsearch cluster if too many complex queries are running concurrently. Default is 10.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Bounds the number of rules that run at the same time. Each rule is a task of its own.
@@ -150,38 +150,38 @@ using the size of ``max_query_size`` through the set amount of pages, when ``max
 ``max_aggregation``: The maximum number of alerts to aggregate together. If a rule has ``aggregation`` set, all
 alerts occuring within a timeframe will be sent together. The default is 10,000.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    Accepted and ignored.
 
 
-``old_query_limit``: The maximum time between queries for ElastAlert 3 to start at the most recently run query.
-When ElastAlert 3 starts, for each rule, it will search ``elastalert_metadata`` for the most recently run query and start
+``old_query_limit``: The maximum time between queries for Argus Alerter to start at the most recently run query.
+When Argus Alerter starts, for each rule, it will search ``elastalert_metadata`` for the most recently run query and start
 from that time, unless it is older than ``old_query_limit``, in which case it will start from the present time. The default is one week.
 
-``disable_rules_on_error``: If true, ElastAlert 3 will disable rules which throw uncaught (not EAException) exceptions. It
+``disable_rules_on_error``: If true, Argus Alerter will disable rules which throw uncaught (not EAException) exceptions. It
 will upload a traceback message to ``elastalert_metadata`` and if ``notify_email`` is set, send an email notification. The
-rule will no longer be run until either ElastAlert 3 restarts or the rule file has been modified. This defaults to True.
+rule will no longer be run until either Argus Alerter restarts or the rule file has been modified. This defaults to True.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    An "uncaught exception" is a panic in the Rust code. Ordinary errors (Elasticsearch unreachable, bad query,
    missing timestamp field, alerter failure) never disable a rule; the next run retries.
 
 
-``show_disabled_rules``: If true, ElastAlert 3 show the disable rules' list when finishes the execution. This defaults to True.
+``show_disabled_rules``: If true, Argus Alerter show the disable rules' list when finishes the execution. This defaults to True.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    The list is logged every ``run_every``, only when some rules are disabled.
 
 
-``notify_alert``: List of alerters to execute upon encountering a system error. System errors occur when an unexpected exception is thrown during rule processing. For additional notifications, such as when ElastAlert 3 background tests encounter problems, or when connectivity to the data storage system is lost, enable ``notify_all_errors``. 
+``notify_alert``: List of alerters to execute upon encountering a system error. System errors occur when an unexpected exception is thrown during rule processing. For additional notifications, such as when Argus Alerter background tests encounter problems, or when connectivity to the data storage system is lost, enable ``notify_all_errors``. 
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    **Not supported**: the option is accepted and ignored. Use ``notify_email``.
@@ -195,7 +195,7 @@ Included fields in a system notification are:
 - timestamp: The time that the error occurred
 - rule: Rule object if the error occurred during the processing of a rule, otherwise will be empty/None.
 
-The following example shows how all ElastAlert 3 system errors can be delivered to both a Matrix chat server and an email address.
+The following example shows how all Argus Alerter system errors can be delivered to both a Matrix chat server and an email address.
 
 .. code-block:: yaml
 
@@ -208,19 +208,19 @@ The following example shows how all ElastAlert 3 system errors can be delivered 
     email:
     - jason@some-domain.com
     smtp_host: some-mail-host.com
-    from_addr: "ElastAlert 3 <sysadmin@some-server.com>"
-    smtp_auth_file: /opt/elastalert2/smtp.auth
+    from_addr: "Argus Alerter <sysadmin@some-server.com>"
+    smtp_auth_file: /opt/argus2/smtp.auth
     matrixhookshot_webhook_url: https://some-matrix-server/webhook/xyz
 
 ``notify_all_errors``: If true, notification emails will be sent on additional system errors. This can cause a large number of emails to be sent when connectivity to Elasticsearch is lost. When set to false, only unexpected, rule-specific errors will be sent.
 
 ``notify_email``: (DEPRECATED) An email address, or list of email addresses, to which notification emails will be sent upon encountering an unexpected rule error. The from address, SMTP host, and reply-to header can be set
-using ``from_addr``, ``smtp_host``, and ``email_reply_to`` options, respectively. By default, no emails will be sent. NOTE: This is a legacy method with limited email delivery support. Use the newer ``notify_alert`` setting to gain the full flexibility of ElastAlert 3's alerter library for system notifications.
+using ``from_addr``, ``smtp_host``, and ``email_reply_to`` options, respectively. By default, no emails will be sent. NOTE: This is a legacy method with limited email delivery support. Use the newer ``notify_alert`` setting to gain the full flexibility of Argus Alerter's alerter library for system notifications.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   ``notify_email`` is the way to get error notifications in ElastAlert 3. Operators are mailed when
+   ``notify_email`` is the way to get error notifications in Argus Alerter. Operators are mailed when
 
    - a rule panics (subject ``Uncaught exception in ElastAlert - <rule>``, with the panic location and a backtrace; it
      says whether the rule was disabled);
@@ -256,10 +256,10 @@ unless overwritten in the rule config. The default is "localhost".
 
 ``email_reply_to``: This sets the Reply-To header in emails. The default is the recipient address.
 
-``aws_region``: This makes ElastAlert 3 to sign HTTP requests when using Amazon OpenSearch Service. It'll use instance role keys to sign the requests.
+``aws_region``: This makes Argus Alerter to sign HTTP requests when using Amazon OpenSearch Service. It'll use instance role keys to sign the requests.
 The environment variable ``AWS_DEFAULT_REGION`` will override this field.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    **Not supported**: AWS SigV4 signing of Elasticsearch requests. (The SNS, SQS and SES alerters sign their own requests.)
@@ -268,16 +268,16 @@ The environment variable ``AWS_DEFAULT_REGION`` will override this field.
 ``profile``: AWS profile to use when signing requests to Amazon OpenSearch Service, if you don't want to use the instance role keys.
 The environment variable ``AWS_DEFAULT_PROFILE`` will override this field.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    **Not supported.**
 
 
-``replace_dots_in_field_names``: If ``True``, ElastAlert 3 replaces any dots in field names with an underscore before writing documents to Elasticsearch.
+``replace_dots_in_field_names``: If ``True``, Argus Alerter replaces any dots in field names with an underscore before writing documents to Elasticsearch.
 The default value is ``False``. Elasticsearch 2.0 - 2.3 does not support dots in field names.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    **Not supported.**
@@ -305,7 +305,7 @@ Example usage and resulting formatted timestamps::
 
 .. _ea3_config:
 
-Options specific to ElastAlert 3
+Options specific to Argus Alerter
 ================================
 
 ``use_pit``: Use point in time + ``search_after`` to page through results when the cluster supports it

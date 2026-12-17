@@ -1,14 +1,14 @@
 Introduction
 ************
 
-ElastAlert 3 is a simple framework for alerting on anomalies, spikes, or other patterns of interest from data in `Elasticsearch <https://www.elastic.co/elasticsearch/>`_ and `OpenSearch <https://opensearch.org/>`_.
+Argus Alerter is a simple framework for alerting on anomalies, spikes, or other patterns of interest from data in `Elasticsearch <https://www.elastic.co/elasticsearch/>`_ and `OpenSearch <https://opensearch.org/>`_.
 
-If you have data being written into Elasticsearch in near real time and want to be alerted when that data matches certain patterns, ElastAlert 3 is the tool for you.
+If you have data being written into Elasticsearch in near real time and want to be alerted when that data matches certain patterns, Argus Alerter is the tool for you.
 
 Overview
 ========
 
-We designed ElastAlert 3 to be :ref:`reliable <reliability>`, highly :ref:`modular <modularity>`, and easy to setup.
+We designed Argus Alerter to be :ref:`reliable <reliability>`, highly :ref:`modular <modularity>`, and easy to setup.
 
 It works by combining Elasticsearch with two types of components, rules and alerts.
 The datasource, typically Elasticsearch, is periodically queried and the data is passed to the rule type, which determines when
@@ -16,7 +16,7 @@ a match is found. When a match occurs, it is given to one or more alerts, which 
 
 This is configured by a set of rules, each of which defines a query, a rule type, and a set of alerts.
 
-Several rule types with common monitoring paradigms are included with ElastAlert 3:
+Several rule types with common monitoring paradigms are included with Argus Alerter:
 
 - "Match where there are X events in Y time" (``frequency`` type)
 - "Match when the rate of events increases or decreases" (``spike`` type)
@@ -29,15 +29,15 @@ Several rule types with common monitoring paradigms are included with ElastAlert
 - "Match when a metric computed by an Elasticsearch aggregation crosses a threshold" (``metric_aggregation``,
   ``percentage_match`` and ``spike_aggregation`` types)
 - "Match when events of several searches happen on the same machine, IP or user within some time" (``correlation`` type,
-  new in ElastAlert 3)
+  new in Argus Alerter)
 - "Match when something moves too far, too fast between two events (impossible travel)" (``geo_velocity`` type, new in
-  ElastAlert 3)
-- "Match when events come at regular intervals (malware beaconing)" (``beacon`` type, new in ElastAlert 3)
-- "Match when the number of events is abnormal for this hour of the week" (``baseline`` type, new in ElastAlert 3)
-- "Match when a source has been silent for longer than it usually is at this time of the week" (``log_loss`` type, new in ElastAlert 3)
-- "Match when an entity is far above its peers (a user sending 50 times more data than the median)" (``outlier`` type, new in ElastAlert 3)
-- "Match when the alerts of a host or a user add up to a risk limit" (``risk`` type, new in ElastAlert 3)
-- "Match when a rarely seen term appears in a field" (``new_term`` type with ``max_occurrences``, new in ElastAlert 3)
+  Argus Alerter)
+- "Match when events come at regular intervals (malware beaconing)" (``beacon`` type, new in Argus Alerter)
+- "Match when the number of events is abnormal for this hour of the week" (``baseline`` type, new in Argus Alerter)
+- "Match when a source has been silent for longer than it usually is at this time of the week" (``log_loss`` type, new in Argus Alerter)
+- "Match when an entity is far above its peers (a user sending 50 times more data than the median)" (``outlier`` type, new in Argus Alerter)
+- "Match when the alerts of a host or a user add up to a risk limit" (``risk`` type, new in Argus Alerter)
+- "Match when a rarely seen term appears in a field" (``new_term`` type with ``max_occurrences``, new in Argus Alerter)
 
 Currently, we have support built in for these alert types:
 
@@ -90,7 +90,7 @@ Currently, we have support built in for these alert types:
 
 The Grafana IRM and Squadcast integrations use the HTTP POST alerter.
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
    All 44 alerters of ElastAlert 2 are ported. Rule types, alerters, rule loaders and match enhancements are compiled
@@ -104,17 +104,17 @@ In addition to this basic usage, there are many other features that make alerts 
 - Separate alerts by using a unique key field
 - Intercept and enhance match data
 
-To get started, check out :ref:`Running ElastAlert 3 For The First Time <tutorial>`.
+To get started, check out :ref:`Running Argus Alerter For The First Time <tutorial>`.
 
 .. _reliability:
 
 Reliability
 ===========
 
-ElastAlert 3 has several features to make it more reliable in the event of restarts or Elasticsearch unavailability:
+Argus Alerter has several features to make it more reliable in the event of restarts or Elasticsearch unavailability:
 
-- ElastAlert 3 :ref:`saves its state to Elasticsearch <metadata>` and, when started, will resume where previously stopped
-- If Elasticsearch is unresponsive, ElastAlert 3 will wait until it recovers before continuing
+- Argus Alerter :ref:`saves its state to Elasticsearch <metadata>` and, when started, will resume where previously stopped
+- If Elasticsearch is unresponsive, Argus Alerter will wait until it recovers before continuing
 - Alerts which throw errors may be automatically retried for a period of time
 - Unsent alerts and open aggregation groups are read back from Elasticsearch at startup
 - Each alerter of a rule keeps its own delivery state: if Slack is down and email works, only Slack is retried
@@ -125,7 +125,7 @@ ElastAlert 3 has several features to make it more reliable in the event of resta
 Modularity
 ==========
 
-ElastAlert 3 has three main components:
+Argus Alerter has three main components:
 
 Rule types
 ----------
@@ -143,6 +143,6 @@ Enhancements
 ------------
 
 Enhancements are a way of intercepting an alert and modifying or enhancing it in some way. They are passed the match dictionary before it is given
-to the alerter. In ElastAlert 3 they are Rust modules compiled into the binary. See :doc:`enhancements`.
+to the alerter. In Argus Alerter they are Rust modules compiled into the binary. See :doc:`enhancements`.
 
 All three are part of the binary. New ones are added in Rust and the binary is rebuilt; see :doc:`extending`.

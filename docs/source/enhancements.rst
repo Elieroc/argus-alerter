@@ -3,10 +3,10 @@
 Match Enhancements
 ******************
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   In ElastAlert 2 match enhancements are Python classes. ElastAlert 3 cannot run Python, so the modules are written
+   In ElastAlert 2 match enhancements are Python classes. Argus Alerter cannot run Python, so the modules are written
    in Rust and compiled into the binary. ElastAlert 2's ``TimeEnhancement`` is included; the ``rust.*`` modules are
    new, and a rule using one of them does not load in ElastAlert 2.
 
@@ -375,8 +375,8 @@ Example: a module that lowercases a field.
        }
 
 4. ``cargo test lowercase``, then use it: ``- rust.lowercase: {field: user.name}``. Check a rule with
-   ``elastalert --config config.yaml validate``, and its alerts with
-   ``elastalert test-rule rule.yaml --data docs.json --alert``.
+   ``argus --config config.yaml validate``, and its alerts with
+   ``argus test-rule rule.yaml --data docs.json --alert``.
 
 Helpers available in the file: ``opts_map`` (the options as a map, with an error naming the module when they are
 missing), ``opt_str`` (a required text option), ``check_keys`` (rejects unknown options), ``set_path`` (sets a dotted

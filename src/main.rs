@@ -46,7 +46,7 @@ use writeback::Writeback;
 #[global_allocator]
 static GLOBAL: metrics::Tracking = metrics::Tracking;
 
-/// ElastAlert-compatible alerting daemon for Elasticsearch / OpenSearch.
+/// Argus Alerter: alerting daemon for Elasticsearch / OpenSearch, compatible with ElastAlert 2 rules.
 #[derive(Parser)]
 #[command(version)]
 struct Args {
@@ -62,7 +62,7 @@ struct Args {
     /// Log level: error, warn, info, debug or trace (overrides --verbose/--debug; RUST_LOG is read when absent)
     #[arg(long = "log-level", value_name = "LEVEL", global = true)]
     log_level: Option<String>,
-    /// Prefix every log line with a local timestamp (or set ELASTALERT_LOG_TIMESTAMPS=1)
+    /// Prefix every log line with a local timestamp (or set ARGUS_LOG_TIMESTAMPS=1)
     #[arg(long = "log-timestamps", global = true)]
     log_timestamps: bool,
     /// Run only this rule (file name inside the rules folder, or a path)
@@ -150,7 +150,7 @@ async fn wait_until_responsive(es: &Es, index: &str, patience: time::Dur) -> Res
         }
         tokio::time::sleep(Duration::from_secs(1)).await;
     }
-    bail!("writeback index \"{index}\" not reachable; is ES up and did you run `elastalert create-index`?")
+    bail!("writeback index \"{index}\" not reachable; is ES up and did you run `argus create-index`?")
 }
 
 /// `--silence`: write a silence doc and exit.
@@ -508,7 +508,7 @@ async fn main() -> Result<()> {
     let args = Args::parse();
     let default = if args.debug || args.verbose || matches!(args.cmd, Some(Cmd::TestRule(_))) { log::LevelFilter::Info } else { log::LevelFilter::Warn };
     let level = logger::Logger::parse_level(args.log_level.as_deref()).unwrap_or(default);
-    let timestamps = args.log_timestamps || std::env::var_os("ELASTALERT_LOG_TIMESTAMPS").is_some_and(|v| !v.is_empty() && v != "0");
+    let timestamps = args.log_timestamps || std::env::var_os("ARGUS_LOG_TIMESTAMPS").is_some_and(|v| !v.is_empty() && v != "0");
     logger::Logger::new(level, timestamps).install(args.es_debug);
 
     if let Some(Cmd::TestRule(t)) = args.cmd {

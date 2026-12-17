@@ -1,4 +1,4 @@
-//! elastalert3 Android app.
+//! Argus Alerter Android app.
 //!
 //! - The home screen (`ui/index.html`) sets the account and shows the notifier's state.
 //! - "Open the console" signs in from Rust, hands the session cookie to the web view and opens the web UI of the

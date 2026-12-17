@@ -11,7 +11,7 @@ WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 RUN mkdir src && echo 'fn main() {}' > src/main.rs \
  && cargo build --release --locked \
- && rm -rf src target/release/elastalert target/release/deps/elastalert* target/release/.fingerprint/elastalert*
+ && rm -rf src target/release/argus target/release/deps/argus* target/release/.fingerprint/argus*
 
 COPY src ./src
 COPY mappings ./mappings
@@ -19,7 +19,7 @@ COPY attack ./attack
 # COPY keeps the files' old timestamps: touch them, or cargo may keep the empty placeholder binary.
 RUN find src -type f -exec touch {} + \
  && cargo build --release --locked \
- && strip target/release/elastalert target/release/elastalert-test-rule
+ && strip target/release/argus target/release/argus-test-rule
 
 # ---- runtime ----
 # debian-slim rather than distroless: the `command` alerter may run `sh -c`.
@@ -27,17 +27,17 @@ FROM debian:bookworm-slim
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates \
  && rm -rf /var/lib/apt/lists/* \
- && useradd --system --uid 10001 --home-dir /opt/elastalert --shell /usr/sbin/nologin elastalert \
- && mkdir -p /opt/elastalert/rules \
- && chown -R elastalert /opt/elastalert
+ && useradd --system --uid 10001 --home-dir /opt/argus --shell /usr/sbin/nologin argus \
+ && mkdir -p /opt/argus/rules \
+ && chown -R argus /opt/argus
 
-COPY --from=build /src/target/release/elastalert /src/target/release/elastalert-test-rule /usr/local/bin/
-COPY NOTICE /usr/share/doc/elastalert3/NOTICE
-COPY omega /usr/share/elastalert3/omega
+COPY --from=build /src/target/release/argus /src/target/release/argus-test-rule /usr/local/bin/
+COPY NOTICE /usr/share/doc/argus/NOTICE
+COPY omega /usr/share/argus/omega
 
-USER elastalert
-WORKDIR /opt/elastalert
+USER argus
+WORKDIR /opt/argus
 # config.yaml and rules/ are mounted here; rules_folder is relative to the working directory.
 # ES_HOST, ES_PORT, ES_USERNAME, ES_PASSWORD, ES_API_KEY, ES_BEARER, ES_USE_SSL, ES_URL_PREFIX override the config.
-ENTRYPOINT ["elastalert"]
-CMD ["--config", "/opt/elastalert/config.yaml"]
+ENTRYPOINT ["argus"]
+CMD ["--config", "/opt/argus/config.yaml"]

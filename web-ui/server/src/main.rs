@@ -1,4 +1,4 @@
-//! elastalert3 web UI server.
+//! Argus Alerter web UI server.
 //!
 //! Serves the WebAssembly front end, signs users in, and forwards `/api/*` to the daemon's web API
 //! (`web_api_listen`) with the API token. The token never reaches the browser: users sign in with their own account
@@ -9,18 +9,18 @@
 //! may validate, test and convert rules, never change them.
 //!
 //! Environment:
-//! - `EA3_API_URL`: the daemon web API, default `http://127.0.0.1:3030`
-//! - `EA3_API_TOKEN` (or `ELASTALERT_WEB_API_TOKEN`): the daemon's `web_api_token`, required
-//! - `EA3_DATA`: folder of `users.json`, default `data`
-//! - `EA3_ADMIN_USER` / `EA3_ADMIN_PASSWORD`: the first admin, created when there is no account yet (without a
+//! - `ARGUS_API_URL`: the daemon web API, default `http://127.0.0.1:3030`
+//! - `ARGUS_API_TOKEN` (or `ARGUS_WEB_API_TOKEN`): the daemon's `web_api_token`, required
+//! - `ARGUS_DATA`: folder of `users.json`, default `data`
+//! - `ARGUS_ADMIN_USER` / `ARGUS_ADMIN_PASSWORD`: the first admin, created when there is no account yet (without a
 //!   password, a random one is printed once and must be changed at first sign-in)
-//! - `EA3_LISTEN`: address to serve on, default `0.0.0.0:8080`
-//! - `EA3_STATIC`: folder of the built front end, default `app/dist`
-//! - `EA3_COOKIE_SECURE`: `1` to mark the session cookie `Secure` (behind HTTPS)
-//! - `EA3_SESSION_HOURS`: session lifetime, default 12
+//! - `ARGUS_LISTEN`: address to serve on, default `0.0.0.0:8080`
+//! - `ARGUS_STATIC`: folder of the built front end, default `app/dist`
+//! - `ARGUS_COOKIE_SECURE`: `1` to mark the session cookie `Secure` (behind HTTPS)
+//! - `ARGUS_SESSION_HOURS`: session lifetime, default 12
 //!
 //! `ea3-web user list | add NAME admin|viewer | passwd NAME | role NAME admin|viewer | del NAME` manages the accounts
-//! from the command line (the password is read from `EA3_PASSWORD` or the first line of standard input).
+//! from the command line (the password is read from `ARGUS_PASSWORD` or the first line of standard input).
 
 mod services;
 mod users;
@@ -429,7 +429,7 @@ async fn proxy(State(app): State<Arc<App>>, req: Request) -> Response {
         Ok(r) => {
             let status = r.status();
             if status == StatusCode::UNAUTHORIZED {
-                return error(StatusCode::BAD_GATEWAY, "the daemon refused the API token: check EA3_API_TOKEN against web_api_token");
+                return error(StatusCode::BAD_GATEWAY, "the daemon refused the API token: check ARGUS_API_TOKEN against web_api_token");
             }
             let mut res = Response::builder().status(status);
             for h in [header::CONTENT_TYPE, header::CACHE_CONTROL] {
@@ -439,7 +439,7 @@ async fn proxy(State(app): State<Arc<App>>, req: Request) -> Response {
             }
             res.header("x-accel-buffering", "no").body(Body::from_stream(r.bytes_stream())).unwrap_or_else(|_| error(StatusCode::BAD_GATEWAY, "bad answer"))
         }
-        Err(e) => error(StatusCode::BAD_GATEWAY, &format!("cannot reach the elastalert3 API: {e}")),
+        Err(e) => error(StatusCode::BAD_GATEWAY, &format!("cannot reach the Argus Alerter API: {e}")),
     }
 }
 
@@ -520,7 +520,7 @@ fn env(name: &str, default: &str) -> String {
 /// The account commands: `ea3-web user ...`.
 fn user_command(store: &Store, args: &[String]) -> anyhow::Result<()> {
     let password = || -> anyhow::Result<String> {
-        if let Ok(p) = std::env::var("EA3_PASSWORD") {
+        if let Ok(p) = std::env::var("ARGUS_PASSWORD") {
             return Ok(p);
         }
         eprint!("password: ");
@@ -561,7 +561,7 @@ fn service_command(store: &services::Store, args: &[String]) -> anyhow::Result<(
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let data = std::path::PathBuf::from(env("EA3_DATA", "data"));
+    let data = std::path::PathBuf::from(env("ARGUS_DATA", "data"));
     let store = Arc::new(Store::open(&data.join("users.json"))?);
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().map(String::as_str) == Some("user") {
@@ -573,11 +573,11 @@ async fn main() -> anyhow::Result<()> {
         return service_command(&services, &args[1..]);
     }
     if store.is_empty() {
-        let name = env("EA3_ADMIN_USER", "admin");
-        match std::env::var("EA3_ADMIN_PASSWORD").ok().filter(|p| !p.is_empty()) {
+        let name = env("ARGUS_ADMIN_USER", "admin");
+        match std::env::var("ARGUS_ADMIN_PASSWORD").ok().filter(|p| !p.is_empty()) {
             Some(pw) => {
                 store.add(&name, Role::Admin, &pw, false)?;
-                println!("created the admin account {name:?} from EA3_ADMIN_PASSWORD");
+                println!("created the admin account {name:?} from ARGUS_ADMIN_PASSWORD");
             }
             None => {
                 let pw = users::random_password(20);
@@ -586,15 +586,15 @@ async fn main() -> anyhow::Result<()> {
             }
         }
     }
-    let token = std::env::var("EA3_API_TOKEN")
+    let token = std::env::var("ARGUS_API_TOKEN")
         .ok()
-        .or_else(|| std::env::var("ELASTALERT_WEB_API_TOKEN").ok())
+        .or_else(|| std::env::var("ARGUS_WEB_API_TOKEN").ok())
         .filter(|t| !t.is_empty())
-        .ok_or_else(|| anyhow::anyhow!("set EA3_API_TOKEN to the daemon's web_api_token"))?;
-    let api = env("EA3_API_URL", "http://127.0.0.1:3030").trim_end_matches('/').to_string();
-    let listen = env("EA3_LISTEN", "0.0.0.0:8080");
-    let dir = env("EA3_STATIC", "app/dist");
-    let hours: u64 = env("EA3_SESSION_HOURS", "12").parse().unwrap_or(12);
+        .ok_or_else(|| anyhow::anyhow!("set ARGUS_API_TOKEN to the daemon's web_api_token"))?;
+    let api = env("ARGUS_API_URL", "http://127.0.0.1:3030").trim_end_matches('/').to_string();
+    let listen = env("ARGUS_LISTEN", "0.0.0.0:8080");
+    let dir = env("ARGUS_STATIC", "app/dist");
+    let hours: u64 = env("ARGUS_SESSION_HOURS", "12").parse().unwrap_or(12);
     let app = Arc::new(App {
         api: api.clone(),
         token,
@@ -604,7 +604,7 @@ async fn main() -> anyhow::Result<()> {
         services,
         sessions: Mutex::default(),
         fails: Mutex::default(),
-        secure: matches!(env("EA3_COOKIE_SECURE", "0").as_str(), "1" | "true" | "yes"),
+        secure: matches!(env("ARGUS_COOKIE_SECURE", "0").as_str(), "1" | "true" | "yes"),
         lifetime: Duration::from_secs(hours * 3600),
     });
     let index = format!("{dir}/index.html");
@@ -628,7 +628,7 @@ async fn main() -> anyhow::Result<()> {
         .layer(SetResponseHeaderLayer::overriding(header::X_FRAME_OPTIONS, HeaderValue::from_static("DENY")))
         .layer(SetResponseHeaderLayer::overriding(header::REFERRER_POLICY, HeaderValue::from_static("no-referrer")));
     let listener = tokio::net::TcpListener::bind(&listen).await?;
-    println!("elastalert3 web UI on http://{listen} (API {api}, files {dir}, accounts {})", data.join("users.json").display());
+    println!("Argus Alerter web UI on http://{listen} (API {api}, files {dir}, accounts {})", data.join("users.json").display());
     axum::serve(listener, router)
         .with_graceful_shutdown(async {
             let _ = tokio::signal::ctrl_c().await;

@@ -1,4 +1,4 @@
-# Options specific to each rule type, served by `elastalert rule-types` and GET /rule-types on the API.
+# Options specific to each rule type, served by `argus rule-types` and GET /rule-types on the API.
 # Common options (index, filter, alert, realert, query_key on most types...) are in ruletypes.rst, not repeated here.
 # required: always needed. one_of: groups of which at least one member is needed. required_if: needed in a condition.
 # example: the smallest rule body that loads; the test in rule.rs removes each required option from it and expects a refusal.
@@ -112,8 +112,8 @@ new_term:
   - {name: fields, type: list, description: 'Fields to monitor; an entry that is itself a list is a composite key. query_key is used when fields is not set.'}
   - {name: query_key, type: string, description: Used as the field to monitor when fields is not set. Required with use_terms_query.}
   - {name: terms_window_size, type: timedelta, default: {days: 30}, description: Window of the initial query for the known terms. No term seen in it alerts.}
-  - {name: max_occurrences, type: integer, default: 0, description: 'A term seen at most this many times in terms_window_size still alerts, once. New in ElastAlert 3.'}
-  - {name: window_step_size, type: timedelta, default: {days: 1}, description: 'Ignored in ElastAlert 3, which gathers the known terms with one composite aggregation.'}
+  - {name: max_occurrences, type: integer, default: 0, description: 'A term seen at most this many times in terms_window_size still alerts, once. New in Argus Alerter.'}
+  - {name: window_step_size, type: timedelta, default: {days: 1}, description: 'Ignored in Argus Alerter, which gathers the known terms with one composite aggregation.'}
   - {name: alert_on_missing_field, type: boolean, default: false, description: Alert when a field is missing from a document.}
   - {name: use_terms_query, type: boolean, default: false, description: 'Get the terms with aggregation queries. One field only, which must also be query_key.'}
   - {name: terms_size, type: integer, default: 50, description: 'With use_terms_query, the number of buckets returned per query.'}
@@ -207,7 +207,7 @@ percentage_match:
   - {name: percentage_format_string, type: string, description: 'Python format string for the percentage, added to the match as percentage_formatted.'}
 
 correlation:
-  summary: Matches when events of several searches (the leaves) happen on the same query_key value within timeframe, combined with AND, OR, THEN, XOR, NOT. New in ElastAlert 3.
+  summary: Matches when events of several searches (the leaves) happen on the same query_key value within timeframe, combined with AND, OR, THEN, XOR, NOT. New in Argus Alerter.
   query: documents
   example: |
     query_key: host.name
@@ -224,7 +224,7 @@ correlation:
   optional: []
 
 geo_velocity:
-  summary: Matches an event too far from the previous event of the same query_key for the time between them (impossible travel). New in ElastAlert 3.
+  summary: Matches an event too far from the previous event of the same query_key for the time between them (impossible travel). New in Argus Alerter.
   query: documents
   example: |
     query_key: user.name
@@ -243,7 +243,7 @@ geo_velocity:
   - {name: geo_include, type: list, description: Fields of the previous event to copy into the match.}
 
 beacon:
-  summary: Matches when the events of a query_key value come at regular intervals (C2 beaconing). New in ElastAlert 3.
+  summary: Matches when the events of a query_key value come at regular intervals (C2 beaconing). New in Argus Alerter.
   query: documents
   example: |
     query_key: host.name
@@ -258,7 +258,7 @@ beacon:
   - {name: min_interval, type: timedelta, default: 0, description: Series whose mean gap is shorter than this are ignored.}
 
 baseline:
-  summary: Matches when the event count of the last bucket is too far from what is normal for the same bucket in the history. New in ElastAlert 3.
+  summary: Matches when the event count of the last bucket is too far from what is normal for the same bucket in the history. New in Argus Alerter.
   query: aggregation
   example: |
     bucket: {hours: 1}
@@ -275,7 +275,7 @@ baseline:
   - {name: terms_size, type: integer, default: 50, description: 'Number of query_key values followed, the most frequent of the history.'}
 
 log_loss:
-  summary: Matches a source that stopped sending logs for longer than it ever does at this time of the week. New in ElastAlert 3.
+  summary: Matches a source that stopped sending logs for longer than it ever does at this time of the week. New in Argus Alerter.
   query: aggregation
   example: |
     query_key: [organisation, event_src]
@@ -296,7 +296,7 @@ log_loss:
   - {name: min_group_size, type: integer, default: 3, description: Minimum number of judged sources of a group for a group match.}
 
 outlier:
-  summary: Matches an entity whose metric is at least outlier_factor times the median of its peers. New in ElastAlert 3.
+  summary: Matches an entity whose metric is at least outlier_factor times the median of its peers. New in Argus Alerter.
   query: aggregation
   example: |
     query_key: user.name
@@ -319,7 +319,7 @@ outlier:
   - {name: min_doc_count, type: integer, default: 1, description: Minimum number of events for an entity to be considered.}
 
 risk:
-  summary: Matches an entity whose risk, added up from the alerts of the other rules, reaches risk_threshold within timeframe. New in ElastAlert 3.
+  summary: Matches an entity whose risk, added up from the alerts of the other rules, reaches risk_threshold within timeframe. New in Argus Alerter.
   query: documents
   example: |
     risk_threshold: 100

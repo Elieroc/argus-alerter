@@ -7,7 +7,7 @@ Three weeks of hourly events before END (default Monday 2026-10-12T12:00Z, a who
   frank  10 +-1 an hour, 2000 in one past hour, 22 in the END-1h hour -> abnormal for mad, not for zscore
 Run, from tests/baseline (throwaway ES: docker run -d --rm -p 19200:9200 -e discovery.type=single-node
 -e xpack.security.enabled=false docker.elastic.co/elasticsearch/elasticsearch:8.15.3):
-  elastalert --config config.yaml --debug --start 2026-10-12T07:00:00Z --end 2026-10-12T12:05:00Z
+  argus --config config.yaml --debug --start 2026-10-12T07:00:00Z --end 2026-10-12T12:05:00Z
 Expected matches (bucket start, rule):  bob 10:00 and dave 10:00 (baseline.yaml), carol 09:00 (carol_none.yaml),
 frank 11:00 (frank_mad.yaml); none for frank_zscore.yaml."""
 import json, random, sys, urllib.request

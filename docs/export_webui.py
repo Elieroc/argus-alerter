@@ -33,7 +33,7 @@ GROUPS = [
 
 # One line per page, for the cards of the home page.
 DESC = {
-    "elastalert": "What ElastAlert 3 is, how it works and what it adds to ElastAlert 2.",
+    "elastalert": "What Argus Alerter is, how it works and what it adds to ElastAlert 2.",
     "running_elastalert": "Docker image, release build, first run and testing a rule.",
     "flags": "Command line flags of the daemon and its subcommands.",
     "configuration": "config.yaml: Elasticsearch connection, writeback, defaults, notifications.",

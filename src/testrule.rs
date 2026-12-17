@@ -1,4 +1,4 @@
-//! `elastalert test-rule` and `elastalert validate`.
+//! `argus test-rule` and `argus validate`.
 
 use crate::config::Config;
 use crate::engine::{Ctx, RuleState, Silences};

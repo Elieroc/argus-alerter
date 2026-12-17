@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "elastalert3",
+  "productName": "Argus Alerter",
   "version": "3.7.0",
   "identifier": "fr.neopipe.ea3",
   "build": {
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "elastalert3",
+        "title": "Argus Alerter",
         "width": 420,
         "height": 860
       }

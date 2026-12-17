@@ -2,7 +2,7 @@
 The expected hits (expected.json) were derived by hand from the events below, so a difference is a bug in the query or
 in the expectation, never "whatever the code does".
 
-Usage: python3 run.py http://127.0.0.1:19200 [path/to/elastalert]
+Usage: python3 run.py http://127.0.0.1:19200 [path/to/argus]
 
 With pySigma installed (`sigma` command, pysigma-backend-elasticsearch) every rule is also converted by
 `sigma convert -t lucene --without-pipeline` and run on a second index whose keyword fields lowercase, and both id sets

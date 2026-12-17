@@ -7,7 +7,7 @@ Four weeks of hourly events before END (default Tuesday 2026-10-13T12:00Z, a who
 and organisation beta (3 sources: x, y, z): all three stop 5 hours before END -> mass loss for beta.
 Run, from tests/log_loss (throwaway ES: docker run -d --rm -p 19200:9200 -e discovery.type=single-node
 -e xpack.security.enabled=false docker.elastic.co/elasticsearch/elasticsearch:8.15.3):
-  elastalert --config config.yaml --debug --start 2026-10-13T12:00:00Z --end 2026-10-13T12:05:00Z
+  argus --config config.yaml --debug --start 2026-10-13T12:00:00Z --end 2026-10-13T12:05:00Z
 Expected matches: acme/always, acme/gone, beta/x, beta/y, beta/z and one mass loss for beta (3 of 3; acme is 2 of 4, under mass_loss_ratio 0.75); not acme/office, not acme/fine."""
 import json, random, sys, urllib.request
 from datetime import datetime, timedelta, timezone

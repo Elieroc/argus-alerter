@@ -519,7 +519,7 @@ pub async fn test_alert(State(s): S, Json(b): Json<TestAlert>) -> ApiResult {
     let r = rule::load(&existing(&s, &b.path)?, &s.conf)?;
     let mut doc = b.doc.unwrap_or_default();
     doc.entry(r.timestamp_field.clone()).or_insert_with(|| json!(to_iso(now())));
-    doc.entry("message").or_insert_with(|| json!("elastalert3 test alert, sent from the web UI"));
+    doc.entry("message").or_insert_with(|| json!("Argus Alerter test alert, sent from the web UI"));
     let st = RuleState::new(r)?;
     let results = st.test_alerters(s.conf.custom_pretty_ts_format.as_deref(), doc).await;
     Ok(Json(json!({"results": results.into_iter().map(|(a, e)| json!({"alerter": a, "ok": e.is_none(), "error": e})).collect::<Vec<_>>()})))

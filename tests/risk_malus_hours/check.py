@@ -1,7 +1,7 @@
-"""Seeds a throwaway ES, runs the daemon on both rules and checks the matches. Usage: python3 check.py http://127.0.0.1:19200 [path/to/elastalert]"""
+"""Seeds a throwaway ES, runs the daemon on both rules and checks the matches. Usage: python3 check.py http://127.0.0.1:19200 [path/to/argus]"""
 import re, subprocess, sys
 es = sys.argv[1]
-exe = sys.argv[2] if len(sys.argv) > 2 else '../../target/release/elastalert'
+exe = sys.argv[2] if len(sys.argv) > 2 else '../../target/release/argus'
 subprocess.run([sys.executable, 'seed.py', es], check=True)
 out = subprocess.run([exe, '--config', 'config.yaml', '--debug', '--start', '2026-10-10T00:00:00Z', '--end', '2026-10-12T12:05:00Z'],
                      capture_output=True, text=True, timeout=120)

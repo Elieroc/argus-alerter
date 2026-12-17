@@ -1,6 +1,6 @@
 # omega/rules
 
-Detection pack shipped with elastalert3. One folder per pack: `linux/`, `windows/`, `web/`, `firewall/`.
+Detection pack shipped with Argus Alerter. One folder per pack: `linux/`, `windows/`, `web/`, `firewall/`.
 Every rule is one self-contained file: index, base filter, indicator lists, exceptions and alerter are all inside it. See `config.example.yaml`.
 
 ## Rule files
@@ -111,7 +111,7 @@ Logic is derived from Sigma (DRL 1.1: keep the author and the reference) and fro
 `tests/omega/` (Python 3 + PyYAML):
 
 ```sh
-python3 tests/omega/lint.py                       # conventions + `elastalert validate` on every pack
+python3 tests/omega/lint.py                       # conventions + `argus validate` on every pack
 docker run -d --rm --name omega-es -p 19200:9200 -e discovery.type=single-node -e xpack.security.enabled=false \
   -e ES_JAVA_OPTS="-Xms512m -Xmx512m" docker.elastic.co/elasticsearch/elasticsearch:8.15.5
 python3 tests/omega/run.py http://127.0.0.1:19200 [rule-name ...]   # positive + benign events per rule

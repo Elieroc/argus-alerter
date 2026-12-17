@@ -1,10 +1,10 @@
 # omega/hunting
 
-Threat hunting pack shipped with elastalert3, next to the detection pack `omega/rules/`. One folder per pack: `windows/`,
-`linux/`, `web/`, `firewall/`. A hunt is an ordinary elastalert3 rule file run on demand over a long range, not by the daemon:
+Threat hunting pack shipped with Argus Alerter, next to the detection pack `omega/rules/`. One folder per pack: `windows/`,
+`linux/`, `web/`, `firewall/`. A hunt is an ordinary Argus Alerter rule file run on demand over a long range, not by the daemon:
 
 ```sh
-elastalert --config config.yaml test-rule omega/hunting/linux/omega-hunt-lnx-<what>.yaml --days 30 --formatted-output
+argus --config config.yaml test-rule omega/hunting/linux/omega-hunt-lnx-<what>.yaml --days 30 --formatted-output
 ```
 
 Do not put `omega/hunting/` in the daemon's `rules_folder`: hunts are wide nets, tuned for an analyst reading the results, not

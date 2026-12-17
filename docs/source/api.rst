@@ -3,10 +3,10 @@
 REST API
 ========
 
-.. admonition:: ElastAlert 3
+.. admonition:: Argus Alerter
    :class: ea3
 
-   The REST API is new in ElastAlert 3. ElastAlert 2 has no equivalent.
+   The REST API is new in Argus Alerter. ElastAlert 2 has no equivalent.
 
 The daemon serves a JSON API under ``/api/v1``. It manages the rule files, reads what the daemon writes (alerts, runs,
 errors, silences, LLM triages) and reports the state of the daemon. The :ref:`web interface <web_ui>` is built on it.
@@ -17,18 +17,18 @@ Enabling it
 ``web_api_listen``: Address the API listens on, for example ``127.0.0.1:3030``. A bare number is a port on
 ``127.0.0.1``. Without this option the API is off. (Optional, string or number, no default)
 
-``web_api_token``: The token that may do everything, at least 16 characters. The ``ELASTALERT_WEB_API_TOKEN``
+``web_api_token``: The token that may do everything, at least 16 characters. The ``ARGUS_WEB_API_TOKEN``
 environment variable overrides it; prefer the variable. Required when ``web_api_listen`` is set.
 
 ``web_api_read_token``: A second token that reads and tests but changes nothing, at least 16 characters, different
-from ``web_api_token``. The ``ELASTALERT_WEB_API_READ_TOKEN`` environment variable overrides it. (Optional)
+from ``web_api_token``. The ``ARGUS_WEB_API_READ_TOKEN`` environment variable overrides it. (Optional)
 
 ``hunts_folder``: Folder (or list of folders) of threat hunts: rule files that the daemon never loads as rules. The API
 lists, edits and runs them, and the web interface shows them on its Threat hunting page. A folder per pack (``linux``,
 ``windows``...) gives the pack of a hunt. (Optional, string or list, no default)
 
 ``web_api_history``: Folder of the previous versions of the rules the API writes, of the trash and of the backups of
-``config.yaml``. (Optional, string, default ``.elastalert3-history`` next to ``config.yaml``)
+``config.yaml``. (Optional, string, default ``.argus-history`` next to ``config.yaml``)
 
 The API is not started with ``--end``. With ``--pin_rules`` the rules are read-only through the API. Every rule written
 through it is first loaded and checked like at startup, then written atomically; the daemon reloads it at once and
@@ -106,7 +106,7 @@ Endpoint                              read
 ``POST /rules/import``                no   ``{"files": [{"name", "content"}], "folder"?, "overwrite"?, "alert"?, "index"?}``
 ``POST /reload``                      no   Reload the rule files now
 ``GET /rule-types``                   yes  The rule types with their summary
-``GET /rule-types/{type}``            yes  The options of a type, as ``elastalert rule-types`` prints them
+``GET /rule-types/{type}``            yes  The options of a type, as ``argus rule-types`` prints them
 ===================================== ==== ==========================================================================
 
 Threat hunts and campaigns

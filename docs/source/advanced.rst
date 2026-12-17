@@ -1,7 +1,7 @@
 Advanced Topics
 ===============
 
-The following documentation is available for additional topics for users looking to learn more about ElastAlert 3.
+The following documentation is available for additional topics for users looking to learn more about Argus Alerter.
 
 .. toctree::
    :maxdepth: 1

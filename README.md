@@ -1,13 +1,13 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-horizontal-dark.png">
-    <img src="docs/assets/logo-horizontal-light.png" alt="elastalert3: alerting for Elasticsearch" width="100%">
+    <img src="docs/assets/logo-horizontal-light.png" alt="Argus Alerter: alerting for Elasticsearch" width="100%">
   </picture>
 </p>
 
 <p align="center">
   <a href="https://elastalert3.neopipe.fr"><img src="https://img.shields.io/badge/docs-elastalert3.neopipe.fr-2980b9" alt="Documentation"></a>
-  <img src="https://img.shields.io/badge/version-3.7.0-e5484d" alt="Version 3.7.0">
+  <img src="https://img.shields.io/badge/version-0.7.0-e5484d" alt="Version 0.7.0">
   <img src="https://img.shields.io/badge/status-beta-orange" alt="Status: beta">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/rust-1.88%2B%20%C2%B7%20edition%202024-dea584?logo=rust" alt="Rust 1.88+, edition 2024">
@@ -16,12 +16,13 @@
   <img src="https://img.shields.io/badge/ElastAlert%202-drop--in%20compatible-2ec4b6" alt="ElastAlert 2 drop-in compatible">
 </p>
 
-# elastalert3
+# Argus Alerter
 
 An alerting daemon for Elasticsearch and OpenSearch, written in Rust. It started as a rewrite of
 [ElastAlert 2](https://github.com/jertel/elastalert2), runs **existing ElastAlert 2 `config.yaml` and rule files unchanged**,
-writes the same writeback documents, and adds features of its own. It was called elastalert-rs up to 1.2.0.
-It is an independent project, not affiliated with Yelp or the ElastAlert 2 maintainers.
+writes the same writeback documents, and adds features of its own. Custom Python code (enhancements, rule types, alerters) does not run.
+It was called elastalert-rs, then elastalert3: the old versions 3.y.z are now 0.y.z.
+It is an independent project, not affiliated with or endorsed by Yelp or the ElastAlert 2 maintainers.
 
 **Documentation: https://elastalert3.neopipe.fr**: the ElastAlert 2 documentation, with every difference marked.
 Read [Differences from ElastAlert 2](https://elastalert3.neopipe.fr/differences.html) before replacing a production ElastAlert 2.
@@ -33,21 +34,21 @@ Read [Differences from ElastAlert 2](https://elastalert3.neopipe.fr/differences.
 ## Quick start
 
 ```sh
-cargo build --release                                        # target/release/elastalert (Rust 1.88+)
-elastalert --config config.yaml create-index                 # once
-elastalert --config config.yaml validate                     # every rule loads? no Elasticsearch needed
-elastalert --config config.yaml test-rule rules/x.yaml --days 1
-elastalert --config config.yaml                              # run
+cargo build --release                                        # target/release/argus (Rust 1.88+)
+argus --config config.yaml create-index                      # once
+argus --config config.yaml validate                          # every rule loads? no Elasticsearch needed
+argus --config config.yaml test-rule rules/x.yaml --days 1
+argus --config config.yaml                                   # run
 ```
 
 Docker:
 
 ```sh
-docker build -t elastalert3 .
-docker run -d --name elastalert \
-  -v $PWD/config.yaml:/opt/elastalert/config.yaml:ro \
-  -v $PWD/rules:/opt/elastalert/rules:ro \
-  elastalert3
+docker build -t argus .
+docker run -d --name argus \
+  -v $PWD/config.yaml:/opt/argus/config.yaml:ro \
+  -v $PWD/rules:/opt/argus/rules:ro \
+  argus
 ```
 
 See [Getting Started](https://elastalert3.neopipe.fr/running_elastalert.html).
@@ -85,7 +86,7 @@ differently.
 cargo test
 ```
 
-`tests/parity/` replays deterministic data through ElastAlert 2 and elastalert3 and diffs the alerts (needs a throwaway
+`tests/parity/` replays deterministic data through ElastAlert 2 and Argus Alerter and diffs the alerts (needs a throwaway
 Elasticsearch), `tests/alerters/` is a local SMTP + HTTP sink, `bench/` holds the performance dataset.
 
 ## License

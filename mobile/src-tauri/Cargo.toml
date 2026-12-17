@@ -1,6 +1,6 @@
 [package]
 name = "ea3-mobile"
-description = "elastalert3 Android app: a notification for every alert, and the web UI"
+description = "Argus Alerter Android app: a notification for every alert, and the web UI"
 version = "3.7.0"
 edition = "2024"
 license = "Apache-2.0"
