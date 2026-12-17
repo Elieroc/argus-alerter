@@ -41,7 +41,7 @@ Write a ``config.yaml``. A minimal one is identical to ElastAlert 2's:
 See :doc:`configuration` for details on all the configuration options available.
 
 Creating the Argus Alerter Indices
----------------------------------
+----------------------------------
 
 Argus Alerter saves information and metadata about its queries and its alerts back
 to Elasticsearch. This is useful for auditing, debugging, and it allows

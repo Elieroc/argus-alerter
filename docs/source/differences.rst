@@ -21,7 +21,7 @@ Tested against Elasticsearch 7.17 and 8.15 and OpenSearch 2.17, single node.
 clusters, Windows and macOS.
 
 New in Argus Alerter
-===================
+====================
 
 - The :ref:`correlation <correlation>` rule type: events of several searches (leaves) on the same pivot within a
   window, combined with ``AND``, ``OR``, ``THEN`` and ``NOT``.

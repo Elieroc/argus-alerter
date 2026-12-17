@@ -306,7 +306,7 @@ Example usage and resulting formatted timestamps::
 .. _ea3_config:
 
 Options specific to Argus Alerter
-================================
+=================================
 
 ``use_pit``: Use point in time + ``search_after`` to page through results when the cluster supports it
 (Elasticsearch 7.12 and newer). Set to ``false`` to always use scroll. (Optional, boolean, default ``true``)

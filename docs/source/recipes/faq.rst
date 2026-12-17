@@ -304,7 +304,7 @@ While Elastic Cloud is supported via the traditional URL connection method,
 connecting via Cloud ID is not currently supported.
 
 I need to go through an http(s) proxy to connect to Elasticsearch. Does Argus Alerter support it?
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Not supported.
 
@@ -423,7 +423,7 @@ See the following issues on the original yelp/elastalert for more information.
 `Failed to parse query for blacklist rule when file contains more than 1024 entries <https://github.com/Yelp/elastalert/issues/2704>`_.
 
 Argus Alerter doesn't have a listening port?
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Argus Alerter has no listening port by default. The optional :doc:`REST API <../api>` (``web_api_listen``) and Prometheus metrics open one. You can monitor its activity by viewing the console output or Docker logs.
 
@@ -520,7 +520,7 @@ example
     es_conn_timeout: 60
 
 Is it possible to stop disabling rules for Argus Alerter?
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 default is ``true``. 
 

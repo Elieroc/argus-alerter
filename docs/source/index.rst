@@ -1,5 +1,5 @@
 Argus Alerter - Automated rule-based alerting for Elasticsearch
-==============================================================
+===============================================================
 
 Argus Alerter is an alerting daemon for Elasticsearch and OpenSearch, written in Rust. It started as a rewrite of
 the core of `ElastAlert 2 <https://github.com/jertel/elastalert2>`_ and runs existing ElastAlert 2 ``config.yaml``

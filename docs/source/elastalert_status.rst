@@ -1,7 +1,7 @@
 .. _metadata:
 
 Argus Alerter Metadata Index
-===========================
+============================
 
 Argus Alerter uses Elasticsearch to store various information about its state. This not only allows for some
 level of auditing and debugging of Argus Alerter's operation, but also to avoid loss of data or duplication of alerts
