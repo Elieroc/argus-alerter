@@ -33,6 +33,8 @@ pub struct Env {
 
 pub struct Request {
     pub description: String,
+    /// A threat hunt (a silent rule file with an `omega:` guide) rather than a detection rule.
+    pub hunt: bool,
     /// The rule in the editor, to change rather than start over.
     pub current: Option<String>,
     /// Language of the user (`fr`, `en`): of the name, the description and the alert text.
@@ -75,6 +77,45 @@ a clear subject naming the entity, in the user's language. Placeholders are `{0}
 - Add mitre_attack (technique ids) and priority (1 high to 4 low) for security detections.
 - Do not set is_enabled, es_host or other connection settings: they come from the configuration.
 - No `import:`, no external files.
+
+Rule types:
+";
+
+const SYSTEM_HUNT: &str = "You write threat hunts for ElastAlert 3, an alerting daemon compatible with ElastAlert 2. A hunt is a rule file that \
+the daemon never runs: an analyst runs it on demand over a long range (days to weeks) and reads what it returns to look for an attacker \
+behaviour. It is a wide net tuned for reading, not for alerting.
+
+Method:
+1. Find the index: list_indices, or the index patterns the existing hunts use (list_rules, read_rule show the house style).
+2. Read the real field names with list_fields and check values with search: never guess a field name or a value. \
+Mind the field types: `term` on keyword fields, `match` / `query_string` on text, `range` on numbers and dates.
+3. Pick the rule type that answers the hunt's question (the list is below; rule_type gives the options of one): stack counting and low \
+prevalence (`new_term` with `max_occurrences`, `outlier`), sequences (`correlation`), periodicity (`beacon`), volumes and ratios \
+(`cardinality`, `metric_aggregation`, `percentage_match`, `spike`, `baseline`), travel (`geo_velocity`), lists (`blacklist`, `whitelist`), or \
+`any` for a plain filter. Check with search over the last days or weeks that the filter returns documents, and that it does not return \
+everything: a hunt that matches the whole index helps nobody.
+4. Call submit_rule with the YAML. If it is refused, fix it and submit again.
+
+Hunt file:
+- required: name (`omega-hunt-<pack>-<what>-<how>`, pack is `lnx`, `win`, `web` or `fw`), type, index, `alert: []`, and the `omega:` block below.
+- filter: a list of Elasticsearch Query DSL clauses (term, terms, range, exists, wildcard, prefix, `query: {query_string: {query: ...}}`, `bool`), \
+combined with AND. Exclude the known benign producers with `must_not` when you saw them in the data.
+- timeframe, realert and the like are maps: `{minutes: 5}`, `{hours: 1}`. `realert: {minutes: 0}` for a hunt that lists every result.
+- priority (1 high to 4 low), mitre_attack (technique ids), query_key or fields for the entity the hunt stacks on.
+- a hunt never notifies and adds no risk: `alert: []`, no risk_score, no risk_objects, no `import:`, no external files, no is_enabled or connection settings.
+- the `omega:` block, in the language of the user:
+    omega:
+      tier: H
+      method: hypothesis          # hypothesis | cti | data
+      hypothesis: what the attacker does, and where it shows in the logs
+      description: what the hunt lists and how (the rule type, the window, the threshold)
+      source: [process]           # process | file | network | dns | auth | web | proxy | firewall ...
+      lookback: {days: 30}        # range the hunt is meant to run over
+      entities: {host: host.name, user: user.name}   # fields an analyst pivots on
+      investigation: [first step on a result, second step]      # what to do with each result, in order
+      false_positives: legitimate activity that looks the same, and what to exclude once confirmed
+      related: []
+      references: []
 
 Rule types:
 ";
@@ -232,6 +273,39 @@ fn step(c: &Call) -> String {
     .to_string()
 }
 
+/// What the hunts of `omega/hunting` have in common, as a refusal for the model to fix.
+fn hunt_conventions(yaml: &str) -> std::result::Result<(), String> {
+    let v: Value = serde_yaml_ng::from_str(yaml).map_err(|e| format!("not YAML: {e}"))?;
+    let text = |k: &str| v["omega"][k].as_str().map(str::trim).is_some_and(|s| !s.is_empty());
+    if !v["omega"].is_object() {
+        return Err("a hunt needs an `omega:` block (hypothesis, description, method, lookback, investigation, false_positives)".into());
+    }
+    for k in ["hypothesis", "description", "false_positives"] {
+        if !text(k) {
+            return Err(format!("omega.{k} is required: a sentence for the analyst"));
+        }
+    }
+    if v["omega"]["tier"] != "H" {
+        return Err("omega.tier must be H".into());
+    }
+    if !["hypothesis", "cti", "data"].iter().any(|m| v["omega"]["method"] == *m) {
+        return Err("omega.method must be hypothesis, cti or data".into());
+    }
+    if !v["omega"]["lookback"].is_object() {
+        return Err("omega.lookback is required, as a map like {days: 30}".into());
+    }
+    if !v["omega"]["investigation"].as_array().is_some_and(|a| !a.is_empty() && a.iter().all(Value::is_string)) {
+        return Err("omega.investigation is required: a list of steps, each a sentence".into());
+    }
+    if v["alert"].as_array().is_none_or(|a| !a.is_empty()) {
+        return Err("a hunt never notifies: set `alert: []`".into());
+    }
+    if v.get("risk_score").is_some() || v.get("risk_objects").is_some() {
+        return Err("a hunt adds no risk: remove risk_score and risk_objects".into());
+    }
+    Ok(())
+}
+
 fn prompt(req: &Request, default_ts: &str) -> String {
     let lang = match req.lang.as_str() {
         "fr" => "French",
@@ -258,7 +332,7 @@ pub async fn generate(llm: &Value, env: Env, req: Request, progress: Arc<Mutex<P
 async fn agent(llm: &Value, env: &Env, req: &Request, progress: &Mutex<Progress>) -> Result<()> {
     let rt = Runtime::new(llm)?;
     let types: Vec<String> = crate::rule_types::list().as_array().into_iter().flatten().map(|t| format!("- {}: {}", t["type"].as_str().unwrap_or(""), t["summary"].as_str().unwrap_or(""))).collect();
-    let system = format!("{SYSTEM}{}", types.join("\n"));
+    let system = format!("{}{}", if req.hunt { SYSTEM_HUNT } else { SYSTEM }, types.join("\n"));
     let defs = defs();
     let mut msgs = vec![Msg::User(prompt(req, &env.timestamp_field))];
     let (mut rounds, mut fixes, mut nudged, mut sent) = (0usize, 0usize, false, 0u64);
@@ -285,7 +359,7 @@ async fn agent(llm: &Value, env: &Env, req: &Request, progress: &Mutex<Progress>
             if c.name == SUBMIT {
                 let yaml = unfence(c.args["yaml"].as_str().unwrap_or(""));
                 set(&|p| p.steps.push("submit_rule".into()));
-                match (env.validate)(&yaml) {
+                match (env.validate)(&yaml).and_then(|v| if req.hunt { hunt_conventions(&yaml).map(|()| v) } else { Ok(v) }) {
                     Ok(_) => {
                         let explanation = c.args["explanation"].as_str().map(|e| e.trim().to_string()).filter(|e| !e.is_empty());
                         set(&|p| {
@@ -346,6 +420,18 @@ mod tests {
         assert!(b["query"]["bool"]["filter"][0]["range"]["timestamp"].is_object());
         assert!(search_body(&json!({"filter": [{"script": {"script": "1"}}]}), "@timestamp").is_err());
         assert!(search_body(&json!({"filter": "x"}), "@timestamp").is_err());
+    }
+
+    const HUNT: &str = "name: omega-hunt-lnx-x\ntype: any\nindex: logs-*\nalert: []\nomega:\n  tier: H\n  method: data\n  hypothesis: h\n  description: d\n  lookback: {days: 30}\n  investigation: [step]\n  false_positives: fp\n";
+
+    #[test]
+    fn hunt_conventions_are_checked() {
+        assert_eq!(hunt_conventions(HUNT), Ok(()));
+        assert!(hunt_conventions("name: x\ntype: any\nalert: []\n").unwrap_err().contains("omega"));
+        assert!(hunt_conventions(&HUNT.replace("alert: []", "alert: [debug]")).unwrap_err().contains("alert: []"));
+        assert!(hunt_conventions(&HUNT.replace("method: data", "method: guess")).unwrap_err().contains("omega.method"));
+        assert!(hunt_conventions(&HUNT.replace("investigation: [step]", "investigation: []")).unwrap_err().contains("investigation"));
+        assert!(hunt_conventions(&format!("{HUNT}risk_score: 5\n")).unwrap_err().contains("risk"));
     }
 
     #[test]

@@ -296,9 +296,9 @@ pub fn RuleEdit(#[prop(optional)] hunt: bool) -> impl IntoView {
             </Show>
             <div class="rule-grid">
                 <div class="rule-col is-main">
-                    <Show when=move || is_new.get() && !api::read_only() && !hunt>
-                        <Card class="rule-ai" title=Signal::derive(|| t("ai.title").to_string()) sub=Signal::derive(|| t("ai.help").to_string())>
-                            <AiPanel path=path content=content/>
+                    <Show when=move || is_new.get() && !api::read_only()>
+                        <Card class="rule-ai" title=Signal::derive(move || t(if hunt { "ai.title_hunt" } else { "ai.title" }).to_string()) sub=Signal::derive(move || t(if hunt { "ai.help_hunt" } else { "ai.help" }).to_string())>
+                            <AiPanel path=path content=content hunt=hunt/>
                         </Card>
                     </Show>
                     <Card class="rule-editor" title=Signal::derive(|| t("edit.rule").to_string())>
@@ -391,7 +391,7 @@ fn slug(name: &str) -> String {
 
 /// Writes the rule from a description with the LLM of `llm:`; once a rule is written, the next description changes it.
 #[component]
-fn AiPanel(path: RwSignal<String>, content: RwSignal<String>) -> impl IntoView {
+fn AiPanel(path: RwSignal<String>, content: RwSignal<String>, #[prop(optional)] hunt: bool) -> impl IntoView {
     let description = RwSignal::new(String::new());
     let busy = RwSignal::new(false);
     let progress: RwSignal<Option<Value>> = RwSignal::new(None);
@@ -409,7 +409,7 @@ fn AiPanel(path: RwSignal<String>, content: RwSignal<String>) -> impl IntoView {
         let current = generated.get_untracked().map(|_| content.get_untracked()).filter(|c| !c.trim().is_empty());
         let lang = if crate::i18n::lang().get_untracked() == crate::i18n::Lang::Fr { "fr" } else { "en" };
         spawn_local(async move {
-            let body = json!({"description": d, "path": path.get_untracked(), "current": current, "lang": lang});
+            let body = json!({"description": d, "path": path.get_untracked(), "current": current, "lang": lang, "hunt": hunt});
             let id = match api::post("/rule/generate", &body).await {
                 Ok(v) => s(&v, "id"),
                 Err(e) => {
@@ -439,10 +439,11 @@ fn AiPanel(path: RwSignal<String>, content: RwSignal<String>) -> impl IntoView {
                                 // A new file still named after the default takes the rule's name.
                                 let name = serde_yaml_ng::from_str::<Value>(text).ok().and_then(|y| y["name"].as_str().map(slug)).unwrap_or_default();
                                 let p = path.get_untracked();
-                                if !name.is_empty() && p.ends_with("/new-rule.yaml") {
-                                    path.set(format!("{}/{name}.yaml", p.trim_end_matches("/new-rule.yaml")));
+                                let default = if hunt { "/new-hunt.yaml" } else { "/new-rule.yaml" };
+                                if !name.is_empty() && p.ends_with(default) {
+                                    path.set(format!("{}/{name}.yaml", p.trim_end_matches(default)));
                                 }
-                                ok_toast(t("ai.done"));
+                                ok_toast(t(if hunt { "ai.done_hunt" } else { "ai.done" }));
                             }
                         }
                         break;
@@ -461,15 +462,15 @@ fn AiPanel(path: RwSignal<String>, content: RwSignal<String>) -> impl IntoView {
     };
     let run2 = run;
     view! {
-        <textarea class="textarea" rows="3" placeholder=move || t("ai.placeholder") prop:value=move || description.get()
+        <textarea class="textarea" rows="3" placeholder=move || t(if hunt { "ai.placeholder_hunt" } else { "ai.placeholder" }) prop:value=move || description.get()
             on:input=move |e| description.set(event_target_value(&e))
             on:keydown=move |e: leptos::ev::KeyboardEvent| if e.key() == "Enter" && (e.ctrl_key() || e.meta_key()) { e.prevent_default(); run2(); }></textarea>
         <div class="hstack gap-2 wrap">
             <button class="btn primary" disabled=move || busy.get() || description.get().trim().len() < 10 on:click=move |_| run()>
                 {move || if busy.get() { view! { <Spinner/> }.into_any() } else { view! { <Icon name="sparkles" size=16/> }.into_any() }}
-                {move || t(if generated.get().is_some() { "ai.refine" } else { "ai.generate" })}
+                {move || t(match (hunt, generated.get().is_some()) { (false, false) => "ai.generate", (false, true) => "ai.refine", (true, false) => "ai.generate_hunt", (true, true) => "ai.refine_hunt" })}
             </button>
-            <span class="supporting secondary fill">{move || if busy.get() { t("ai.running").to_string() } else if generated.get().is_some() { t("ai.refine_hint").to_string() } else { "Ctrl+Enter".to_string() }}</span>
+            <span class="supporting secondary fill">{move || if busy.get() { t(if hunt { "ai.running_hunt" } else { "ai.running" }).to_string() } else if generated.get().is_some() { t(if hunt { "ai.refine_hint_hunt" } else { "ai.refine_hint" }).to_string() } else { "Ctrl+Enter".to_string() }}</span>
             {move || progress.get().filter(|p| f(p, "tokens_in") > 0.0).map(|p| view! { <span class="supporting secondary num">{format!("{} / {} tokens", num(f(&p, "tokens_in")), num(f(&p, "tokens_out")))}</span> })}
         </div>
         {move || progress.get().map(|p| {

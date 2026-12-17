@@ -23,6 +23,8 @@ const MAX_RUNNING: usize = 3;
 #[derive(Deserialize)]
 pub struct Start {
     description: String,
+    /// A threat hunt instead of a detection rule.
+    hunt: Option<bool>,
     /// Where the rule will be saved: its folder decides the defaults and the name check.
     path: Option<String>,
     current: Option<String>,
@@ -38,17 +40,27 @@ pub async fn start(State(s): S, Json(b): Json<Start>) -> ApiResult {
         return Err(bad("the description is limited to 4000 characters"));
     }
     let llm = s.conf.raw.get("llm").filter(|v| v.is_object()).cloned().ok_or_else(|| bad("no `llm:` block in config.yaml: the rule generator needs an LLM provider"))?;
-    let path = b.path.as_deref().map(PathBuf::from).filter(|p| s.conf.rules_folders.iter().chain(&s.conf.sigma_folders).any(|d| p.starts_with(d)) && !p.components().any(|c| matches!(c, std::path::Component::ParentDir)));
-    let path = path.unwrap_or_else(|| s.conf.rules_folders.first().cloned().unwrap_or_default().join("new-rule.yaml"));
+    let hunt = b.hunt == Some(true);
+    if hunt && s.conf.hunts_folders.is_empty() {
+        return Err(bad("no hunts_folder in config.yaml: set it to create hunts"));
+    }
+    let folders: Vec<PathBuf> = if hunt { s.conf.hunts_folders.clone() } else { s.conf.rules_folders.iter().chain(&s.conf.sigma_folders).cloned().collect() };
+    let path = b.path.as_deref().map(PathBuf::from).filter(|p| folders.iter().any(|d| p.starts_with(d)) && !p.components().any(|c| matches!(c, std::path::Component::ParentDir)));
+    let path = path.unwrap_or_else(|| folders.first().cloned().unwrap_or_default().join(if hunt { "new-hunt.yaml" } else { "new-rule.yaml" }));
     let shared = s.clone();
     let validate = Arc::new(move |text: &str| rules::check(&shared, &path, text).map(|r| json!({"name": r.name})).map_err(|e| format!("{e:#}")));
     let env = Env {
         es: s.ctx.es.clone(),
         timestamp_field: s.conf.raw.get("timestamp_field").and_then(Value::as_str).unwrap_or("@timestamp").to_string(),
-        rules: s.status.lock().unwrap().iter().map(|(p, st)| (p.display().to_string(), st.name.clone())).collect(),
+        // The hunts for a hunt (their house style, and the names that are taken), the rules for a rule.
+        rules: if hunt {
+            rules::hunt_files(&s).iter().map(|p| (p.display().to_string(), rules::summary(&s, p)["name"].as_str().unwrap_or_default().to_string())).collect()
+        } else {
+            s.status.lock().unwrap().iter().map(|(p, st)| (p.display().to_string(), st.name.clone())).collect()
+        },
         validate,
     };
-    let req = Request { description, current: b.current, lang: b.lang.unwrap_or_else(|| "en".into()) };
+    let req = Request { description, hunt, current: b.current, lang: b.lang.unwrap_or_else(|| "en".into()) };
     let id = uuid::Uuid::now_v7().simple().to_string();
     let progress = Arc::new(Mutex::new(Progress::default()));
     {

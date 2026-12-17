@@ -36,6 +36,8 @@ What it does
   The *Run the campaign with AI* button of the launch window has the LLM investigate every hunt that returned something: it
   queries the logs, gives a verdict per hunt (shown in the table, with the queries it ran) and writes a report of the
   campaign (risk, priorities, next steps).
+  A new hunt can be written by the LLM too (*Create a hunt with AI* on the *New hunt* page): it explores the data, checks what the
+  filter returns and fills the guide.
   The *Planning* tab schedules campaigns, with or without the AI, once or every N hours, days or weeks; the Campaigns tab
   lists the planned ones (dashed rows, with their next run) above the running and finished ones.
 - **Rules**: enable, disable, delete and import rules (ElastAlert or Sigma files), edit them with validation by the

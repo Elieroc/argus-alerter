@@ -393,7 +393,7 @@ async fn a_rule_is_written_fixed_after_a_refusal_and_returned() {
     let validate: generate::Validate = Arc::new(|t: &str| if t.contains("num_events") { Ok(json!({})) } else { Err("num_events is required".into()) });
     let es = Es::from_conf(&doc(json!({"es_host": "127.0.0.1", "es_port": 1}))).unwrap();
     let env = generate::Env { es, timestamp_field: "@timestamp".into(), rules: vec![], validate };
-    let req = generate::Request { description: "too many failed logins".into(), current: None, lang: "fr".into() };
+    let req = generate::Request { description: "too many failed logins".into(), hunt: false, current: None, lang: "fr".into() };
     let progress = Arc::new(Mutex::new(generate::Progress::default()));
     let llm = json!({"provider": "anthropic", "url": url, "api_key": "k", "model": "m"});
     generate::generate(&llm, env, req, progress.clone()).await;
@@ -443,4 +443,25 @@ async fn a_hunt_is_investigated_with_its_own_hits_and_the_steps_are_kept() {
     let seen = llm_got.await.unwrap();
     assert!(seen[0].body.contains("French") && seen[0].body.contains("42 documents"));
     assert!(seen[1].body.contains("<data-") && seen[1].body.contains("alice"));
+}
+
+#[tokio::test]
+async fn a_hunt_without_its_guide_is_sent_back() {
+    let good = "name: omega-hunt-lnx-x\ntype: any\nindex: logs-*\nalert: []\nomega:\n  tier: H\n  method: data\n  hypothesis: h\n  description: d\n  lookback: {days: 30}\n  investigation: [look]\n  false_positives: fp\n";
+    let submit = |id: &str, yaml: &str| tool_use(id, generate::SUBMIT_NAME, json!({"yaml": yaml, "explanation": "Lists writes."}));
+    let (url, task) = script(vec![submit("s1", "name: omega-hunt-lnx-x\ntype: any\nindex: logs-*\nalert: []\n"), submit("s2", good)]).await;
+    let validate: generate::Validate = Arc::new(|_: &str| Ok(json!({})));
+    let es = Es::from_conf(&doc(json!({"es_host": "127.0.0.1", "es_port": 1}))).unwrap();
+    let env = generate::Env { es, timestamp_field: "@timestamp".into(), rules: vec![], validate };
+    let req = generate::Request { description: "writes to authorized_keys".into(), hunt: true, current: None, lang: "en".into() };
+    let progress = Arc::new(Mutex::new(generate::Progress::default()));
+    let llm = json!({"provider": "anthropic", "url": url, "api_key": "k", "model": "m"});
+    generate::generate(&llm, env, req, progress.clone()).await;
+    let p = progress.lock().unwrap().clone();
+    assert_eq!(p.error, None);
+    assert_eq!(p.content.as_deref(), Some(good));
+    let seen = task.await.unwrap();
+    // The model is told it writes a hunt, and why the first file was refused.
+    assert!(seen[0].body.contains("threat hunts"));
+    assert!(seen[1].body.contains("omega:"));
 }
