@@ -52,6 +52,8 @@ fields and the number of documents you need, and conclude as soon as the evidenc
 - Use false_positive only when the evidence shows the activity is benign, and cite that evidence. When the evidence is thin or \
 contradictory use needs_review. Wrongly dismissing a real attack is far worse than leaving a noisy alert.\n\
 - Use benign_true_positive for activity the rule rightly detected but that is authorized or expected (admin work, scanner, test).\n\
+- The trusted rule description can list known false positives (omega.false_positives): check whether the alert fits one with the \
+logs, it is a lead, not a verdict.\n\
 - Previous verdicts are context, not evidence: they may be wrong. A verdict that dismisses an alert rests on what you saw in \
 the logs or on external reputation. If someone would still have to confirm it, use needs_review.\n\
 - Times are UTC. Private and reserved IP addresses are not looked up on external services.\n\
@@ -283,6 +285,18 @@ pub fn build(opts: &Value, rule: &Doc) -> Result<Arc<dyn Enhancement>> {
     for k in ["name", "description", "type", "tags", "mitre_attack", "filter", "query_key", "index"] {
         if let Some(v) = rule.get(k).filter(|v| !v.is_null()) {
             info.insert(k.into(), v.clone());
+        }
+    }
+    // What the rule's author wrote about it (Omega packs): what it detects, the known false positives, references.
+    if let Some(om) = rule.get("omega").and_then(Value::as_object) {
+        let mut x = Map::new();
+        for k in ["description", "false_positives", "references"] {
+            if let Some(v) = om.get(k).filter(|v| !v.is_null()) {
+                x.insert(k.into(), v.clone());
+            }
+        }
+        if !x.is_empty() {
+            info.insert("omega".into(), Value::Object(x));
         }
     }
     Ok(Arc::new(Triage {

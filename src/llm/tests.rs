@@ -79,6 +79,7 @@ fn env(es_url: Option<&str>) -> Env {
 
 fn rule(llm_url: &str, tools: Value) -> Doc {
     doc(json!({"name": "ssh brute force", "index": "logs-*", "query_key": "user.name", "description": "many failed logons",
+        "omega": {"description": "omega says five failures", "false_positives": "nightly backup job", "references": ["https://attack.mitre.org/techniques/T1110/"], "tier": "T0"},
         "llm": {"provider": "anthropic", "url": llm_url, "api_key": "sk-test", "model": "test-model", "tools": tools}}))
 }
 
@@ -139,6 +140,7 @@ async fn shadow_annotates_audits_and_keeps() {
     assert_eq!(body["model"], "test-model");
     let prompt = body["messages"][0]["content"].as_str().unwrap();
     assert!(prompt.contains("many failed logons") && prompt.contains("svc_backup runs every night") && prompt.contains("language: fr"));
+    assert!(prompt.contains("omega says five failures") && prompt.contains("nightly backup job") && prompt.contains("T1110") && !prompt.contains("tier"));
     let tag = prompt.find("<data-").unwrap();
     assert!(prompt[tag..].contains("\"svc_backup\"") && prompt.contains("</data-"));
     assert!(body["tools"].as_array().unwrap().iter().any(|t| t["name"] == SUBMIT));

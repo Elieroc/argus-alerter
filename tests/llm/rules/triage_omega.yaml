@@ -1,0 +1,21 @@
+name: siem alert triage
+description: Alerts raised by the SIEM detections, to be qualified before an analyst sees them
+type: any
+index: logs-eval
+filter: [{term: {event.kind: alert}}]
+query_key: host.name
+realert: {minutes: 0}
+alert: debug
+omega:
+  description: Authentication failures, suspicious PowerShell and web attack alerts raised by the SIEM.
+  false_positives: Known benign sources of bursts of failed logons are scheduled service accounts (a nightly backup job fails a few times then succeeds) and the internal vulnerability scanner; CI agents run the same PowerShell deployment script all day on weekdays. Confirm with the logs that the alert really fits one of these before dismissing it.
+match_enhancements:
+- rust.llm_triage:
+    mode: enforce
+    drop_confidence: 0.9
+    cache_ttl: {seconds: 0}
+    language: en
+    tools: [search_logs, aggregate_logs, alert_history, rdap]
+alert_text_type: alert_text_only
+alert_text: "{0}"
+alert_text_args: [llm.analysis]

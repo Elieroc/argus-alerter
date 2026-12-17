@@ -211,6 +211,13 @@ Requires an ``llm:`` block in ``config.yaml`` (:ref:`below <llm_config>`).
      - ``llm.model``
      - another model for this rule (for example a cheaper one for a noisy rule)
 
+.. admonition:: Argus Alerter
+   :class: argus
+
+   The model also gets what the rule's author wrote in the rule's ``omega:`` block (``description``,
+   ``false_positives``, ``references``), as trusted text next to the rule, and is told to check whether the alert fits
+   one of the known false positives (a lead, not a verdict). The Omega packs fill these fields.
+
 **What is added to the match** (``llm.*``): ``status`` (``ok``, or ``error``, ``timeout``, ``invalid``, ``skipped``: the
 match is kept as it is), ``verdict`` (``true_positive``, ``false_positive``, ``benign_true_positive``,
 ``needs_review``), ``confidence`` (0 to 1), ``severity``, ``summary``, ``indicators`` (``label`` / ``value`` rows),
