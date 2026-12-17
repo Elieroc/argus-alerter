@@ -180,6 +180,7 @@ const NAV: [(&str, &[NavItem]); 4] = [
 fn page_title(path: &str) -> (&'static str, &'static str) {
     match path {
         "/" => ("nav.dashboard", "sub.dashboard"),
+        "/alerts/exception" => ("exc.title", "exc.sub"),
         p if p.starts_with("/alerts") => ("nav.alerts", "sub.alerts"),
         "/cases/view" => ("case.one", "sub.case"),
         p if p.starts_with("/cases") => ("nav.cases", "sub.cases"),
@@ -325,6 +326,7 @@ fn Shell() -> impl IntoView {
                         <Route path=path!("/") view=pages::dashboard::Dashboard/>
                         <Route path=path!("/alerts") view=pages::alerts::Alerts/>
                         <Route path=path!("/alerts/view") view=pages::alert_view::AlertPage/>
+                        <Route path=path!("/alerts/exception") view=pages::exception::ExceptionPage/>
                         <Route path=path!("/cases") view=pages::cases::Cases/>
                         <Route path=path!("/cases/view") view=pages::cases::CaseView/>
                         <Route path=path!("/rules") view=|| view! { <pages::rules::Rules/> }/>

@@ -288,6 +288,27 @@ pub async fn update(State(s): S, Json(b): Json<Content>) -> ApiResult {
     Ok(Json(json!({"ok": true, "path": path_s})))
 }
 
+#[derive(Deserialize)]
+pub struct AddException {
+    path: String,
+    /// YAML of one `exceptions` entry.
+    exception: String,
+}
+
+/// Adds an entry to the `exceptions` of a rule file: the file is edited as text (comments kept), loaded as the daemon
+/// would, then saved like any change (history, reload).
+pub async fn add_exception(State(s): S, Json(b): Json<AddException>) -> ApiResult {
+    no_pin(&s)?;
+    let p = writable(&s, &b.path)?;
+    existing(&s, &b.path)?;
+    let old = std::fs::read_to_string(&p).map_err(|e| bad(e.to_string()))?;
+    let content = crate::exceptions::add_to_text(&old, &b.exception).map_err(|e| bad(format!("{e:#}")))?;
+    check(&s, &p, &content)?;
+    save(&s, &p, &content, "exception added")?;
+    log::info!("Web API: exception added to {} by {}", b.path, super::user().as_deref().unwrap_or("API token"));
+    Ok(Json(json!({"ok": true, "path": b.path})))
+}
+
 fn remove(s: &Shared, path_s: &str) -> ApiResult<()> {
     let p = writable(s, path_s)?;
     existing(s, path_s)?;

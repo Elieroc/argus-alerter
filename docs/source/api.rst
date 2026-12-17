@@ -84,8 +84,10 @@ Endpoint                              read
 ``POST /rule/validate``               yes  ``{"content", "path"?}``: would it load? With the line of a YAML error
 ``POST /rule/test``                   yes  Dry run, nothing is sent or written: ``{"path" | "content", "start"?, "end"?, "hours"?}``
 ``POST /rule/test-alert``             no   ``{"path", "doc"?}``: one sample alert through the rule's alerters
-``POST /rule/generate``               no   ``{"description", "path"?, "current"?, "lang"?, "hunt"?}``: the LLM of ``llm:`` writes a rule, or with ``"hunt": true`` a threat hunt
-                                           (in ``hunts_folder``, with its ``omega:`` guide checked) (job, ``{"id"}``)
+``POST /rule/generate``               no   ``{"description", "path"?, "current"?, "lang"?, "hunt"?, "alert"?}``: the LLM of ``llm:`` writes a rule, or with ``"hunt": true`` a threat hunt
+                                           (in ``hunts_folder``, with its ``omega:`` guide checked) (job, ``{"id"}``). With ``"alert": <id>`` it writes an
+                                           ``exceptions`` entry of that alert's rule instead (``content`` is the entry; ``description`` may be empty, ``current`` is the entry to change)
+``POST /rule/exception``              no   ``{"path", "exception"}``: adds the YAML entry to the ``exceptions`` of the rule file (text edit, comments kept), loaded first
 ``GET /rule/generate?id=``            yes  The job: ``steps``, ``done``, ``content``, ``explanation``, ``error``, tokens (kept an hour)
 ``GET /rule/history?path=``           yes  Versions of a rule
 ``GET /rule/state?path=``             yes  The running rule's state after its last run: for ``risk``, the entities that carry risk

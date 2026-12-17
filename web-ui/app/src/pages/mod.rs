@@ -6,6 +6,7 @@ pub mod cases;
 pub mod config;
 pub mod dashboard;
 pub mod docs;
+pub mod exception;
 pub mod health;
 pub mod hunting;
 pub mod llm;

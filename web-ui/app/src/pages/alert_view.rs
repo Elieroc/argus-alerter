@@ -39,7 +39,7 @@ pub fn flat_fields(v: &Value) -> Vec<(String, String)> {
 }
 
 /// The fields an analyst reads first: who, where, what ran, what was touched.
-fn key_fields(fields: &[(String, String)]) -> Vec<(String, String)> {
+pub fn key_fields(fields: &[(String, String)]) -> Vec<(String, String)> {
     const WORDS: [&str; 16] = ["host", "user", "_ip", "source", "destination", "command", "process", "file", "url", "domain", "action", "outcome", "message", "port", "agent_name", "rule"];
     let mut out: Vec<(String, String)> = fields
         .iter()
@@ -202,8 +202,10 @@ pub fn AlertDrawer(
                                         {found.clone().map(|(path, _)| {
                                             let p2 = path.clone();
                                             let navigate = navigate.clone();
+                                            let nav_exc = navigate.clone();
                                             view! {
                                                 <button class="btn outline sm" on:click=move |_| navigate(&format!("/rules/edit?path={}", enc(&p2)), Default::default())><Icon name="edit" size=16/>{t("alerts.open_rule")}</button>
+                                                <button class="btn outline sm admin-only" on:click=move |_| nav_exc(&format!("/alerts/exception?id={}", enc(&selected.get_untracked().unwrap_or_default())), Default::default())><Icon name="sparkles" size=16/>{t("alerts.exception")}</button>
                                                 <button class="btn outline sm admin-only" on:click=move |_| { silence_rule.set(path.clone()); silence_qk.set(qk_value.clone()); silence_open.set(true); }><Icon name="bell-off" size=16/>{t("alerts.silence")}</button>
                                             }
                                         })}

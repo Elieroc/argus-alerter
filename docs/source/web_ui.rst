@@ -21,6 +21,10 @@ What it does
   them at once (false positive, benign, true positive, acknowledged) or to open a case with them. A click opens the
   alert in a window over the list (or in a page of its own, ``/alerts/view?id=``, opened in a new tab), with the subject, ATT&CK tactics and techniques, risk entities, the LLM triage, key fields, every field of the event
   and the raw JSON; in the window, arrows (or ``j`` / ``k``) go to the next alert. Silence the rule or one ``query_key`` value.
+  *Exception with AI* (administrators, needs the ``llm:`` block) opens a page where the LLM reads the alert and its rule,
+  checks over the last days what an exception would remove, and proposes an :ref:`exceptions <exceptions>` entry
+  (``/alerts/exception?id=``). Write what to change (*limit it to this host*, *expire in 30 days*...) and it changes the entry;
+  *Add to the rule* then loads the rule with the entry and saves it, comments kept, with a version in the history.
 - **Cases**: investigations made of alerts. A case has a number, a title, a severity, a status (open, in progress,
   closed), a verdict, an assignee and tags; its threat summary (rules, ATT&CK, first and last activity) and its
   observables (addresses, hosts, accounts, URLs, hashes taken from the alerts, plus the ones added by hand) are

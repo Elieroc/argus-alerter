@@ -211,6 +211,7 @@ pub fn router(shared: Arc<Shared>) -> Router {
         .route("/rules/enable", post(rules::enable))
         .route("/rules/delete", post(rules::delete_many))
         .route("/rule", get(rules::read).put(rules::update).post(rules::create).delete(rules::delete))
+        .route("/rule/exception", post(rules::add_exception))
         .route("/rule/validate", post(rules::validate))
         .route("/rule/generate", get(generate::poll).post(generate::start))
         .route("/rule/test", post(rules::test))

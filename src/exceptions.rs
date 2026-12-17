@@ -65,6 +65,34 @@ pub fn apply(raw: &Map<String, Value>, filter: &mut Vec<Value>, now: Ts) -> Resu
     Ok(())
 }
 
+/// `rule` (a rule file) with the exception `entry` (YAML of one entry: `name`, `match` or `query`...) added to its
+/// `exceptions`. The file is edited as text so its comments and key order stay: a new list goes at the end, a new entry
+/// at the end of the existing block, in its style. The result is not checked: load it (a name used twice is refused there).
+pub fn add_to_text(rule: &str, entry: &str) -> Result<String> {
+    let e: Value = serde_yaml_ng::from_str(entry).context("the exception is not YAML")?;
+    if !e.is_object() {
+        bail!("an exception is a map (name, reason, expires, match or query)");
+    }
+    // The entry as written (key order, comments), as the first item of a list.
+    let item: String = entry.trim().lines().enumerate().map(|(i, l)| format!("{}{l}\n", if i == 0 { "- " } else { "  " })).collect();
+    let lines: Vec<&str> = rule.lines().collect();
+    let Some(start) = lines.iter().position(|l| l.starts_with("exceptions:")) else {
+        return Ok(format!("{}\nexceptions:\n{item}", rule.trim_end()));
+    };
+    if lines[start].trim_start_matches("exceptions:").trim().split('#').next().is_some_and(|v| !v.trim().is_empty()) {
+        bail!("`exceptions:` is written inline in the rule: add the exception by hand");
+    }
+    // The block runs to the next top-level key; a list may be written without indent, at column 0.
+    let end = (start + 1..lines.len()).find(|&i| lines[i].chars().next().is_some_and(|c| !" -#".contains(c))).unwrap_or(lines.len());
+    let last = (start + 1..end).rev().find(|&i| !lines[i].trim().is_empty() && !lines[i].trim_start().starts_with('#')).unwrap_or(start);
+    let indent = lines.get(start + 1..end).and_then(|b| b.iter().find(|l| l.trim_start().starts_with("- "))).map(|l| l.len() - l.trim_start().len()).unwrap_or(0);
+    let pad = " ".repeat(indent);
+    let mut out: Vec<String> = lines[..=last].iter().map(|l| l.to_string()).collect();
+    out.extend(item.lines().map(|l| format!("{pad}{l}")));
+    out.extend(lines[last + 1..].iter().map(|l| l.to_string()));
+    Ok(out.join("\n") + "\n")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -100,5 +128,30 @@ mod tests {
         ] {
             assert!(run(bad, "2026-10-01").is_err(), "{bad}");
         }
+    }
+
+    const ENTRY: &str = "name: scanner\nreason: weekly scan\nmatch:\n  source.ip|cidr: 10.0.0.0/24\n";
+
+    #[test]
+    fn an_exception_is_added_to_the_text() {
+        // No list yet: one at the end, comments kept.
+        let r = "# my rule\nname: r\ntype: any\nindex: i\nalert: [debug]\n";
+        let out = add_to_text(r, ENTRY).unwrap();
+        assert!(out.starts_with("# my rule\nname: r") && out.contains("\nexceptions:\n- name: scanner\n  reason: weekly scan\n  match:\n    source.ip|cidr: 10.0.0.0/24\n"));
+        let v: Map<String, Value> = serde_yaml_ng::from_str(&out).unwrap();
+        assert_eq!(v["exceptions"][0]["name"], "scanner");
+        // An indented list, followed by another key, with a comment: the entry joins it in the same style.
+        let r = "name: r\nexceptions:\n  # known\n  - name: a\n    match: {x: 1}\n\nalert: [debug]\n";
+        let out = add_to_text(r, ENTRY).unwrap();
+        let v: Map<String, Value> = serde_yaml_ng::from_str(&out).unwrap();
+        assert_eq!(v["exceptions"].as_array().unwrap().len(), 2);
+        assert_eq!(v["exceptions"][1]["match"]["source.ip|cidr"], "10.0.0.0/24");
+        assert!(out.contains("  # known\n  - name: a") && out.contains("\n\nalert: [debug]\n") && v["alert"][0] == "debug");
+        // A list at column 0 at the end of the file.
+        let out = add_to_text("name: r\nexceptions:\n- name: a\n  match: {x: 1}\n", ENTRY).unwrap();
+        let v: Map<String, Value> = serde_yaml_ng::from_str(&out).unwrap();
+        assert_eq!(v["exceptions"].as_array().unwrap().len(), 2);
+        assert!(add_to_text("name: r\nexceptions: []\n", ENTRY).is_err());
+        assert!(add_to_text("name: r\n", "- a").is_err());
     }
 }

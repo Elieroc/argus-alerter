@@ -11,8 +11,11 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 const SUBMIT: &str = "submit_rule";
+const SUBMIT_EXCEPTION: &str = "submit_exception";
 #[cfg(test)]
 pub const SUBMIT_NAME: &str = SUBMIT;
+#[cfg(test)]
+pub const SUBMIT_EXCEPTION_NAME: &str = SUBMIT_EXCEPTION;
 /// Rounds of tool calls before the model is told to submit what it has.
 const MAX_ROUNDS: usize = 10;
 /// Refused submissions before giving up.
@@ -39,6 +42,19 @@ pub struct Request {
     pub current: Option<String>,
     /// Language of the user (`fr`, `en`): of the name, the description and the alert text.
     pub lang: String,
+    /// An `exceptions` entry for a rule that alerts on something harmless, instead of a rule.
+    pub exception: Option<ExceptionCtx>,
+}
+
+/// The alert an exception is written for. `Request::current` then holds the entry proposed so far.
+pub struct ExceptionCtx {
+    pub rule_path: String,
+    /// The rule file as it is now.
+    pub rule: String,
+    /// The index pattern the rule reads.
+    pub index: String,
+    /// The `match_body` of the alert: the document that matched.
+    pub alert: Value,
 }
 
 /// What a running generation shows: the steps so far, then the rule or the error.
@@ -120,10 +136,37 @@ combined with AND. Exclude the known benign producers with `must_not` when you s
 Rule types:
 ";
 
-fn defs() -> Vec<ToolDef> {
+const SYSTEM_EXCEPTION: &str = "You write exceptions for ElastAlert 3 rules. A rule keeps alerting on something harmless; an exception is an entry of the \
+rule's `exceptions` list that removes such documents from what the rule sees, so no rule type counts them. You get the rule file and the document of one \
+alert, and you write the entry that stops this alert and the same kind of activity, and nothing else.
+
+An entry is a map:
+- name: required, short, snake_case, unique in the rule (the existing ones are in the rule file).
+- reason: one sentence for the next analyst: what the activity is and why it is harmless. In the language of the user.
+- expires: optional, `2026-12-31` or `2026-12-31T10:00:00Z`, for something temporary (a scan, a migration, a test). Leave it out for a permanent one.
+- match: a Sigma selection. Keys are `field` or `field|modifier` (startswith, endswith, contains, re, cidr, gt, lt...). Several keys are an AND, a list \
+of values is an OR, a list of maps is an OR of selections. Field names exactly as in the alert document. Values are compared as Sigma does \
+(case-insensitive for text).
+- query: instead of match, a raw Query DSL query. Only when match cannot say it.
+
+Method:
+1. Read the alert document: which fields say who or what did this (account, host, process and its parent, command line, source address, URL...). \
+Pick the fields that identify the harmless activity, and the values that are stable, from the document. Never invent a field name or a value.
+2. Be narrow: combine two or three fields (for example user + process path, or host + command) rather than one, and prefer an exact value or a \
+specific prefix over a wide wildcard or a whole network. A broad exception hides real attacks. Do not exclude on a single common field such as \
+the rule's own key (a user, a host) unless the user asks for it.
+3. Check it with try_exception: it must exclude this alert (`excludes_this_alert: true` when it can tell) and match a plausible number of documents over \
+the last days; look at the samples it returns. If it matches far more than the activity you mean, narrow it.
+4. Call submit_exception with the entry as YAML. It is loaded in the rule as the daemon would; a refusal comes back as the result, fix it and submit again.
+
+If the user gives instructions, change the exception as asked and keep what they did not mention. Explain to the user, in their language, in 2 to 4 short \
+sentences: what the entry excludes, which fields you used and why, and what it could hide.
+";
+
+fn defs(exception: bool) -> Vec<ToolDef> {
     let text = |d: &str| json!({"type": "string", "description": d});
     let def = |name: &str, description: &str, schema: Value| ToolDef { name: name.into(), description: description.into(), schema };
-    vec![
+    let mut tools = vec![
         def("list_indices", "Indices matching a pattern, with their document counts (hidden ones left out).", json!({"type": "object",
             "properties": {"pattern": text("index pattern, e.g. logs-* or *; default *")}})),
         def("list_fields", "Field names and types of an index pattern.", json!({"type": "object", "required": ["index"],
@@ -143,7 +186,19 @@ fn defs() -> Vec<ToolDef> {
             "required": ["yaml", "explanation"], "properties": {
                 "yaml": text("the complete rule file"),
                 "explanation": text("for the user, in their language, 2 to 4 short sentences: what the rule detects, the index and fields it uses, and what to check before enabling it")}})),
-    ]
+    ];
+    if exception {
+        tools.retain(|t| matches!(t.name.as_str(), "list_indices" | "list_fields" | "search"));
+        tools.push(def("try_exception", "Counts the documents of the rule's index that an exception would remove over the last hours, tells whether it removes the alert's own document, and shows the newest 3.",
+            json!({"type": "object", "required": ["yaml"], "properties": {
+                "yaml": text("the exception entry (name, match or query), as it would be submitted"),
+                "hours": {"type": "number", "description": "how far back, default 168, at most 720"}}})));
+        tools.push(def(SUBMIT_EXCEPTION, "Submit the finished exception. It is added to the rule and loaded as the daemon would; a refusal comes back as the result.", json!({"type": "object",
+            "required": ["yaml", "explanation"], "properties": {
+                "yaml": text("the exception entry only (name, reason, expires?, match or query), not the whole rule"),
+                "explanation": text("for the user, in their language, 2 to 4 short sentences: what it excludes, the fields used and why, what it could hide")}})));
+    }
+    tools
 }
 
 /// The model writes a document as plain YAML or wrapped in a ``` fence.
@@ -202,7 +257,7 @@ fn sample(doc: &Value) -> Value {
     Value::Object(out)
 }
 
-async fn run_tool(env: &Env, c: &Call) -> String {
+async fn run_tool(env: &Env, ctx: Option<&ExceptionCtx>, c: &Call) -> String {
     let a = &c.args;
     let arg = |k: &str| a[k].as_str().unwrap_or("").trim().to_string();
     let r: std::result::Result<String, String> = async {
@@ -237,6 +292,34 @@ async fn run_tool(env: &Env, c: &Call) -> String {
                 let docs: Vec<Value> = v["hits"]["hits"].as_array().into_iter().flatten().map(|h| sample(&h["_source"])).collect();
                 Ok(tools::truncate(&json!({"total": total, "newest": docs}).to_string(), 6000))
             }
+            "try_exception" => {
+                let ctx = ctx.ok_or("no alert to except")?;
+                let entry: Value = serde_yaml_ng::from_str(&unfence(&arg("yaml"))).map_err(|e| format!("not YAML: {e}"))?;
+                let q = match (entry.get("match"), entry.get("query")) {
+                    (Some(m), None) => crate::sigma::selection(m).map_err(|e| format!("{e:#}"))?,
+                    (None, Some(q)) if q.is_object() => q.clone(),
+                    _ => return Err("give either match (a Sigma selection) or query (a Query DSL map)".into()),
+                };
+                if has_script(&q) {
+                    return Err("scripts are not allowed".into());
+                }
+                let mut body = search_body(&json!({"hours": a["hours"].as_f64().unwrap_or(168.0)}), &env.timestamp_field)?;
+                body["query"]["bool"]["filter"].as_array_mut().map(|f| f.push(q.clone()));
+                let url = |i: &str| -> std::result::Result<String, String> { Ok(format!("{}/_search?ignore_unavailable=true&allow_no_indices=false", pattern(i)?)) };
+                let v = env.es.post(&url(&ctx.index)?, &body).await.map_err(|e| format!("{e:#}"))?;
+                let total = v["hits"]["total"]["value"].as_u64().or_else(|| v["hits"]["total"].as_u64()).unwrap_or(0);
+                let docs: Vec<Value> = v["hits"]["hits"].as_array().into_iter().flatten().map(|h| sample(&h["_source"])).collect();
+                // Whether it removes the very document of the alert, when the alert says which one it is.
+                let mut out = json!({"query": q, "excluded_documents": total, "newest": docs});
+                if let Some(id) = ctx.alert["_id"].as_str() {
+                    let index = ctx.alert["_index"].as_str().unwrap_or(&ctx.index);
+                    let own = json!({"size": 0, "track_total_hits": true, "query": {"bool": {"filter": [{"ids": {"values": [id]}}, q]}}});
+                    if let Ok(v) = env.es.post(&url(index)?, &own).await {
+                        out["excludes_this_alert"] = json!(v["hits"]["total"]["value"].as_u64().or_else(|| v["hits"]["total"].as_u64()).unwrap_or(0) > 0);
+                    }
+                }
+                Ok(tools::truncate(&out.to_string(), 6000))
+            }
             "rule_type" => crate::rule_types::get(&arg("type")).map(|v| v.to_string()).map_err(|e| e.to_string()),
             "list_rules" => {
                 let needle = arg("contains").to_lowercase();
@@ -267,6 +350,7 @@ fn step(c: &Call) -> String {
         "search" => format!("search {} {}", g("index"), a.get("filter").map(|f| tools::truncate(&f.to_string(), 160)).unwrap_or_default()),
         "rule_type" => format!("rule_type {}", g("type")),
         "read_rule" => format!("read_rule {}", g("path")),
+        "try_exception" => format!("try_exception {}", tools::truncate(&g("yaml").replace('\n', " "), 160)),
         n => n.to_string(),
     }
     .trim()
@@ -312,6 +396,17 @@ fn prompt(req: &Request, default_ts: &str) -> String {
         _ => "English",
     };
     let mut p = format!("Language of the user: {lang} (for name, description, alert subject and text, explanation).\nDefault timestamp_field of the configuration: {default_ts}\n\n");
+    if let Some(x) = &req.exception {
+        p.push_str(&format!("The rule, {}:\n```yaml\n{}\n```\n\nIndex pattern it reads: {}\n\nThe document of the alert (pipeline fields left out):\n```json\n{}\n```\n\n", x.rule_path, tools::truncate(&x.rule, 6000), x.index, tools::truncate(&serde_json::to_string_pretty(&sample(&x.alert)).unwrap_or_default(), 5000)));
+        if let Some(cur) = req.current.as_deref().filter(|c| !c.trim().is_empty()) {
+            p.push_str(&format!("The exception proposed so far, to change as asked (keep the rest):\n```yaml\n{}\n```\n\n", tools::truncate(cur, 4000)));
+        }
+        p.push_str(&match req.description.trim() {
+            "" => "Propose the exception for this alert.".to_string(),
+            d => format!("What the user wants:\n{}", tools::truncate(d, 4000)),
+        });
+        return p;
+    }
     if let Some(cur) = req.current.as_deref().filter(|c| !c.trim().is_empty()) {
         p.push_str(&format!("The rule in the editor, to change as asked (keep the rest):\n```yaml\n{}\n```\n\n", tools::truncate(cur, 8000)));
     }
@@ -332,8 +427,9 @@ pub async fn generate(llm: &Value, env: Env, req: Request, progress: Arc<Mutex<P
 async fn agent(llm: &Value, env: &Env, req: &Request, progress: &Mutex<Progress>) -> Result<()> {
     let rt = Runtime::new(llm)?;
     let types: Vec<String> = crate::rule_types::list().as_array().into_iter().flatten().map(|t| format!("- {}: {}", t["type"].as_str().unwrap_or(""), t["summary"].as_str().unwrap_or(""))).collect();
-    let system = format!("{}{}", if req.hunt { SYSTEM_HUNT } else { SYSTEM }, types.join("\n"));
-    let defs = defs();
+    let system = if req.exception.is_some() { SYSTEM_EXCEPTION.to_string() } else { format!("{}{}", if req.hunt { SYSTEM_HUNT } else { SYSTEM }, types.join("\n")) };
+    let defs = defs(req.exception.is_some());
+    let submit = if req.exception.is_some() { SUBMIT_EXCEPTION } else { SUBMIT };
     let mut msgs = vec![Msg::User(prompt(req, &env.timestamp_field))];
     let (mut rounds, mut fixes, mut nudged, mut sent) = (0usize, 0usize, false, 0u64);
     let set = |f: &dyn Fn(&mut Progress)| f(&mut progress.lock().unwrap_or_else(|e| e.into_inner()));
@@ -349,17 +445,22 @@ async fn agent(llm: &Value, env: &Env, req: &Request, progress: &Mutex<Progress>
             }
             nudged = true;
             msgs.push(Msg::Assistant { text: reply.text, calls: vec![] });
-            msgs.push(Msg::User(format!("Call {SUBMIT} now with the rule.")));
+            msgs.push(Msg::User(format!("Call {submit} now.")));
             continue;
         }
         let run_tools = rounds < MAX_ROUNDS;
         let mut results = vec![];
         let mut pending = vec![];
         for c in &reply.calls {
-            if c.name == SUBMIT {
+            if c.name == submit {
                 let yaml = unfence(c.args["yaml"].as_str().unwrap_or(""));
-                set(&|p| p.steps.push("submit_rule".into()));
-                match (env.validate)(&yaml).and_then(|v| if req.hunt { hunt_conventions(&yaml).map(|()| v) } else { Ok(v) }) {
+                set(&|p| p.steps.push(submit.into()));
+                let checked = match &req.exception {
+                    // The entry goes into the rule file, which is loaded as the daemon would.
+                    Some(x) => crate::exceptions::add_to_text(&x.rule, &yaml).map_err(|e| format!("{e:#}")).and_then(|merged| (env.validate)(&merged)),
+                    None => (env.validate)(&yaml).and_then(|v| if req.hunt { hunt_conventions(&yaml).map(|()| v) } else { Ok(v) }),
+                };
+                match checked {
                     Ok(_) => {
                         let explanation = c.args["explanation"].as_str().map(|e| e.trim().to_string()).filter(|e| !e.is_empty());
                         set(&|p| {
@@ -375,19 +476,19 @@ async fn agent(llm: &Value, env: &Env, req: &Request, progress: &Mutex<Progress>
                             set(&|p| p.content = Some(yaml.clone()));
                             anyhow::bail!("the rule is still refused after {MAX_FIXES} attempts: {e}");
                         }
-                        results.push((c.id.clone(), format!("refused, fix it and call {SUBMIT} again: {e}")));
+                        results.push((c.id.clone(), format!("refused, fix it and call {submit} again: {e}")));
                     }
                 }
             } else if run_tools {
                 pending.push(c);
             } else {
-                results.push((c.id.clone(), format!("error: tool budget exhausted, call {SUBMIT} now")));
+                results.push((c.id.clone(), format!("error: tool budget exhausted, call {submit} now")));
             }
         }
         if !pending.is_empty() {
             rounds += 1;
             set(&|p| p.steps.extend(pending.iter().map(|c| step(c))));
-            let outs = futures_util::future::join_all(pending.iter().map(|c| run_tool(env, c))).await;
+            let outs = futures_util::future::join_all(pending.iter().map(|c| run_tool(env, req.exception.as_ref(), c))).await;
             results.extend(pending.iter().zip(outs).map(|(c, out)| (c.id.clone(), out)));
         }
         results.sort_by_key(|(id, _)| reply.calls.iter().position(|c| &c.id == id));

@@ -240,10 +240,15 @@ pub struct IdQuery {
     id: String,
 }
 
+/// One writeback alert by id.
+pub(super) async fn alert_doc(s: &Shared, id: &str) -> ApiResult<Value> {
+    let body = json!({"query": {"ids": {"values": [id]}}, "size": 1});
+    let r = empty_if_missing(search(s, &index(s, ""), &body).await)?;
+    hits(&r).into_iter().next().ok_or_else(|| not_found(format!("no alert {id}")))
+}
+
 pub async fn alert(State(s): S, Query(q): Query<IdQuery>) -> ApiResult {
-    let body = json!({"query": {"ids": {"values": [q.id]}}, "size": 1});
-    let r = empty_if_missing(search(&s, &index(&s, ""), &body).await)?;
-    let doc = hits(&r).into_iter().next().ok_or_else(|| not_found(format!("no alert {}", q.id)))?;
+    let doc = alert_doc(&s, &q.id).await?;
     // The other matches of an aggregated alert point at it.
     let kids = json!({"query": {"term": {"aggregate_id": q.id}}, "size": 100, "sort": [{"@timestamp": "asc"}]});
     let children = hits(&empty_if_missing(search(&s, &index(&s, ""), &kids).await)?);

@@ -393,7 +393,7 @@ async fn a_rule_is_written_fixed_after_a_refusal_and_returned() {
     let validate: generate::Validate = Arc::new(|t: &str| if t.contains("num_events") { Ok(json!({})) } else { Err("num_events is required".into()) });
     let es = Es::from_conf(&doc(json!({"es_host": "127.0.0.1", "es_port": 1}))).unwrap();
     let env = generate::Env { es, timestamp_field: "@timestamp".into(), rules: vec![], validate };
-    let req = generate::Request { description: "too many failed logins".into(), hunt: false, current: None, lang: "fr".into() };
+    let req = generate::Request { description: "too many failed logins".into(), hunt: false, current: None, lang: "fr".into(), exception: None };
     let progress = Arc::new(Mutex::new(generate::Progress::default()));
     let llm = json!({"provider": "anthropic", "url": url, "api_key": "k", "model": "m"});
     generate::generate(&llm, env, req, progress.clone()).await;
@@ -408,6 +408,32 @@ async fn a_rule_is_written_fixed_after_a_refusal_and_returned() {
     // The refusal went back to the model with the reason, and the French language was asked for.
     assert!(seen[2].body.contains("num_events is required"));
     assert!(seen[0].body.contains("French"));
+}
+
+#[tokio::test]
+async fn an_exception_is_proposed_checked_in_the_rule_and_returned_as_the_entry_only() {
+    let submit = |id: &str, yaml: &str| tool_use(id, generate::SUBMIT_EXCEPTION_NAME, json!({"yaml": yaml, "explanation": "Excludes the scanner."}));
+    let (url, task) = script(vec![
+        submit("s1", "name: scanner\nmatch:\n  source.ip: 10.0.0.5\n"),
+        submit("s2", "```yaml\nname: scanner2\nreason: weekly scan\nmatch:\n  source.ip: 10.0.0.5\n```"),
+    ])
+    .await;
+    // Loaded as the whole rule: the first entry has no reason, which this check refuses.
+    let validate: generate::Validate = Arc::new(|t: &str| if t.contains("reason:") && t.contains("exceptions:") && t.starts_with("name: r") { Ok(json!({})) } else { Err("every exception needs a reason".into()) });
+    let es = Es::from_conf(&doc(json!({"es_host": "127.0.0.1", "es_port": 1}))).unwrap();
+    let env = generate::Env { es, timestamp_field: "@timestamp".into(), rules: vec![], validate };
+    let ctx = generate::ExceptionCtx { rule_path: "/rules/r.yaml".into(), rule: "name: r\ntype: any\nindex: logs-*\n".into(), index: "logs-*".into(), alert: json!({"source": {"ip": "10.0.0.5"}}) };
+    let req = generate::Request { description: String::new(), hunt: false, current: None, lang: "en".into(), exception: Some(ctx) };
+    let progress = Arc::new(Mutex::new(generate::Progress::default()));
+    let llm = json!({"provider": "anthropic", "url": url, "api_key": "k", "model": "m"});
+    generate::generate(&llm, env, req, progress.clone()).await;
+    let p = progress.lock().unwrap().clone();
+    assert_eq!(p.error, None);
+    assert_eq!(p.content.as_deref(), Some("name: scanner2\nreason: weekly scan\nmatch:\n  source.ip: 10.0.0.5\n"));
+    assert_eq!(p.steps, ["submit_exception", "refused: every exception needs a reason", "submit_exception"]);
+    let seen = task.await.unwrap();
+    // The model got the rule and the alert document, the exception tools, and no rule-writing ones.
+    assert!(seen[0].body.contains("name: r") && seen[0].body.contains("10.0.0.5") && seen[0].body.contains("try_exception") && !seen[0].body.contains("submit_rule"));
 }
 
 #[tokio::test]
@@ -453,7 +479,7 @@ async fn a_hunt_without_its_guide_is_sent_back() {
     let validate: generate::Validate = Arc::new(|_: &str| Ok(json!({})));
     let es = Es::from_conf(&doc(json!({"es_host": "127.0.0.1", "es_port": 1}))).unwrap();
     let env = generate::Env { es, timestamp_field: "@timestamp".into(), rules: vec![], validate };
-    let req = generate::Request { description: "writes to authorized_keys".into(), hunt: true, current: None, lang: "en".into() };
+    let req = generate::Request { description: "writes to authorized_keys".into(), hunt: true, current: None, lang: "en".into(), exception: None };
     let progress = Arc::new(Mutex::new(generate::Progress::default()));
     let llm = json!({"provider": "anthropic", "url": url, "api_key": "k", "model": "m"});
     generate::generate(&llm, env, req, progress.clone()).await;

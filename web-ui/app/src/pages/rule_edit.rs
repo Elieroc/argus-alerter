@@ -369,7 +369,7 @@ pub fn RuleEdit(#[prop(optional)] hunt: bool) -> impl IntoView {
     }
 }
 
-async fn sleep(ms: i32) {
+pub async fn sleep(ms: i32) {
     let p = js_sys::Promise::new(&mut |res, _| {
         let _ = window().set_timeout_with_callback_and_timeout_and_arguments_0(&res, ms);
     });

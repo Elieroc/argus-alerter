@@ -43,6 +43,20 @@ pub fn t(key: &str) -> &'static str {
 
 /// (key, French, English)
 const TEXTS: &[(&str, &str, &str)] = &[
+    // exception with AI
+    ("alerts.exception", "Exception avec l'IA", "Add exception with AI"),
+    ("exc.title", "Exception avec l'IA", "Exception with AI"),
+    ("exc.sub", "L'IA propose une exception pour cette alerte, vous l'ajustez en lui écrivant", "The AI proposes an exception for this alert, you adjust it by writing to it"),
+    ("exc.context", "L'alerte", "The alert"),
+    ("exc.proposal", "Exception proposée", "Proposed exception"),
+    ("exc.add", "Ajouter à la règle", "Add to the rule"),
+    ("exc.saved", "Exception ajoutée à la règle", "Exception added to the rule"),
+    ("exc.back", "Retour à l'alerte", "Back to the alert"),
+    ("exc.warn", "Une exception retire ces documents de ce que la règle voit : vérifiez qu'elle n'est pas trop large avant de l'ajouter.", "An exception removes these documents from what the rule sees: check that it is not too broad before adding it."),
+    ("exc.refine", "Modifier avec l'IA", "Change with AI"),
+    ("exc.prompt", "Ex. : limite-la à l'hôte bastion01, fais-la expirer dans 30 jours, ou élargis-la au réseau 10.20.0.0/24", "E.g. limit it to host bastion01, make it expire in 30 days, or widen it to network 10.20.0.0/24"),
+    ("exc.running", "L'IA lit l'alerte et teste l'exception…", "The AI is reading the alert and testing the exception…"),
+    ("exc.hint", "Dites ce qu'il faut changer (Ctrl+Entrée)", "Say what to change (Ctrl+Enter)"),
     // documentation
     ("nav.help", "Aide", "Help"),
     ("nav.docs", "Documentation", "Documentation"),
