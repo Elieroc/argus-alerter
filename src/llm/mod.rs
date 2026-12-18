@@ -29,8 +29,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 use tokio::sync::Semaphore;
-use stamp::Stamp;
-use tools::{Scope, Toolbox};
+pub(crate) use stamp::Stamp;
+pub(crate) use tools::{Scope, Toolbox};
 
 type Doc = Map<String, Value>;
 

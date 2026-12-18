@@ -129,6 +129,8 @@ Endpoint                              read
                                            ``mitre_attack`` and number of ``steps``
 ``GET /playbook?id=``                 yes  ``{"pack", "playbook", "actions"}``: the playbook file as JSON, and what the response actions its steps name
                                            risk and need (``risk``, ``approval``, ``rollback``, ``protected``) from ``actions.yaml``. 404 when the id is unknown
+``POST /alert/playbook``               no   ``{"id"}`` (an alert): runs the read-only steps of the playbook of its rule now, over the alert's own
+                                           data, keeps the result in the alert (``match_body.playbook``) and returns it. Changes nothing else
 ``GET /hunts``                        yes  Every hunt with its summary, its ``pack`` (its folder under ``hunts_folder``, else the prefix of
                                            its name) and its ``lookback`` in seconds
 ``GET /campaigns``                    yes  The journals without their runs, newest first, with ``totals``

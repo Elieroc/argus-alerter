@@ -131,6 +131,31 @@ Replaces a value through a table.
      - no
      - written when the value is not in the table (or missing); without it nothing is written
 
+rust.playbook
+-------------
+
+Runs, **without any model**, the read-only steps of the rule's playbook (``omega.playbook``, the files of ``playbooks_folder``,
+see ``omega/playbooks/README.md``): the steps that name a tool (``search_logs``, ``aggregate_logs``, ``alert_history``, and the
+threat-intelligence tools configured under ``llm.tools``). The ``{{fields}}`` of the step's arguments take the values of the
+match, ``alert-2h`` is two hours before the match, and a search without an end stops an hour after it. The results are written to
+the match as ``playbook`` (``status`` ``ok`` / ``partial`` / ``error``, and per step its ``status``, ``args``, ``ms`` and
+``result``, as text) and the web interface shows them under each step. A step whose arguments need a field the match lacks, or
+whose tool is not configured, is skipped and says why. It never changes or drops a match and never runs a response action.
+
+.. code-block:: yaml
+
+    match_enhancements:
+    - rust.playbook:
+        tiers: [T0, T2]               # only the rules whose omega.tier is in the list (default); [T0, T1, T2] for all
+        timeout: {seconds: 20}        # per step (default)
+        cache_ttl: {minutes: 10}      # the same query_key value alerting again reuses the first run (default; 0 turns it off)
+        max_result_chars: 4000        # a longer result is cut (default)
+        max_runs_per_hour: 600        # per rule (default)
+
+A rule without ``omega.playbook`` does nothing, so the module can sit in the global ``match_enhancements`` of ``config.yaml``, before
+``rust.llm_triage``. At most four playbooks run at the same time, all rules together. Searches may look back 90 days.
+``replay`` runs (``test-rule``) skip it.
+
 rust.llm_triage
 ---------------
 

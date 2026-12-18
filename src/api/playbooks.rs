@@ -1,92 +1,22 @@
 //! Playbooks (`playbooks_folder`): what an analyst does when a rule fires, one file per family of rules, a folder per pack,
-//! and `actions.yaml` at the root (the response actions with their risk, approval and rollback). The files are read as they
-//! are on disk; the rules point to them with `omega.playbook`. Read only: playbooks are written in the repository.
+//! and `actions.yaml` at the root (the response actions with their risk, approval and rollback). Read only: playbooks are
+//! written in the repository. `POST /alert/playbook` runs the read-only steps of an alert's playbook and keeps the result in the alert.
 
+use super::data::alert_doc;
+use super::rules::{files, summary};
 use super::{ApiResult, Shared, bad, not_found};
+use crate::playbook::{self, Exec};
+use crate::rule;
 use axum::Json;
 use axum::extract::{Query, State};
 use serde::Deserialize;
-use serde_json::{Map, Value, json};
-use std::path::{Path, PathBuf};
+use serde_json::{Value, json};
 use std::sync::Arc;
 
 type S = State<Arc<Shared>>;
 
-const ACTIONS: &str = "actions.yaml";
-
-fn yaml(path: &Path) -> Option<Value> {
-    serde_yaml_ng::from_str(&std::fs::read_to_string(path).ok()?).ok()
-}
-
-/// Every playbook file with its pack (the folder under the root), sorted.
-fn files(folders: &[PathBuf]) -> Vec<(String, PathBuf)> {
-    let mut out = vec![];
-    for root in folders {
-        let Ok(packs) = std::fs::read_dir(root) else { continue };
-        for pack in packs.flatten().filter(|p| p.path().is_dir()) {
-            let name = pack.file_name().to_string_lossy().to_string();
-            for f in std::fs::read_dir(pack.path()).into_iter().flatten().flatten() {
-                let p = f.path();
-                if p.extension().is_some_and(|e| e == "yaml") && p.file_name().is_some_and(|n| n != ACTIONS) {
-                    out.push((name.clone(), p));
-                }
-            }
-        }
-    }
-    out.sort();
-    out
-}
-
-/// The catalogue of actions, from the first root that has one.
-fn catalogue(folders: &[PathBuf]) -> Value {
-    folders.iter().find_map(|d| yaml(&d.join(ACTIONS))).unwrap_or(Value::Null)
-}
-
-/// The playbooks as a list: what the pickers and the rule pages need, without the steps.
-pub(super) fn list_in(folders: &[PathBuf]) -> Vec<Value> {
-    files(folders)
-        .into_iter()
-        .filter_map(|(pack, p)| {
-            let v = yaml(&p)?;
-            Some(json!({
-                "id": v["id"],
-                "pack": pack,
-                "title": v["title"],
-                "summary": v["summary"],
-                "mitre_attack": v["mitre_attack"],
-                "steps": v["steps"].as_array().map_or(0, Vec::len),
-            }))
-        })
-        .collect()
-}
-
-/// One playbook, with the actions it uses taken from the catalogue (what each one risks and who must approve it).
-pub(super) fn read_in(folders: &[PathBuf], id: &str) -> Result<Value, String> {
-    if id.is_empty() || !id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') {
-        return Err("bad".into());
-    }
-    let (pack, path) = files(folders).into_iter().find(|(_, p)| p.file_stem().is_some_and(|n| n == id)).ok_or("missing")?;
-    let pb = yaml(&path).ok_or("bad")?;
-    let cat = catalogue(folders);
-    let mut used = Map::new();
-    for s in pb["steps"].as_array().into_iter().flatten() {
-        if let Some(a) = s["action"].as_str().filter(|a| !used.contains_key(*a))
-            && let Some(def) = cat["actions"].get(a)
-        {
-            let mut m = Map::new();
-            for k in ["description", "risk", "approval", "rollback", "protected"] {
-                if let Some(x) = def.get(k).filter(|x| !x.is_null()) {
-                    m.insert(k.into(), x.clone());
-                }
-            }
-            used.insert(a.into(), Value::Object(m));
-        }
-    }
-    Ok(json!({"pack": pack, "playbook": pb, "actions": used}))
-}
-
 pub async fn list(State(s): S) -> ApiResult {
-    Ok(Json(json!({"folders": s.conf.playbooks_folders.iter().map(|d| d.display().to_string()).collect::<Vec<_>>(), "playbooks": list_in(&s.conf.playbooks_folders)})))
+    Ok(Json(json!({"folders": s.conf.playbooks_folders.iter().map(|d| d.display().to_string()).collect::<Vec<_>>(), "playbooks": playbook::list_in(&s.conf.playbooks_folders)})))
 }
 
 #[derive(Deserialize)]
@@ -98,53 +28,45 @@ pub async fn read(State(s): S, Query(q): Query<Id>) -> ApiResult {
     if s.conf.playbooks_folders.is_empty() {
         return Err(not_found("no playbooks_folder in config.yaml"));
     }
-    match read_in(&s.conf.playbooks_folders, &q.id) {
+    match playbook::read_in(&s.conf.playbooks_folders, &q.id) {
         Ok(v) => Ok(Json(v)),
-        Err(e) if e == "missing" => Err(not_found(format!("no playbook {}", q.id))),
+        Err("missing") => Err(not_found(format!("no playbook {}", q.id))),
         Err(_) => Err(bad("playbook id: lowercase letters, digits and dashes; the file must be readable YAML")),
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#[derive(Deserialize)]
+pub struct RunBody {
+    /// The alert (its `_id`).
+    id: String,
+}
 
-    fn tree() -> PathBuf {
-        let d = std::env::temp_dir().join(format!("argus-pb-{}", uuid::Uuid::now_v7().simple()));
-        std::fs::create_dir_all(d.join("linux")).unwrap();
-        std::fs::write(d.join(ACTIONS), "actions:\n  isolate_host: {description: Cut the host off, risk: write, approval: analyst, rollback: release_host, protected: true}\n  block_ip: {description: Block, risk: write, approval: analyst, rollback: unblock_ip}\n").unwrap();
-        std::fs::write(
-            d.join("linux/omega-playbook-lnx-demo.yaml"),
-            "id: omega-playbook-lnx-demo\ntitle: Demo\nsummary: A demo.\nmitre_attack: [T1059]\nsteps:\n- {id: a, phase: qualify, title: A, manual: x}\n- {id: b, phase: contain, title: B, manual: y, action: isolate_host}\n- {id: c, phase: close, title: C, manual: z}\n",
-        )
-        .unwrap();
-        d
+/// Runs the read-only steps of the playbook of an alert's rule now, over the alert's own data, and keeps the result in the
+/// alert (`match_body.playbook`). Nothing is changed anywhere else.
+pub async fn run(State(s): S, Json(b): Json<RunBody>) -> ApiResult {
+    if s.conf.playbooks_folders.is_empty() {
+        return Err(not_found("no playbooks_folder in config.yaml"));
     }
-
-    #[test]
-    fn lists_and_reads_with_the_actions_used() {
-        let d = tree();
-        let f = [d.clone()];
-        let l = list_in(&f);
-        assert_eq!(l.len(), 1, "actions.yaml is not a playbook");
-        assert_eq!((l[0]["id"].as_str(), l[0]["pack"].as_str(), l[0]["steps"].as_u64()), (Some("omega-playbook-lnx-demo"), Some("linux"), Some(3)));
-        let r = read_in(&f, "omega-playbook-lnx-demo").unwrap();
-        assert_eq!(r["playbook"]["steps"][1]["action"], "isolate_host");
-        assert_eq!(r["actions"]["isolate_host"]["approval"], "analyst");
-        assert_eq!(r["actions"]["isolate_host"]["protected"], true);
-        assert!(r["actions"].get("block_ip").is_none(), "only the actions the playbook uses");
-        let _ = std::fs::remove_dir_all(d);
-    }
-
-    #[test]
-    fn refuses_paths_and_unknown_ids() {
-        let d = tree();
-        let f = [d.clone()];
-        for bad in ["", "../actions", "a/b", "Omega", "omega_playbook"] {
-            assert_eq!(read_in(&f, bad).unwrap_err(), "bad", "{bad}");
+    let alert = alert_doc(&s, &b.id).await?;
+    let name = alert["rule_name"].as_str().unwrap_or_default().to_string();
+    let m = alert["match_body"].as_object().cloned().ok_or_else(|| bad("this alert has no match body"))?;
+    // The rule as the daemon holds it: its playbook, its indices and its timestamp options.
+    let mut found = None;
+    for f in files(&s)? {
+        if summary(&s, &f)["name"] == name.as_str() {
+            found = Some(f);
+            break;
         }
-        assert_eq!(read_in(&f, "omega-playbook-lnx-none").unwrap_err(), "missing");
-        assert_eq!(read_in(&[], "omega-playbook-lnx-demo").unwrap_err(), "missing");
-        let _ = std::fs::remove_dir_all(d);
     }
+    let file = found.ok_or_else(|| not_found(format!("no rule {name}")))?;
+    let r = rule::load(&file, &s.conf).map_err(|e| bad(format!("{e:#}")))?;
+    let id = r.raw.get("omega").and_then(|o| o.get("playbook")).and_then(Value::as_str).ok_or_else(|| bad("this rule has no playbook (omega.playbook)"))?;
+    let (_, pb) = playbook::find_in(&s.conf.playbooks_folders, id).map_err(|_| not_found(format!("no playbook {id}")))?;
+    let indices: Vec<String> = r.index.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect();
+    let stamp = crate::llm::Stamp::from_rule(&r.raw).map_err(|e| bad(format!("{e:#}")))?;
+    let tools = playbook::toolbox(&r.raw, 4000);
+    let x = Exec { ctx: &s.ctx, rule: &name, indices: &indices, stamp: &stamp, tools: &tools, timeout: std::time::Duration::from_secs(20), max_result: 4000 };
+    let out = playbook::execute(&x, &pb, &m).await;
+    super::data::set_alert_field(&s, &b.id, "playbook", &out).await?;
+    Ok(Json(out))
 }

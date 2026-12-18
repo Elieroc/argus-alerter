@@ -16,6 +16,7 @@ mod logger;
 mod metrics;
 mod mitre;
 mod notify;
+mod playbook;
 mod querylang;
 mod rule;
 mod rule_types;
@@ -522,6 +523,7 @@ async fn main() -> Result<()> {
     }
     let conf = Arc::new(Config::load(&args.config)?);
     llm::set_enabled(llm::enabled_in(&conf.raw));
+    playbook::set_folders(conf.playbooks_folders.clone());
     if let Some(Cmd::Validate { es }) = &args.cmd {
         return testrule::validate(&conf, *es).await;
     }

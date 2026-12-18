@@ -44,6 +44,7 @@ const REGISTRY: &[(&str, Constructor)] = &[
     ("rust.drop_if", DropIf::build),
     ("rust.lookup", Lookup::build),
     ("rust.llm_triage", crate::llm::build),
+    ("rust.playbook", crate::playbook::build),
 ];
 
 /// Reads `match_enhancements`: a list of names (`TimeEnhancement`) or one-key maps (`rust.add_field: {...}`).

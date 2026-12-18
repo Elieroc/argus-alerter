@@ -234,6 +234,7 @@ pub fn router(shared: Arc<Shared>) -> Router {
         .route("/schedule/run", post(schedules::run_now))
         .route("/alerts", get(data::alerts))
         .route("/alert", get(data::alert))
+        .route("/alert/playbook", post(playbooks::run))
         .route("/alerts/triage", post(cases::triage))
         .route("/cases", get(cases::list).post(cases::create))
         .route("/case", get(cases::read).put(cases::update).delete(cases::delete))

@@ -40,7 +40,7 @@ pub struct Paths {
 
 // ---- paths ----
 
-fn files(s: &Shared) -> anyhow::Result<Vec<PathBuf>> {
+pub(super) fn files(s: &Shared) -> anyhow::Result<Vec<PathBuf>> {
     rule::discover(&s.conf, s.only.as_deref())
 }
 

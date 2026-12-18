@@ -247,6 +247,16 @@ pub(super) async fn alert_doc(s: &Shared, id: &str) -> ApiResult<Value> {
     hits(&r).into_iter().next().ok_or_else(|| not_found(format!("no alert {id}")))
 }
 
+/// Sets one key of an alert's `match_body` (what an enhancement would have added to the match).
+pub(super) async fn set_alert_field(s: &Shared, id: &str, key: &str, value: &Value) -> ApiResult<()> {
+    let body = json!({
+        "query": {"ids": {"values": [id]}},
+        "script": {"source": "if (ctx._source.match_body == null) { ctx._source.match_body = new HashMap() } ctx._source.match_body[params.k] = params.v", "lang": "painless", "params": {"k": key, "v": value}},
+    });
+    s.ctx.es.post(&format!("{}/_update_by_query?refresh=true&conflicts=proceed", index(s, "")), &body).await.map_err(upstream)?;
+    Ok(())
+}
+
 pub async fn alert(State(s): S, Query(q): Query<IdQuery>) -> ApiResult {
     let doc = alert_doc(&s, &q.id).await?;
     // The other matches of an aggregated alert point at it.

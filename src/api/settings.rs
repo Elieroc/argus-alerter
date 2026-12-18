@@ -135,6 +135,7 @@ pub async fn save_config(State(s): S, Json(b): Json<ConfigText>) -> ApiResult {
     std::fs::write(&tmp, &b.content).and_then(|_| std::fs::rename(&tmp, &s.conf_path)).map_err(anyhow::Error::from)?;
     // llm.enabled applies at once; the rest after a restart (rules inherit config keys, read once).
     crate::llm::set_enabled(crate::llm::enabled_in(&c.raw));
+    crate::playbook::set_folders(c.playbooks_folders.clone());
     let mut changed = changed(&s.conf.raw, &c.raw);
     let only_switch = |o: &Map<String, Value>| o.get("llm").and_then(Value::as_object).map(|l| {
         let mut l = l.clone();
