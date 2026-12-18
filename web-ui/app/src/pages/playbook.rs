@@ -111,6 +111,50 @@ fn load_done(key: &str) -> Vec<String> {
     storage_get(&format!("argus-pb:{key}")).and_then(|x| serde_json::from_str(&x).ok()).unwrap_or_default()
 }
 
+/// A tool result (stored as JSON text) as a short line: how many documents, or the top values.
+fn result_line(text: &str, docs: &str) -> Option<String> {
+    let v: Value = serde_json::from_str(text).ok()?;
+    let total = v["total"].as_u64().or_else(|| v["total"]["value"].as_u64());
+    let top: Vec<String> = v["top"].as_array().map(|a| a.iter().take(3).map(|x| format!("{} ({})", x["value"].as_str().map(String::from).unwrap_or_else(|| x["value"].to_string()), x["count"])).collect()).unwrap_or_default();
+    match (total, top.is_empty()) {
+        (Some(n), true) => Some(format!("{n} {docs}")),
+        (Some(n), false) => Some(format!("{n} {docs} · {}", top.join(", "))),
+        (None, _) => None,
+    }
+}
+
+/// An error text cut to a line or two (the whole of it is in the alert's JSON).
+fn short(text: &str, max: usize) -> String {
+    if text.chars().count() <= max { text.to_string() } else { format!("{}…", text.chars().take(max).collect::<String>()) }
+}
+
+fn pretty(text: &str) -> String {
+    serde_json::from_str::<Value>(text).ok().and_then(|v| serde_json::to_string_pretty(&v).ok()).unwrap_or_else(|| text.to_string())
+}
+
+/// What a run found for one step: a line, and the whole result to unfold.
+#[component]
+fn StepResult(results: Signal<Value>, id: String) -> impl IntoView {
+    move || {
+        let step = arr(&results.get(), "steps").into_iter().find(|x| x["id"] == id.as_str())?;
+        Some(match s(&step, "status").as_str() {
+            "ok" => {
+                let text = s(&step, "result");
+                let line = result_line(&text, t("pb.docs")).unwrap_or_default();
+                view! {
+                    <details class="pb-result">
+                        <summary class="hstack gap-2 supporting"><Badge label=t("pb.found").to_string() variant="success".to_string()/><span class="fill">{line}</span><span class="secondary">{format!("{} ms", step["ms"].as_u64().unwrap_or(0))}</span></summary>
+                        <pre class="code-block">{format!("{}\n\n{}", s(&step, "args"), pretty(&text))}</pre>
+                    </details>
+                }
+                .into_any()
+            }
+            "skipped" => view! { <div class="hstack gap-2 supporting"><Badge label=t("pb.skipped").to_string() variant="neutral".to_string()/><span class="secondary">{s(&step, "reason")}</span></div> }.into_any(),
+            _ => view! { <div class="hstack gap-2 supporting"><Badge label=t("pb.failed").to_string() variant="error".to_string()/><span class="secondary">{short(&s(&step, "error"), 220)}</span></div> }.into_any(),
+        })
+    }
+}
+
 #[component]
 fn CallBox(kind: &'static str, args: String) -> impl IntoView {
     let text = StoredValue::new(args);
@@ -129,7 +173,18 @@ fn CallBox(kind: &'static str, args: String) -> impl IntoView {
 /// One playbook. `id` is the file name of the playbook; `values` the fields of the alert (empty: placeholders);
 /// `progress` a key under which the ticked steps are kept (an alert id), empty for no checklist.
 #[component]
-pub fn Playbook(#[prop(into)] id: Signal<String>, #[prop(optional, into)] values: Signal<Values>, #[prop(optional, into)] progress: Signal<String>) -> impl IntoView {
+pub fn Playbook(
+    #[prop(into)] id: Signal<String>,
+    #[prop(optional, into)] values: Signal<Values>,
+    #[prop(optional, into)] progress: Signal<String>,
+    /// What the read-only steps found for this alert (`match_body.playbook`, or the answer of a run); null when never run.
+    #[prop(optional, into)]
+    results: Signal<Value>,
+    /// Runs the read-only steps now (an alert only).
+    #[prop(optional)]
+    on_run: Option<Callback<()>>,
+    #[prop(optional, into)] running: Signal<bool>,
+) -> impl IntoView {
     let detail = load(move || Some(id.get()).filter(|i| !i.is_empty()).map(|i| format!("/playbook?id={}", enc(&i))));
     let done = RwSignal::new(Vec::<String>::new());
     Effect::new(move |_| done.set(if progress.get().is_empty() { vec![] } else { load_done(&progress.get()) }));
@@ -170,6 +225,26 @@ pub fn Playbook(#[prop(into)] id: Signal<String>, #[prop(optional, into)] values
                             {tracked.then(|| { let ids = ids.clone(); view! { <span class="badge info">{move || format!("{}/{total} {}", ids.iter().filter(|i| done.get().contains(i)).count(), t("pb.steps_done"))}</span> } })}
                         </div>
                         <p class="supporting">{s(&pb, "summary")}</p>
+                        {on_run.map(|run| view! {
+                            <div class="hstack gap-2 wrap">
+                                <button class="btn outline sm" disabled=move || running.get() on:click=move |_| run.run(())>
+                                    {move || if running.get() { view! { <crate::ui::Spinner/> }.into_any() } else { view! { <Icon name="play" size=14/> }.into_any() }}
+                                    {move || t("pb.run")}
+                                </button>
+                                {move || {
+                                    let r = results.get();
+                                    r.is_object().then(|| {
+                                        let st = s(&r, "status");
+                                        let variant = match st.as_str() { "ok" => "success", "partial" => "warning", "error" => "error", _ => "neutral" };
+                                        view! {
+                                            <Badge label=st variant=variant.to_string()/>
+                                            <span class="supporting secondary">{format!("{}{}", crate::ui::when(&s(&r, "ran_at")), if r["cached"] == Value::Bool(true) { format!(" · {}", t("pb.cached")) } else { String::new() })}</span>
+                                        }
+                                    })
+                                }}
+                                <span class="supporting secondary">{t("pb.run_help")}</span>
+                            </div>
+                        })}
                     </div>
                     {(!inputs.is_empty()).then(|| view! {
                         <details class="pb-inputs">
@@ -211,6 +286,7 @@ pub fn Playbook(#[prop(into)] id: Signal<String>, #[prop(optional, into)] values
                                             <div class="pb-text supporting">{rich(&s(&st, "manual"), &vals)}</div>
                                             {(!decide.is_empty()).then(|| view! { <div class="pb-decide supporting"><span class="label">{t("pb.decide")}</span>" "{rich(&decide, &vals)}</div> })}
                                             {(!tool.is_empty()).then(|| view! { <CallBox kind="tool" args=call.clone()/> })}
+                                            {(!tool.is_empty() && on_run.is_some()).then(|| view! { <StepResult results=results id=s(&st, "id")/> })}
                                             {(!action.is_empty()).then(|| {
                                                 let risk = s(&def, "risk");
                                                 view! {
@@ -270,6 +346,15 @@ mod tests {
     fn reads_flattened_names() {
         assert_eq!(value_of(&vals(), "user.name").as_deref(), Some("admin"));
         assert_eq!(value_of(&vals(), "source_ip"), None);
+    }
+
+    #[test]
+    fn sums_up_a_stored_result() {
+        assert_eq!(result_line(r#"{"total": 12, "returned": 3, "hits": []}"#, "documents").as_deref(), Some("12 documents"));
+        assert_eq!(result_line(r#"{"total": {"value": 5}, "top": [{"value": "a", "count": 4}, {"value": "b", "count": 1}]}"#, "documents").as_deref(), Some("5 documents · a (4), b (1)"));
+        assert_eq!(result_line("not json", "documents"), None);
+        assert_eq!(pretty("{\"a\":1}"), "{\n  \"a\": 1\n}");
+        assert_eq!(pretty("plain"), "plain");
     }
 
     #[test]

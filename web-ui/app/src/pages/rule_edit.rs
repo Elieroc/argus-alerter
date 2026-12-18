@@ -347,6 +347,7 @@ pub fn RuleEdit(#[prop(optional)] hunt: bool) -> impl IntoView {
             {(!hunt).then(|| view! {
                 <Show when=move || !playbook_id().is_empty()>
                     <Card class="rule-playbook" title=Signal::derive(|| t("pb.title").to_string()) sub=Signal::derive(|| t("pb.sub").to_string())>
+                        <a class="btn outline sm" style="align-self: flex-start" href=move || format!("/playbooks/view?id={}", enc(&playbook_id()))><Icon name="external" size=14/>{move || t("pbs.expand")}</a>
                         <crate::pages::playbook::Playbook id=Signal::derive(playbook_id)/>
                     </Card>
                 </Show>

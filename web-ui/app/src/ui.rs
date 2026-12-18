@@ -19,6 +19,7 @@ fn icon_path(name: &str) -> &'static str {
         "rules" => "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6",
         "activity" => "M3 12h4l3-8 4 16 3-8h4",
         "settings" => "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4",
+        "clipboard" => "M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1zM8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2M9 13l2 2 4-4",
         "target" => "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h0",
         "code" => "M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",
         "search" => "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",

@@ -43,6 +43,24 @@ pub fn t(key: &str) -> &'static str {
 
 /// (key, French, English)
 const TEXTS: &[(&str, &str, &str)] = &[
+    // playbooks page
+    ("nav.playbooks", "Playbooks", "Playbooks"),
+    ("sub.playbooks", "Que faire quand une règle se déclenche, par famille de règles", "What to do when a rule fires, by family of rules"),
+    ("sub.playbook", "Les étapes d'un playbook et les règles qui l'utilisent", "The steps of a playbook and the rules that use it"),
+    ("pbs.one", "Playbook", "Playbook"),
+    ("pbs.search", "Rechercher par titre, identifiant ou technique…", "Search by title, id or technique…"),
+    ("pbs.pack", "Pack", "Pack"),
+    ("pbs.playbook", "Playbook", "Playbook"),
+    ("pbs.steps", "Étapes", "Steps"),
+    ("pbs.rules", "Règles", "Rules"),
+    ("pbs.open", "Ouvrir le playbook", "Open the playbook"),
+    ("pbs.count", "playbooks", "playbooks"),
+    ("pbs.per_page", "Playbooks par page", "Playbooks per page"),
+    ("pbs.none", "Aucun playbook", "No playbook"),
+    ("pbs.none_text", "Aucun playbook ne correspond. Vérifiez playbooks_folder dans la configuration.", "No playbook matches. Check playbooks_folder in the configuration."),
+    ("pbs.linked", "Règles qui utilisent ce playbook", "Rules that use this playbook"),
+    ("pbs.linked_none", "Aucune règle n'utilise ce playbook.", "No rule uses this playbook."),
+    ("pbs.expand", "Afficher en grand", "Open full size"),
     // playbooks
     ("pb.title", "Playbook", "Playbook"),
     ("pb.sub", "Que faire quand cette règle se déclenche", "What to do when this rule fires"),
@@ -67,6 +85,13 @@ const TEXTS: &[(&str, &str, &str)] = &[
     ("pb.rollback", "Annulation", "Rollback"),
     ("pb.escalate", "Escalader si", "Escalate if"),
     ("pb.close_if", "Clôturer si", "Close if"),
+    ("pb.run", "Lancer les recherches", "Run the searches"),
+    ("pb.run_help", "Lecture seule : les étapes avec un outil, sur les données de l'alerte", "Read only: the steps with a tool, over the alert's data"),
+    ("pb.found", "Résultat", "Result"),
+    ("pb.docs", "documents", "documents"),
+    ("pb.skipped", "Ignorée", "Skipped"),
+    ("pb.failed", "Échec", "Failed"),
+    ("pb.cached", "résultat de la même entité réutilisé", "reused from the same entity"),
     // exception with AI
     ("alerts.exception", "Exception avec l'IA", "Add exception with AI"),
     ("exc.title", "Exception avec l'IA", "Exception with AI"),

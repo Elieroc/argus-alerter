@@ -606,6 +606,9 @@
   .pb-list { margin: 0; padding-inline-start: var(--spacing-5); list-style: disc; }
   .pb-list li { margin-block: var(--spacing-1); }
   .pb-check { flex: none; }
+  .pb-result summary { cursor: pointer; }
+  .pb-linked { max-height: 9rem; overflow-y: auto; }
+  .pb-result .code-block { margin-top: var(--spacing-2); max-height: 18rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
   .pb-end { display: grid; grid-template-columns: 1fr; gap: var(--spacing-4); }
   /* On the rule page the playbook has the whole width: the steps flow in columns, the closing conditions sit side by side. */
   .rule-playbook .pb-steps { display: block; columns: 2 24rem; column-gap: var(--spacing-4); }
@@ -737,6 +740,8 @@
   .token.tool-search_logs { background: var(--color-info-muted); color: var(--color-on-info-muted); }
   .token.tool-aggregate_logs { background: var(--color-background-teal); color: var(--color-text-teal); }
   .token.tool-list_fields { background: var(--color-background-muted); }
+  .token.tool-alert_history { background: var(--color-background-orange); color: var(--color-text-orange); }
+  .token.tool-abuseipdb, .token.tool-virustotal, .token.tool-misp, .token.tool-shodan, .token.tool-rdap { background: var(--color-background-purple); color: var(--color-text-purple); }
 
   /* ---- planned campaigns ---- */
   .badge.planned { display: inline-flex; align-items: center; gap: var(--spacing-1); padding: var(--spacing-0-5) var(--spacing-2); border-radius: var(--radius-full); border: var(--border-width) dashed var(--color-border-purple); background: transparent; color: var(--color-text-purple); font-size: var(--font-size-sm); font-weight: 500; }
