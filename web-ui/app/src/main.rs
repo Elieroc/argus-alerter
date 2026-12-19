@@ -166,7 +166,7 @@ const NAV: [(&str, &[NavItem]); 4] = [
     ]),
     ("nav.detect", &[
         NavItem { href: "/rules", icon: "rules", label: "nav.rules", admin: false },
-        NavItem { href: "/playbooks", icon: "clipboard", label: "nav.playbooks", admin: false },
+        NavItem { href: "/playbooks", icon: "book", label: "nav.playbooks", admin: false },
         NavItem { href: "/hunting", icon: "crosshair", label: "nav.hunting", admin: false },
         NavItem { href: "/attack", icon: "target", label: "nav.attack", admin: false },
         NavItem { href: "/sigma", icon: "code", label: "nav.sigma", admin: false },
