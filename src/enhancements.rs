@@ -31,6 +31,17 @@ pub trait Enhancement: Send + Sync {
     fn process_async<'a>(&'a self, _ctx: &'a Ctx, m: &'a mut Doc) -> BoxFuture<'a, Result<Outcome>> {
         Box::pin(async move { self.process(m) })
     }
+
+    /// Whether [`Enhancement::retriage`] does something: `rust.llm_triage`.
+    fn can_retriage(&self) -> bool {
+        false
+    }
+
+    /// Runs the LLM triage again on a match already alerted on, whose first triage did not happen (budget, queue,
+    /// error): the new `llm` annotation, with its `status`. Never drops (the alert is out).
+    fn retriage<'a>(&'a self, _ctx: &'a Ctx, _m: &'a Doc) -> BoxFuture<'a, Option<Doc>> {
+        Box::pin(async { None })
+    }
 }
 
 /// Builds a module from its options (`Value::Null` when the entry is a plain name) and the rule document.

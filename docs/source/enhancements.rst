@@ -300,6 +300,13 @@ used, provider requests, tokens, duration, error). The index is created by ``cre
 requests with the tools). The matches of a run are triaged together, at most ``llm.max_concurrent`` at a time, and the
 rule waits for them. Use ``llm.max_triages_per_hour`` as a ceiling, and a ``query_key`` so that the cache works.
 
+**A triage that did not happen is done again.** A match whose triage was skipped (the hourly budget spent, no free
+slot), timed out or failed is alerted without a verdict, then triaged again later: every 10 minutes a rule takes up to
+three of its sent alerts of the last 24 hours that have no verdict and no human triage, while at least half of the
+hour's budget is free (the new alerts keep the rest). The verdict is written into the alert (``match_body.llm`` with
+``retried: true``, ``llm_verdict``); nothing is dropped, the alert is out already. A triage that fails again is tried
+at most three times (``llm.retries``).
+
 .. _llm_config:
 
 The ``llm`` block of ``config.yaml``:

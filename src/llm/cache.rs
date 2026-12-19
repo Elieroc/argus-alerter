@@ -83,6 +83,12 @@ impl Hourly {
         Hourly { max, stamps: Mutex::new(VecDeque::new()) }
     }
 
+    /// Tests: as if the hour had passed.
+    #[cfg(test)]
+    pub fn reset_for_tests(&self) {
+        self.stamps.lock().unwrap().clear();
+    }
+
     pub fn take(&self) -> bool {
         if self.max == 0 {
             return true;
@@ -97,6 +103,18 @@ impl Hourly {
         }
         s.push_back(now);
         true
+    }
+
+    /// Whether at least half of the hour's budget is still free: what triages done again later may use, so the new
+    /// alerts are not left without one.
+    pub fn half_free(&self) -> bool {
+        if self.max == 0 {
+            return true;
+        }
+        let s = self.stamps.lock().unwrap_or_else(|e| e.into_inner());
+        let now = Instant::now();
+        let used = s.iter().filter(|t| now.duration_since(**t) < Duration::from_secs(3600)).count();
+        used * 2 < self.max
     }
 }
 

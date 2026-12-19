@@ -153,6 +153,8 @@ pub struct RuleState {
     pub silenced: u64,
     alerts_sent: AtomicU64,
     alerts_not_sent: AtomicU64,
+    /// When the LLM triages skipped earlier (budget, queue, error) were last tried again.
+    last_retriage: Option<std::time::Instant>,
 }
 
 /// Name of the query clause of a correlation leaf; `matched_queries` of a hit lists the leaves it matched.
@@ -257,6 +259,7 @@ impl RuleState {
             silenced: 0,
             alerts_sent: AtomicU64::new(0),
             alerts_not_sent: AtomicU64::new(0),
+            last_retriage: None,
         })
     }
 
@@ -287,6 +290,7 @@ impl RuleState {
             silenced: 0,
             alerts_sent: AtomicU64::new(0),
             alerts_not_sent: AtomicU64::new(0),
+            last_retriage: None,
         }
     }
 
@@ -1054,6 +1058,9 @@ impl RuleState {
         let t0 = std::time::Instant::now();
         if !ctx.debug {
             self.retry_pending(ctx).await;
+            if !ctx.replay && self.mock.is_none() && self.previews.is_none() {
+                self.retry_triages(ctx).await;
+            }
         }
         self.rtype.init(&self.rule, &ctx.es, starttime).await?;
         match starttime {
@@ -1584,6 +1591,67 @@ impl RuleState {
     }
 
     /// Re-sends alerts whose alerters failed earlier; only the failed alerters are retried.
+    /// The alerts of the last 24 hours whose LLM triage did not happen (the hourly budget was spent, the queue was
+    /// full, the model failed): triaged again, a few every 10 minutes, so none stays without a verdict. The verdict
+    /// is written into the alert doc (`match_body.llm`, `llm_verdict`); nothing is dropped, the alert is out.
+    async fn retry_triages(&mut self, ctx: &Ctx) {
+        const EVERY: std::time::Duration = std::time::Duration::from_secs(600);
+        const PER_ROUND: usize = 3;
+        const MAX_RETRIES: u64 = 3;
+        let Some(enh) = self.rule.enhancements.iter().find(|e| e.can_retriage()) else { return };
+        if self.last_retriage.is_some_and(|t| t.elapsed() < EVERY) {
+            return;
+        }
+        self.last_retriage = Some(std::time::Instant::now());
+        let idx = ctx.writeback.index_for(Wb::Alert);
+        let body = json!({
+            "size": 20,
+            "sort": [{"alert_time": "desc"}],
+            "query": {"bool": {
+                "filter": [
+                    {"term": {"rule_name": self.rule.name}},
+                    {"term": {"alert_sent": true}},
+                    {"range": {"alert_time": {"gte": "now-24h"}}},
+                ],
+                "must_not": [{"exists": {"field": "llm_verdict"}}, {"exists": {"field": "triage.status"}}],
+            }},
+        });
+        let Ok(r) = ctx.es.search(&idx, &body).await else { return };
+        let mut done = 0;
+        for h in r["hits"]["hits"].as_array().into_iter().flatten() {
+            let (Some(id), Some(m)) = (h["_id"].as_str(), h["_source"]["match_body"].as_object()) else { continue };
+            // Only a triage that was tried and did not work: no `llm` means the rule had no triage then.
+            let Some(old) = m.get("llm").filter(|l| l["status"].as_str().is_some_and(|s| s != "ok")) else { continue };
+            if old["retries"].as_u64().unwrap_or(0) >= MAX_RETRIES {
+                continue;
+            }
+            if done == PER_ROUND {
+                break;
+            }
+            done += 1;
+            let Some(llm) = enh.retriage(ctx, m).await else { return };
+            let status = llm.get("status").and_then(Value::as_str).unwrap_or("").to_string();
+            let script = if status == "ok" {
+                let verdict = llm.get("verdict").cloned().unwrap_or(Value::Null);
+                log::info!("LLM triage of alert {id} of {} done again: {verdict}", self.rule.name);
+                json!({"lang": "painless", "params": {"llm": llm, "verdict": verdict},
+                       "source": "ctx._source.match_body.llm = params.llm; ctx._source.llm_verdict = params.verdict"})
+            } else if status == "skipped" {
+                // Still no budget or no free slot: no point trying the next ones now.
+                break;
+            } else {
+                json!({"lang": "painless", "params": {},
+                       "source": "def l = ctx._source.match_body.llm; l.retries = (l.retries == null ? 0 : l.retries) + 1"})
+            };
+            if let Err(e) = ctx.es.post(&format!("{idx}/_update/{id}"), &json!({"script": script})).await {
+                log::warn!("Could not write the new LLM triage of alert {id}: {e:#}");
+            }
+            if status != "ok" {
+                break;
+            }
+        }
+    }
+
     async fn retry_pending(&mut self, ctx: &Ctx) {
         let mut pending = std::mem::take(&mut self.pending);
         let mut keep = Vec::new();

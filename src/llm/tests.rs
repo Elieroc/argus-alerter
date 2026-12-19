@@ -298,6 +298,30 @@ async fn budget_skips_instead_of_spending() {
     assert!(b["llm"]["error"].as_str().unwrap().contains("max_triages_per_hour"));
 }
 
+#[tokio::test]
+async fn a_skipped_triage_is_done_again_later_and_never_drops() {
+    // The first triage spends the budget of 1; the second match is skipped, then triaged again once there is room.
+    let (llm, _) = script(vec![fp(), fp()]).await;
+    let mut r = rule(&llm, json!({}));
+    r["llm"]["max_triages_per_hour"] = json!(1);
+    let t = build(&json!({"mode": "enforce", "cache_ttl": {"seconds": 0}}), &r).unwrap();
+    assert!(t.can_retriage());
+    let e = env(None);
+    let (mut a, mut b) = (alert("svc_backup"), alert("svc_backup"));
+    assert_eq!(run(&t, &e, &mut a).await, Outcome::Drop);
+    run(&t, &e, &mut b).await;
+    assert_eq!(b["llm"]["status"], "skipped");
+    // Less than half of the budget free: skipped again, nothing spent.
+    assert_eq!(t.retriage(&e.ctx, &b).await.unwrap()["status"], "skipped");
+    super::runtime(&r["llm"]).unwrap().budget.reset_for_tests();
+    let again = t.retriage(&e.ctx, &b).await.unwrap();
+    assert_eq!(again["status"], "ok");
+    assert_eq!(again["verdict"], "false_positive");
+    // A confident, evidenced false positive would be dropped at alert time; the alert is out, so it is only kept.
+    assert_eq!(again["action"], "kept");
+    assert_eq!(again["retried"], true);
+}
+
 #[test]
 fn normalize_keeps_only_what_is_valid() {
     let ok = normalize(&verdict_input("true_positive", 0.5, json!([{"finding": "f", "tool": "t", "junk": 1}, {"tool": "no finding"}]))).unwrap();

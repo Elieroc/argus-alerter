@@ -336,6 +336,26 @@ impl Enhancement for Triage {
     fn process_async<'a>(&'a self, ctx: &'a Ctx, m: &'a mut Doc) -> BoxFuture<'a, Result<Outcome>> {
         Box::pin(async move { Ok(self.triage(ctx, m).await) })
     }
+
+    fn can_retriage(&self) -> bool {
+        true
+    }
+
+    fn retriage<'a>(&'a self, ctx: &'a Ctx, m: &'a Doc) -> BoxFuture<'a, Option<Doc>> {
+        Box::pin(async move {
+            if !enabled() {
+                return None;
+            }
+            if !self.rt.budget.half_free() {
+                let mut l = Map::new();
+                l.insert("status".into(), json!("skipped"));
+                return Some(l);
+            }
+            let mut m = m.clone();
+            m.remove("llm");
+            Some(self.analysed(ctx, &m, true).await.0)
+        })
+    }
 }
 
 /// What a triage produced, whether or not it worked.
@@ -381,6 +401,18 @@ impl Triage {
         if m.get("llm").is_some_and(|l| l["status"] == "ok") {
             return Outcome::Keep;
         }
+        let (llm, action) = self.analysed(ctx, m, false).await;
+        if action == Action::Dropped {
+            log::info!("LLM triage dropped a match of {}: {}", self.rule, llm.get("summary").and_then(Value::as_str).unwrap_or(""));
+            return Outcome::Drop;
+        }
+        m.insert("llm".into(), Value::Object(llm));
+        Outcome::Keep
+    }
+
+    /// The triage of `m` as its `llm` annotation (with `status`, `action` and the usage), audited and counted, and
+    /// what to do with the match. `retry`: the alert is out already, so nothing is dropped.
+    async fn analysed(&self, ctx: &Ctx, m: &Doc, retry: bool) -> (Doc, Action) {
         let t0 = Instant::now();
         let entity = self.entity.iter().filter_map(|k| lookup(m, k)).map(py_str).collect::<Vec<_>>().join(",");
         let mut usage = Usage::default();
@@ -394,7 +426,7 @@ impl Triage {
                 (l, false, status, Some(why))
             }
         };
-        let action = if status == "ok" { self.decide(&llm, m) } else { Action::Kept };
+        let action = if status == "ok" && !retry { self.decide(&llm, m) } else { Action::Kept };
         let verdict = llm.get("verdict").and_then(Value::as_str).unwrap_or("none").to_string();
         let took = t0.elapsed();
         llm.insert("status".into(), json!(status));
@@ -410,6 +442,9 @@ impl Triage {
         if let Some(e) = &error {
             llm.insert("error".into(), json!(e));
         }
+        if retry {
+            llm.insert("retried".into(), json!(true));
+        }
 
         self.audit(ctx, m, &entity, &llm).await;
         let rule = crate::metrics::label(&self.rule);
@@ -421,12 +456,7 @@ impl Triage {
         if cached {
             ctx.metrics.llm("elastalert_llm_cache_hits_total", &format!("rule_name=\"{rule}\""), 1.0);
         }
-        if action == Action::Dropped {
-            log::info!("LLM triage dropped a match of {}: {}", self.rule, llm.get("summary").and_then(Value::as_str).unwrap_or(""));
-            return Outcome::Drop;
-        }
-        m.insert("llm".into(), Value::Object(llm));
-        Outcome::Keep
+        (llm, action)
     }
 
     /// The cache, the budget and the queue, then the agent loop under the overall timeout.
