@@ -64,6 +64,7 @@ fn icon_path(name: &str) -> &'static str {
         "chevron-up" => "M6 15l6-6 6 6",
         "chevron-down" => "M6 9l6 6 6-6",
         "book" => "M4 5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h14v-3M9 7h7",
+        "help" => "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01",
         "shield" => "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z",
         _ => "M12 12h0",
     }

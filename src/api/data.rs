@@ -47,7 +47,7 @@ pub(super) fn total(v: &Value) -> u64 {
 // ---- keyword fields ----
 
 /// The fields the API filters, sorts or aggregates on as exact values.
-const EXACT: &[&str] = &["rule_name", "alert_info.type", "alerters_sent", "aggregate_id", "alert_exception", "triage.status", "case_id", "llm_verdict", "risk_objects.value", "mitre_attack.techniques"];
+const EXACT: &[&str] = &["rule_name", "alert_info.type", "alerters_sent", "aggregate_id", "alert_exception", "triage.status", "case_id", "llm_verdict", "risk_objects.value", "mitre_attack.techniques", "alert_subject"];
 
 /// Exact field -> the field to query, per writeback index. `create-index` maps these fields as `keyword`; an index
 /// that Elasticsearch / OpenSearch created on its own (dynamic mapping) has them as `text` with a `.keyword` sub-field.
@@ -130,7 +130,8 @@ pub struct AlertQuery {
     /// Text searched in the rule name, the alert subject, the alert exception, the risk entities and the ATT&CK
     /// techniques; an alert id finds that alert.
     q: Option<String>,
-    /// Triage status (`new` = not triaged yet and not judged harmless by the model); several separated by commas.
+    /// Triage status (`new` = not triaged yet, not judged harmless by the model, and not a repeat of an alert triaged
+    /// `false_positive` over the last [`REPEAT_DAYS`] days); several separated by commas.
     triage: Option<String>,
     /// LLM verdict (`none` = no triage by the model); several separated by commas.
     verdict: Option<String>,
@@ -146,6 +147,46 @@ pub struct AlertQuery {
 
 /// LLM verdicts that need no human look.
 const HARMLESS: [&str; 2] = ["false_positive", "benign_true_positive"];
+
+/// How far back an alert triaged `false_positive` hides its repeats from "to triage".
+const REPEAT_DAYS: u32 = 30;
+
+/// The (rule, subject) pairs of the alerts triaged `false_positive` over the last [`REPEAT_DAYS`] days, as clauses that
+/// match their repeats: a new alert of the same rule with the same subject is the same noise again.
+async fn false_positive_repeats(s: &Shared, idx: &str) -> Vec<Value> {
+    let mut out = vec![];
+    let mut after: Option<Value> = None;
+    // At most 10 pages of 1000 pairs: past that, a rule exception is the tool, not this filter.
+    for _ in 0..10 {
+        let mut comp = json!({"size": 1000, "sources": [
+            {"rule": {"terms": {"field": "rule_name"}}},
+            {"subject": {"terms": {"field": "alert_subject"}}},
+        ]});
+        if let Some(a) = &after {
+            comp["after"] = a.clone();
+        }
+        let body = json!({
+            "size": 0,
+            "query": {"bool": {"filter": [
+                {"term": {"triage.status": "false_positive"}},
+                {"range": {"alert_time": {"gte": format!("now-{REPEAT_DAYS}d")}}},
+            ]}},
+            "aggs": {"pairs": {"composite": comp}},
+        });
+        let Ok(r) = search(s, idx, &body).await else { break };
+        let buckets = r["aggregations"]["pairs"]["buckets"].as_array().cloned().unwrap_or_default();
+        out.extend(buckets.iter().map(|b| json!({"bool": {"filter": [
+            {"term": {"rule_name": b["key"]["rule"]}},
+            {"term": {"alert_subject": b["key"]["subject"]}},
+        ]}})));
+        match r["aggregations"]["pairs"]["after_key"].clone() {
+            Value::Null => break,
+            a if buckets.len() == 1000 => after = Some(a),
+            _ => break,
+        }
+    }
+    out
+}
 
 /// `field` is one of `values` (comma separated); `empty` stands for a missing field.
 fn one_of(field: &str, values: &str, empty: &str) -> Value {
@@ -170,10 +211,13 @@ pub async fn alerts(State(s): S, Query(q): Query<AlertQuery>) -> ApiResult {
     }
     if let Some(t) = q.triage.as_deref().filter(|t| !t.is_empty()) {
         let mut f = one_of("triage.status", t, "new");
-        // "To triage" leaves out what the model judged harmless, unless a verdict is asked for explicitly.
+        // "To triage" leaves out what the model judged harmless and the repeats of alerts triaged false positive,
+        // unless a verdict is asked for explicitly.
         if q.verdict.as_deref().is_none_or(str::is_empty) && t.split(',').any(|v| v.trim() == "new") {
+            let mut not = vec![json!({"exists": {"field": "triage.status"}}), json!({"terms": {"llm_verdict": HARMLESS}})];
+            not.extend(false_positive_repeats(&s, &index(&s, "")).await);
             f = json!({"bool": {"should": [
-                {"bool": {"must_not": [{"exists": {"field": "triage.status"}}, {"terms": {"llm_verdict": HARMLESS}}]}},
+                {"bool": {"must_not": not}},
                 {"bool": {"filter": [{"exists": {"field": "triage.status"}}, f]}},
             ], "minimum_should_match": 1}});
         }

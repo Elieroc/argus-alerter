@@ -177,7 +177,7 @@ const NAV: [(&str, &[NavItem]); 4] = [
         NavItem { href: "/users", icon: "users", label: "nav.users", admin: true },
     ]),
     ("nav.help", &[
-        NavItem { href: "/docs", icon: "book", label: "nav.docs", admin: false },
+        NavItem { href: "/docs", icon: "help", label: "nav.docs", admin: false },
     ]),
 ];
 
@@ -418,7 +418,7 @@ fn Palette(open: RwSignal<bool>) -> impl IntoView {
         if q.len() >= 2
             && let Some(idx) = pages::docs::index().get()
         {
-            out.extend(pages::docs::search(&idx, &q, 6).into_iter().map(|h| ("book", format!("{}: {}", t("docs.in_docs"), h.title), h.url())));
+            out.extend(pages::docs::search(&idx, &q, 6).into_iter().map(|h| ("help", format!("{}: {}", t("docs.in_docs"), h.title), h.url())));
         }
         out
     });
