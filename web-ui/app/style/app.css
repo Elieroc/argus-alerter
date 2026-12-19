@@ -109,8 +109,18 @@
     .topbar-title .supporting, .topbar .kbd, .topbar .palette-label, .topbar-actions .nav-label { display: none; }
     .topbar-title .h2 { font-size: var(--text-heading-3-size); }
     .topbar-actions { gap: 0; }
+    /* Language, theme and log out are in "My account" on a phone. */
+    .topbar .topbar-pref { display: none; }
     .content { padding: var(--spacing-4); }
   }
+  /* The Android app: its native tab bar and "More" sheet are the navigation, so no drawer here, and the app signs in
+     by itself, so no log out either. */
+  html[data-app="android"] .sidenav, html[data-app="android"] .nav-toggle, html[data-app="android"] .nav-backdrop,
+  html[data-app="android"] .account-logout { display: none !important; }
+  html[data-app="android"] .shell { grid-template-columns: minmax(0, 1fr); }
+  html[data-app="android"] .topbar { padding-inline: var(--spacing-4); }
+  .pref-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-3); flex-wrap: wrap; }
+  .account-logout { align-self: flex-start; gap: var(--spacing-2); }
 
   /* ---------- Stacks and grid ---------- */
   .vstack { display: flex; flex-direction: column; }

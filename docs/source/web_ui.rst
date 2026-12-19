@@ -91,8 +91,9 @@ What it does
   ``Ctrl K`` from any page), an outline of the page that follows the scroll, copy buttons on the code blocks, previous
   and next page. Links to a heading (``/docs/ruletypes#frequency``) can be shared. The texts are English only.
 
-French and English, light and dark mode, and a command palette (``Ctrl K``). On a narrow screen (a phone, the
-:ref:`Android app <mobile>`) the side menu is a drawer opened from the top bar.
+French and English, light and dark mode, and a command palette (``Ctrl K``). On a narrow screen (a phone) the side
+menu is a drawer opened from the top bar, and the language, the theme and *Log out* are in *My account*. In the
+:ref:`Android app <mobile>` there is no drawer: the app's tab bar is the navigation.
 
 Enabling the API
 ================

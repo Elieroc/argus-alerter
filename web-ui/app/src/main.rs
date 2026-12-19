@@ -118,6 +118,10 @@ fn App() -> impl IntoView {
         }
         let _ = root.set_attribute("lang", if lang().get() == Lang::Fr { "fr" } else { "en" });
     });
+    // In the Android app, the native tab bar is the navigation: the page hides its own drawer.
+    if window().navigator().user_agent().unwrap_or_default().contains("ArgusAndroid") {
+        let _ = document().document_element().expect("html").set_attribute("data-app", "android");
+    }
     spawn_local(async {
         match api::ui("session", None).await {
             Ok(v) => api::set_session(&v),
@@ -302,10 +306,10 @@ fn Shell() -> impl IntoView {
                             <span class="palette-label">{move || t("palette.open")}</span>
                             <span class="kbd">"Ctrl K"</span>
                         </button>
-                        <button class="btn ghost icon" title=move || t("lang.switch") on:click=move |_| i18n::toggle()>
+                        <button class="btn ghost icon topbar-pref" title=move || t("lang.switch") on:click=move |_| i18n::toggle()>
                             <span class="label supporting">{move || if lang().get() == Lang::Fr { "FR" } else { "EN" }}</span>
                         </button>
-                        <button class="btn ghost icon" title=move || t("mode.switch") on:click=move |_| {
+                        <button class="btn ghost icon topbar-pref" title=move || t("mode.switch") on:click=move |_| {
                             let next = match mode().get_untracked().as_str() { "system" => "dark", "dark" => "light", _ => "system" };
                             mode().set(next.into());
                             storage_set("argus-mode", next);
@@ -321,7 +325,7 @@ fn Shell() -> impl IntoView {
                             <span class="nav-label">{move || api::me().get().user}</span>
                             {move || (!api::is_admin()).then(|| view! { <span class="badge info">{t("role.viewer")}</span> })}
                         </button>
-                        <button class="btn ghost icon" title=move || t("logout") on:click=logout><Icon name="logout"/></button>
+                        <button class="btn ghost icon topbar-pref" title=move || t("logout") on:click=logout><Icon name="logout"/></button>
                     </div>
                 </header>
                 <main class="content">

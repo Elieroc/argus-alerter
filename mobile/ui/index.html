@@ -21,7 +21,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--text);
          padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px); }
-  header { display: flex; align-items: center; gap: 12px; margin: 8px 4px 20px; }
+  header { display: flex; align-items: center; gap: 12px; margin: 0 4px 16px; }
   header img { width: 44px; height: 44px; }
   header h1 { font-size: 22px; margin: 0; font-weight: 650; }
   header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
@@ -44,7 +44,13 @@
            background: var(--accent); color: #fff; margin-top: 14px; }
   button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--line); }
   button:disabled { opacity: .5; }
-  .msg { font-size: 14px; margin-top: 10px; min-height: 1em; }
+  .msg { font-size: 14px; margin-top: 10px; }
+  .msg:empty { display: none; }
+  .who-row { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center;
+            background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); font-weight: 700; font-size: 17px; }
+  .who-row .name { font-weight: 600; font-size: 16px; }
+  .who-row .server { color: var(--muted); font-size: 13px; word-break: break-all; }
   .msg.err { color: var(--err); }
   .msg.ok { color: var(--ok); }
   .hidden { display: none; }
@@ -95,6 +101,11 @@
 
 <section class="card">
   <h2 data-t="account">Account</h2>
+  <div id="summary" class="hidden">
+    <div class="who-row"><span class="avatar" id="avatar"></span><div><div class="name" id="s-user"></div><div class="server" id="s-server"></div></div></div>
+    <button class="secondary" id="change" data-t="change">Change account</button>
+  </div>
+  <div class="msg" id="msg"></div>
   <form id="form">
     <label for="url" data-t="server">Server</label>
     <input id="url" type="url" inputmode="url" autocapitalize="off" autocomplete="url" placeholder="https://argus.example.org" required>
@@ -103,7 +114,6 @@
     <label for="password" data-t="password">Password</label>
     <input id="password" type="password" autocomplete="current-password">
     <button type="submit" id="save" data-t="signin">Sign in</button>
-    <div class="msg" id="msg"></div>
   </form>
 </section>
 
@@ -120,7 +130,7 @@
     starting: "Démarrage…", notified: "notifiées", now: "à l'instant", min: "min", h: "h", ago: "il y a ",
     saved: "enregistré (laisser vide pour le garder)", signing: "Connexion…", checking: "Vérification du compte…",
     signed: "Connecté en tant que ", sent: "Envoyée.", work: "À faire", to_triage: "alertes à traiter (24 h)",
-    open_cases: "cases ouverts",
+    open_cases: "cases ouverts", change: "Changer de compte",
   } : {
     tagline: "Alerts on your phone", notifications: "Notifications", open: "Open the console",
     test: "Send a test notification", account: "Account", server: "Server", username: "User name",
@@ -129,7 +139,7 @@
     starting: "Starting…", notified: "notified", now: "just now", min: "min", h: "h", ago: "",
     saved: "saved (leave empty to keep it)", signing: "Signing in…", checking: "Checking the account…",
     signed: "Signed in as ", sent: "Sent.", work: "To do", to_triage: "alerts to triage (24 h)",
-    open_cases: "open cases",
+    open_cases: "open cases", change: "Change account",
   };
   document.documentElement.lang = FR ? "fr" : "en";
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = T[e.dataset.t]; });
@@ -190,6 +200,15 @@
     $("open").disabled = !s.username;
     $("notify").checked = s.notify !== false;
     $("notify").disabled = !s.username;
+    // Signed in: the account in one line, the form behind "change account".
+    const signed = !!(s.username && s.url);
+    $("summary").classList.toggle("hidden", !signed);
+    $("form").classList.toggle("hidden", signed);
+    if (signed) {
+      $("avatar").textContent = s.username.charAt(0).toUpperCase();
+      $("s-user").textContent = s.username;
+      $("s-server").textContent = s.url.replace(/^https?:\/\//, "");
+    }
     $("test").disabled = !s.username || s.notify === false;
     return s;
   }
@@ -225,6 +244,12 @@
     }
   });
   $("open").addEventListener("click", () => openConsole(null));
+  $("change").addEventListener("click", () => {
+    $("summary").classList.add("hidden");
+    $("form").classList.remove("hidden");
+    $("msg").textContent = "";
+    $("password").focus();
+  });
   $("notify").addEventListener("change", async () => {
     const on = $("notify").checked;
     $("test").disabled = !on;

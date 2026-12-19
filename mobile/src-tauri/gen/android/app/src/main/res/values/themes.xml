@@ -3,4 +3,14 @@
     <style name="Theme.argus_mobile" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your theme here. -->
     </style>
+    <!-- The "more" sheet: edge to edge, under the gesture bar (MainActivity pads it). -->
+    <style name="ThemeOverlay.Argus.Sheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="enableEdgeToEdge">true</item>
+        <item name="bottomSheetStyle">@style/Widget.Argus.Sheet</item>
+    </style>
+    <!-- The color of the tab bar, not Material's tinted surface; the default rounded top corners. -->
+    <style name="Widget.Argus.Sheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/nav_background</item>
+    </style>
 </resources>

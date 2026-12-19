@@ -23,6 +23,13 @@
     <string name="nav_health">Santé &amp; erreurs</string>
     <string name="nav_config">Configuration</string>
     <string name="nav_users">Utilisateurs</string>
+    <string name="nav_playbooks">Playbooks</string>
+    <string name="nav_hunting">Threat hunting</string>
+    <string name="nav_docs">Documentation</string>
+    <string name="sec_monitor">Surveiller</string>
+    <string name="sec_detect">Détecter</string>
+    <string name="sec_operate">Exploiter</string>
+    <string name="sec_help">Aide</string>
     <string name="nav_cases">Cases</string>
     <string name="triage_false_positive">Faux positif</string>
     <string name="triage_benign">Bénin</string>

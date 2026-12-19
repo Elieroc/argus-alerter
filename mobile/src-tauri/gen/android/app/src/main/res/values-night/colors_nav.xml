@@ -7,4 +7,6 @@
     <color name="nav_inactive">#B0B5BB</color>
     <color name="nav_indicator">#3F0082FB</color>
     <color name="page_background">#111112</color>
+    <color name="nav_tile">#2A2A2E</color>
+    <color name="nav_text">#DFE2E5</color>
 </resources>

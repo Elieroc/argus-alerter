@@ -111,6 +111,30 @@ pub fn ForcedPassword() -> impl IntoView {
 /// The topbar account button: who is signed in, with which role, and a password change.
 #[component]
 pub fn AccountDialog(open: RwSignal<bool>) -> impl IntoView {
+    // Language and theme: in the top bar on a large screen, here on a phone (where the top bar has no room for them).
+    let lang_v = RwSignal::new(if lang().get_untracked() == Lang::Fr { "fr".to_string() } else { "en".to_string() });
+    Effect::new(move |_| {
+        let want = if lang_v.get() == "fr" { Lang::Fr } else { Lang::En };
+        if lang().get_untracked() != want {
+            i18n::toggle();
+        }
+    });
+    Effect::new(move |_| {
+        lang_v.set(if lang().get() == Lang::Fr { "fr".into() } else { "en".into() });
+    });
+    let mode = crate::mode();
+    Effect::new(move |prev: Option<()>| {
+        let m = mode.get();
+        if prev.is_some() {
+            crate::storage_set("argus-mode", &m);
+        }
+    });
+    let logout = move |_| {
+        spawn_local(async {
+            let _ = api::ui("logout", Some(&json!({}))).await;
+            api::authed().set(Some(false));
+        })
+    };
     view! {
         <Dialog title=Signal::derive(|| t("account.title").to_string()) open=open>
             <div class="vstack gap-4">
@@ -118,6 +142,18 @@ pub fn AccountDialog(open: RwSignal<bool>) -> impl IntoView {
                     <dt>{move || t("users.name")}</dt><dd class="mono">{move || api::me().get().user}</dd>
                     <dt>{move || t("users.role")}</dt><dd>{move || role_badge(&api::me().get().role)}</dd>
                 </dl>
+                <div class="account-prefs vstack gap-3">
+                    <h3 class="h4">{move || t("account.prefs")}</h3>
+                    <div class="pref-row">
+                        <span class="label">{move || t("account.lang")}</span>
+                        <Segmented options=vec![("fr", "lang.fr"), ("en", "lang.en")] value=lang_v/>
+                    </div>
+                    <div class="pref-row">
+                        <span class="label">{move || t("account.theme")}</span>
+                        <Segmented options=vec![("system", "mode.system"), ("light", "mode.light"), ("dark", "mode.dark")] value=mode/>
+                    </div>
+                    <button class="btn outline account-logout" on:click=logout><Icon name="logout" size=16/>{move || t("logout")}</button>
+                </div>
                 <h3 class="h4">{move || t("account.change")}</h3>
                 <PasswordForm submit_label=Signal::derive(|| t("account.change").to_string()) on_done=move || open.set(false)/>
             </div>

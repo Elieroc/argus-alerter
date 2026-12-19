@@ -32,14 +32,16 @@ What it does
   so an alert document rewritten by the daemon is notified once. The first connection of a new account notifies
   nothing from before. When the network comes back or changes (Wi-Fi to mobile data) the app reconnects at once.
 - **Every page of the web interface.** A tab bar at the bottom: Home, Alerts (with the number of new alerts; the page
-  opens on the alerts still to triage), Cases, Rules, and More for the other pages (dashboard, silences, LLM triage,
-  ATT&CK, Sigma, health, configuration, users). On a phone the alert and case lists are cards, the filters one line
-  that scrolls sideways. The app
-  signs in by itself; a tab changes the page in place, without reloading. On a phone the web interface's
-  side menu is a drawer opened from the top bar.
+  opens on the alerts still to triage), Cases, Rules, and More: a sheet of tiles for the other pages, by section like
+  the side menu of the web interface (dashboard, silences, LLM triage; playbooks, threat hunting, ATT&CK, Sigma;
+  health, configuration and users for an admin; documentation), the page shown highlighted. On a phone the alert and
+  case lists are cards, the filters one line that scrolls sideways. The app signs in by itself; a tab changes the page
+  in place, without reloading. In the app the web interface has no side menu (the tab bar replaces it), and its
+  language and theme are in *My account*. The app follows the phone's dark mode.
 
 The home screen shows the alerts to triage over the last 24 hours and the open cases (a tap opens them), the state of
-the connection, the last alert (a tap opens it) and the account, and sends a test notification. It
+the connection, the last alert (a tap opens it) and the account (in one line once signed in, *Change account* opens
+the form), and sends a test notification. It
 is in French or English, after the phone's language.
 
 Setting it up

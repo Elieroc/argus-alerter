@@ -1,7 +1,7 @@
 [package]
 name = "argus-mobile"
 description = "Argus Alerter Android app: a notification for every alert, and the web UI"
-version = "0.7.0"
+version = "0.7.1"
 edition = "2024"
 license = "Apache-2.0"
 
