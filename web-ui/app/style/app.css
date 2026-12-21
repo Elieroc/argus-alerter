@@ -616,6 +616,7 @@
   .pb-list { margin: 0; padding-inline-start: var(--spacing-5); list-style: disc; }
   .pb-list li { margin-block: var(--spacing-1); }
   .pb-check { flex: none; }
+  .pb-ai { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-element); padding: var(--spacing-3); }
   .pb-result summary { cursor: pointer; }
   .pb-linked { max-height: 9rem; overflow-y: auto; }
   .pb-result .code-block { margin-top: var(--spacing-2); max-height: 18rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }

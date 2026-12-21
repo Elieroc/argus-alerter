@@ -187,6 +187,13 @@ pub fn Playbook(
     /// The playbook itself (the answer of `/playbook`), shown instead of reading `id`: the preview of the editor.
     #[prop(optional, into)]
     data: Signal<Value>,
+    /// What the model made of the steps for this alert (`match_body.llm.playbook`); null when it did not.
+    #[prop(optional, into)]
+    ai: Signal<Value>,
+    /// Has the model go through the playbook (an alert only).
+    #[prop(optional)]
+    on_ai: Option<Callback<()>>,
+    #[prop(optional, into)] ai_running: Signal<bool>,
 ) -> impl IntoView {
     let detail = load(move || Some(id.get()).filter(|i| !i.is_empty()).map(|i| format!("/playbook?id={}", enc(&i))));
     let done = RwSignal::new(Vec::<String>::new());
@@ -245,8 +252,35 @@ pub fn Playbook(
                                         }
                                     })
                                 }}
+                                {on_ai.map(|run| view! {
+                                    <button class="btn primary sm admin-only" disabled=move || ai_running.get() || running.get() on:click=move |_| run.run(())>
+                                        {move || if ai_running.get() { view! { <crate::ui::Spinner/> }.into_any() } else { view! { <Icon name="sparkles" size=14/> }.into_any() }}
+                                        {move || t("pb.ai")}
+                                    </button>
+                                })}
                                 <span class="supporting secondary">{t("pb.run_help")}</span>
                             </div>
+                        })}
+                        {move || Some(ai.get()).filter(Value::is_object).map(|a| {
+                            let actions = arr(&a, "actions");
+                            let escalate = a["escalate"] == Value::Bool(true);
+                            let done = arr(&a, "steps").iter().filter(|x| x["status"] == "done").count();
+                            view! {
+                                <div class="vstack gap-2 pb-ai">
+                                    <div class="hstack gap-2 wrap">
+                                        <Icon name="sparkles" size=16/>
+                                        <Badge label=t(if escalate { "pb.ai_escalate" } else { "pb.ai_no_escalate" }).to_string() variant=if escalate { "error" } else { "neutral" }.to_string()/>
+                                        <span class="supporting secondary">{format!("{done}/{} {}", arr(&a, "steps").len(), t("pb.ai_done_steps"))}</span>
+                                    </div>
+                                    <span class="supporting">{s(&a, "reason")}</span>
+                                    {(!actions.is_empty()).then(|| view! {
+                                        <span class="label">{t("pb.ai_actions")}</span>
+                                        <ul class="supporting pb-list">
+                                            {actions.into_iter().map(|x| view! { <li><span class="badge purple">{s(&x, "action")}</span>" "<span class="mono">{s(&x, "args").replace('\n', " · ")}</span>" — "{s(&x, "why")}</li> }).collect_view()}
+                                        </ul>
+                                    })}
+                                </div>
+                            }
                         })}
                     </div>
                     {(!inputs.is_empty()).then(|| view! {
@@ -287,6 +321,18 @@ pub fn Playbook(
                                                 {(!action.is_empty()).then(|| view! { <span class="badge purple" title=t("pb.action_note")>{action.clone()}</span> })}
                                             </div>
                                             <div class="pb-text supporting">{rich(&s(&st, "manual"), &vals)}</div>
+                                            {
+                                                let sid4 = s(&st, "id");
+                                                move || arr(&ai.get(), "steps").into_iter().find(|x| x["id"] == sid4.as_str()).filter(|x| !s(x, "finding").is_empty()).map(|x| {
+                                                    let done = x["status"] == "done";
+                                                    view! {
+                                                        <div class="hstack gap-2 supporting">
+                                                            <Badge label=t(if done { "pb.ai_done" } else { "pb.ai_human" }).to_string() variant=if done { "success" } else { "warning" }.to_string()/>
+                                                            <span class="fill">{s(&x, "finding")}</span>
+                                                        </div>
+                                                    }
+                                                })
+                                            }
                                             {(!decide.is_empty()).then(|| view! { <div class="pb-decide supporting"><span class="label">{t("pb.decide")}</span>" "{rich(&decide, &vals)}</div> })}
                                             {(!tool.is_empty()).then(|| view! { <CallBox kind="tool" args=call.clone()/> })}
                                             {(!tool.is_empty() && on_run.is_some()).then(|| view! { <StepResult results=results id=s(&st, "id")/> })}

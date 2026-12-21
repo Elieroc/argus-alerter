@@ -301,6 +301,17 @@ pub(super) async fn set_alert_field(s: &Shared, id: &str, key: &str, value: &Val
     Ok(())
 }
 
+/// Replaces the LLM analysis of an alert.
+pub(super) async fn set_llm(s: &Shared, id: &str, llm: &serde_json::Map<String, Value>) -> ApiResult<()> {
+    set_alert_field(s, id, "llm", &json!(llm)).await?;
+    let body = json!({
+        "query": {"ids": {"values": [id]}},
+        "script": {"source": "ctx._source.llm_verdict = params.v", "lang": "painless", "params": {"v": llm.get("verdict")}},
+    });
+    s.ctx.es.post(&format!("{}/_update_by_query?refresh=true&conflicts=proceed", index(s, "")), &body).await.map_err(upstream)?;
+    Ok(())
+}
+
 pub async fn alert(State(s): S, Query(q): Query<IdQuery>) -> ApiResult {
     let doc = alert_doc(&s, &q.id).await?;
     // The other matches of an aggregated alert point at it.

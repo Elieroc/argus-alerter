@@ -194,6 +194,10 @@ pub fn check(folders: &[PathBuf], pack: &str, id: &str, text: &str) -> Result<Va
 /// `playbooks_folder` of the running configuration, for the enhancement (set at startup and when the config is saved).
 static FOLDERS: RwLock<Vec<PathBuf>> = RwLock::new(Vec::new());
 
+/// Tests that set the folders run one at a time.
+#[cfg(test)]
+pub static TEST_FOLDERS: Mutex<()> = Mutex::new(());
+
 pub fn set_folders(f: Vec<PathBuf>) {
     *FOLDERS.write().unwrap_or_else(|e| e.into_inner()) = f;
 }
@@ -397,6 +401,75 @@ pub fn toolbox(rule: &Doc, max_result: usize) -> Arc<Toolbox> {
     let tb = Arc::new(tb);
     all.get_or_insert_with(HashMap::new).insert(key, tb.clone());
     tb
+}
+
+// ---- the model going through the playbook (rust.llm_triage) ----
+
+/// The playbook as the model reads it: what the rule's owner wrote, with the `{{fields}}` left as placeholders, so nothing
+/// from the alert gets into the trusted part of the prompt.
+pub fn for_model(pb: &Value) -> Value {
+    let steps: Vec<Value> = pb["steps"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|s| {
+            let mut o = Map::new();
+            for k in ["id", "phase", "title", "manual", "decide", "tool", "args", "action"] {
+                if let Some(v) = s.get(k).filter(|v| !v.is_null()) {
+                    o.insert(k.into(), v.clone());
+                }
+            }
+            Value::Object(o)
+        })
+        .collect();
+    json!({"title": pb["title"], "steps": steps, "escalate_if": pb["escalate_if"], "close_if": pb["close_if"]})
+}
+
+fn step_of<'a>(pb: &'a Value, id: &Value) -> Option<&'a Value> {
+    pb["steps"].as_array()?.iter().find(|s| s["id"] == *id)
+}
+
+/// What is kept of the model's walk through the playbook. Only steps the playbook has; only actions its steps name, and
+/// never their arguments from the model (see [`fill_actions`]). A step the model says nothing of is left to a person.
+pub fn walked(pb: &Value, said: &Value) -> Value {
+    let text = |v: &Value| v.as_str().map(|s| clip(s.trim().to_string(), 300)).filter(|s| !s.is_empty());
+    let list = |k: &str| said[k].as_array().cloned().unwrap_or_default();
+    let findings = list("steps");
+    let steps: Vec<Value> = pb["steps"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|s| {
+            let f = findings.iter().find(|f| f["id"] == s["id"]);
+            let finding = f.and_then(|f| text(&f["finding"]));
+            let done = finding.is_some() && f.is_some_and(|f| f["status"] == "done");
+            json!({"id": s["id"], "status": if done { "done" } else { "human" }, "finding": finding.unwrap_or_default()})
+        })
+        .collect();
+    let mut seen = std::collections::HashSet::new();
+    let actions: Vec<Value> = list("actions")
+        .iter()
+        .filter_map(|a| {
+            let step = step_of(pb, &a["step"])?;
+            let action = step["action"].as_str()?;
+            seen.insert(step["id"].to_string()).then(|| json!({"step": step["id"], "action": action, "why": text(&a["why"]).unwrap_or_default()}))
+        })
+        .collect();
+    json!({"id": pb["id"], "steps": steps, "escalate": said["escalate"] == true, "reason": text(&said["reason"]).unwrap_or_default(), "actions": actions})
+}
+
+/// The arguments of the recommended actions, from the playbook and this match (a verdict reused from the cache must not
+/// carry the addresses of another alert).
+pub fn fill_actions(pb: &Value, walk: &mut Value, stamp: &Stamp, m: &Doc) {
+    let alert = alert_time(stamp, m);
+    for a in walk["actions"].as_array_mut().into_iter().flatten() {
+        let Some(step) = step_of(pb, &a["step"]) else { continue };
+        a["args"] = json!(match resolve_args(&step["args"], m, alert) {
+            // `resolve_args` escapes `query` arguments; actions have none.
+            Ok(v) => args_text(&v),
+            Err(field) => format!("the alert has no value for {field}"),
+        });
+    }
 }
 
 // ---- rust.playbook ----

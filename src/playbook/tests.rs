@@ -145,6 +145,7 @@ async fn the_enhancement_attaches_the_run_and_reuses_it_for_the_same_entity() {
             {"id": "read", "phase": "qualify", "title": "Read", "manual": "x", "tool": "search_logs", "args": {"query": "source.ip:\"{{source.ip}}\"", "from": "alert-1h"}}]})).unwrap(),
     )
     .unwrap();
+    let _folders = TEST_FOLDERS.lock().unwrap_or_else(|e| e.into_inner());
     set_folders(vec![d.clone()]);
     let es = json!({"hits": {"total": 1, "hits": [{"_source": {"a": 1}}]}});
     let (url, got) = serve(vec![("POST", "/logs", 200, es.to_string())]).await;

@@ -8,7 +8,7 @@ use crate::pages::llm::{Analysis, verdict_label, verdict_variant};
 use crate::pages::playbook::Playbook;
 use crate::pages::silences::SilenceDialog;
 use crate::pages::triage::{CaseDialog, TriageButtons, alert_triage, triage_label, triage_variant};
-use crate::ui::{Badge, Dot, Icon, ago, arr, copy, err_toast, s, state_view, when};
+use crate::ui::{Badge, Dot, Icon, ago, arr, copy, err_toast, ok_toast, s, state_view, when};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
 use leptos_router::hooks::use_navigate;
@@ -84,7 +84,9 @@ pub fn AlertDrawer(
     // The read-only steps of the playbook run on demand: what the run returned, until another alert is opened.
     let pb_run = RwSignal::new(None::<Value>);
     let pb_running = RwSignal::new(false);
-    Effect::new(move |_| { selected.track(); pb_run.set(None); });
+    let ai_run = RwSignal::new(None::<Value>);
+    let ai_running = RwSignal::new(false);
+    Effect::new(move |_| { selected.track(); pb_run.set(None); ai_run.set(None); });
     let field_q = RwSignal::new(String::new());
     let navigate = use_navigate();
     let silence_open = RwSignal::new(false);
@@ -265,7 +267,25 @@ pub fn AlertDrawer(
                                                         pb_running.set(false);
                                                     });
                                                 });
-                                                view! { <Playbook id=pb_id.clone() values=pb_sv.get_value() progress=alert_id.clone() results=results on_run=run running=pb_running/> }.into_any()
+                                                let stored_ai = a["match_body"]["llm"]["playbook"].clone();
+                                                let ai = Signal::derive(move || ai_run.get().unwrap_or_else(|| stored_ai.clone()));
+                                                let id = alert_id.clone();
+                                                let on_ai = Callback::new(move |_: ()| {
+                                                    ai_running.set(true);
+                                                    let id = id.clone();
+                                                    spawn_local(async move {
+                                                        match crate::api::post("/alert/playbook/ai", &serde_json::json!({"id": id})).await {
+                                                            Ok(v) => {
+                                                                pb_run.set(Some(v["playbook"].clone()));
+                                                                ai_run.set(Some(v["llm"]["playbook"].clone()));
+                                                                ok_toast(crate::i18n::t("pb.ai_finished"));
+                                                            }
+                                                            Err(e) => err_toast(e),
+                                                        }
+                                                        ai_running.set(false);
+                                                    });
+                                                });
+                                                view! { <Playbook id=pb_id.clone() values=pb_sv.get_value() progress=alert_id.clone() results=results on_run=run running=pb_running ai=ai on_ai=on_ai ai_running=ai_running/> }.into_any()
                                             }
                                             "fields" => view! {
                                                 <div class="vstack gap-2">

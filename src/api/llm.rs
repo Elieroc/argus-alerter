@@ -14,7 +14,7 @@ use std::sync::Arc;
 type S = State<Arc<Shared>>;
 
 /// The `rust.llm_triage` options of a rule, when it has that enhancement.
-fn triage_options(list: Option<&Value>) -> Option<Value> {
+pub(super) fn triage_options(list: Option<&Value>) -> Option<Value> {
     list?.as_array()?.iter().find_map(|e| match e {
         Value::String(n) if n == "rust.llm_triage" => Some(json!({})),
         Value::Object(m) => m.get("rust.llm_triage").map(|o| if o.is_object() { o.clone() } else { json!({}) }),

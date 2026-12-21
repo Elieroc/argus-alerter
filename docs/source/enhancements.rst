@@ -219,6 +219,12 @@ Requires an ``llm:`` block in ``config.yaml`` (:ref:`below <llm_config>`).
    * - ``max_tool_calls``
      - ``8``
      - tool calls of one triage, all rounds together (1 to 50)
+   * - ``follow_playbook``
+     - ``true``
+     - when the rule has a playbook (``omega.playbook``), the model goes through its steps in the same analysis: what it
+       found per step (the others left to a person), whether to escalate, and the actions it recommends, in
+       ``llm.playbook``. Searches ``rust.playbook`` already ran are given to it. Action arguments come from the playbook
+       and the alert, never from the model, and nothing is run. The prompt and the answer are longer, so a triage costs more
    * - ``timeout``
      - ``{seconds: 120}``
      - the whole triage, also the wait for a free slot. On expiry the match is kept without analysis

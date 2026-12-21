@@ -89,7 +89,7 @@ fn defs(rt: &Runtime, with_hits: bool) -> Vec<ToolDef> {
         description: "Field names and types of the hunt's indices; read them before querying a field you have not seen in a document.".into(),
         schema: json!({"type": "object", "properties": {"contains": text("only the fields whose name contains this text")}}),
     });
-    let mut submit = submit_def();
+    let mut submit = submit_def(false);
     submit.description = "Give your final verdict on the hunt. Call it exactly once, after you gathered the evidence you need.".into();
     d.push(submit);
     d

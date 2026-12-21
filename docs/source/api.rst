@@ -139,6 +139,8 @@ Endpoint                              read
 ``POST /playbook/restore``            no   ``{"path", "id"}``: write back a version of ``GET /rule/history?path=``
 ``POST /alert/playbook``               no   ``{"id"}`` (an alert): runs the read-only steps of the playbook of its rule now, over the alert's own
                                            data, keeps the result in the alert (``match_body.playbook``) and returns it. Changes nothing else
+``POST /alert/playbook/ai``           no   ``{"id"}``: the same, then the LLM goes through the playbook (``llm.playbook``); its analysis replaces the
+                                           alert's (``match_body.llm``, ``llm_verdict``). ``{"playbook", "llm"}``; counts in ``max_triages_per_hour``
 ``GET /hunts``                        yes  Every hunt with its summary, its ``pack`` (its folder under ``hunts_folder``, else the prefix of
                                            its name) and its ``lookback`` in seconds
 ``GET /campaigns``                    yes  The journals without their runs, newest first, with ``totals``

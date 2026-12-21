@@ -11,7 +11,7 @@ use crate::rule;
 use axum::Json;
 use axum::extract::{Query, State};
 use serde::Deserialize;
-use serde_json::{Value, json};
+use serde_json::{Map, Value, json};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -138,29 +138,61 @@ pub struct RunBody {
 /// Runs the read-only steps of the playbook of an alert's rule now, over the alert's own data, and keeps the result in the
 /// alert (`match_body.playbook`). Nothing is changed anywhere else.
 pub async fn run(State(s): S, Json(b): Json<RunBody>) -> ApiResult {
+    Ok(Json(run_steps(&s, &b.id).await?.out))
+}
+
+/// Like `run`, then the model goes through the playbook over those results (`rust.llm_triage`): its verdict replaces the
+/// alert's (`match_body.llm`, `llm_verdict`). Nothing is run beyond the read-only tools. Finishes even if the caller
+/// gives up waiting.
+pub async fn run_ai(State(s): S, Json(b): Json<RunBody>) -> ApiResult {
+    tokio::spawn(async move {
+        let done = run_steps(&s, &b.id).await?;
+        let mut m = done.matched;
+        m.insert("playbook".into(), done.out.clone());
+        let opts = super::llm::triage_options(done.raw.get("match_enhancements")).unwrap_or_else(|| json!({}));
+        let llm = crate::llm::follow(&s.ctx, &opts, &done.raw, &m).await.map_err(|e| bad(format!("{e:#}")))?;
+        if llm.get("status").and_then(Value::as_str) != Some("ok") {
+            return Err(bad(llm.get("analysis").and_then(Value::as_str).unwrap_or("the analysis failed").to_string()));
+        }
+        super::data::set_llm(&s, &b.id, &llm).await?;
+        Ok(Json(json!({"playbook": done.out, "llm": llm})))
+    })
+    .await
+    .map_err(|e| bad(e.to_string()))?
+}
+
+struct Ran {
+    /// The `playbook` object stored in the alert.
+    out: Value,
+    matched: Map<String, Value>,
+    /// The rule as loaded.
+    raw: Map<String, Value>,
+}
+
+async fn run_steps(s: &Shared, id: &str) -> ApiResult<Ran> {
     if s.conf.playbooks_folders.is_empty() {
         return Err(not_found("no playbooks_folder in config.yaml"));
     }
-    let alert = alert_doc(&s, &b.id).await?;
+    let alert = alert_doc(s, id).await?;
     let name = alert["rule_name"].as_str().unwrap_or_default().to_string();
     let m = alert["match_body"].as_object().cloned().ok_or_else(|| bad("this alert has no match body"))?;
     // The rule as the daemon holds it: its playbook, its indices and its timestamp options.
     let mut found = None;
-    for f in files(&s)? {
-        if summary(&s, &f)["name"] == name.as_str() {
+    for f in files(s)? {
+        if summary(s, &f)["name"] == name.as_str() {
             found = Some(f);
             break;
         }
     }
     let file = found.ok_or_else(|| not_found(format!("no rule {name}")))?;
     let r = rule::load(&file, &s.conf).map_err(|e| bad(format!("{e:#}")))?;
-    let id = r.raw.get("omega").and_then(|o| o.get("playbook")).and_then(Value::as_str).ok_or_else(|| bad("this rule has no playbook (omega.playbook)"))?;
-    let (_, pb) = playbook::find_in(&s.conf.playbooks_folders, id).map_err(|_| not_found(format!("no playbook {id}")))?;
+    let pb_id = r.raw.get("omega").and_then(|o| o.get("playbook")).and_then(Value::as_str).ok_or_else(|| bad("this rule has no playbook (omega.playbook)"))?;
+    let (_, pb) = playbook::find_in(&s.conf.playbooks_folders, pb_id).map_err(|_| not_found(format!("no playbook {pb_id}")))?;
     let indices: Vec<String> = r.index.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect();
     let stamp = crate::llm::Stamp::from_rule(&r.raw).map_err(|e| bad(format!("{e:#}")))?;
     let tools = playbook::toolbox(&r.raw, 4000);
     let x = Exec { ctx: &s.ctx, rule: &name, indices: &indices, stamp: &stamp, tools: &tools, timeout: std::time::Duration::from_secs(20), max_result: 4000 };
     let out = playbook::execute(&x, &pb, &m).await;
-    super::data::set_alert_field(&s, &b.id, "playbook", &out).await?;
-    Ok(Json(out))
+    super::data::set_alert_field(s, id, "playbook", &out).await?;
+    Ok(Ran { out, matched: m, raw: r.raw })
 }

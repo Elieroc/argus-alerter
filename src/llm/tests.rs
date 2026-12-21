@@ -517,3 +517,39 @@ async fn a_hunt_without_its_guide_is_sent_back() {
     assert!(seen[0].body.contains("threat hunts"));
     assert!(seen[1].body.contains("omega:"));
 }
+
+#[tokio::test]
+async fn the_model_goes_through_the_playbook() {
+    let _folders = crate::playbook::TEST_FOLDERS.lock().unwrap_or_else(|e| e.into_inner());
+    crate::playbook::set_folders(vec![std::path::PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/omega/playbooks"))]);
+    let pb = "omega-playbook-lnx-account-and-access-changes";
+    let mut reply = verdict_input("true_positive", 0.9, json!([]));
+    reply["playbook"] = json!({"escalate": true, "reason": "A key appeared with no ticket.",
+        "steps": [{"id": "read-change", "status": "done", "finding": "A sudoers line was added."}, {"id": "change-authorised", "status": "human", "finding": "Ask the owner."},
+            {"id": "other-hosts", "status": "done", "finding": ""}, {"id": "invented", "status": "done", "finding": "x"}],
+        "actions": [{"step": "lock-account", "why": "unexplained account", "args": {"user": "root"}}, {"step": "read-change", "why": "not an action"}, {"step": "invented", "why": "x"}]});
+    let (llm, got) = script(vec![tool_use("v1", SUBMIT, reply)]).await;
+    let mut r = rule(&llm, json!({}));
+    r["omega"]["playbook"] = json!(pb);
+    let t = build(&json!({}), &r).unwrap();
+    let mut m = doc(json!({"@timestamp": "2026-12-01T02:00:00Z", "user": {"name": "mallory"}, "host": {"name": "web-1"},
+        "playbook": {"steps": [{"id": "read-change", "status": "ok", "result": "{\"total\":2,\"marker\":\"found-by-search\"}"}]}}));
+    run(&t, &env(None), &mut m).await;
+
+    let walk = &m["llm"]["playbook"];
+    assert_eq!((walk["id"].as_str(), walk["escalate"].as_bool()), (Some(pb), Some(true)));
+    let status = |id: &str| walk["steps"].as_array().unwrap().iter().find(|s| s["id"] == id).map(|s| s["status"].as_str().unwrap().to_string());
+    assert_eq!(status("read-change").as_deref(), Some("done"));
+    // No finding, or no word at all: left to a person. A step the playbook lacks is not kept.
+    assert_eq!((status("other-hosts").as_deref(), status("remove-access").as_deref(), status("invented")), (Some("human"), Some("human"), None));
+    // Only the action of an action step, with the playbook's arguments filled from the alert, not the model's.
+    assert_eq!(walk["actions"], json!([{"step": "lock-account", "action": "disable_account", "why": "unexplained account", "args": "user: mallory"}]));
+
+    let body = got.await.unwrap()[0].json();
+    let prompt = body["messages"][0]["content"].as_str().unwrap();
+    // The playbook is trusted text with placeholders; what the searches found is fenced as data.
+    let trusted = prompt.split("Playbook of this rule").nth(1).unwrap().split("<data-").next().unwrap();
+    assert!(trusted.contains("{{host.name}}") && !trusted.contains("mallory") && !trusted.contains("found-by-search"));
+    assert!(prompt.contains("found-by-search"));
+    assert!(body["tools"].as_array().unwrap().iter().any(|t| t["name"] == SUBMIT && !t["input_schema"]["properties"]["playbook"].is_null()));
+}

@@ -40,7 +40,9 @@ What it does
   recover, close) with the alert's field values put in, each step can be ticked off (kept in the browser), the read-only tool
   a step names with what it would search, and, for a response action, what it risks and who must approve it. With
   ``rust.playbook`` the searches run when the alert is raised and their results sit under each step; the *Run the searches* button
-  runs them again, read only. Response actions are never run from the page: they are done by hand.
+  runs them again, read only. *Run with AI* has the LLM go through the playbook (as ``rust.llm_triage`` does when an alert
+  is raised, see ``follow_playbook``): a finding under each step, the steps left to you, escalation and recommended
+  actions. Response actions are never run from the page: they are done by hand.
 - **Threat hunting**: the catalogue of hunts (``hunts_folder``, for instance the ``omega/hunting`` pack): search by name,
   hypothesis or ATT&CK technique, filter by pack, method (hypothesis, CTI, data) and rule type, run one hunt over its
   ``omega.lookback`` and read the result in a window, or launch a *campaign* on the selection or on every hunt the
