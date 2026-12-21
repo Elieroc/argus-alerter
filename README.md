@@ -33,7 +33,7 @@ Read [Differences from ElastAlert 2](docs/source/differences.rst) before replaci
 ## Quick start
 
 ```sh
-cargo build --release                                        # target/release/argus (Rust 1.88+)
+cargo build --profile dist                                   # target/dist/argus (Rust 1.88+)
 argus --config config.yaml create-index                      # once
 argus --config config.yaml validate                          # every rule loads? no Elasticsearch needed
 argus --config config.yaml test-rule rules/x.yaml --days 1

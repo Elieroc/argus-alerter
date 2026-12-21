@@ -2,24 +2,20 @@
 
 # ---- build ----
 FROM rust:1-bookworm AS build
-RUN apt-get update \
- && apt-get install -y --no-install-recommends cmake \
- && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
 
 # Dependencies first, so source changes don't rebuild them.
 COPY Cargo.toml Cargo.lock ./
 RUN mkdir src && echo 'fn main() {}' > src/main.rs \
- && cargo build --release --locked \
- && rm -rf src target/release/argus target/release/deps/argus* target/release/.fingerprint/argus*
+ && cargo build --profile dist --locked \
+ && rm -rf src target/dist/argus target/dist/deps/argus* target/dist/.fingerprint/argus*
 
 COPY src ./src
 COPY mappings ./mappings
 COPY attack ./attack
 # COPY keeps the files' old timestamps: touch them, or cargo may keep the empty placeholder binary.
 RUN find src -type f -exec touch {} + \
- && cargo build --release --locked \
- && strip target/release/argus target/release/argus-test-rule
+ && cargo build --profile dist --locked
 
 # ---- runtime ----
 # debian-slim rather than distroless: the `command` alerter may run `sh -c`.
@@ -31,7 +27,7 @@ RUN apt-get update \
  && mkdir -p /opt/argus/rules \
  && chown -R argus /opt/argus
 
-COPY --from=build /src/target/release/argus /src/target/release/argus-test-rule /usr/local/bin/
+COPY --from=build /src/target/dist/argus /src/target/dist/argus-test-rule /usr/local/bin/
 COPY NOTICE /usr/share/doc/argus/NOTICE
 COPY omega /usr/share/argus/omega
 

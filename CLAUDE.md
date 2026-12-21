@@ -9,7 +9,8 @@ Argus Alerter (formerly elastalert3 and elastalert-rs): an alerting daemon in Ru
 ## Commands
 
 ```sh
-cargo build --release                 # target/release/argus (fat LTO, slow)
+cargo build --release                 # target/release/argus (no LTO, incremental: for iterating)
+cargo build --profile dist            # target/dist/argus (fat LTO, stripped: Docker and releases, slow; use it for bench/)
 cargo test                            # unit tests, no Elasticsearch needed
 cargo test <name_substring>           # single test, e.g. cargo test import_chain
 cargo run -- --config tests/parity/config.yaml validate   # load config + all rules, no ES

@@ -24,6 +24,7 @@ mod setup;
 mod sigma;
 mod testrule;
 mod time;
+mod tls;
 mod types;
 mod writeback;
 

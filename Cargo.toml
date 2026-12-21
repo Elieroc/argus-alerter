@@ -16,11 +16,13 @@ futures-util = { version = "0.3.34", default-features = false, features = ["std"
 iana-time-zone = "0.1.65"
 libc = "0.2.191"
 libmimalloc-sys = { version = "0.1.49", features = ["extended"] }
-lettre = { version = "0.11.23", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls", "aws-lc-rs", "hostname", "rustls-native-certs"] }
+lettre = { version = "0.11.23", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls", "ring", "hostname", "rustls-native-certs"] }
 log = "0.4.34"
 mimalloc = "0.1.52"
 minijinja = { version = "3.0.3", features = ["serde", "json"] }
-reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls", "gzip"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "rustls-no-provider", "gzip"] }
+# ring as the only rustls provider (no C/cmake build); rustls picks it up as process default.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 rustc-hash = "2.1.3"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
@@ -31,6 +33,21 @@ url = "2.5.8"
 uuid = { version = "1.29.0", features = ["v4", "v7"] }
 axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "query", "tokio"] }
 
+# Quick iteration: `cargo build --release`. Shipped binaries (Docker, releases): `cargo build --profile dist`.
 [profile.release]
+lto = false
+codegen-units = 16
+incremental = true
+
+[profile.dist]
+inherits = "release"
 lto = "fat"
 codegen-units = 1
+incremental = false
+strip = true
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

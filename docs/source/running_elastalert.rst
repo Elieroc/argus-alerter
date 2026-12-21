@@ -22,9 +22,9 @@ Clone the repository and build the release binary::
 
     $ git clone https://github.com/Elieroc/argus-alerter.git
     $ cd argus-alerter
-    $ cargo build --release          # binary: target/release/argus
+    $ cargo build --profile dist       # binary: target/dist/argus (fat LTO, stripped)
 
-Copy ``target/release/argus`` anywhere in your ``PATH``. It has no runtime dependency besides the system CA
+Copy ``target/dist/argus`` anywhere in your ``PATH``. It has no runtime dependency besides the system CA
 certificates.
 
 Write a ``config.yaml``. A minimal one is identical to ElastAlert 2's:

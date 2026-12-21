@@ -95,7 +95,7 @@ pub fn region(explicit: Option<&str>, profile: Option<&str>, default: Option<&st
 // ---- credential sources ----
 
 fn short_client(secs: u64) -> Result<reqwest::Client> {
-    Ok(reqwest::Client::builder().timeout(Duration::from_secs(secs)).no_proxy().build()?)
+    Ok(crate::tls::client_builder().timeout(Duration::from_secs(secs)).no_proxy().build()?)
 }
 
 fn expiry(v: &Value) -> Option<DateTime<Utc>> {
@@ -309,7 +309,7 @@ pub async fn query_call(client: &reqwest::Client, creds: &Creds, region: &str, s
 }
 
 pub fn client() -> Result<reqwest::Client> {
-    Ok(reqwest::Client::builder().timeout(Duration::from_secs(60)).build()?)
+    Ok(crate::tls::client_builder().timeout(Duration::from_secs(60)).build()?)
 }
 
 #[cfg(test)]

@@ -31,7 +31,7 @@ impl Hive {
         required(rule, "hivealerter", "hive_connection")?;
         required(rule, "hivealerter", "hive_alert_config")?;
         let conn = obj(rule, "hive_connection")?;
-        let mut client = reqwest::Client::builder().timeout(Duration::from_secs(60));
+        let mut client = crate::tls::client_builder().timeout(Duration::from_secs(60));
         // `hive_verify` defaults to false, as upstream: TheHive instances are often internal with their own CA.
         match conn.get("hive_verify") {
             Some(Value::String(ca)) => {

@@ -375,7 +375,7 @@ async fn shorten(rule: &Rule, base: Option<&str>, tenant: Option<&str>, relative
     let long = with_tenant(long, tenant);
     let (body, id_field) = if new_shortener { (json!({"locatorId": "LEGACY_SHORT_URL_LOCATOR", "params": {"url": long}}), "id") } else { (json!({"url": long}), "urlId") };
     let verify = flag(rule, "kibana_verify_certs", true);
-    let client = reqwest::Client::builder().danger_accept_invalid_certs(!verify).timeout(std::time::Duration::from_secs(30)).build()?;
+    let client = crate::tls::client_builder().danger_accept_invalid_certs(!verify).timeout(std::time::Duration::from_secs(30)).build()?;
     let mut req = client.post(&api).header("kbn-xsrf", "argus").header("osd-xsrf", "argus").json(&body);
     if let (Some(u), Some(p)) = (rule_str(rule, "kibana_username"), rule_str(rule, "kibana_password")) {
         req = req.basic_auth(u, Some(p));

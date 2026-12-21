@@ -37,7 +37,7 @@ impl Http {
     pub fn with_proxy_password_key(rule: &Rule, prefix: &str, default_timeout: u64, password_suffix: &str) -> Result<Http> {
         let key = |suffix: &str| format!("{prefix}_{suffix}");
         let timeout = rule.raw.get(&key("timeout")).and_then(Value::as_u64).unwrap_or(default_timeout);
-        let mut c = reqwest::Client::builder().timeout(Duration::from_secs(timeout.max(1)));
+        let mut c = crate::tls::client_builder().timeout(Duration::from_secs(timeout.max(1)));
         if let Some(p) = s(rule, &key("proxy")) {
             let mut proxy = reqwest::Proxy::https(p)?;
             if let Some(login) = s(rule, &key("proxy_login")) {
@@ -59,7 +59,7 @@ impl Http {
 
     /// For alerters whose option names do not follow the `<prefix>_...` scheme (e.g. `alerta_timeout` is not an HTTP timeout).
     pub fn raw(proxy: Option<&str>, ca_certs: Option<&str>, ignore_ssl_errors: bool, timeout: u64) -> Result<Http> {
-        let mut c = reqwest::Client::builder().timeout(Duration::from_secs(timeout.max(1)));
+        let mut c = crate::tls::client_builder().timeout(Duration::from_secs(timeout.max(1)));
         if let Some(p) = proxy {
             c = c.proxy(reqwest::Proxy::https(p)?);
         }
