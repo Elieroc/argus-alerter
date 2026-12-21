@@ -172,3 +172,29 @@ async fn the_enhancement_attaches_the_run_and_reuses_it_for_the_same_entity() {
     assert!(build(&json!({"typo": 1}), &rule).is_err());
     let _ = std::fs::remove_dir_all(d);
 }
+
+/// What the API accepts when a playbook is edited: every playbook of the repository, and not the structural mistakes.
+#[test]
+fn checks_an_edited_playbook() {
+    let root = vec![PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/omega/playbooks"))];
+    let all = files(&root);
+    assert!(!all.is_empty());
+    for (pack, path) in &all {
+        let id = path.file_stem().unwrap().to_str().unwrap();
+        check(&root, pack, id, &std::fs::read_to_string(path).unwrap()).unwrap_or_else(|e| panic!("{id}: {e:#}"));
+    }
+    let ok = "id: x\ntitle: T\nsummary: S\nsteps:\n- {id: a, phase: qualify, title: t, manual: m}\n";
+    assert_eq!(check(&root, "p", "x", ok).unwrap()["pack"], "p");
+    for (bad, why) in [
+        (ok.replace("id: x", "id: y"), "file name"),
+        (ok.replace("qualify", "triage"), "phase"),
+        (ok.replace("manual: m", "manual: m, tool: nope"), "unknown tool"),
+        (ok.replace("manual: m", "manual: m, tool: search_logs"), "needs the argument"),
+        (ok.replace("manual: m", "manual: m, action: nope"), "unknown action"),
+        (ok.replace("manual: m", "manual: m, args: {a: 1}"), "without tool"),
+        (format!("{ok}- {{id: a, phase: close, title: t, manual: m}}\n"), "duplicate"),
+    ] {
+        let e = check(&root, "p", "x", &bad).unwrap_err().to_string();
+        assert!(e.contains(why), "{why}: {e}");
+    }
+}

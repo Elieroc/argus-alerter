@@ -180,7 +180,7 @@ fn read_allows(method: &Method, path: &str) -> bool {
     method == Method::GET
         || method == Method::HEAD
         || (method == Method::POST
-            && (matches!(path, "/rule/validate" | "/rule/test" | "/sigma/convert") || (path.starts_with("/indices/") && path.ends_with("/search"))))
+            && (matches!(path, "/rule/validate" | "/rule/test" | "/playbook/validate" | "/sigma/convert") || (path.starts_with("/indices/") && path.ends_with("/search"))))
 }
 
 async fn auth(State(s): State<Arc<Shared>>, mut req: Request, next: Next) -> Response {
@@ -223,7 +223,9 @@ pub fn router(shared: Arc<Shared>) -> Router {
         .route("/rule/restore", post(rules::restore))
         .route("/trash", get(rules::trash))
         .route("/playbooks", get(playbooks::list))
-        .route("/playbook", get(playbooks::read))
+        .route("/playbook", get(playbooks::read).put(playbooks::update).post(playbooks::create).delete(playbooks::delete))
+        .route("/playbook/validate", post(playbooks::validate))
+        .route("/playbook/restore", post(playbooks::restore))
         .route("/hunts", get(hunts::list))
         .route("/campaigns", get(hunts::campaigns).post(hunts::create))
         .route("/campaign", get(hunts::campaign).delete(hunts::delete))

@@ -655,7 +655,7 @@ fn HuntGuide(summary: Signal<Option<Value>>) -> impl IntoView {
 }
 
 #[component]
-fn HistoryPanel(path: RwSignal<String>, content: RwSignal<String>, saved: RwSignal<String>, on_restore: impl Fn(String) + Clone + Send + Sync + 'static) -> impl IntoView {
+pub(crate) fn HistoryPanel(path: RwSignal<String>, content: RwSignal<String>, saved: RwSignal<String>, #[prop(default = "/rule/restore")] restore_url: &'static str, on_restore: impl Fn(String) + Clone + Send + Sync + 'static) -> impl IntoView {
     let versions: RwSignal<Option<Vec<Value>>> = RwSignal::new(None);
     let picked: RwSignal<Option<(String, String)>> = RwSignal::new(None);
     // The tile is always shown: read again when another rule is opened and after each save.
@@ -683,7 +683,7 @@ fn HistoryPanel(path: RwSignal<String>, content: RwSignal<String>, saved: RwSign
     let on_restore = StoredValue::new(on_restore);
     let restore = move |id: String| {
         spawn_local(async move {
-            match api::post("/rule/restore", &json!({"path": path.get_untracked(), "id": id})).await {
+            match api::post(restore_url, &json!({"path": path.get_untracked(), "id": id})).await {
                 Ok(_) => {
                     ok_toast(t("edit.restored"));
                     if let Some((_, c)) = picked.get_untracked() {

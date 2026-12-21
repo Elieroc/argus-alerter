@@ -195,6 +195,8 @@ fn page_title(path: &str) -> (&'static str, &'static str) {
         "/rules/new" => ("rules.new", "sub.new"),
         p if p.starts_with("/rules") => ("nav.rules", "sub.rules"),
         "/playbooks/view" => ("pbs.one", "sub.playbook"),
+        "/playbooks/edit" => ("pbs.edit", "sub.playbook_edit"),
+        "/playbooks/new" => ("pbs.new", "sub.playbook_edit"),
         p if p.starts_with("/playbooks") => ("nav.playbooks", "sub.playbooks"),
         p if p.starts_with("/hunting") => ("nav.hunting", "sub.hunting"),
         p if p.starts_with("/attack") => ("nav.attack", "sub.attack"),
@@ -342,6 +344,8 @@ fn Shell() -> impl IntoView {
                         <Route path=path!("/rules/new") view=|| view! { <pages::rule_edit::RuleEdit/> }/>
                         <Route path=path!("/playbooks") view=pages::playbooks::Playbooks/>
                         <Route path=path!("/playbooks/view") view=pages::playbooks::PlaybookPage/>
+                        <Route path=path!("/playbooks/edit") view=pages::playbook_edit::PlaybookEdit/>
+                        <Route path=path!("/playbooks/new") view=pages::playbook_edit::PlaybookEdit/>
                         <Route path=path!("/hunting") view=pages::hunting::Hunting/>
                         <Route path=path!("/hunting/campaigns") view=pages::hunting::Campaigns/>
                         <Route path=path!("/hunting/planning") view=pages::hunting::Planning/>

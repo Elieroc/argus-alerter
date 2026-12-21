@@ -29,8 +29,9 @@ lists, edits and runs them, and the web interface shows them on its Threat hunti
 
 ``playbooks_folder``: Folder (or list of folders) of playbooks: a folder per pack (``linux``, ``windows``...) of playbook files,
 and ``actions.yaml``, the catalogue of response actions, at the root (the ``omega/playbooks`` folder of the repository). The
-rules point to a playbook with ``omega.playbook``; the web interface shows it in the rule and in its alerts. Read only: the
-API never writes there. (Optional, string or list, no default)
+rules point to a playbook with ``omega.playbook``; the web interface shows it in the rule and in its alerts. The
+web interface and the API edit them like rules: checked before they are written, every version kept in the history.
+``actions.yaml`` is edited on disk only.
 
 ``web_api_history``: Folder of the previous versions of the rules the API writes, of the trash and of the backups of
 ``config.yaml``. (Optional, string, default ``.argus-history`` next to ``config.yaml``)
@@ -128,8 +129,14 @@ Endpoint                              read
 ===================================== ==== ==========================================================================
 ``GET /playbooks``                    yes  ``{"folders", "playbooks"}``: every playbook of ``playbooks_folder`` with its ``id``, ``pack``, ``title``, ``summary``,
                                            ``mitre_attack`` and number of ``steps``
-``GET /playbook?id=``                 yes  ``{"pack", "playbook", "actions"}``: the playbook file as JSON, and what the response actions its steps name
+``GET /playbook?id=``                 yes  ``{"pack", "playbook", "actions", "content", "path"}``: the playbook file as JSON, and what the response actions its steps name
                                            risk and need (``risk``, ``approval``, ``rollback``, ``protected``) from ``actions.yaml``. 404 when the id is unknown
+``PUT /playbook``                     no   ``{"id", "content"}``: write a playbook file, after checking it (``id`` is the file name; steps, phases,
+                                           tools and actions of ``actions.yaml``)
+``POST /playbook``                    no   ``{"pack", "id", "content"}``: a new playbook, ``<first playbooks_folder>/<pack>/<id>.yaml``
+``DELETE /playbook?id=``              no   Delete it (the text stays in the history)
+``POST /playbook/validate``           yes  ``{"id", "content"}`` (with ``pack`` for a new one): ``{"ok", "view"}`` or ``{"ok": false, "error"}``
+``POST /playbook/restore``            no   ``{"path", "id"}``: write back a version of ``GET /rule/history?path=``
 ``POST /alert/playbook``               no   ``{"id"}`` (an alert): runs the read-only steps of the playbook of its rule now, over the alert's own
                                            data, keeps the result in the alert (``match_body.playbook``) and returns it. Changes nothing else
 ``GET /hunts``                        yes  Every hunt with its summary, its ``pack`` (its folder under ``hunts_folder``, else the prefix of

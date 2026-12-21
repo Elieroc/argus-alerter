@@ -71,7 +71,7 @@ pub fn list_in(folders: &[PathBuf]) -> Vec<Value> {
         .collect()
 }
 
-fn valid_id(id: &str) -> bool {
+pub fn valid_id(id: &str) -> bool {
     !id.is_empty() && id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
 
@@ -84,9 +84,18 @@ pub fn find_in(folders: &[PathBuf], id: &str) -> Result<(String, Value), &'stati
     Ok((pack, yaml(&path).ok_or("bad")?))
 }
 
+/// The file of the playbook `id`.
+pub fn path_in(folders: &[PathBuf], id: &str) -> Option<PathBuf> {
+    files(folders).into_iter().map(|(_, p)| p).find(|p| p.file_stem().is_some_and(|n| n == id))
+}
+
 /// One playbook, with the actions it uses taken from the catalogue (what each one risks and who must approve it).
 pub fn read_in(folders: &[PathBuf], id: &str) -> Result<Value, &'static str> {
     let (pack, pb) = find_in(folders, id)?;
+    Ok(view_of(folders, pack, pb))
+}
+
+fn view_of(folders: &[PathBuf], pack: String, pb: Value) -> Value {
     let cat = catalogue(folders);
     let mut used = Map::new();
     for s in pb["steps"].as_array().into_iter().flatten() {
@@ -102,7 +111,84 @@ pub fn read_in(folders: &[PathBuf], id: &str) -> Result<Value, &'static str> {
             used.insert(a.into(), Value::Object(m));
         }
     }
-    Ok(json!({"pack": pack, "playbook": pb, "actions": used}))
+    json!({"pack": pack, "playbook": pb, "actions": used})
+}
+
+// ---- checking a playbook written through the API ----
+
+const PHASES: [&str; 6] = ["qualify", "scope", "contain", "eradicate", "recover", "close"];
+
+/// Checks the text of the playbook file `id` of `pack` (the structure the daemon and the web interface rely on; the
+/// writing conventions of the Omega packs are left to their lint) and returns it as `read_in` would.
+pub fn check(folders: &[PathBuf], pack: &str, id: &str, text: &str) -> Result<Value> {
+    let pb: Value = serde_yaml_ng::from_str(text)?;
+    if !pb.is_object() {
+        bail!("a playbook is a YAML map");
+    }
+    let filled = |v: &Value| v.as_str().is_some_and(|x| !x.trim().is_empty());
+    if pb["id"] != id {
+        bail!("id must be {id}, the file name");
+    }
+    for k in ["title", "summary"] {
+        if !filled(&pb[k]) {
+            bail!("{k} is required");
+        }
+    }
+    if !pb["inputs"].is_null() && !pb["inputs"].as_object().is_some_and(|o| o.values().all(Value::is_object)) {
+        bail!("inputs must map field names to {{description, required}}");
+    }
+    for k in ["mitre_attack", "escalate_if"] {
+        if !pb[k].is_null() && !pb[k].as_array().is_some_and(|a| a.iter().all(Value::is_string)) {
+            bail!("{k} must be a list of texts");
+        }
+    }
+    if !pb["close_if"].is_null() && !pb["close_if"].as_array().is_some_and(|a| a.iter().all(|c| filled(&c["when"]) && filled(&c["verdict"]))) {
+        bail!("close_if must be a list of {{when, verdict}}");
+    }
+    let cat = catalogue(folders);
+    let steps = pb["steps"].as_array().filter(|a| !a.is_empty()).context("steps must be a list of steps")?;
+    let mut ids = std::collections::HashSet::new();
+    for (i, s) in steps.iter().enumerate() {
+        let sid = s["id"].as_str().filter(|x| valid_id(x)).with_context(|| format!("steps[{i}]: id is required (lowercase letters, digits, dashes)"))?;
+        if !ids.insert(sid) {
+            bail!("step {sid}: duplicate id");
+        }
+        if !s["phase"].as_str().is_some_and(|p| PHASES.contains(&p)) {
+            bail!("step {sid}: phase must be one of {}", PHASES.join(", "));
+        }
+        for k in ["title", "manual"] {
+            if !filled(&s[k]) {
+                bail!("step {sid}: {k} is required");
+            }
+        }
+        if !s["args"].is_null() && !s["args"].is_object() {
+            bail!("step {sid}: args must be a map");
+        }
+        let args: Vec<&String> = s["args"].as_object().map(|o| o.keys().collect()).unwrap_or_default();
+        let names = |v: &Value| v.as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect::<Vec<_>>();
+        match (s["tool"].as_str(), s["action"].as_str()) {
+            (Some(_), Some(_)) => bail!("step {sid}: tool and action are exclusive"),
+            (Some(tool), None) => {
+                let def = cat["tools"].get(tool).with_context(|| format!("step {sid}: unknown tool {tool} (see actions.yaml)"))?;
+                if let Some(k) = names(&def["required"]).iter().find(|k| !args.contains(k)) {
+                    bail!("step {sid}: tool {tool} needs the argument {k}");
+                }
+                let allowed = names(&def["allowed"]);
+                if let Some(k) = args.iter().find(|k| !allowed.contains(k)) {
+                    bail!("step {sid}: tool {tool} has no argument {k} (allowed: {})", allowed.join(", "));
+                }
+            }
+            (None, Some(action)) => {
+                let def = cat["actions"].get(action).with_context(|| format!("step {sid}: unknown action {action} (see actions.yaml)"))?;
+                if let Some(k) = args.iter().find(|k| def["params"].get(k.as_str()).is_none()) {
+                    bail!("step {sid}: action {action} has no parameter {k}");
+                }
+            }
+            (None, None) if !args.is_empty() => bail!("step {sid}: args without tool or action"),
+            (None, None) => {}
+        }
+    }
+    Ok(view_of(folders, pack.into(), pb))
 }
 
 /// `playbooks_folder` of the running configuration, for the enhancement (set at startup and when the config is saved).

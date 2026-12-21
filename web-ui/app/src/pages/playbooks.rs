@@ -1,7 +1,7 @@
 //! The Playbooks page (the playbooks of `playbooks_folder`, listed like the rules: tiles per pack, search, filters, sortable
 //! table, paging) and one playbook on a page of its own (`/playbooks/view?id=`), with the rules that point to it.
 
-use crate::api::{enc, load};
+use crate::api::{self, enc, load};
 use crate::i18n::t;
 use crate::pages::dashboard::Card;
 use crate::pages::playbook::Playbook;
@@ -106,6 +106,7 @@ pub fn Playbooks() -> impl IntoView {
                         <option value="">{move || t("rules.all_packs")}</option>
                         {move || packs().into_iter().map(|p| view! { <option value=p.clone()>{p.clone()}</option> }).collect_view()}
                     </select>
+                    <a class="btn primary admin-only" href="/playbooks/new"><Icon name="plus" size=16/>{move || t("pbs.new")}</a>
                 </div>
                 {move || state_view(&list)}
                 {move || (list.ok().is_some() && rows.get().is_empty()).then(|| view! {
@@ -128,6 +129,7 @@ pub fn Playbooks() -> impl IntoView {
                                         let id = s(&p, "id");
                                         let href = format!("/playbooks/view?id={}", enc(&id));
                                         let href2 = href.clone();
+                                        let edit = format!("/playbooks/edit?id={}", enc(&id));
                                         let linked = by_pb.with(|m| m.get(&id).cloned().unwrap_or_default());
                                         let tiers = tier_counts(&linked);
                                         view! {
@@ -143,7 +145,7 @@ pub fn Playbooks() -> impl IntoView {
                                                 <td class="num">{p["steps"].as_u64().unwrap_or(0)}</td>
                                                 <td><div class="hstack gap-1 wrap"><span class="num">{linked.len()}</span>{tiers.into_iter().map(|(tier, n)| view! { <span class="token mono">{format!("{tier} {n}")}</span> }).collect_view()}</div></td>
                                                 <td><div class="hstack gap-1 wrap">{arr(&p, "mitre_attack").iter().take(4).map(|m| view! { <span class="token mono">{m.as_str().unwrap_or_default().to_string()}</span> }).collect_view()}</div></td>
-                                                <td style="text-align: end"><a class="btn ghost icon sm" title=t("pbs.open") href=href2><Icon name="eye" size=16/></a></td>
+                                                <td style="text-align: end; white-space: nowrap"><a class="btn ghost icon sm" title=t("pbs.open") href=href2><Icon name="eye" size=16/></a>{(!api::read_only()).then(|| view! { <a class="btn ghost icon sm" title=t("pbs.edit") href=edit><Icon name="edit" size=16/></a> })}</td>
                                             </tr>
                                         }
                                     }
@@ -184,6 +186,8 @@ pub fn PlaybookPage() -> impl IntoView {
                 <div class="hstack gap-2 wrap">
                     <h1 class="h3">{move || info().map(|p| s(&p, "title")).unwrap_or_default()}</h1>
                     {move || info().map(|p| view! { <Badge label=s(&p, "pack") variant="neutral".to_string()/> })}
+                    <span class="fill"></span>
+                    <a class="btn outline sm admin-only" href=move || format!("/playbooks/edit?id={}", enc(&id.get()))><Icon name="edit" size=16/>{move || t("pbs.edit")}</a>
                 </div>
             </div>
             <Card title=Signal::derive(move || format!("{} ({})", t("pbs.linked"), linked().len()))>

@@ -33,6 +33,8 @@ What it does
 - **Playbooks** page, under *Rules* (``playbooks_folder``, the ``omega/playbooks`` pack): the playbooks listed like the rules (tiles per pack,
   search by title, id or technique, pack filter, sortable table with the steps, the rules and the ATT&CK techniques of each). A playbook opens
   on a page of its own with the rules that use it and all its steps over the whole width; the rule page has an *Open full size* button for it.
+  Admins edit them like rules (*Edit* on the list or the page, *New playbook*): YAML checked while typing, a preview of
+  the playbook as it will be shown, the unsaved diff and the version history with restore.
 - **Playbook in a rule or an alert** (``playbooks_folder``, the ``omega/playbooks`` pack): a rule that points to a playbook (``omega.playbook``) shows it in
   its own card on the rule page, and its alerts have a *Playbook* tab: the steps by phase (qualify, scope, contain, eradicate,
   recover, close) with the alert's field values put in, each step can be ticked off (kept in the browser), the read-only tool

@@ -536,10 +536,12 @@ fn decode(s: &str) -> String {
 }
 
 fn hist_dir(s: &Shared, path: &Path) -> PathBuf {
-    s.history.join("rules").join(encode(path))
+    // Playbooks apart: the trash of deleted rules reads `rules`.
+    let kind = if s.conf.playbooks_folders.iter().any(|d| path.starts_with(d)) { "playbooks" } else { "rules" };
+    s.history.join(kind).join(encode(path))
 }
 
-fn store_version(s: &Shared, path: &Path, content: &str, action: &str) -> anyhow::Result<()> {
+pub(super) fn store_version(s: &Shared, path: &Path, content: &str, action: &str) -> anyhow::Result<()> {
     let dir = hist_dir(s, path);
     std::fs::create_dir_all(&dir)?;
     // `<time>-<action>[~<user>].yaml`: the web UI account that made the change, when there is one.
@@ -583,7 +585,7 @@ pub async fn history(State(s): S, Query(q): Query<PathQuery>) -> ApiResult {
     Ok(Json(json!({"path": q.path, "versions": v})))
 }
 
-fn version_text(s: &Shared, path: &str, id: &str) -> ApiResult<String> {
+pub(super) fn version_text(s: &Shared, path: &str, id: &str) -> ApiResult<String> {
     if id.contains(['/', '\\']) || id.contains("..") {
         return Err(bad("bad version id"));
     }

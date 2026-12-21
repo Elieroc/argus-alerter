@@ -382,7 +382,7 @@ fn api_key(headers: &HeaderMap) -> Option<String> {
 }
 
 /// What a `viewer` may call besides reading: checks and conversions that change nothing.
-const VIEWER_POSTS: &[&str] = &["/api/v1/rule/validate", "/api/v1/rule/test", "/api/v1/sigma/convert"];
+const VIEWER_POSTS: &[&str] = &["/api/v1/rule/validate", "/api/v1/rule/test", "/api/v1/playbook/validate", "/api/v1/sigma/convert"];
 
 /// Whether `role` may make this call. The configuration file holds secrets (passwords, the API token): admin only.
 fn allowed(role: Role, method: &Method, path: &str) -> bool {

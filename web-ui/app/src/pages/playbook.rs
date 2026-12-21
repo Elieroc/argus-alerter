@@ -184,6 +184,9 @@ pub fn Playbook(
     #[prop(optional)]
     on_run: Option<Callback<()>>,
     #[prop(optional, into)] running: Signal<bool>,
+    /// The playbook itself (the answer of `/playbook`), shown instead of reading `id`: the preview of the editor.
+    #[prop(optional, into)]
+    data: Signal<Value>,
 ) -> impl IntoView {
     let detail = load(move || Some(id.get()).filter(|i| !i.is_empty()).map(|i| format!("/playbook?id={}", enc(&i))));
     let done = RwSignal::new(Vec::<String>::new());
@@ -201,8 +204,8 @@ pub fn Playbook(
         }
     };
     view! {
-        {move || state_view(&detail)}
-        {move || detail.ok().map(|d| {
+        {move || (!data.get().is_object()).then(|| state_view(&detail))}
+        {move || Some(data.get()).filter(Value::is_object).or_else(|| detail.ok()).map(|d| {
             let pb = d["playbook"].clone();
             let actions = d["actions"].clone();
             let vals = values.get();
