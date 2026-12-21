@@ -18,7 +18,7 @@ use anyhow::{Context, Result, bail};
 use rustc_hash::{FxHashMap, FxHashSet, FxHasher};
 use serde_json::{Map, Value, json};
 use std::hash::{Hash, Hasher};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 type Doc = Map<String, Value>;
@@ -113,6 +113,19 @@ struct AggGroup {
     head_id: String,
     matches: Vec<Doc>,
     child_ids: Vec<String>,
+}
+
+/// `detection_enabled` of config.yaml (extension), switched at once by a save through the web API.
+static DETECTION: AtomicBool = AtomicBool::new(true);
+
+pub fn set_detection(on: bool) {
+    if DETECTION.swap(on, Ordering::SeqCst) != on {
+        log::warn!("Detection {}", if on { "enabled" } else { "disabled: no rule runs" });
+    }
+}
+
+pub fn detection() -> bool {
+    DETECTION.load(Ordering::SeqCst)
 }
 
 pub struct RuleState {
@@ -971,6 +984,14 @@ impl RuleState {
     }
 
     // ---- run position ----
+
+    /// Detection is back on: the next run catches up from where the rule stopped, unless that is older than
+    /// `old_query_limit`, which starts it afresh like a restart does.
+    pub fn resume(&mut self, endtime: Ts, old_query_limit: Dur) {
+        if self.previous_endtime.is_some_and(|p| p < endtime - old_query_limit) {
+            (self.starttime, self.previous_endtime, self.minimum_starttime) = (None, None, None);
+        }
+    }
 
     /// Last `endtime` this rule recorded in the status index, if recent enough.
     async fn last_run_end(&self, ctx: &Ctx) -> Option<Ts> {

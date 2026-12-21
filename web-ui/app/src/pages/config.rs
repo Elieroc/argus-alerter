@@ -1,6 +1,7 @@
 //! config.yaml (Astryx `Settings Panels`): one tab per area (LLM, Elasticsearch, scheduling, rules, notifications,
 //! web API) with a form over its options, which rewrites only the lines of the keys it changes, and the raw YAML; both
-//! validated by the daemon before they are saved. The LLM tab also switches the triage on and off at once.
+//! validated by the daemon before they are saved. The LLM tab also switches the triage, and the
+//! scheduling tab the detection, on and off at once.
 
 use crate::api;
 use crate::editor::Editor;
@@ -295,6 +296,54 @@ fn LlmSwitch(text: RwSignal<String>, saved: RwSignal<String>) -> impl IntoView {
     }
 }
 
+/// Detection on or off, at once: `detection_enabled` written to config.yaml (only that line), which the daemon
+/// applies without a restart.
+#[component]
+fn DetectionSwitch(text: RwSignal<String>, saved: RwSignal<String>) -> impl IntoView {
+    let info = api::load(|| Some("/health".into()));
+    let on = RwSignal::new(None::<bool>);
+    Effect::new(move |_| {
+        if let Some(i) = info.ok() {
+            on.set(i["detection"].as_bool());
+        }
+    });
+    let busy = RwSignal::new(false);
+    let toggle = move |want: bool| {
+        if on.get_untracked().is_none_or(|cur| cur == want) {
+            return;
+        }
+        let value = (!want).then(|| json!(false));
+        let content = set_top_key(&saved.get_untracked(), "detection_enabled", value.as_ref());
+        busy.set(true);
+        spawn_local(async move {
+            match api::send("PUT", "/config", &json!({"content": content})).await {
+                Ok(r) => {
+                    saved.set(content);
+                    text.update(|t| *t = set_top_key(t, "detection_enabled", value.as_ref()));
+                    on.set(Some(r["detection"].as_bool().unwrap_or(want)));
+                    ok_toast(t(if want { "cfg.detect_on_done" } else { "cfg.detect_off_done" }));
+                }
+                Err(e) => err_toast(e),
+            }
+            busy.set(false);
+        });
+    };
+    view! {
+        <section class="card">
+            <div class="card-body hstack gap-4 llm-switch">
+                <span class="llm-switch-icon" class:off=move || on.get() == Some(false)><Icon name="play" size=22/></span>
+                <div class="vstack fill" style="min-width: 0">
+                    <span class="h4">{move || t("cfg.detect_switch")}</span>
+                    <span class="supporting secondary">{move || if on.get() == Some(false) { t("cfg.detect_switch_off") } else { t("cfg.detect_switch_on") }}</span>
+                </div>
+                {move || busy.get().then(|| view! { <Spinner/> })}
+                <Switch checked=Signal::derive(move || on.get() == Some(true)) on_change=toggle label=t("cfg.detect_switch").to_string()
+                    disabled=Signal::derive(move || busy.get() || on.get().is_none())/>
+            </div>
+        </section>
+    }
+}
+
 #[component]
 pub fn ConfigPage() -> impl IntoView {
     let text = RwSignal::new(String::new());
@@ -390,6 +439,7 @@ pub fn ConfigPage() -> impl IntoView {
                 <Show when=move || tab.get() == *id && !text.get().is_empty()>
                     <div class="vstack gap-4">
                         {(*id == "llm").then(|| view! { <LlmSwitch text=text saved=saved/> })}
+                        {(*id == "run").then(|| view! { <DetectionSwitch text=text saved=saved/> })}
                         {idx.iter().map(|i| {
                             let (title, sub, fields) = &SECTIONS[*i];
                             view! {

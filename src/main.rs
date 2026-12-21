@@ -266,6 +266,7 @@ async fn rule_task(
         _ = stop.changed() => return st,
     }
     let usage = ctx.metrics.usage(&st.rule.name);
+    let mut was_off = false;
     loop {
         let started = tokio::time::Instant::now();
         let mut next = started + Duration::from_micros(st.rule.run_every.max(time::SECOND) as u64) + Duration::from_millis(pseudo_random(5_000));
@@ -273,7 +274,13 @@ async fn rule_task(
         // `limit_execution`: outside the cron window the rule sleeps until the next one; a rule that has not run
         // yet since it was loaded does not run at all in that case.
         let pause = st.limit_check(end);
-        if pause.is_none() || st.has_run_once {
+        // `detection_enabled: false`: no run at all; aggregated alerts already found are still sent below.
+        let on = engine::detection();
+        if on && std::mem::replace(&mut was_off, false) {
+            st.resume(end, ctx.old_query_limit);
+        }
+        was_off |= !on;
+        if on && (pause.is_none() || st.has_run_once) {
             st.has_run_once = true;
             let _permit = sem.acquire().await;
             let end = now() - st.rule.query_delay;
@@ -524,6 +531,8 @@ async fn main() -> Result<()> {
     }
     let conf = Arc::new(Config::load(&args.config)?);
     llm::set_enabled(llm::enabled_in(&conf.raw));
+    // Not for a bounded replay, which is asked for explicitly.
+    engine::set_detection(args.end.is_some() || conf.detection_enabled);
     playbook::set_folders(conf.playbooks_folders.clone());
     if let Some(Cmd::Validate { es }) = &args.cmd {
         return testrule::validate(&conf, *es).await;

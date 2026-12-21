@@ -28,6 +28,7 @@ pub async fn health(State(s): S) -> ApiResult {
         "uptime": (now() - s.started) as f64 / SECOND as f64,
         "debug": s.ctx.debug,
         "pinned": s.pinned,
+        "detection": crate::engine::detection(),
         "config": s.conf_path.display().to_string(),
         "writeback_index": s.conf.writeback_index,
         "writeback_ok": wb.unwrap_or(false),
@@ -133,8 +134,9 @@ pub async fn save_config(State(s): S, Json(b): Json<ConfigText>) -> ApiResult {
     let name = s.conf_path.file_name().and_then(|n| n.to_str()).unwrap_or("config.yaml");
     let tmp = s.conf_path.with_file_name(format!(".{name}.argustmp"));
     std::fs::write(&tmp, &b.content).and_then(|_| std::fs::rename(&tmp, &s.conf_path)).map_err(anyhow::Error::from)?;
-    // llm.enabled applies at once; the rest after a restart (rules inherit config keys, read once).
+    // llm.enabled and detection_enabled apply at once; the rest after a restart (rules inherit config keys, read once).
     crate::llm::set_enabled(crate::llm::enabled_in(&c.raw));
+    crate::engine::set_detection(c.detection_enabled);
     crate::playbook::set_folders(c.playbooks_folders.clone());
     let mut changed = changed(&s.conf.raw, &c.raw);
     let only_switch = |o: &Map<String, Value>| o.get("llm").and_then(Value::as_object).map(|l| {
@@ -145,7 +147,8 @@ pub async fn save_config(State(s): S, Json(b): Json<ConfigText>) -> ApiResult {
     if changed == ["llm"] && only_switch(&s.conf.raw) == only_switch(&c.raw) {
         changed.clear();
     }
-    Ok(Json(json!({"ok": true, "restart_required": !changed.is_empty(), "changed": changed, "llm_enabled": crate::llm::enabled()})))
+    changed.retain(|k| k != "detection_enabled");
+    Ok(Json(json!({"ok": true, "restart_required": !changed.is_empty(), "changed": changed, "llm_enabled": crate::llm::enabled(), "detection": crate::engine::detection()})))
 }
 
 // ---- ATT&CK ----

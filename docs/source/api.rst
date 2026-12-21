@@ -70,13 +70,14 @@ State of the daemon
 ===================================== ==== ==========================================================================
 Endpoint                              read
 ===================================== ==== ==========================================================================
-``GET /health``                       yes  Version, uptime, cluster, writeback index, rules by state
+``GET /health``                       yes  Version, uptime, cluster, writeback index, rules by state, ``detection``
 ``GET /metrics``                      yes  Per rule counters, CPU time and ``memory_bytes``; Elasticsearch latencies
 ``GET /stats?range=&tz=``             yes  Alerts, runs and errors over ``1h``, ``24h``, ``7d`` or ``30d``
 ``GET /events``                       yes  Server-sent events: every document the daemon writes back
 ``GET /config``                       yes  ``config.yaml``. With the read token, only the loaded values, secrets masked
 ``POST /config/validate``             no   ``{"content"}``: would this file load?
-``PUT /config``                       no   ``{"content"}``: write it (applies at the next restart)
+``PUT /config``                       no   ``{"content"}``: write it (applies at the next restart, except
+                                           ``llm.enabled`` and ``detection_enabled``)
 ===================================== ==== ==========================================================================
 
 Rules

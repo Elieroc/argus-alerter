@@ -311,6 +311,15 @@ Options specific to Argus Alerter
 ``use_pit``: Use point in time + ``search_after`` to page through results when the cluster supports it
 (Elasticsearch 7.12 and newer). Set to ``false`` to always use scroll. (Optional, boolean, default ``true``)
 
+.. _detection_enabled:
+
+``detection_enabled``: ``false`` stops detection: no rule runs, so nothing is queried and no new alert is raised.
+Aggregated alerts already waiting are still sent; alerts waiting for a retry are sent once detection is back.
+Switching it back on, the rules continue from where they stopped, so the skipped period is analysed (a rule stopped
+for longer than ``old_query_limit`` starts afresh). A save of ``config.yaml`` through the :ref:`web interface <web_ui>`
+or the API applies it at once; a change of the file by hand applies at the next start. A bounded replay (``--end``)
+and ``test-rule`` ignore it. (Optional, boolean, default ``true``)
+
 ``mitre_attack_data``: Path of an ``enterprise-attack.json`` STIX bundle from
 `MITRE <https://github.com/mitre-attack/attack-stix-data>`_. The :ref:`mitre_attack <mitre_attack>` rule option is
 checked against this bundle instead of the included copy of Enterprise ATT&CK (v20). (Optional, string, no default)

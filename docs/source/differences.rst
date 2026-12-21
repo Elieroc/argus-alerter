@@ -58,10 +58,11 @@ New in Argus Alerter
 - A :ref:`web interface <web_ui>` (``web-ui/``, its own container) over that API: dashboard, alerts with triage, cases (investigations with threat summary, observables and timeline), rule editing, silences, ATT&CK coverage, Sigma workbench, LLM triage, configuration and accounts.
 - An :ref:`Android app <mobile>` (``mobile/``): a notification for every alert, from the live feed of the web interface server, and the web interface in the app.
 - The ``rule-types`` subcommand (``rule-types [TYPE]`` prints the options specific to a rule type, required and optional, as JSON), also served by the API as ``GET /rule-types``.
+- :ref:`detection_enabled <detection_enabled>`: stop and restart every rule run without stopping the daemon, from ``config.yaml`` or the web interface.
 - Hot reload keeps the state of a changed rule; pending alerts and aggregation groups survive restarts.
 
 A rule using ``correlation``, ``geo_velocity``, ``beacon``, ``baseline``, ``log_loss``, ``outlier``, ``risk``, ``risk_score``, ``max_occurrences`` on ``new_term`` or a ``rust.*`` enhancement does not load in ElastAlert 2. ElastAlert 2 ignores
-``active_hours``, ``mitre_attack``, ``sigma``, ``sigma_folders``, ``hunts_folder``, ``playbooks_folder``, ``ingest_timestamp_field``, ``fetch_full_source``, ``search_timeout``, ``terminate_after``, ``preference``, ``routing``, ``split_on_limit``, ``read_doc_values``, ``filter_terms_file``, ``exceptions`` and the ``web_api_*`` options.
+``active_hours``, ``mitre_attack``, ``sigma``, ``sigma_folders``, ``hunts_folder``, ``playbooks_folder``, ``ingest_timestamp_field``, ``fetch_full_source``, ``search_timeout``, ``terminate_after``, ``preference``, ``routing``, ``split_on_limit``, ``read_doc_values``, ``filter_terms_file``, ``exceptions``, ``detection_enabled`` and the ``web_api_*`` options.
 
 Behaviour differences
 =====================

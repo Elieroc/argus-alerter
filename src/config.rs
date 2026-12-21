@@ -35,6 +35,8 @@ pub struct Config {
     pub max_scrolling_count: u64,
     pub max_threads: usize,
     pub skip_invalid: bool,
+    /// `detection_enabled` (extension): `false` stops every rule run; a save through the web API applies it at once.
+    pub detection_enabled: bool,
     pub custom_pretty_ts_format: Option<String>,
     /// The ATT&CK release `mitre_attack` is checked against: built in, or `mitre_attack_data`.
     pub attack: Arc<Attack>,
@@ -190,8 +192,14 @@ impl Config {
             }
             Some(_) => bail!("run_every_by_type must be a map of rule type to duration"),
         }
+        let detection_enabled = match raw.get("detection_enabled") {
+            None | Some(Value::Null) => true,
+            Some(Value::Bool(b)) => *b,
+            Some(_) => bail!("detection_enabled must be true or false"),
+        };
         Ok(Config {
             attack,
+            detection_enabled,
             run_every: dur("run_every", 0)?,
             run_every_by_type,
             buffer_time: dur("buffer_time", 0)?,
